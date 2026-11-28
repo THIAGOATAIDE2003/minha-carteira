@@ -111,6 +111,10 @@ function vtCtx(tks){var L=[],seen={};(tks||[]).forEach(function(tk){if(!isBR(tk)
   return L.length?'VENTO DOS SETORES [regras do app com números do app (Selic, Focus, histórico do robô): contexto, não previsão de preço]:\n'+L.join('\n'):''}
 
 /* ===== Sobre a empresa (1.32.0): setor logo abaixo do nome e um resumo do que ela faz (cadastro da CVM, pelo robô: MD.d.sobre) ===== */
+/* resumo simples (robô: MD.d.resumo, a IA só reescreve o texto da CVM e o código confere); idade e sede montadas aqui, com o cadastro */
+function sobResumo(tk){var s=MD.d&&MD.d.sobre,r=MD.d&&MD.d.resumo;if(!s||!s.t||!r||!r.it)return '';var c=s.t[tk],x=c&&r.it[c];var t=x&&x.t?String(x.t).trim():'';return t?t.charAt(0).toUpperCase()+t.slice(1)+(/[.!?]$/.test(t)?'':'.'):''}
+function sobIdade(e){var f=e&&+e.f;if(!(f>1500))return '';var n=+today().slice(0,4)-f;return n>0?n+(n===1?' ano':' anos'):''}
+function sobSede(e){return e&&e.m?e.m+(e.u?' ('+e.u+')':''):''}
 function sobOf(tk){var s=MD.d&&MD.d.sobre;if(!s||!s.t||!s.e)return null;var c=s.t[tk];return c&&s.e[c]||null}
 /* setor curto para o cabeçalho: subsetor da B3 (Fundamentus) ou do catálogo; para o exterior, o do Finnhub */
 function sobSetor(tk){if(!isBR(tk))return '';var o='';try{var sc=rkSect(tk,false);o=sc[1]||(sc[0]!=='Outros'?sc[0]:'')}catch(e){}
@@ -120,7 +124,7 @@ function sobHtml(tk,d){if(!isBR(tk)||tk.charAt(0)==='^')return '';var e=sobOf(tk
   try{nome=nomeEmp(tk)||''}catch(x){}
   if(!e&&!sc&&!gr)return '';
   var li=function(k,v){return v?'<div><span>'+k+'</span><b>'+esc(v)+'</b></div>':''};
-  return '<div class="panel"><h2>Sobre a empresa '+bal('Resumo oficial do cadastro da empresa na CVM (formulário cadastral): o que ela faz, quando foi fundada e quem controla. É o texto que a própria empresa entrega, então pode ser mais formal e não traz a história completa nem opinião.')+'</h2>'+
-    (e&&e.a?'<p class="anv" style="margin:0 0 10px">'+esc(e.a)+'</p>':'<p class="muted small" style="margin:0 0 10px">O cadastro da CVM dessa empresa ainda não chegou ao app. Chega com o robô.</p>')+
-    '<div class="anc">'+li('Setor',[gr,sc].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(' · '))+li('Fundada em',e&&e.f)+li('Controle',e&&e.c)+li('Nome oficial',nome)+'</div>'+
+  return '<div class="panel"><h2>Sobre a empresa '+bal('O que a empresa faz, escrito em linguagem simples por uma IA a partir do texto do cadastro dela na CVM (o texto oficial fica logo abaixo, para você conferir). O ano é o da constituição da empresa atual, que pode ser mais novo que a marca por causa de fusões. Idade e sede são contas e dados do cadastro, não da IA. Não traz a história completa nem opinião.')+'</h2>'+
+    (function(){var rs=sobResumo(tk);if(rs)return '<p class="anv" style="margin:0 0 10px">'+esc(rs)+'</p>'+(e&&e.a?'<details class="sobof"><summary>Texto oficial da CVM</summary><p class="anv" style="margin:6px 0 10px">'+esc(e.a)+'</p></details>':'');return e&&e.a?'<p class="anv" style="margin:0 0 10px">'+esc(e.a)+'</p>':'<p class="muted small" style="margin:0 0 10px">O cadastro da CVM dessa empresa ainda não chegou ao app. Chega com o robô.</p>'})()+
+    '<div class="anc">'+li('Setor',[gr,sc].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(' · '))+li('Constituída em',e&&e.f?e.f+(sobIdade(e)?' ('+sobIdade(e)+' de história)':''):'')+li('Sede',sobSede(e))+li('Controle',e&&e.c)+li('Nome oficial',nome)+'</div>'+
     (e&&e.w?'<p class="note"><a href="'+esc(safeUrl(/^https?:/i.test(e.w)?e.w:'https://'+e.w))+'" target="_blank" rel="noopener noreferrer">Site da empresa</a> · Fonte: cadastro da CVM.</p>':'<p class="note">Fonte: cadastro da CVM.</p>')+'</div>'}

@@ -382,10 +382,10 @@ function contasAMao(F, P) {
     confere('entrada: setor com mais fatores contra que a favor troca Confortável por vento; empate e sem fator mantêm confortável', [ven.z, ven.vt, ven.z2, ven.z3], ['vento', 1, 'conf', 'conf']);
     /* sobre a empresa: setor no cabeçalho e painel com o cadastro da CVM */
     const sob = await pg.evaluate(function () { var A = window.__aporte, M = A.MD, old = M.d, tk = compute().held.filter(function (x) { return x.p.market !== 'US'; })[0].p.ticker, r = {};
-      M.d = Object.assign({}, old, { sobre: { v: 1, e: { 9: { a: 'Banco múltiplo que atua em varejo.', f: '1808', c: 'Estatal', s: 'Bancos', w: 'www.exemplo.com.br' } }, t: {} } }); M.d.sobre.t[tk] = '9';
+      M.d = Object.assign({}, old, { sobre: { v: 1, e: { 9: { a: 'Banco múltiplo que atua em varejo.', f: '1808', c: 'Estatal', s: 'Bancos', w: 'www.exemplo.com.br', m: 'São Paulo', u: 'SP' } }, t: {} }, resumo: { v: 1, it: { 9: { t: 'Banco estatal que atende pessoas e empresas em todo o país com crédito simples.' } } } }); M.d.sobre.t[tk] = '9';
       var h = A.sobHtml(tk); r.a = /Sobre a empresa/.test(h) && /Banco múltiplo que atua em varejo/.test(h) && /1808/.test(h) && /Estatal/.test(h) && /https:\/\/www\.exemplo\.com\.br/.test(h);
-      M.d = Object.assign({}, old, { sobre: null }); var h2 = A.sobHtml(tk); r.b = /ainda não chegou/.test(h2) || h2 === ''; r.eua = A.sobHtml('AAPL') === ''; r.set = typeof A.sobSetor(tk) === 'string'; M.d = old; return r; });
-    confere('sobre a empresa: painel com atividade, fundação, controle e site; sem cadastro avisa; EUA não mostra', [sob.a, sob.b, sob.eua, sob.set], [true, true, true, true]);
+      M.d = Object.assign({}, old, { sobre: null }); var h2 = A.sobHtml(tk); r.c = /Banco estatal que atende/.test(h) && /Texto oficial da CVM/.test(h) && /São Paulo \(SP\)/.test(h) && /anos de história/.test(h) && /Constituída em/.test(h); r.b = /ainda não chegou/.test(h2) || h2 === ''; r.eua = A.sobHtml('AAPL') === ''; r.set = typeof A.sobSetor(tk) === 'string'; M.d = old; return r; });
+    confere('sobre a empresa: painel com atividade, fundação, controle e site; sem cadastro avisa; EUA não mostra', [sob.a, sob.b, sob.eua, sob.set, sob.c], [true, true, true, true, true]);
     /* abas da ação: dividendos, receita e lucro por ano, sobre */
     const emp = await pg.evaluate(function () { var A = window.__aporte, M = A.MD, old = M.d, tk = compute().held.filter(function (x) { return x.p.market !== 'US'; })[0].p.ticker, day = Math.floor(Date.now() / 864e5), r = {};
       var dv = []; for (var i = 0; i < 8; i++) dv.push([day - 30 - i * 90, 0.5]); var hist = Object.assign({}, old.hist); hist[tk] = Object.assign({}, hist[tk], { div: dv });
