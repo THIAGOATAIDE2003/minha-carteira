@@ -238,7 +238,7 @@ function renderFx(){
     '<div><span class="lbl">Dólar médio pago (com tudo)</span><span class="num">'+brl.format(avgPaid)+'</span></div>'+
     '<div><span class="lbl">Dólar médio de referência</span><span class="num">'+(avgRef?brl.format(avgRef):'—')+'</span></div>'+
     '<div><span class="lbl">Dólar de hoje</span><span class="num">'+(ft?'R$ '+num(ft.rate,4):'—')+'</span></div></div></div>';
-  if(!(S.cambio||[]).length){setHtml(el,'<div class="panel"><p class="muted" style="margin:0">Nenhuma compra de dólar registrada. Elas vêm junto com o backup.</p></div>');return}
+  if(!(S.cambio||[]).length){setHtml(el,'<div class="panel"><p class="muted" style="margin:0">Nenhuma compra de dólar registrada. Use "Nova compra de dólar" acima.</p></div>');return}
   var buys=0,dvu=0;S.trades.forEach(function(t){if(t.market==='US'){if(t.side==='div'){dvu+=t.price;return}var c=t.qty*t.price;buys+=t.side==='buy'?c:-c}});
   if(T.estTot)h+='<div class="msg muted" style="margin-top:12px">Duas compras de dólar de 05/06 ('+usd.format(461)+') estão no extrato do Inter Global, mas sem comprovante. Usei a taxa do comprovante de US$ 1 do mesmo dia, então esses '+brl.format(T.estTot)+' são estimados. Se mandar o comprovante, eu troco pelo valor exato.</div>';
   if(buys-T.usd-dvu>5)h+='<div class="msg muted" style="margin-top:12px">Suas compras nos EUA somam '+usd.format(buys)+', mas os comprovantes somam '+usd.format(T.usd)+'. Faltam cerca de '+usd.format(buys-T.usd)+' sem comprovante (esses dólares usam o dólar de mercado do dia).</div>';
@@ -246,7 +246,7 @@ function renderFx(){
   rows.slice().reverse().forEach(function(r,i){
     h+='<div class="pos"><div class="row"><span><strong>'+fmtDate(r.d)+'</strong> <span class="muted small">'+usd.format(r.usd)+(r.est?' · estimado, sem comprovante':'')+'</span></span><span class="val">'+brl.format(r.tot)+'</span></div>'+
       '<div class="det">Inter cobrou '+num(r.taxa,4)+(r.ref?' · referência '+num(r.ref,4):'')+'</div>'+
-      '<div class="parts">'+(r.ref?'<span>Spread <span class="num loss">'+brl.format(r.spread)+'</span></span>':'')+'<span>IOF <span class="num loss">'+brl.format(r.iof)+'</span></span></div></div>'});
+      '<div class="parts">'+(r.ref?'<span>Spread <span class="num loss">'+brl.format(r.spread)+'</span></span>':'')+'<span>IOF <span class="num loss">'+brl.format(r.iof)+'</span></span><button class="link" type="button" data-camdel="'+esc(r.d+'|'+r.usd)+'">Excluir</button></div></div>'});
   h+='</div>';
   h+='<details class="panel" style="margin-top:16px"><summary>Como esses números são calculados</summary><div class="small" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+
     '<p>Cada comprovante do Inter traz o valor em dólar, a taxa cambial cobrada, o valor em reais e o IOF.</p>'+

@@ -78,6 +78,21 @@
 
   <div class="col" data-tab="mais" data-sub="cambio" hidden>
     <div class="panel fxbar"><div class="fxl"><label for="c-fx">Dólar de hoje</label><span class="fxsrc" id="fx-src"></span></div><input id="c-fx" inputmode="decimal" placeholder="online" aria-describedby="fx-src"></div>
+    <details class="panel" id="cx-box">
+      <summary>Nova compra de dólar</summary>
+      <form class="add" id="cx-form" autocomplete="off">
+        <label for="cx-date">Data da compra
+          <input id="cx-date" type="date" required></label>
+        <label for="cx-usd">Dólares comprados (US$)
+          <input id="cx-usd" inputmode="decimal" placeholder="325,93" required></label>
+        <label for="cx-tot">Total que saiu da conta (R$)
+          <input id="cx-tot" inputmode="decimal" placeholder="2000,02" required></label>
+        <label for="cx-iof">IOF (R$, opcional)
+          <input id="cx-iof" inputmode="decimal" placeholder="automático (1,1%)"></label>
+        <p class="full hint" id="cx-prev"></p>
+        <div class="full stack"><button class="btn" type="submit">Lançar compra</button><p class="msg" id="cx-msg" role="status"></p></div>
+      </form>
+    </details>
     <section id="fxtab" aria-label="Câmbio"></section>
   </div>
 
@@ -183,6 +198,7 @@
 <script src="js/variacao.js"></script>
 <script src="js/periodo.js"></script>
 <script src="js/cambio.js"></script>
+<script src="js/cambio-lanca.js"></script>
 <script src="js/perfil.js"></script>
 <script src="js/assistente.js"></script>
 <script src="js/assistente-chat.js"></script>
