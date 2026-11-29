@@ -256,9 +256,9 @@ function contasAMao(F, P) {
     const g = await pg.evaluate(() => { var d = [], t = Math.floor(Date.now() / 864e5) - 300, p = 30; for (var i = 0; i < 300; i++) { p += Math.sin(i / 9) * .6 + .12; d.push([t + i, +p.toFixed(2)]); }
       MD.d = { hist: { TESTE3: { d: d, w: d, last: d[299][1], name: 'Teste SA', cur: 'BRL' }, TEST3: { d: d, w: d, last: d[299][1], name: 'Teste 3', cur: 'BRL' } }, idx: {}, at: Date.now() }; stkOpen('TESTE3');
       var q = function (s) { return document.querySelectorAll('#stk-b ' + s).length; }, r = { gh: q('.gh'), svg: q('.gch svg'), dim: q('.rb.dim'), stats: q('.gst') };
-      document.querySelector('[data-rmore]').click(); r.mais = q('.rng2 button'); document.querySelector('[data-rng="ytd"]').click(); r.ytd = q('.gch svg');
+      r.mais = q('.rng button'); r.nomais = q('[data-rmore]'); document.querySelector('[data-rng="ytd"]').click(); r.ytd = q('.gch svg');
       stkClose(); heroOpen('pat'); r.hero = q('.gch svg'); stkClose(); return r; });
-    confere('página da ação: cabeçalho, gráfico, 1D/5D em breve, números e botão Mais', [g.gh, g.svg, g.dim, g.stats > 0, g.mais > 0, g.ytd], [1, 1, 0, true, true, 1]);
+    confere('página da ação: cabeçalho, gráfico, 1D/5D em breve, números e botões fixos sem Mais', [g.gh, g.svg, g.dim, g.stats > 0, g.mais, g.nomais, g.ytd], [1, 1, 0, true, 9, 0, 1]);
     confere('gráfico do patrimônio ao tocar no número do Início', g.hero, 1);
     /* página da ação: percorre TODAS as abas com dados completos de mentira, sem erro; aba Tese: escrever, salvar e não perder o texto digitado */
     const ab = await pg.evaluate(function () { var d = [], t = Math.floor(Date.now() / 864e5) - 300, p = 30; for (var i = 0; i < 300; i++) { p += Math.sin(i / 9) * .6 + .12; d.push([t + i, +p.toFixed(2)]); }

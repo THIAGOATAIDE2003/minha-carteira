@@ -1,6 +1,8 @@
 /* gráfico estilo Google: cabeçalho com variação, botões de período, linha com eixos e toque com bolinha */
-var RMORE=false,RGL={'1d':'hoje','5d':'últimos 5 dias','1mo':'último mês','3mo':'últimos 3 meses','6mo':'últimos 6 meses','ytd':'acumulados no ano','1y':'último ano','2y':'últimos 2 anos','5y':'últimos 5 anos','max':'máx.','yr':'por ano'};
-function rgCut(hist,rg){if(rg!=='ytd'||!hist||hist.length<2)return hist;var j=new Date(new Date().getFullYear(),0,1).getTime(),i=0;while(i<hist.length-1&&hist[i+1].t<j)i++;return hist.slice(i)}
+var RGL={'1d':'hoje','5d':'últimos 5 dias','1mo':'último mês','3mo':'últimos 3 meses','6mo':'últimos 6 meses','ytd':'acumulados no ano','1y':'último ano','2y':'últimos 2 anos','5y':'últimos 5 anos','max':'máx.','yr':'por ano'};
+/* YTD: o gráfico começa no 1º pregão do ano e a variação parte do fechamento dele (é a mesma base da linha do ano atual em Anual) */
+function rgCut(hist,rg){if(rg!=='ytd'||!hist||hist.length<2)return hist;var j=Date.UTC(new Date().getFullYear(),0,1),i=0;while(i<hist.length-1&&hist[i].t<j)i++;return hist.slice(i)}
+function ytdBase(tk){var h=MD.d&&MD.d.hist&&MD.d.hist[tk],j=Date.UTC(new Date().getFullYear(),0,1)/864e5;if(!h||!h.d)return null;for(var i=0;i<h.d.length;i++)if(h.d[i][0]>=j)return h.d[i][1]>0?h.d[i][1]:null;return null}
 function gWhen(at,tk){if(!at)return '';var d=new Date(at),m=Math.round((Date.now()-at)/60000),us=tk&&!isBR(tk),open=tk&&tk.charAt(0)!=='^'&&(us?(function(){var n=nyNow();return !!n&&usBDay(n.d)&&n.min>=570&&n.min<960})():mktOpen()),old=open&&m>20,t=d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' BRT';
   return t+(old?' · atrasado ('+(m>=120?Math.round(m/60)+' h':m+' min')+')':m>=0&&m<180?' · atualizado há '+(m<1?'menos de 1':m)+' min':'')}
 /* cabeçalho: nome, preço grande, variação (valor e %) em cor, seta e período, data e hora da cotação */
@@ -15,14 +17,12 @@ function gHead(name,sub,priceTxt,abs,pct,rg,absTxt,when,whenX){
     (pct!=null?'<div class="gdl '+c+'">'+(abs!=null?sg(abs)+pf.format(Math.abs(abs))+' ':'')+'('+(abs==null?sg(pct):'')+pf.format(Math.abs(pct))+'%) '+(pct===0?'':'<span class="arr">'+(up?'▲':'▼')+'</span> ')+esc(gRg(rg))+'</div>':'')+
     (when?'<p class="small gwh '+(/atrasado/i.test(when)?'stale':'muted')+'">'+gwTxt(when,whenX)+'</p>':'');
 }
-/* botões: 1D 5D 1M 6M YTD + Mais */
+/* botões fixos (sem "Mais"): 1D 5D 1M 6M YTD na 1ª linha; 1A 5A Máx Anual na 2ª */
 function rngBar(cur,skip){
-  var main=[['1d','1D'],['5d','5D'],['1mo','1M'],['6mo','6M'],['ytd','YTD']].filter(function(r){return !(skip.indexOf('nointra')>=0&&(r[0]==='1d'||r[0]==='5d'))}),more=[['3mo','3M'],['1y','1A'],['5y','5A'],['max','Máx'],['yr','Anual']].filter(function(r){return skip.indexOf(r[0])<0}),
-      inMore=more.some(function(r){return r[0]===cur}),open=RMORE||inMore;
-  return '<div class="rng">'+main.map(function(r){
-      return '<button type="button" data-rng="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'}).join('')+
-    '<button type="button" data-rmore="1" aria-pressed="'+open+'">Mais '+(open?'▴':'▾')+'</button></div>'+
-    (open?'<div class="rng rng2">'+more.map(function(r){return '<button type="button" data-rng="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'}).join('')+'</div>':'');
+  var row1=[['1d','1D'],['5d','5D'],['1mo','1M'],['6mo','6M'],['ytd','YTD']].filter(function(r){return !(skip.indexOf('nointra')>=0&&(r[0]==='1d'||r[0]==='5d'))}).filter(function(r){return skip.indexOf(r[0])<0||r[0]==='1d'||r[0]==='5d'}),
+      row2=[['1y','1A'],['5y','5A'],['max','Máx'],['yr','Anual']].filter(function(r){return skip.indexOf(r[0])<0}),
+      bt=function(r){return '<button type="button" data-rng="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'};
+  return '<div class="rng">'+row1.map(bt).join('')+'</div>'+(row2.length?'<div class="rng rng2">'+row2.map(bt).join('')+'</div>':'');
 }
 /* grade de números do dia / 52 semanas (duas colunas, como no Google); ignora o que não veio */
 function gStats(rows){rows=rows.filter(function(r){return r[1]!=null&&r[1]!=='—'});if(!rows.length)return '';

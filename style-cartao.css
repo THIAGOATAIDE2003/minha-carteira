@@ -53,3 +53,4 @@
 .rkv2{font-weight:600}
 .rka{font-style:normal;font-size:.72em;vertical-align:.08em}
 .sobof summary{cursor:pointer;color:var(--muted);font-size:13px;margin:0 0 4px}
+.gcard .rng{justify-content:space-between;margin:10px 0 2px}.gcard .rng button{flex:1;padding-left:4px;padding-right:4px}

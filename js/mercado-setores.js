@@ -155,9 +155,9 @@ function idxRender(){
   setHtml(b,h);
 }
 /* valorização ano a ano: do último preço do ano anterior ao último do ano (o ano atual vai até hoje) */
-function annRets(hist,live){var by={},ys=[];hist.forEach(function(p){var y=new Date(p.t).getUTCFullYear();if(!by[y]){by[y]=[];ys.push(y)}by[y].push(p)});ys.sort();
+function annRets(hist,live,ytd){var by={},ys=[];hist.forEach(function(p){var y=new Date(p.t).getUTCFullYear();if(!by[y]){by[y]=[];ys.push(y)}by[y].push(p)});ys.sort();
   var cy=new Date().getFullYear(),out=[];
-  ys.forEach(function(y,i){var a=by[y],end=a[a.length-1].c;if(y===cy&&live>0)end=live;var pv=i&&by[ys[i-1]]&&ys[i-1]===y-1?by[ys[i-1]]:null,st=pv?pv[pv.length-1].c:a[0].c;
+  ys.forEach(function(y,i){var a=by[y],end=a[a.length-1].c;if(y===cy&&live>0)end=live;var pv=i&&by[ys[i-1]]&&ys[i-1]===y-1?by[ys[i-1]]:null,st=pv?pv[pv.length-1].c:a[0].c;if(y===cy&&ytd>0&&pv)st=ytd;
     if(!(st>0))return;out.push({y:y,r:end/st-1,part:!pv,from:pv?null:a[0].t,cur:y===cy,st:st,end:end})});
   return out}
 function annHtml(rows){if(!rows.length)return '<p class="muted small" style="margin:12px 0">Sem histórico suficiente para ver ano a ano.</p>';
