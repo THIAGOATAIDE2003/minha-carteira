@@ -115,11 +115,15 @@ try{var tf0=JSON.parse(localStorage.getItem(TPOFFK)||'null');if(Array.isArray(tf
 function tpSave(){try{localStorage.setItem(TPOFFK,JSON.stringify(TPOFF))}catch(e){}}
 var TPCM=['PETRÓLEO','MINÉRIO','OURO','PRATA','SOJA','CAFÉ'];
 function tpGrupo(x){return TPCM.indexOf(x.l)>=0?'Commodities':x.st?(isBR(x.l)?'Ações do Brasil':'Ações e ETFs dos EUA'):'Índices, moedas e juros'}
-function tpSheet(){var b=$('tp-b');if(!b)return;var it=tapeItems(),gs={},ord=['Índices, moedas e juros','Commodities','Ações do Brasil','Ações e ETFs dos EUA'];
-  it.forEach(function(x){var g=tpGrupo(x);(gs[g]=gs[g]||[]).push(x)});
-  setHtml(b,'<p class="muted small" style="margin:0 0 10px">Com ✓ aparece na faixa preta do topo; apagado não aparece. Toque para tirar ou colocar.</p>'+
-    ord.filter(function(g){return gs[g]}).map(function(g){return '<p class="muted small" style="margin:12px 0 6px">'+g+'</p><div class="tpg">'+gs[g].map(function(x){return '<button type="button" data-tpt="'+esc(x.l)+'" aria-pressed="'+(TPOFF.indexOf(x.l)<0)+'">'+(TPOFF.indexOf(x.l)<0?'✓ ':'')+esc(x.l)+'</button>'}).join('')+'</div>'}).join('')+
+var TPOP=false;
+function tpSheet(){var b=$('tp-b');if(!b)return;var it=tapeItems(),gs={},ord=['Índices, moedas e juros','Commodities','Ações do Brasil','Ações e ETFs dos EUA'],off=[];
+  it.forEach(function(x){if(TPOFF.indexOf(x.l)>=0){off.push(x);return}var g=tpGrupo(x);(gs[g]=gs[g]||[]).push(x)});
+  var bt=function(x){return '<button type="button" data-tpt="'+esc(x.l)+'" aria-pressed="'+(TPOFF.indexOf(x.l)<0)+'">'+(TPOFF.indexOf(x.l)<0?'✓ ':'')+esc(x.l)+'</button>'};
+  setHtml(b,'<p class="muted small" style="margin:0 0 10px">Estas aparecem na faixa preta do topo. Toque para tirar.</p>'+
+    ord.filter(function(g){return gs[g]}).map(function(g){return '<p class="muted small" style="margin:12px 0 6px">'+g+'</p><div class="tpg">'+gs[g].map(bt).join('')+'</div>'}).join('')+
+    (off.length?'<details class="tpoff" style="margin-top:16px"'+(TPOP?' open':'')+'><summary class="muted small">Fora da faixa ('+off.length+')</summary><div class="tpg" style="margin-top:8px">'+off.map(bt).join('')+'</div></details>':'')+
     '<button type="button" class="btn ghost" style="margin-top:16px" data-tpr="1">Voltar ao padrão</button>')}
+document.addEventListener('toggle',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('tpoff'))TPOP=e.target.open},true);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tpe],[data-tpt],[data-tpr]');if(!t)return;
   if(t.hasAttribute('data-tpe')){if(t.getAttribute('data-tpe')==='close'){$('tp').hidden=true;document.body.style.overflow=''}else{tpSheet();$('tp').hidden=false;document.body.style.overflow='hidden'}return}
   if(t.hasAttribute('data-tpt')){var l=t.getAttribute('data-tpt'),i=TPOFF.indexOf(l);if(i>=0)TPOFF.splice(i,1);else TPOFF.push(l)}else TPOFF=['PRATA','SOJA','CAFÉ'];
