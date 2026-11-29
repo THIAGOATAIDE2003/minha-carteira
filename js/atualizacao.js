@@ -104,6 +104,7 @@ function tapeItems(){
     add(l,v,p,c,st,x[5],fs)});
   try{R=compute()}catch(e){}
   if(R)R.held.forEach(function(x){var tk=x.p.ticker,lv=livePx(tk);if(lv&&lv.pct!=null)add(tk,lv.p,lv.p/(1+lv.pct/100),x.p.market==='US'?'USD':'BRL',1,'',lv.fase)});
+  wlist().forEach(function(tk){var lv=!seen[tk]&&livePx(tk);if(lv&&lv.p>0)add(tk,lv.p,lv.pct!=null?lv.p/(1+lv.pct/100):null,isBR(tk)?'BRL':'USD',1,'',lv.fase)});
   if(!seen['DÓLAR']&&S.fx&&S.fx.prev)add('DÓLAR',S.fx.rate,cxTape('DÓLAR',S.fx.rate),'BRL',0,'usd');
   return it}
 function tapeVal(x){if(/^JUROS/.test(x.l))return pf.format(x.v)+'%';if(TPIX[x.l])return num(x.v,x.v>=1000?0:2);if(x.l==='DÓLAR'||x.l==='EURO')return 'R$ '+num(x.v,4);if(x.c==='USD')return x.v>=1000?'US$ '+num(x.v,0):usd.format(x.v);return brl.format(x.v)}
@@ -116,8 +117,8 @@ var TPCM=['PETRÓLEO','MINÉRIO','OURO','PRATA','SOJA','CAFÉ'];
 function tpGrupo(x){return TPCM.indexOf(x.l)>=0?'Commodities':x.st?(isBR(x.l)?'Ações do Brasil':'Ações e ETFs dos EUA'):'Índices, moedas e juros'}
 function tpSheet(){var b=$('tp-b');if(!b)return;var it=tapeItems(),gs={},ord=['Índices, moedas e juros','Commodities','Ações do Brasil','Ações e ETFs dos EUA'];
   it.forEach(function(x){var g=tpGrupo(x);(gs[g]=gs[g]||[]).push(x)});
-  setHtml(b,'<p class="muted small" style="margin:0 0 10px">Toque para tirar ou colocar na faixa preta do topo. Os outros índices e commodities continuam na busca do Mercado.</p>'+
-    ord.filter(function(g){return gs[g]}).map(function(g){return '<p class="muted small" style="margin:12px 0 6px">'+g+'</p><div class="tpg">'+gs[g].map(function(x){return '<button type="button" data-tpt="'+esc(x.l)+'" aria-pressed="'+(TPOFF.indexOf(x.l)<0)+'">'+esc(x.l)+'</button>'}).join('')+'</div>'}).join('')+
+  setHtml(b,'<p class="muted small" style="margin:0 0 10px">Com ✓ aparece na faixa preta do topo; apagado não aparece. Toque para tirar ou colocar.</p>'+
+    ord.filter(function(g){return gs[g]}).map(function(g){return '<p class="muted small" style="margin:12px 0 6px">'+g+'</p><div class="tpg">'+gs[g].map(function(x){return '<button type="button" data-tpt="'+esc(x.l)+'" aria-pressed="'+(TPOFF.indexOf(x.l)<0)+'">'+(TPOFF.indexOf(x.l)<0?'✓ ':'')+esc(x.l)+'</button>'}).join('')+'</div>'}).join('')+
     '<button type="button" class="btn ghost" style="margin-top:16px" data-tpr="1">Voltar ao padrão</button>')}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tpe],[data-tpt],[data-tpr]');if(!t)return;
   if(t.hasAttribute('data-tpe')){if(t.getAttribute('data-tpe')==='close'){$('tp').hidden=true;document.body.style.overflow=''}else{tpSheet();$('tp').hidden=false;document.body.style.overflow='hidden'}return}
