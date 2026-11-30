@@ -37,5 +37,16 @@ async function pagina(b, modo) {
     const r = await p.evaluate(() => ({ ts: MD.d.tape.ts, rk: MD.d.rank.marca }));
     ok('404: fica com o mercado.json', r.ts === 100 && r.rk === 'velho', r);
     ok('404: não repete a chamada (espera 30 min)', cham.vivo === 1, cham.vivo); ok('sem erro de JS (404)', er.length === 0, er); }
+  { /* 1.105.5: sem rede, a 1ª tela já usa o ao-vivo guardado (não a faixa velha do mercado.json guardado) */
+    const c = await b.newContext({ timezoneId: 'America/Sao_Paulo' }), p = await c.newPage(), er = [];
+    p.on('pageerror', e => er.push(e.message)); await c.route(u => !/^(file|data):/.test(u.toString()), r => r.abort());
+    await p.addInitScript(() => { window.__APORTE_TESTE__ = true; try {
+      localStorage.setItem('minha-carteira-v1', JSON.stringify({ trades: [], keys: { gh: 'tok', repo: 'u/r' }, quotes: {}, pend: [] }));
+      localStorage.setItem('minha-carteira-v1-md', JSON.stringify({ d: { ts: 100, tape: { ts: 100, it: [['PETRÓLEO', 88.3, 90.19, 'USD', 'i', 'brent']], v: 4 }, rank: { marca: 'velho' }, idx: {}, hist: {} }, etag: '"m"', at: Date.now() }));
+      localStorage.setItem('minha-carteira-v1-vivo', JSON.stringify({ j: { v: 1, ts: 200, tape: { ts: 200, it: [['PETRÓLEO', 88.3, 88.05, 'USD', 'i', 'brent']], v: 4 }, rank: { marca: 'novo' } }, etag: '"v"' })); } catch (e) { } });
+    await p.goto(APP); await p.waitForFunction(() => window.__aporte);
+    const r = await p.evaluate(() => ({ ts: MD.d.tape.ts, pr: MD.d.tape.it[0][2], rk: MD.d.rank.marca }));
+    ok('sem rede: a faixa e o ranking guardados do ao-vivo valem desde a 1ª tela', r.ts === 200 && r.pr === 88.05 && r.rk === 'novo', r);
+    ok('sem erro de JS (guardado)', er.length === 0, er); await c.close(); }
   await b.close(); console.log(f ? '✗ Ao vivo: ' + f + ' falha(s) de ' + n : '✓ Ao vivo: ' + n + ' conferências ok'); process.exit(f ? 1 : 0);
 })();

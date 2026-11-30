@@ -299,3 +299,6 @@ O minério de ferro (TIO=F) só tem uma cotação por dia: `idxVal0` (ramo `cmd`
 
 ### 1.105.4 — commodities: proteção contra variação absurda
 No ramo `cmd` de `idxVal0` o preço ao vivo só vale se a variação for menor que 15% e o minério nunca usa o ao vivo (cotação diária). Robô: `corrige_fut` só aceita o `chartPreviousClose` do Yahoo (range=1d) se diferir até 15% do diário; além disso ignora (o minério TIO=F vinha com base 133,82 e a faixa mostrou -32%).
+
+### 1.105.5 — ao-vivo guardado no celular
+`loadLive` grava `LS+'-vivo'` ({j,etag}) e `ao-vivo.js` o lê no carregamento e aplica `mdVivo` na hora (MD.d do cache `-md` já existe, vem antes). Sem isso a 1ª tela do Mercado mostrava a faixa velha do mercado.json guardado (a faixa dele só muda nas rodadas completas desde a 1.103.0), com variações erradas até a rede responder. O ETag guardado só é enviado junto com `ML.j` (304 mantém o guardado).
