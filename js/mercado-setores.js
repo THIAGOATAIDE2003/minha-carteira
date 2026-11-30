@@ -80,7 +80,7 @@ function renderMkt0(){
 /* dados prontos do robô diário (mercado.json no repositório de dados): indicadores do Fundamentus e históricos do Yahoo */
 var MD={d:null,etag:'',at:0,busy:false,err:''};
 try{var md0=JSON.parse(localStorage.getItem(LS+'-md')||'null');if(md0&&md0.d){MD.d=md0.d;MD.etag=md0.etag||'';MD.at=md0.at||0}}catch(e){}
-function loadMD(force){
+function loadMD0(force){
   if(!S.keys.gh||MD.busy)return Promise.resolve();if(!force&&Date.now()-MD.at<30*60000&&MD.d&&MD.d.prov)return Promise.resolve();
   MD.busy=true;var c=new AbortController(),to=setTimeout(function(){c.abort()},15000),h={'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'};if(MD.etag&&MD.d)h['If-None-Match']=MD.etag;
   return fetch('https://api.github.com/repos/'+ghRepo()+'/contents/mercado.json?ref=main',{headers:h,signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(to);
