@@ -287,3 +287,6 @@ O robô em modo faixa (a cada 15 min) grava só `ao-vivo.json` `{v,ts,tape,rank,
 
 ### 1.105.0 — Lucro real do período (`js/inicio-real.js`)
 No cartão `dia` (Variação de hoje), de 1M a Máx, dois botões `data-dreal`: "Variação do preço" (igual a antes, padrão) e "Lucro real" (`STK.real`, não lembra). `heroDiaReal`: por ação (todas com compra/venda, inclusive vendidas), lucro acumulado = qtd×preço − qtd inicial×preço inicial − (compras+taxas − vendas+taxas no período), em reais (EUA pelo dólar de hoje, como o resto do cartão); % = lucro ÷ (valor inicial + compras do período). Ação sem histórico do robô fica de fora (nota). Proventos, câmbio, renda fixa e caixa não entram. 1D/5D não têm o botão.
+
+### 1.105.1 — minério com a data do fechamento
+O minério de ferro (TIO=F) só tem uma cotação por dia: `idxVal0` (ramo `cmd`) mostra `fechamento de DD/MM` (data do último ponto de `MD.d.idx.iron.d`) no lugar de "robô, a cada 15 min", com o preço e a variação da faixa; sem ao vivo.

@@ -82,7 +82,8 @@ function idxVal(x){var r=idxVal0(x);if(r&&r.p!=null&&idxFechado(x))return {v:r.v
 function idxVal0(x){var I=MKT.idx;
   if(x.ix){var tv0=tapeIdx(x.tp);if(tv0&&tv0.v>0)return {v:tv0.v,p:dzero(true,tv0.at)?0:tv0.p,at:tv0.at,z:1,sub:'robô, a cada 15 min no pregão'}}/* S&P, Nasdaq e Dow: os pontos do próprio índice (os mesmos da faixa), não o preço do fundo SPY/QQQ/DIA */
   if(x.k==='ibov'||x.k==='eur'){var pk=pxIdxPick(x.k,x.k==='ibov'?'IBOV':'EURO'),ce=x.k==='eur'&&pk&&cxVar('eur',pk.v);if(ce)pk={v:pk.v,p:ce.pct,at:pk.at};if(pk)return pk.at>0?{v:pk.v,p:pk.p,at:pk.at}:{v:pk.v,p:pk.p}}
-  if(x.src==='cmd'){var tv=x.tp&&tapeIdx(x.tp),D0=MD.d&&MD.d.idx&&MD.d.idx[x.k],lq=FUT.d&&FUT.d[x.s];
+  if(x.src==='cmd'){var tv=x.tp&&tapeIdx(x.tp),D0=MD.d&&MD.d.idx&&MD.d.idx[x.k],lq=FUT.d&&FUT.d[x.s],fe=x.k==='iron'&&D0&&D0.d&&D0.d.length?'fechamento de '+new Date(D0.d[D0.d.length-1][0]*864e5).toISOString().slice(8,10)+'/'+new Date(D0.d[D0.d.length-1][0]*864e5).toISOString().slice(5,7):'';/* minério: cotação diária (uma por dia), então mostra o dia do fechamento em vez de "a cada 15 min" */
+    if(fe&&tv)return {v:tv.v,p:tv.p,sub:fe};
     if(lq&&lq.p>0&&lq.prev>0&&lq.t>0&&Date.now()/1000-lq.t<20*60){var lp=(lq.p/lq.prev-1)*100;if(!tv||Math.abs(lp-tv.p)<3)return {v:lq.p,p:lp,at:lq.t*1000,sub:'ao vivo'}}/* preço ao vivo; se destoar da faixa em 3 pontos ou mais (troca de contrato), vale a faixa */
     if(tv)return {v:tv.v,p:tv.p,sub:'robô, a cada 15 min no pregão'};if(D0&&D0.d&&D0.d.length>1){var l0=D0.d[D0.d.length-1][1],l1=D0.d[D0.d.length-2][1];return {v:l0,p:(l0/l1-1)*100,sub:'último fechamento'}}return null}
   if(x.src==='fut'){var q=FUT.d&&FUT.d[x.s];if(q&&q.p>0)return {v:q.p,p:q.prev>0?(q.p/q.prev-1)*100:null,sub:futEstado(q)};var D1=MD.d&&MD.d.idx&&MD.d.idx[x.k];if(D1&&D1.d&&D1.d.length>1){var m0=D1.d[D1.d.length-1][1],m1=D1.d[D1.d.length-2][1];return {v:m0,p:(m0/m1-1)*100,sub:'último fechamento'}}return null}
