@@ -75,10 +75,15 @@ function finRef(sym,d){var u=d.p[d.p.length-1][1],ok=function(v){return v>0&&Mat
   try{IDX.forEach(function(x){if(r==null&&x.s===sym&&x.tp){var t=tapeIdx(x.tp);if(t&&t.p!=null&&ok(t.v/(1+t.p/100)))r=t.v/(1+t.p/100)}})}catch(e){}
   return r!=null?r:d.prev}
 function finRolo(sym,d){if(!d||!d.p||d.p.length<4||!/=F$/.test(sym)||d.rolo)return d;var ref=finRef(sym,d);if(!(ref>0))return d;
-  var off=d.off==null?-10800:d.off,dia=function(t){return Math.floor((t+off)/86400)},p=d.p,ult=dia(p[p.length-1][0]),cut=-1;
+  var off=d.off==null?-10800:d.off,dia=finDiaF(sym,off),p=d.p,ult=dia(p[p.length-1][0]),cut=-1;
   for(var i=p.length-1;i>0&&dia(p[i-1][0])===ult;i--){var a=p[i-1][1],b=p[i][1];if(a>0&&b>0&&Math.abs(b/a-1)>=0.02&&Math.abs(b/ref-1)<Math.abs(a/ref-1)){var longe=true,j;for(j=0;j<i;j++){if(dia(p[j][0])===ult&&!(Math.abs(p[j][1]/ref-1)>Math.abs(b/ref-1)+0.01)){longe=false;break}}if(longe){cut=i;break}}}
   if(cut<0)return d;var r={},k;for(k in d)r[k]=d[k];r.p=p.filter(function(x,j){return dia(x[0])!==ult||j>=cut});r.rolo=1;r.prev=ref;
   var m=r.p.filter(function(x){return dia(x[0])===ult}).map(function(x){return x[1]});if(m.length){r.o=m[0];r.h=Math.max.apply(null,m);r.l=Math.min.apply(null,m)}return r}
+/* dia do pregão: nos futuros (=F) o pregão começa às 18h de Nova York do dia anterior (domingo à noite já é a segunda), então conta +6h, como o robô (prev_sessao) */
+function finDiaF(sym,off){var sh=/=F$/.test(sym)?21600:0;return function(t){return Math.floor((t+off+sh)/86400)}}
+/* futuros: abertura, máxima e mínima do pregão inteiro (desde as 18h de NY) e base do contrato de agora; o servidor de cotações corta à meia-noite de NY (Brent 30/11/2026: abertura 91,87 em vez de 90,66) */
+function finSess(sym,d){if(!d||!d.p||d.p.length<2||!/=F$/.test(sym)||d.sess)return d;var off=d.off==null?-10800:d.off,dia=finDiaF(sym,off),ult=dia(d.p[d.p.length-1][0]),m=d.p.filter(function(x){return dia(x[0])===ult}).map(function(x){return x[1]});if(!m.length)return d;
+  var r={},k;for(k in d)r[k]=d[k];r.sess=1;r.o=m[0];r.h=Math.max.apply(null,m);r.l=Math.min.apply(null,m);if(!d.rolo){if(d.h>r.h&&d.h<r.h*1.01)r.h=d.h;if(d.l<r.l&&d.l>r.l*0.99)r.l=d.l}var ref=finRef(sym,d);if(ref>0)r.prev=ref;return r}
 /* base da variação: primeiro ponto do pregão (sem o pré-mercado); e fecha o gráfico no último preço conhecido, se for mais novo que o último ponto */
 function finBase(h){for(var i=0;i<h.length;i++)if(!h[i].x)return h[i].c;return h.length?h[0].c:null}
 /* último ponto do pregão regular (sem o pós-mercado): é daí que parte a variação do topo, como no Google; o pós-mercado fica na linha própria (extHtml) */
@@ -89,13 +94,13 @@ function finRedo(){if($('stk').hidden)return;if(STK.hero)heroRender();else if(ST
 /* 1D/5D (pontos de 5 min) e Máx (candles diários): {st:'ok',hist,o} | {st:'load'|'none',msg} ou null quando o período não usa esses dados */
 function finView(sym,rg,ext){var kind=rg==='1d'||rg==='5d'?'intra':rg==='max'?'dia':null;if(!kind||!sym)return null;
   var k=kind+'/'+sym,c=FIN[k];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:kind==='intra'?(pxBase()?60000:240000):6*3600000)))finGet(kind,sym).then(finRedo);
-  c=FIN[k];var d=c&&c.d;if(d&&kind==='intra')d=finRolo(sym,d);if(c&&c.err&&!c.p&&d===undefined)return {st:'none',msg:'Não consegui carregar o histórico agora. Tente de novo em instantes.'};if(!c||c.p&&d===undefined)return {st:'load',msg:'Carregando o histórico...'};
+  c=FIN[k];var d=c&&c.d;if(d&&kind==='intra')d=finSess(sym,finRolo(sym,d));if(c&&c.err&&!c.p&&d===undefined)return {st:'none',msg:'Não consegui carregar o histórico agora. Tente de novo em instantes.'};if(!c||c.p&&d===undefined)return {st:'load',msg:'Carregando o histórico...'};
   if(!d||!(d.p||d.d)||(d.p||d.d).length<2)return {st:'none',msg:kind==='intra'?'Ainda não há pontos de 5 minutos desse ativo. O robô os grava durante o pregão (a cada 30 min); volte depois da abertura.':'Ainda não há o histórico completo desse ativo.'};
   if(kind==='dia')return {st:'ok',hist:d.d.map(function(r){return {t:r[0]*864e5,c:r[4]}}),o:{}};
-  var off=d.off==null?-10800:d.off,dia=function(t){return Math.floor((t+off)/86400)},ult=dia(d.p[d.p.length-1][0]),pts=d.p.filter(function(p){return rg==='5d'||dia(p[0])===ult}),xo=function(t){var q=(((t+off)%86400)+86400)%86400;return d.ext&&(q<34200||q>=57600)};/* d.ext: o servidor mandou pré (4h–9h30) e pós-mercado (16h–20h) do horário de Nova York */
+  var off=d.off==null?-10800:d.off,dia=finDiaF(sym,off),ult=dia(d.p[d.p.length-1][0]),pts=d.p.filter(function(p){return rg==='5d'||dia(p[0])===ult}),xo=function(t){var q=(((t+off)%86400)+86400)%86400;return d.ext&&(q<34200||q>=57600)};/* d.ext: o servidor mandou pré (4h–9h30) e pós-mercado (16h–20h) do horário de Nova York */
   if(!ext)pts=pts.filter(function(p){return !xo(p[0])});
   if(pts.length<2)return {st:'none',msg:'Ainda não há pontos de 5 minutos desse ativo.'};
   return {st:'ok',hist:pts.map(function(p){var o={t:p[0]*1000,c:p[1]};if(ext&&xo(p[0]))o.x=1;return o}),o:rg==='1d'&&d.prev?{prev:d.prev,intra:1,d1:1,off:off,ext:d.ext?1:0}:{intra:1,off:off,ext:d.ext?1:0},at:d.at*1000}}
 
 /* abertura, máxima, mínima e fechamento anterior do último pregão (arquivo de 5 min do robô) */
-function finStat(sym){if(!sym)return null;var k='intra/'+sym,c=FIN[k];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:pxBase()?60000:240000)))finGet('intra',sym).then(finRedo);c=FIN[k];var d=c&&c.d;if(d)d=finRolo(sym,d);return d&&d.o!=null?{o:d.o,h:d.h,l:d.l,prev:d.prev}:null}
+function finStat(sym){if(!sym)return null;var k='intra/'+sym,c=FIN[k];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:pxBase()?60000:240000)))finGet('intra',sym).then(finRedo);c=FIN[k];var d=c&&c.d;if(d)d=finSess(sym,finRolo(sym,d));return d&&d.o!=null?{o:d.o,h:d.h,l:d.l,prev:d.prev}:null}

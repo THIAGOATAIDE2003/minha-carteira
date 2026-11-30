@@ -320,3 +320,6 @@ O BZ=F do Yahoo pulou um vencimento em 30/11/2026 (foi do jan/27 ao mar/27: 88,0
 
 ### 1.105.11 — Gravar nunca falha calado
 `save()` (nucleo.js): se o localStorage estiver cheio, `lsLivra()` apaga só cópias que se baixam de novo (`LSCACHE`: md, vivo, hist, fxh, bench, divs, divus, cdi, mkt, nt, rprel, bcai, parecer, asperf, erros, tempos e as listas de modelos -asm*, menos -asmem) e tenta de novo; se ainda falhar, `SAVEERR=1` e aviso na tela. O mercado.json do robô já passa de 1 MB e fica guardado inteiro (-md), então isso protege a carteira com o passar dos meses. Teste: tests/save-cheio.js. CI: actions/checkout@v5 e setup-node@v5 (o v4 roda em Node 20, que o GitHub está desligando).
+
+### 1.105.12 — Futuros: dia do pregão desde as 18h de Nova York
+`finDiaF(sym,off)` (grafico.js) conta +6h nos =F (domingo à noite já é segunda), usado em `finRolo` e `finView`; `finSess(sym,d)` refaz abertura/máxima/mínima do pregão inteiro e põe a base do contrato (`finRef`), porque o servidor de cotações corta à meia-noite de NY (Brent 30/11/2026 mostrava abertura 91,87 contra 90,66). O robô (intradia.py) faz o mesmo. Teste: tests/sessao.js.
