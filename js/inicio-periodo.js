@@ -3,6 +3,7 @@
    somados com as quantidades de HOJE (só o efeito do preço; compras e vendas do período não entram). */
 function heroDiaLong(b){
   var R=compute(),T=R.tot,rg=STK.rng,dias={'1mo':31,'6mo':183,'ytd':366,'1y':366,'5y':1830,'max':36500}[rg]||31,t0=Date.now()-dias*864e5,lista=[],sem=0;
+  if(STK.real){heroDiaReal(b,rg,t0,T);return}
   R.held.forEach(function(x){
     if(!(x.p.qty>0))return;
     var tk=x.p.ticker,h=MD.d&&MD.d.hist&&MD.d.hist[tk],src=h&&(rg==='5y'||rg==='max'?h.w:h.d);
@@ -13,7 +14,7 @@ function heroDiaLong(b){
     if(hs.length<2){sem++;return}
     lista.push({q:x.p.qty,f:x.p.market==='US'?T.fxNow:1,h:hs});
   });
-  var rgb=rngBar(rg,['yr']);
+  var rgb=rngBar(rg,['yr'])+dRealBar();
   if(!lista.length){setHtml(b,rgb+'<p class="muted small" style="margin:12px 0">Ainda não há histórico de preços das suas ações para esse período.</p>');return}
   var ts={};lista.forEach(function(a){a.h.forEach(function(p){ts[p.t]=1})});
   var tt=Object.keys(ts).map(Number).sort(function(a,c){return a-c}),idx=lista.map(function(){return 0}),px=lista.map(function(a){return a.h[0].c}),pts=[];

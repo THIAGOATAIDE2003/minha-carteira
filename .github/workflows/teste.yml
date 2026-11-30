@@ -29,6 +29,7 @@ jobs:
       - run: node tests/linha-hora.js
       - run: node tests/periodo.js
       - run: node tests/grafico-inicio.js
+      - run: node tests/lucro-real.js
       - run: node tests/cambio.js
       - run: node tests/cambio-c.js
       - run: node tests/commodities.js

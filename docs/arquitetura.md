@@ -284,3 +284,6 @@ O robô em modo faixa (a cada 15 min) grava só `ao-vivo.json` `{v,ts,tape,rank,
 
 ### 1.104.0 — commodities ao vivo nos cards
 `futLoad` (Worker `/q`, trava 60 s) agora também pede `CMDL` (GC, BZ, CL, TIO, SI, HG, ZS, ZC, KC, NG) e é chamado por `loadMkt`; `idxVal0` (ramo `cmd`) usa `FUT.d[x.s]` quando o último negócio tem menos de 20 min e a variação não destoa da faixa em 3 pontos ou mais (proteção contra troca de contrato); senão vale a faixa do robô. Após carregar, redesenha a aba Mercado se estiver visível. Sem Worker (`pxBase()` vazio) nada muda.
+
+### 1.105.0 — Lucro real do período (`js/inicio-real.js`)
+No cartão `dia` (Variação de hoje), de 1M a Máx, dois botões `data-dreal`: "Variação do preço" (igual a antes, padrão) e "Lucro real" (`STK.real`, não lembra). `heroDiaReal`: por ação (todas com compra/venda, inclusive vendidas), lucro acumulado = qtd×preço − qtd inicial×preço inicial − (compras+taxas − vendas+taxas no período), em reais (EUA pelo dólar de hoje, como o resto do cartão); % = lucro ÷ (valor inicial + compras do período). Ação sem histórico do robô fica de fora (nota). Proventos, câmbio, renda fixa e caixa não entram. 1D/5D não têm o botão.
