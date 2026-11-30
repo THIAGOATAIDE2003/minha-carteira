@@ -26,10 +26,13 @@ function fgHtml(){var g=MD.d&&MD.d.fg;if(!g||!(g.score>=0)){if(Date.now()-FGT>12
   '<div style="text-align:center;margin-top:2px"><b class="num" style="font-size:2.2rem;line-height:1">'+g.score+'</b><div style="font-weight:700;color:'+z[1]+'">'+z[0]+'</div></div></div>'+
   (rows.length?'<ul class="calc" style="margin-top:12px">'+rows.map(function(r){var q=fgZ(r[1]);return '<li><span>'+r[0]+'<small class="muted" style="display:block;color:'+q[1]+'">'+q[0]+'</small></span><span class="num" style="min-width:2.2em;text-align:center;padding:3px 8px;border-radius:999px;background:'+q[1]+';color:#0a1017;font-weight:700">'+r[1]+'</span></li>'}).join('')+'</ul>':'')+'<p class="small muted" style="margin:12px 0 0">'+(ck&&!isNaN(ck)?'Conferido pelo app às '+fgQuando(ck)+'. ':'')+'Índice só do mercado dos EUA (fonte: CNN). Atualiza durante o pregão deles; o robô confere a cada 15 minutos nos dias úteis.</p></div>'}
 var CMDL=['GC=F','BZ=F','CL=F','TIO=F','SI=F','HG=F','ZS=F','ZC=F','KC=F','NG=F'];/* commodities: preço ao vivo do servidor de cotações (os cards usam, a faixa do robô fica de reserva) */
+/* Brent: o BZ=F do Yahoo às vezes pula um vencimento (30/11/2026: foi do jan/27 direto para o mar/27, 88,03, enquanto o mercado mostrava o fev/27, 90,6). O app pede o contrato da frente pelo nome (BZG27.NYM) e guarda como BZ=F; sem ele, fica o BZ=F. Regra da ICE: o contrato do mês M vence no último dia útil do 2º mês antes (sem os feriados ingleses do fim de maio e de agosto); no dia do vencimento já vale o próximo. Mesma regra do robô (scripts/contratos.py). */
+function venceBrent(y,m){var mm=m-2,yy=y;if(mm<1){mm+=12;yy--}var ul=new Date(Date.UTC(yy,mm,0)).getUTCDate(),d=Date.UTC(yy,mm-1,ul);for(;;){var q=new Date(d),wd=q.getUTCDay(),uk=(mm===5||mm===8)&&wd===1&&q.getUTCDate()>ul-7;if(wd>0&&wd<6&&!uk)return d;d-=864e5}}
+function frente(sym,ms){if(sym!=='BZ=F')return sym;var t=new Date((ms||Date.now())-3*3600e3),y=t.getUTCFullYear(),m=t.getUTCMonth()+1,hoje=Date.UTC(y,m-1,t.getUTCDate());for(var k=0;k<4;k++){m++;if(m>12){m=1;y++}if(venceBrent(y,m)>hoje)return 'BZ'+'FGHJKMNQUVXZ'.charAt(m-1)+('0'+y%100).slice(-2)+'.NYM'}return sym}
 function futLoad(){var u=pxBase();if(!u||FUT.busy||Date.now()-FUT.at<60000)return;FUT.busy=true;FUT.at=Date.now();
-  var syms=FUTL.concat(EURL).map(function(f){return f[0]}).concat(CMDL).join(',');
+  var bz=frente('BZ=F'),syms=FUTL.concat(EURL).map(function(f){return f[0]}).concat(CMDL).concat(bz!=='BZ=F'?[bz]:[]).join(',');
   getJSON(u+'/q?s='+encodeURIComponent(syms)).catch(function(){return null}).then(function(r){
-    FUT.busy=false;if(r){FUT.d=r;FUT.ok=true}FUT.at=Date.now();
+    FUT.busy=false;if(r){if(r[bz]&&r[bz].p>0)r['BZ=F']=r[bz];FUT.d=r;FUT.ok=true}FUT.at=Date.now();
     try{if(STK&&STK.idx&&$('stk')&&!$('stk').hidden)idxRender()}catch(e){}
     try{if(r&&!document.hidden&&$('mkttab')&&$('mkttab').offsetParent)renderMkt()}catch(e){}})}
 /* "ao vivo" se a última negociação é recente; senão mostra de quando é (fim de semana, feriado, pausa) */

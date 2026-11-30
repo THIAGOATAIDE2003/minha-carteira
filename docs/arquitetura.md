@@ -314,3 +314,6 @@ Reproduzido com gravação dos cards: cópia guardada (`-md`) com faixa velha mo
 
 ### 1.105.9 — Gráfico: números do eixo vertical alinhados com as linhas
 A coluna dos números (.gyc) tinha a altura do gráfico + datas embaixo, então as porcentagens empurravam os números para fora das linhas (no Brent, o gráfico estava certo, os números do eixo é que ficavam errados). Agora a coluna tem a mesma altura do desenho (H px).
+
+### 1.105.10 — Brent: contrato da frente pelo nome
+O BZ=F do Yahoo pulou um vencimento em 30/11/2026 (foi do jan/27 ao mar/27: 88,03, quando o mercado mostrava o fev/27, 90,6). `frente(sym)`/`venceBrent(y,m)` (mercado-visao.js) dão o contrato ativo pela regra da ICE (vence no último dia útil do 2º mês antes; no dia do vencimento já vale o próximo; feriados ingleses do fim de maio/agosto). `futLoad` pede esse contrato ao servidor e guarda como BZ=F; `finGet` pede o /i do contrato e, se falhar, o BZ=F. O robô faz o mesmo (scripts/contratos.py: troca nas consultas curtas e emenda o último mês do diário). Teste: tests/frente.js (compara 10 anos com o robô quando a pasta privada existe).
