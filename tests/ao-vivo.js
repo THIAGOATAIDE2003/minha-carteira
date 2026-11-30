@@ -48,5 +48,23 @@ async function pagina(b, modo) {
     const r = await p.evaluate(() => ({ ts: MD.d.tape.ts, pr: MD.d.tape.it[0][2], rk: MD.d.rank.marca }));
     ok('sem rede: a faixa e o ranking guardados do ao-vivo valem desde a 1ª tela', r.ts === 200 && r.pr === 88.05 && r.rk === 'novo', r);
     ok('sem erro de JS (guardado)', er.length === 0, er); await c.close(); }
+  { /* 1.105.6: cópia velha guardada, atualização a caminho: o card do Brent não mostra a variação velha (−2,06%) e depois mostra a certa */
+    const AG = Date.parse('2026-11-30T14:00:00-03:00') / 1000, c = await b.newContext({ timezoneId: 'America/Sao_Paulo' }), p = await c.newPage(), er = [];
+    p.on('pageerror', e => er.push(e.message));
+    await c.route(u => !/^(file|data):/.test(u.toString()), async r => {
+      const u = r.request().url(), cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', 'content-type': 'application/json' };
+      if (/contents\/ao-vivo\.json/.test(u)) { await new Promise(x => setTimeout(x, 700)); return r.fulfill({ status: 200, headers: Object.assign({ etag: '"v1"' }, cors), body: JSON.stringify({ v: 1, ts: AG, tape: { ts: AG, it: [['PETRÓLEO', 88.3, 88.05, 'USD', 'i', 'brent']], v: 4 } }) }); }
+      if (/contents\/mercado\.json/.test(u)) return r.fulfill({ status: 304, headers: cors, body: '' });
+      return r.abort(); });
+    await p.addInitScript((ag) => { window.__APORTE_TESTE__ = true; try {
+      localStorage.setItem('minha-carteira-v1', JSON.stringify({ trades: [], keys: { gh: 'tok', repo: 'u/r' }, quotes: {}, pend: [] }));
+      localStorage.setItem('minha-carteira-v1-md', JSON.stringify({ d: { ts: ag - 10800, tape: { ts: ag - 10800, it: [['PETRÓLEO', 88.3, 90.19, 'USD', 'i', 'brent']], v: 4 }, idx: {}, hist: {}, prov: {} }, etag: '"m"', at: Date.now() })); } catch (e) { } }, AG);
+    await p.clock.setFixedTime(new Date(AG * 1000 + 60000));
+    await p.goto(APP); await p.waitForFunction(() => window.__aporte);
+    const lê = () => p.evaluate(() => { var v = idxVal(idxDef('brent')); return { p: v.p, sub: v.sub, tried: ML.tried }; });
+    const a1 = await lê(); ok('cópia velha + atualização a caminho: sem variação velha', a1.p === null && a1.sub === 'atualizando...' && !a1.tried, a1);
+    await p.waitForFunction(() => ML.tried, null, { timeout: 5000 }); const a2 = await lê();
+    ok('depois da atualização: variação certa (+0,28%)', a2.p !== null && Math.abs(a2.p - 0.284) < 0.01, a2);
+    ok('sem erro de JS (cópia velha)', er.length === 0, er); await c.close(); }
   await b.close(); console.log(f ? '✗ Ao vivo: ' + f + ' falha(s) de ' + n : '✓ Ao vivo: ' + n + ' conferências ok'); process.exit(f ? 1 : 0);
 })();

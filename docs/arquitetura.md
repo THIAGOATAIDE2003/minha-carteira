@@ -302,3 +302,6 @@ No ramo `cmd` de `idxVal0` o preço ao vivo só vale se a variação for menor q
 
 ### 1.105.5 — ao-vivo guardado no celular
 `loadLive` grava `LS+'-vivo'` ({j,etag}) e `ao-vivo.js` o lê no carregamento e aplica `mdVivo` na hora (MD.d do cache `-md` já existe, vem antes). Sem isso a 1ª tela do Mercado mostrava a faixa velha do mercado.json guardado (a faixa dele só muda nas rodadas completas desde a 1.103.0), com variações erradas até a rede responder. O ETag guardado só é enviado junto com `ML.j` (304 mantém o guardado).
+
+### 1.105.6 — commodities sem variação velha na 1ª tela
+No ramo `cmd` de `idxVal0`: se a faixa tem mais de 30 min, o app tem token do GitHub, o CME está aberto e `loadLive` ainda não terminou (`ML.tried`), o card mostra só o preço e `atualizando...` (sem % velha); ao terminar a atualização (ou o ao vivo do Worker chegar) mostra o valor certo. `ML.tried` vira true ao fim de qualquer tentativa (sucesso, 304, 404 ou erro), então offline não esconde para sempre.
