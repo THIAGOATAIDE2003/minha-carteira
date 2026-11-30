@@ -20,9 +20,9 @@ var IDX=[
  {k:'ifix',n:'IFIX',t:'Fundos imobiliários (pelo XFIX11)',src:'br',s:'XFIX11',f:'brl'},
  {k:'smll',n:'Small caps',t:'Empresas menores do Brasil (pelo SMAL11)',src:'br',s:'SMAL11',f:'brl'},
  {k:'idiv',n:'Dividendos',t:'Pagadoras de dividendos do Brasil (pelo DIVO11)',src:'br',s:'DIVO11',f:'brl'},
- {k:'SPY',n:'S&P 500',t:'Bolsa dos EUA (pelo SPY)',src:'us',s:'SPY',f:'usd'},
- {k:'QQQ',n:'Nasdaq',t:'Tecnologia dos EUA (pelo QQQ)',src:'us',s:'QQQ',f:'usd'},
- {k:'DIA',n:'Dow Jones',t:'30 grandes dos EUA (pelo DIA)',src:'us',s:'DIA',f:'usd'},
+ {k:'SPY',n:'S&P 500',t:'Bolsa dos EUA (o índice, não o fundo)',src:'us',s:'SPY',ix:'^GSPC',tp:'S&P 500',f:'pts'},
+ {k:'QQQ',n:'Nasdaq',t:'Tecnologia dos EUA (o índice, não o fundo)',src:'us',s:'QQQ',ix:'^IXIC',tp:'NASDAQ',f:'pts'},
+ {k:'DIA',n:'Dow Jones',t:'30 grandes dos EUA (o índice, não o fundo)',src:'us',s:'DIA',ix:'^DJI',tp:'DOW',f:'pts'},
  {k:'ACWI',n:'Mundo (MSCI)',t:'Ações do mundo todo (pelo ACWI)',src:'us',s:'ACWI',f:'usd'},
  {k:'EEM',n:'Emergentes',t:'Bolsas emergentes (pelo EEM)',src:'us',s:'EEM',f:'usd'},
  {k:'GLD',n:'Ouro',t:'Commodity · US$ por onça-troy',src:'cmd',s:'GC=F',f:'usd',tp:'OURO'},
@@ -77,8 +77,9 @@ function loadMkt(force){
   Promise.all(jobs).then(function(){MKT.at=Date.now();MKT.busy=false;mktSave();renderMkt()});
 }
 var IDZ={ibov:0,XFIX11:0,SMAL11:0,DIVO11:0,SPY:1,QQQ:1,DIA:1,ACWI:1,EEM:1};
-function idxVal(x){var r=idxVal0(x);if(r&&r.p!=null&&idxFechado(x))return {v:r.v,p:0,sub:r.sub};if(r&&r.p!=null&&IDZ[x.k]!=null&&dzero(!!IDZ[x.k],MKT.at))return {v:r.v,p:0,sub:r.sub};return r}
+function idxVal(x){var r=idxVal0(x);if(r&&r.p!=null&&idxFechado(x))return {v:r.v,p:0,sub:r.sub};if(r&&r.p!=null&&IDZ[x.k]!=null&&!r.z&&dzero(!!IDZ[x.k],MKT.at))return {v:r.v,p:0,sub:r.sub};return r}
 function idxVal0(x){var I=MKT.idx;
+  if(x.ix){var tv0=tapeIdx(x.tp);if(tv0&&tv0.v>0)return {v:tv0.v,p:dzero(true,tv0.at)?0:tv0.p,at:tv0.at,z:1,sub:'robô, a cada 15 min no pregão'}}/* S&P, Nasdaq e Dow: os pontos do próprio índice (os mesmos da faixa), não o preço do fundo SPY/QQQ/DIA */
   if(x.k==='ibov'||x.k==='eur'){var pk=pxIdxPick(x.k,x.k==='ibov'?'IBOV':'EURO'),ce=x.k==='eur'&&pk&&cxVar('eur',pk.v);if(ce)pk={v:pk.v,p:ce.pct,at:pk.at};if(pk)return pk.at>0?{v:pk.v,p:pk.p,at:pk.at}:{v:pk.v,p:pk.p}}
   if(x.src==='cmd'){var tv=x.tp&&tapeIdx(x.tp),D0=MD.d&&MD.d.idx&&MD.d.idx[x.k];if(tv)return {v:tv.v,p:tv.p,sub:'robô, a cada 15 min no pregão'};if(D0&&D0.d&&D0.d.length>1){var l0=D0.d[D0.d.length-1][1],l1=D0.d[D0.d.length-2][1];return {v:l0,p:(l0/l1-1)*100,sub:'último fechamento'}}return null}
   if(x.src==='fut'){var q=FUT.d&&FUT.d[x.s];if(q&&q.p>0)return {v:q.p,p:q.prev>0?(q.p/q.prev-1)*100:null,sub:futEstado(q)};var D1=MD.d&&MD.d.idx&&MD.d.idx[x.k];if(D1&&D1.d&&D1.d.length>1){var m0=D1.d[D1.d.length-1][1],m1=D1.d[D1.d.length-2][1];return {v:m0,p:(m0/m1-1)*100,sub:'último fechamento'}}return null}
