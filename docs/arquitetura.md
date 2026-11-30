@@ -290,3 +290,6 @@ No cartão `dia` (Variação de hoje), de 1M a Máx, dois botões `data-dreal`: 
 
 ### 1.105.1 — minério com a data do fechamento
 O minério de ferro (TIO=F) só tem uma cotação por dia: `idxVal0` (ramo `cmd`) mostra `fechamento de DD/MM` (data do último ponto de `MD.d.idx.iron.d`) no lugar de "robô, a cada 15 min", com o preço e a variação da faixa; sem ao vivo.
+
+### 1.105.2 — troca de contrato no gráfico de 5 min dos futuros
+`finRolo(sym,d)` (js/grafico.js, chamado em `finGet` para `intra`): em símbolos `=F`, se no último dia houver salto >= 2% entre pontos de 5 min e o lado de depois estiver mais perto do `prev`, descarta os pontos de antes (contrato vencido) e refaz `o/h/l`. Corrige o Brent no dia do vencimento (gráfico caindo de 92 para 89, abertura 91,87, mas fechamento anterior 88,05).
