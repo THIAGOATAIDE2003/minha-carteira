@@ -65,7 +65,7 @@ function yahoo(sym, range) {
   conf('preço de 5 min atrás NÃO aparece como atrasado', e.atras, false);
   /* 40 min depois, sem preço novo: tem que marcar atrasado; preço 10x o fechamento: tem que avisar */
   await pg.clock.setFixedTime(new Date((NOW + 40 * 60) * 1000));
-  const a = await pg.evaluate(() => { stkClose(); stkOpen('ITUB4'); return /atrasado/.test(document.getElementById('stk-b').textContent); });
+  const a = await pg.evaluate(() => { stkClose(); stkOpen('ITUB4'); return /atrasado/i.test(document.getElementById('stk-b').textContent); });
   conf('40 min sem cotação nova: marca "atrasado"', a, true);
   await pg.clock.setFixedTime(new Date(NOW * 1000));
   const s = await pg.evaluate(() => { stkClose(); S.quotes.ITUB4 = { price: 330, prev: 33, at: Date.now(), src: 'auto' }; MKT.q.ITUB4 = { price: 330, pct: 0, cur: 'BRL', at: Date.now() }; return !!livePx('ITUB4').sus; });

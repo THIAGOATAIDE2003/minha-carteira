@@ -1,0 +1,41 @@
+/* ao-vivo.json (1.103.0, js/ao-vivo.js): GitHub simulado. 200 traz faixa/ranking mais novos que o mercado.json; 304 mantém; mercado.json velho que chega depois não desfaz;
+   404 (robô antigo) deixa tudo como estava, sem erro e sem repetir a chamada. */
+const path = require('path'); const { chromium } = require('playwright');
+const APP = 'file://' + path.join(process.env.APORTE_APP_DIR || path.resolve(__dirname, '..'), 'index.html');
+let f = 0, n = 0; const ok = (a, c, x) => { n++; if (!c) { f++; console.log('✗', a, x === undefined ? '' : JSON.stringify(x).slice(0, 400)); } };
+async function pagina(b, modo) {
+  const c = await b.newContext({ timezoneId: 'America/Sao_Paulo' }), p = await c.newPage(), er = [], cham = { vivo: 0, mer: 0, inm: [] };
+  p.on('pageerror', e => er.push(e.message));
+  await c.route(u => !/^(file|data):/.test(u.toString()), async r => {
+    const u = r.request().url(), h = r.request().headers();
+    if (/contents\/ao-vivo\.json/.test(u)) { cham.vivo++; cham.inm.push(h['if-none-match'] || '');
+      if (modo === '404') return r.fulfill({ status: 404, body: '{}' });
+      if (modo === '304' && h['if-none-match']) return r.fulfill({ status: 304, body: '' });
+      return r.fulfill({ status: 200, headers: { etag: '"v1"', 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag' }, body: JSON.stringify({ v: 1, ts: 200, tape: { ts: 200, it: [['DÓLAR', 5.4, 5.3, 'BRL', 'c', 'usd']], v: 4 }, rank: { d: [], marca: 'novo' }, fg: { score: 77 }, why: { x: 1 } }) }); }
+    if (/contents\/mercado\.json/.test(u)) { cham.mer++; return r.fulfill({ status: 200, headers: { etag: '"m' + cham.mer + '"', 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag' }, body: JSON.stringify({ ts: 100, tape: { ts: 100, it: [], v: 4 }, rank: { d: [], marca: 'velho' }, fg: { score: 10 }, prov: {}, hist: {}, idx: {} }) }); }
+    return r.abort(); });
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = true; try { localStorage.setItem('minha-carteira-v1', JSON.stringify({ trades: [], keys: { gh: 'tok', repo: 'u/r' }, quotes: {}, pend: [] })); } catch (e) { } });
+  await p.goto(APP); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(500); return { p, c, cham, er };
+}
+(async () => {
+  const b = await chromium.launch();
+  { const { p, cham, er } = await pagina(b, '200');
+    await p.evaluate(() => loadMD(true)); await p.waitForTimeout(600);
+    let r = await p.evaluate(() => ({ ts: MD.d.tape.ts, rk: MD.d.rank.marca, fg: MD.d.fg.score, w: MD.d.why.x }));
+    ok('200: faixa, ranking, medo e ganância e por quê vêm do ao-vivo', r.ts === 200 && r.rk === 'novo' && r.fg === 77 && r.w === 1, r);
+    await p.evaluate(() => { ML.at = 0; return loadLive(true) }); await p.waitForTimeout(400);
+    ok('segunda chamada manda If-None-Match (ETag)', cham.inm[cham.inm.length - 1] === '"v1"', cham.inm);
+    await p.evaluate(() => loadMD(true)); await p.waitForTimeout(600);
+    r = await p.evaluate(() => ({ ts: MD.d.tape.ts, rk: MD.d.rank.marca }));
+    ok('mercado.json velho que chega depois não desfaz o ao-vivo', r.ts === 200 && r.rk === 'novo', r);
+    ok('sem erro de JS (200)', er.length === 0, er); }
+  { const { p, cham, er } = await pagina(b, '304');
+    await p.evaluate(() => loadMD(true)); await p.waitForTimeout(500); await p.evaluate(() => { ML.at = 0; return loadLive(true) }); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => MD.d.tape.ts); ok('304: mantém o que já tinha', r === 200, r); ok('sem erro de JS (304)', er.length === 0, er); }
+  { const { p, cham, er } = await pagina(b, '404');
+    await p.evaluate(() => loadMD(true)); await p.waitForTimeout(500); await p.evaluate(() => loadMD(true)); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ ts: MD.d.tape.ts, rk: MD.d.rank.marca }));
+    ok('404: fica com o mercado.json', r.ts === 100 && r.rk === 'velho', r);
+    ok('404: não repete a chamada (espera 30 min)', cham.vivo === 1, cham.vivo); ok('sem erro de JS (404)', er.length === 0, er); }
+  await b.close(); console.log(f ? '✗ Ao vivo: ' + f + ' falha(s) de ' + n : '✓ Ao vivo: ' + n + ' conferências ok'); process.exit(f ? 1 : 0);
+})();
