@@ -59,6 +59,7 @@ function idxCmdAdd(){try{if(S.keys.gh&&!GH.last)return false;var a=idxSel().slic
 var IDXCI=setInterval(function(){if(idxCmdAdd())clearInterval(IDXCI)},3000);
 function idxDef(k){return IDX.filter(function(x){return x.k===k})[0]}
 function loadMkt(force){
+  try{futLoad()}catch(e){}
   if(MKT.busy)return;if(!force&&Date.now()-MKT.at<(mktOpen()?15:120)*60000&&Object.keys(MKT.idx).length){return}
   MKT.busy=true;MKT.err='';renderMkt();var jobs=[],sel=idxSel().map(idxDef);
   var fx=sel.filter(function(x){return x.src==='fx'});
@@ -81,7 +82,9 @@ function idxVal(x){var r=idxVal0(x);if(r&&r.p!=null&&idxFechado(x))return {v:r.v
 function idxVal0(x){var I=MKT.idx;
   if(x.ix){var tv0=tapeIdx(x.tp);if(tv0&&tv0.v>0)return {v:tv0.v,p:dzero(true,tv0.at)?0:tv0.p,at:tv0.at,z:1,sub:'robô, a cada 15 min no pregão'}}/* S&P, Nasdaq e Dow: os pontos do próprio índice (os mesmos da faixa), não o preço do fundo SPY/QQQ/DIA */
   if(x.k==='ibov'||x.k==='eur'){var pk=pxIdxPick(x.k,x.k==='ibov'?'IBOV':'EURO'),ce=x.k==='eur'&&pk&&cxVar('eur',pk.v);if(ce)pk={v:pk.v,p:ce.pct,at:pk.at};if(pk)return pk.at>0?{v:pk.v,p:pk.p,at:pk.at}:{v:pk.v,p:pk.p}}
-  if(x.src==='cmd'){var tv=x.tp&&tapeIdx(x.tp),D0=MD.d&&MD.d.idx&&MD.d.idx[x.k];if(tv)return {v:tv.v,p:tv.p,sub:'robô, a cada 15 min no pregão'};if(D0&&D0.d&&D0.d.length>1){var l0=D0.d[D0.d.length-1][1],l1=D0.d[D0.d.length-2][1];return {v:l0,p:(l0/l1-1)*100,sub:'último fechamento'}}return null}
+  if(x.src==='cmd'){var tv=x.tp&&tapeIdx(x.tp),D0=MD.d&&MD.d.idx&&MD.d.idx[x.k],lq=FUT.d&&FUT.d[x.s];
+    if(lq&&lq.p>0&&lq.prev>0&&lq.t>0&&Date.now()/1000-lq.t<20*60){var lp=(lq.p/lq.prev-1)*100;if(!tv||Math.abs(lp-tv.p)<3)return {v:lq.p,p:lp,at:lq.t*1000,sub:'ao vivo'}}/* preço ao vivo; se destoar da faixa em 3 pontos ou mais (troca de contrato), vale a faixa */
+    if(tv)return {v:tv.v,p:tv.p,sub:'robô, a cada 15 min no pregão'};if(D0&&D0.d&&D0.d.length>1){var l0=D0.d[D0.d.length-1][1],l1=D0.d[D0.d.length-2][1];return {v:l0,p:(l0/l1-1)*100,sub:'último fechamento'}}return null}
   if(x.src==='fut'){var q=FUT.d&&FUT.d[x.s];if(q&&q.p>0)return {v:q.p,p:q.prev>0?(q.p/q.prev-1)*100:null,sub:futEstado(q)};var D1=MD.d&&MD.d.idx&&MD.d.idx[x.k];if(D1&&D1.d&&D1.d.length>1){var m0=D1.d[D1.d.length-1][1],m1=D1.d[D1.d.length-2][1];return {v:m0,p:(m0/m1-1)*100,sub:'último fechamento'}}return null}
   if(x.src==='usd'){var f0=fxToday();return f0?{v:f0.rate,p:(cxVar('usd',f0.rate)||{}).pct}:null}
   if(x.src==='cdi')return CDI.dates.length?{v:(Math.pow(1+CDI.s[CDI.dates[CDI.dates.length-1]]/100,252)-1)*100,sub:'Banco Central'}:null;

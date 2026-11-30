@@ -281,3 +281,6 @@ O robô em modo faixa (a cada 15 min) grava só `ao-vivo.json` `{v,ts,tape,rank,
 
 ### 1.103.1 — proventos sem brapi quando o robô cobre
 `loadDivs` só consulta o brapi para os tickers que não estão em `MD.d.prov` (proventos do Yahoo feitos pelo robô, já aplicados por `provMD`). Se o robô cobre todos, não chama o brapi (marca `DV.at` e segue). Histórico (`loadHist`, 24 h) e comparação (`loadBench`, 12 h) continuam no brapi: usam fechamentos diários exatos que o robô não guarda.
+
+### 1.104.0 — commodities ao vivo nos cards
+`futLoad` (Worker `/q`, trava 60 s) agora também pede `CMDL` (GC, BZ, CL, TIO, SI, HG, ZS, ZC, KC, NG) e é chamado por `loadMkt`; `idxVal0` (ramo `cmd`) usa `FUT.d[x.s]` quando o último negócio tem menos de 20 min e a variação não destoa da faixa em 3 pontos ou mais (proteção contra troca de contrato); senão vale a faixa do robô. Após carregar, redesenha a aba Mercado se estiver visível. Sem Worker (`pxBase()` vazio) nada muda.

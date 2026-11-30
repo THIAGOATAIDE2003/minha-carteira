@@ -25,11 +25,13 @@ function fgHtml(){var g=MD.d&&MD.d.fg;if(!g||!(g.score>=0)){if(Date.now()-FGT>12
   '<text x="22" y="128" font-size="9" fill="var(--muted)" text-anchor="middle">0</text><text x="218" y="128" font-size="9" fill="var(--muted)" text-anchor="middle">100</text></svg>'+
   '<div style="text-align:center;margin-top:2px"><b class="num" style="font-size:2.2rem;line-height:1">'+g.score+'</b><div style="font-weight:700;color:'+z[1]+'">'+z[0]+'</div></div></div>'+
   (rows.length?'<ul class="calc" style="margin-top:12px">'+rows.map(function(r){var q=fgZ(r[1]);return '<li><span>'+r[0]+'<small class="muted" style="display:block;color:'+q[1]+'">'+q[0]+'</small></span><span class="num" style="min-width:2.2em;text-align:center;padding:3px 8px;border-radius:999px;background:'+q[1]+';color:#0a1017;font-weight:700">'+r[1]+'</span></li>'}).join('')+'</ul>':'')+'<p class="small muted" style="margin:12px 0 0">'+(ck&&!isNaN(ck)?'Conferido pelo app às '+fgQuando(ck)+'. ':'')+'Índice só do mercado dos EUA (fonte: CNN). Atualiza durante o pregão deles; o robô confere a cada 15 minutos nos dias úteis.</p></div>'}
+var CMDL=['GC=F','BZ=F','CL=F','TIO=F','SI=F','HG=F','ZS=F','ZC=F','KC=F','NG=F'];/* commodities: preço ao vivo do servidor de cotações (os cards usam, a faixa do robô fica de reserva) */
 function futLoad(){var u=pxBase();if(!u||FUT.busy||Date.now()-FUT.at<60000)return;FUT.busy=true;FUT.at=Date.now();
-  var syms=FUTL.concat(EURL).map(function(f){return f[0]}).join(',');
+  var syms=FUTL.concat(EURL).map(function(f){return f[0]}).concat(CMDL).join(',');
   getJSON(u+'/q?s='+encodeURIComponent(syms)).catch(function(){return null}).then(function(r){
     FUT.busy=false;if(r){FUT.d=r;FUT.ok=true}FUT.at=Date.now();
-    try{if(STK&&STK.idx&&$('stk')&&!$('stk').hidden)idxRender()}catch(e){}})}
+    try{if(STK&&STK.idx&&$('stk')&&!$('stk').hidden)idxRender()}catch(e){}
+    try{if(r&&!document.hidden&&$('mkttab')&&$('mkttab').offsetParent)renderMkt()}catch(e){}})}
 /* "ao vivo" se a última negociação é recente; senão mostra de quando é (fim de semana, feriado, pausa) */
 /* o futuro vive dentro do índice (como no Google): S&P 500, Nasdaq e Dow mostram o contrato futuro na própria página */
 var FUTX={SPY:['ES=F','Futuro do S&P 500'],QQQ:['NQ=F','Futuro do Nasdaq 100'],DIA:['YM=F','Futuro do Dow Jones']},FUTX2={'ES=F':'SPY','NQ=F':'QQQ','YM=F':'DIA'};
