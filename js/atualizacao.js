@@ -33,6 +33,8 @@ function nyNow(){try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America
 /* câmbio (dólar, euro...) negocia de domingo 17h a sexta 17h (Nova York); fora disso a variação do dia fica zerada */
 function fxParado(){var n=nyNow();if(!n)return false;var w=n.d.getUTCDay();return w===6||(w===5&&n.min>=1020)||(w===0&&n.min<1020)}
 /* futuros e commodities (CME): fechado de sexta 17h a domingo 18h (Nova York) e na pausa diária das 17h às 18h */
+/* pausa diária do CME (17h às 18h de Nova York, segunda a quinta): a variação da sessão que acabou continua valendo; só o fim de semana zera */
+function cmePausa(){var n=nyNow();if(!n)return false;var w=n.d.getUTCDay();return w>=1&&w<=4&&n.min>=1020&&n.min<1080}
 function cmeParado(){var n=nyNow();if(!n)return false;var w=n.d.getUTCDay();return w===6||(w===5&&n.min>=1020)||(w===0&&n.min<1080)||(w>=1&&w<=4&&n.min>=1020&&n.min<1080)}
 /* bolsas da Europa: seg a sex, 9h às 17h30 (Londres 8h às 16h30), no horário local */
 function euParado(k){try{var tz=k==='^FTSE'?'Europe/London':k==='^IBEX'||k==='^FCHI'||k==='^GDAXI'||k==='FTSEMIB.MI'?(k==='^IBEX'?'Europe/Madrid':k==='^FCHI'?'Europe/Paris':k==='^GDAXI'?'Europe/Berlin':'Europe/Rome'):'Europe/Paris',p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
@@ -40,7 +42,7 @@ function euParado(k){try{var tz=k==='^FTSE'?'Europe/London':k==='^IBEX'||k==='^F
 /* mercado fechado agora? vale para os cartões de Índices e a faixa: variação do dia fica neutra (bolsas BR/EUA já passam por dzero) */
 /* commodity sem preço novo do robô (mais de 4 h) = não está sendo mostrada ao vivo: variação zerada e cinza, como nas ações fora do pregão */
 function cmdVelho(x){var t=x.tp&&tapeIdx(x.tp);return !!(t&&t.at&&Date.now()-t.at>4*3600000)}
-function idxFechado(x){if(!x)return false;if(x.k==='usd'||x.k==='eur'||x.k==='gbp')return fxParado();if(x.k==='tnx')return dzero(true,0);if(x.src==='cmd')return cmeParado()||cmdVelho(x);if(x.src==='fut')return euParado(x.k);return false}
+function idxFechado(x){if(!x)return false;if(x.k==='usd'||x.k==='eur'||x.k==='gbp')return fxParado();if(x.k==='tnx')return dzero(true,0);if(x.src==='cmd')return (cmeParado()&&!cmePausa())||cmdVelho(x);if(x.src==='fut')return euParado(x.k);return false}
 function usBDay(d){var w=d.getUTCDay();return w>=1&&w<=5&&!usHol(d.toISOString().slice(0,10))}
 function hfm(m){var h=Math.floor(m/60),n=m%60;return h+'h'+(n?(n<10?'0':'')+n:'')}
 function dur(m){return m<60?m+' min':hfm(m)}

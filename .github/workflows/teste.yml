@@ -33,6 +33,7 @@ jobs:
       - run: node tests/rolo.js
       - run: node tests/ao-vivo.js
       - run: node tests/mercado-abre.js
+      - run: node tests/brent-pausa.js
       - run: node tests/cambio.js
       - run: node tests/cambio-c.js
       - run: node tests/commodities.js

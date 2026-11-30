@@ -66,13 +66,17 @@ function finGet(kind,sym){var k=kind+'/'+sym,px=kind==='intra'&&pxBase(),ttl=kin
   if(c&&c.p)return c.p;if(c&&(c.err?Date.now()-c.at<60000:c.d!==undefined&&Date.now()-c.at<ttl))return Promise.resolve(c.d);if(!S.keys.gh&&!px){FIN[k]={d:null,at:Date.now()};return Promise.resolve(null)}
   var ac=new AbortController(),to=setTimeout(function(){ac.abort()},15000),old=c&&c.d;
   var p=(px?fetch(px+'/i?s='+encodeURIComponent(sym)+(/^[A-Za-z0-9]{1,10}$/.test(sym)?'&x=1':''),{signal:ac.signal}):fetch('https://api.github.com/repos/'+ghRepo()+'/contents/dados/'+kind+'/'+sym.replace(/[^A-Za-z0-9._-]/g,'_')+'.json?ref=main',{headers:{'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'},signal:ac.signal,cache:'no-store'}))
-    .then(function(r){clearTimeout(to);if(r.status===404)return null;if(!r.ok)throw 0;return r.json()}).catch(function(){return old===undefined?undefined:old}).then(function(d){if(kind==='intra')d=finRolo(sym,d);FIN[k]={d:d,at:Date.now(),err:d===undefined};return d});
+    .then(function(r){clearTimeout(to);if(r.status===404)return null;if(!r.ok)throw 0;return r.json()}).catch(function(){return old===undefined?undefined:old}).then(function(d){FIN[k]={d:d,at:Date.now(),err:d===undefined};return d});
   FIN[k]={p:p,d:old,at:0};return p}
 /* troca de contrato de futuros (=F): no dia do vencimento a série de 5 min pode misturar o contrato velho (preço mais alto ou baixo) com o novo, e o gráfico "despenca". Se, no último dia, houver um salto de 2% ou mais entre dois pontos e o lado de depois estiver mais perto do fechamento anterior E todos os pontos de antes (do dia) estiverem mais longe dele (contrato velho o dia inteiro; uma alta que depois reverte não conta), os pontos de antes saem e abertura/máxima/mínima são refeitas só com o contrato atual */
-function finRolo(sym,d){if(!d||!d.p||d.p.length<4||!/=F$/.test(sym)||!(d.prev>0)||d.rolo)return d;
+function finRef(sym,d){var u=d.p[d.p.length-1][1],ok=function(v){return v>0&&Math.abs(v/u-1)<0.1},q=typeof FUT!=='undefined'&&FUT.d&&FUT.d[sym],r;
+  if(q&&ok(q.prev))return q.prev;/* base do contrato de agora: servidor de cotações, depois a faixa do robô, por último a que veio com os pontos */
+  try{IDX.forEach(function(x){if(r==null&&x.s===sym&&x.tp){var t=tapeIdx(x.tp);if(t&&t.p!=null&&ok(t.v/(1+t.p/100)))r=t.v/(1+t.p/100)}})}catch(e){}
+  return r!=null?r:d.prev}
+function finRolo(sym,d){if(!d||!d.p||d.p.length<4||!/=F$/.test(sym)||d.rolo)return d;var ref=finRef(sym,d);if(!(ref>0))return d;
   var off=d.off==null?-10800:d.off,dia=function(t){return Math.floor((t+off)/86400)},p=d.p,ult=dia(p[p.length-1][0]),cut=-1;
-  for(var i=p.length-1;i>0&&dia(p[i-1][0])===ult;i--){var a=p[i-1][1],b=p[i][1];if(a>0&&b>0&&Math.abs(b/a-1)>=0.02&&Math.abs(b/d.prev-1)<Math.abs(a/d.prev-1)){var longe=true,j;for(j=0;j<i;j++){if(dia(p[j][0])===ult&&!(Math.abs(p[j][1]/d.prev-1)>Math.abs(b/d.prev-1)+0.01)){longe=false;break}}if(longe){cut=i;break}}}
-  if(cut<0)return d;var r={},k;for(k in d)r[k]=d[k];r.p=p.filter(function(x,j){return dia(x[0])!==ult||j>=cut});r.rolo=1;
+  for(var i=p.length-1;i>0&&dia(p[i-1][0])===ult;i--){var a=p[i-1][1],b=p[i][1];if(a>0&&b>0&&Math.abs(b/a-1)>=0.02&&Math.abs(b/ref-1)<Math.abs(a/ref-1)){var longe=true,j;for(j=0;j<i;j++){if(dia(p[j][0])===ult&&!(Math.abs(p[j][1]/ref-1)>Math.abs(b/ref-1)+0.01)){longe=false;break}}if(longe){cut=i;break}}}
+  if(cut<0)return d;var r={},k;for(k in d)r[k]=d[k];r.p=p.filter(function(x,j){return dia(x[0])!==ult||j>=cut});r.rolo=1;r.prev=ref;
   var m=r.p.filter(function(x){return dia(x[0])===ult}).map(function(x){return x[1]});if(m.length){r.o=m[0];r.h=Math.max.apply(null,m);r.l=Math.min.apply(null,m)}return r}
 /* base da variação: primeiro ponto do pregão (sem o pré-mercado); e fecha o gráfico no último preço conhecido, se for mais novo que o último ponto */
 function finBase(h){for(var i=0;i<h.length;i++)if(!h[i].x)return h[i].c;return h.length?h[0].c:null}
@@ -84,7 +88,7 @@ function finRedo(){if($('stk').hidden)return;if(STK.hero)heroRender();else if(ST
 /* 1D/5D (pontos de 5 min) e Máx (candles diários): {st:'ok',hist,o} | {st:'load'|'none',msg} ou null quando o período não usa esses dados */
 function finView(sym,rg,ext){var kind=rg==='1d'||rg==='5d'?'intra':rg==='max'?'dia':null;if(!kind||!sym)return null;
   var k=kind+'/'+sym,c=FIN[k];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:kind==='intra'?(pxBase()?60000:240000):6*3600000)))finGet(kind,sym).then(finRedo);
-  c=FIN[k];var d=c&&c.d;if(c&&c.err&&!c.p&&d===undefined)return {st:'none',msg:'Não consegui carregar o histórico agora. Tente de novo em instantes.'};if(!c||c.p&&d===undefined)return {st:'load',msg:'Carregando o histórico...'};
+  c=FIN[k];var d=c&&c.d;if(d&&kind==='intra')d=finRolo(sym,d);if(c&&c.err&&!c.p&&d===undefined)return {st:'none',msg:'Não consegui carregar o histórico agora. Tente de novo em instantes.'};if(!c||c.p&&d===undefined)return {st:'load',msg:'Carregando o histórico...'};
   if(!d||!(d.p||d.d)||(d.p||d.d).length<2)return {st:'none',msg:kind==='intra'?'Ainda não há pontos de 5 minutos desse ativo. O robô os grava durante o pregão (a cada 30 min); volte depois da abertura.':'Ainda não há o histórico completo desse ativo.'};
   if(kind==='dia')return {st:'ok',hist:d.d.map(function(r){return {t:r[0]*864e5,c:r[4]}}),o:{}};
   var off=d.off==null?-10800:d.off,dia=function(t){return Math.floor((t+off)/86400)},ult=dia(d.p[d.p.length-1][0]),pts=d.p.filter(function(p){return rg==='5d'||dia(p[0])===ult}),xo=function(t){var q=(((t+off)%86400)+86400)%86400;return d.ext&&(q<34200||q>=57600)};/* d.ext: o servidor mandou pré (4h–9h30) e pós-mercado (16h–20h) do horário de Nova York */
@@ -93,4 +97,4 @@ function finView(sym,rg,ext){var kind=rg==='1d'||rg==='5d'?'intra':rg==='max'?'d
   return {st:'ok',hist:pts.map(function(p){var o={t:p[0]*1000,c:p[1]};if(ext&&xo(p[0]))o.x=1;return o}),o:rg==='1d'&&d.prev?{prev:d.prev,intra:1,d1:1,off:off,ext:d.ext?1:0}:{intra:1,off:off,ext:d.ext?1:0},at:d.at*1000}}
 
 /* abertura, máxima, mínima e fechamento anterior do último pregão (arquivo de 5 min do robô) */
-function finStat(sym){if(!sym)return null;var k='intra/'+sym,c=FIN[k];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:pxBase()?60000:240000)))finGet('intra',sym).then(finRedo);c=FIN[k];var d=c&&c.d;return d&&d.o!=null?{o:d.o,h:d.h,l:d.l,prev:d.prev}:null}
+function finStat(sym){if(!sym)return null;var k='intra/'+sym,c=FIN[k];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:pxBase()?60000:240000)))finGet('intra',sym).then(finRedo);c=FIN[k];var d=c&&c.d;if(d)d=finRolo(sym,d);return d&&d.o!=null?{o:d.o,h:d.h,l:d.l,prev:d.prev}:null}

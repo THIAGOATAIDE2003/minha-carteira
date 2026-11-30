@@ -86,8 +86,8 @@ function idxVal0(x){var I=MKT.idx;
     if(fe&&tv)return {v:tv.v,p:tv.p,sub:fe};
     if(x.k!=='iron'&&lq&&lq.p>0&&lq.prev>0&&lq.t>0&&Date.now()/1000-lq.t<20*60){var lp=(lq.p/lq.prev-1)*100;if(Math.abs(lp)<15&&(!tv||Math.abs(lp-tv.p)<3))return {v:lq.p,p:lp,at:lq.t*1000,sub:'ao vivo'}}/* preço ao vivo; se destoar da faixa em 3 pontos ou mais (troca de contrato), vale a faixa */
     if(tv){/* faixa de mais de 30 min no pregão e a atualização ainda não respondeu: mostra só o preço, sem a variação (ela pode ser velha/errada e pularia para outro número em seguida) */
-      if(Date.now()-tv.at>30*60000&&S.keys.gh&&!MD.ok&&!MD.err&&!cmeParado())return {v:tv.v,p:NaN,sub:'atualizando...'};
-      return {v:tv.v,p:tv.p,sub:'robô, a cada 15 min no pregão'}}if(D0&&D0.d&&D0.d.length>1){var l0=D0.d[D0.d.length-1][1],l1=D0.d[D0.d.length-2][1];return {v:l0,p:(l0/l1-1)*100,sub:'último fechamento'}}return null}
+      if(Date.now()-tv.at>30*60000&&S.keys.gh&&!MD.ok&&!MD.err&&!(cmeParado()&&!cmePausa()))return {v:tv.v,p:NaN,sub:'atualizando...'};
+      return {v:tv.v,p:tv.p,at:tv.at,sub:'robô, a cada 15 min no pregão'}}if(D0&&D0.d&&D0.d.length>1){var l0=D0.d[D0.d.length-1][1],l1=D0.d[D0.d.length-2][1];return {v:l0,p:(l0/l1-1)*100,sub:'último fechamento'}}return null}
   if(x.src==='fut'){var q=FUT.d&&FUT.d[x.s];if(q&&q.p>0)return {v:q.p,p:q.prev>0?(q.p/q.prev-1)*100:null,sub:futEstado(q)};var D1=MD.d&&MD.d.idx&&MD.d.idx[x.k];if(D1&&D1.d&&D1.d.length>1){var m0=D1.d[D1.d.length-1][1],m1=D1.d[D1.d.length-2][1];return {v:m0,p:(m0/m1-1)*100,sub:'último fechamento'}}return null}
   if(x.src==='usd'){var f0=fxToday();return f0?{v:f0.rate,p:(cxVar('usd',f0.rate)||{}).pct}:null}
   if(x.src==='cdi')return CDI.dates.length?{v:(Math.pow(1+CDI.s[CDI.dates[CDI.dates.length-1]]/100,252)-1)*100,sub:'Banco Central'}:null;
