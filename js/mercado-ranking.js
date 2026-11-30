@@ -20,7 +20,9 @@ function rankHtml(){
   rkLoad(K);
   var ix={mc:2,rec:3,ml:4}[RKS],X={},cmp=function(g){return function(a,b){var x=g(a),y=g(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return y-x}};
   K.d.forEach(function(r){var px=rkPx(r);X[r[0]]={px:px,mc:rkMc(r,px)}});
-  var L=K.d.slice().sort(cmp(RKS==='mc'?function(r){return X[r[0]].mc.n}:function(r){return r[ix]})),ant={};
+  /* o robô manda 130; só as 100 maiores AO VIVO aparecem (quem cai do 100 sai e a 101ª entra); as outras abas ordenam esses 100 */
+  var mcN=function(r){return X[r[0]].mc.n},top=K.d.slice().sort(cmp(mcN)).slice(0,100),ant={};
+  var L=RKS==='mc'?top:top.slice().sort(cmp(function(r){return r[ix]}));
   if(RKS==='mc')K.d.slice().sort(cmp(function(r){return X[r[0]].mc.o})).forEach(function(r,i){ant[r[0]]=i+1});
   var ch='<div class="chips rkch">'+[['mc','Valor de mercado'],['rec','Receita'],['ml','Margem líquida']].map(function(c){return '<button type="button" data-rks="'+c[0]+'" aria-pressed="'+(RKS===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
   var rows=L.map(function(r,i){var ml=r[4],x=X[r[0]],dl=RKS==='mc'&&ant[r[0]]?ant[r[0]]-(i+1):0,mc=RKS==='mc'?x.mc.n:r[2];
