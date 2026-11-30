@@ -311,3 +311,6 @@ Reproduzido com gravação dos cards: cópia guardada (`-md`) com faixa velha mo
 
 ### 1.105.8 — Brent: pausa do CME, base certa e corte do contrato
 (1) `idxFechado` (commodities): a pausa diária do CME (`cmePausa`, 17h–18h NY, seg–qui) não zera mais a variação (era 0,00% e a base vinha do diário misturado, 95,44); só o fim de semana zera. (2) `finRolo` agora roda ao LER (`finView`/`finStat`), não no `finGet`, com a base de referência `finRef`: prev do servidor (`FUT.d`) se coerente (até 10% do último preço), senão a da faixa do robô, senão a do arquivo; o corte continua exigindo salto >=2% e todo o começo do dia longe da base; após o corte `prev` vira a referência. (3) O ramo `cmd` da faixa devolve `at` (hora da faixa) para o cabeçalho não mostrar a hora da rodada completa.
+
+### 1.105.9 — Gráfico: números do eixo vertical alinhados com as linhas
+A coluna dos números (.gyc) tinha a altura do gráfico + datas embaixo, então as porcentagens empurravam os números para fora das linhas (no Brent, o gráfico estava certo, os números do eixo é que ficavam errados). Agora a coluna tem a mesma altura do desenho (H px).
