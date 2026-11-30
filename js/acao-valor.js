@@ -122,7 +122,11 @@ function stkLoad(){
     var tries=RG.slice(Math.max(RG.indexOf(rg),cap.max?RG.indexOf(cap.max):0)).concat(['']);
     var q1=function(qs){return getJSON(u0+qs+tok).then(function(d){var x=d&&d.results&&d.results[0];if(!x)throw new Error('0');return x})};
     var i=0,last='';
-    var step=function(){if(i>=tries.length)return fail('Não consegui os dados de '+tk+' no brapi'+(last&&last!=='0'?' (código '+last+')':'')+'.');var r=tries[i++];
+    var semBr=function(){var msg='Não consegui os dados de '+tk+' no brapi'+(last&&last!=='0'?' (código '+last+')':'')+'.';
+      pxOne(tk).then(function(q){if(!q||!(q.price>0))return fail(msg);var F=fundOf(tk),pc=function(v){return v==null?null:v/100},m0=MKT.q[tk],d={cur:'BRL',name:(m0&&m0.name)||'',price:q.price,pct:q.pct,t:q.at,via:'worker',hist:[],sector:'',k:{},divs:[],mods:false,lim:1};
+        if(F){var K=d.k;K.pl=F.pl||null;K.pvp=F.pvp||null;K.dy=pc(F.dy);K.roe=pc(F.roe);K.roic=pc(F.roic);K.ml=pc(F.ml);K.evebitda=F.evebitda||null;K.div=F.divpl;K.lc=F.lc;K.cr5=pc(F.cr5);d.mods=true}
+        done(d);delete STKC[key]}).catch(function(){fail(msg)})};
+    var step=function(){if(i>=tries.length||last==='429')return semBr();var r=tries[i++];
       q1(r?'range='+r+'&interval='+(r==='5y'?'1wk':'1d'):'').then(function(x){if(!(x.regularMarketPrice>0))throw new Error('0');
         if(r&&r!==rg&&(!cap.max||RG.indexOf(r)>RG.indexOf(cap.max))){cap.max=r;capSave()}
         var ex=[];
