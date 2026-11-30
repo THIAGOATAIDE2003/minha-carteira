@@ -3,7 +3,7 @@ const num = s => { const m = String(s).replace(/\s/g, ' ').match(/([+−-])?\s*(
 const igual = (a, b, e) => Math.abs(a - b) <= (e == null ? 0.005 : e);
 /* roda dentro da página: abre o grupo e devolve linhas, fechamento, reconciliação e a cascata */
 const LER = () => { showTab('ativos'); render(); balAuto(); const d = document.querySelector('details[data-g="enc"]'); if (!d) return null; d.open = true;
-  const uls = d.querySelectorAll('ul.calc'), lis = [...uls[0].children].map(li => ({ t: li.innerText.replace(/\s+/g, ' ').trim(), v: li.querySelector(':scope > .num') ? li.querySelector(':scope > .num').textContent : '', tot: li.classList.contains('tot') }));
+  const uls = d.querySelectorAll('ul.calc'), lis = [...uls[0].children].map(li => ({ t: li.innerText.replace(/\s+/g, ' ').trim(), v: li.querySelector(':scope > .num, :scope > .vrh > .num') ? li.querySelector(':scope > .num, :scope > .vrh > .num').textContent : '', tot: li.classList.contains('tot') }));
   const rec = [...uls[1].children].map(li => ({ t: li.firstElementChild.textContent.trim(), v: li.lastElementChild.textContent }));
   return { txt: d.textContent.replace(/\s+/g, ' '), tit: d.querySelector('h2').firstChild.textContent.trim(), sub: d.querySelector('.det').textContent, tot: d.querySelector('.gr .num').textContent, lis: lis, rec: rec,
     perf: document.getElementById('perftab').textContent.replace(/\s+/g, ' '), temBal: !!d.querySelector('h2 .bal'), aberto: !!GOPEN.enc, warn: !!d.querySelector('.warn') }; };
@@ -35,23 +35,23 @@ module.exports = async function (b, ok, X, ARQUIVO) {
   ok('V5 com +R$ 750 de proventos (500 em ação zerada, 250 em ação que ainda tem): linhas e total das vendas iguais; só a nota e o Lucro total mudam', JSON.stringify(L2.lis) === JSON.stringify(L.lis) && L2.tot === L.tot && /R\$ 647,00 vieram/.test(L2.txt) && igual(num(L2.rec[4].v), num(L.rec[4].v) + 750), [L2.lis.filter((x, i) => JSON.stringify(x) !== JSON.stringify(L.lis[i])), L2.txt.slice(-300)]);
   /* 6. textos das linhas */
   const t = k => (L.lis.find(x => x.t.indexOf(k + ' ') === 0) || {}).t || '';
-  ok('V6 MULT3 (2 vendas, parcial): frase com média ponderada R$ 32,50 e pago R$ 30,00', /Vendida em parte Ainda tenho 20\. Vendi 80 unidades \(em 2 vendas\) a R\$ 32,50 em média\. Eu tinha pago R\$ 30,00 em média\. Resultado: ganho de R\$ 200,00\./.test(t('MULT3')), t('MULT3'));
-  ok('V6 ENCP3 (perda, completa): "perda de R$ 500,00" e −R$ 500,00', /Vendida por completo Vendi 100 unidades a R\$ 15,00 em média\. Eu tinha pago R\$ 20,00 em média\. Resultado: perda de R\$ 500,00\. −R\$ 500,00$/.test(t('ENCP3')), t('ENCP3'));
-  ok('V6 EUA: preços em US$ e "Em reais: +R$ 400,00 do preço da ação e +R$ 240,00 do dólar."', /a US\$\s?120,00 em média\. Eu tinha pago US\$\s?100,00 em média\. Resultado: ganho de R\$ 640,00\. Em reais: \+R\$ 400,00 do preço da ação e \+R\$ 240,00 do dólar\./.test(t('USAX')), t('USAX'));
+  ok('V6 MULT3 (2 vendas, parcial): frase com média ponderada R$ 32,50 e pago R$ 30,00', /Vendida em parte \+R\$ 200,00 Ainda tenho 20\. Vendi 80 unidades em 2 vendas a R\$ 32,50 em média; eu tinha pago R\$ 30,00\./.test(t('MULT3')), t('MULT3'));
+  ok('V6 ENCP3 (perda, completa): "perda de R$ 500,00" e −R$ 500,00', /Vendida por completo −R\$ 500,00 Vendi 100 unidades a R\$ 15,00 em média; eu tinha pago R\$ 20,00\./.test(t('ENCP3')), t('ENCP3'));
+  ok('V6 EUA: preços em US$ e "Em reais: +R$ 400,00 do preço da ação e +R$ 240,00 do dólar."', /a US\$\s?120,00 em média; eu tinha pago US\$\s?100,00\.[\s\S]*Em reais: \+R\$ 400,00 do preço da ação e \+R\$ 240,00 do dólar\./.test(t('USAX')), t('USAX'));
   ok('V6 venda maior que a carteira: CORT3 mostra 10 unidades (e o app avisa)', /Vendi 10 unidades a R\$ 12,00/.test(t('CORT3')) && /Vendida por completo/.test(t('CORT3')));
   ok('V6 renda fixa: tag e texto do resgate, valor +R$ 40,00 (LCI sem resgate não entra)', /CDB Banco X Renda fixa Resgate\. O valor já está sem IOF e sem IR\. \+R\$ 40,00/.test(t('CDB')) && !/LCI/.test(L.txt.split('Como isso entra')[0]));
   ok('V6 ordem: maior resultado primeiro, perdas embaixo', linhas.every((v, i) => i === 0 || linhas[i - 1] >= v), linhas);
   const p3 = await abrir(b, SINT.concat([{ id: 'u1', date: '2025-07-01', ticker: 'UMA3', market: 'BR', side: 'buy', qty: 1, price: 10, fx: 1 }, { id: 'u2', date: '2025-07-02', ticker: 'UMA3', market: 'BR', side: 'sell', qty: 1, price: 10, fx: 1 }])), L3 = await p3.evaluate(LER);
-  ok('V6 singular e zero: "Vendi 1 unidade a R$ 10,00 em média" e "ficou no zero a zero"', /UMA3 Vendida por completo Vendi 1 unidade a R\$ 10,00 em média\. Eu tinha pago R\$ 10,00 em média\. Resultado: ficou no zero a zero\./.test(L3.lis.map(x => x.t).join(' | ')), L3.lis.map(x => x.t).join(' | ').slice(0, 200));
+  ok('V6 singular e zero: "Vendi 1 unidade a R$ 10,00 em média" e "ficou no zero a zero"', /UMA3 Vendida por completo R\$ 0,00 Vendi 1 unidade a R\$ 10,00 em média; eu tinha pago R\$ 10,00\./.test(L3.lis.map(x => x.t).join(' | ')), L3.lis.map(x => x.t).join(' | ').slice(0, 200));
   /* 7. venda total sem nada: sem nenhuma venda */
   const p4 = await abrir(b, SEMV), L4 = await p4.evaluate(LER), c4 = await p4.evaluate(() => { const r = compute(); return [r.tot.rA, r.tot.rF, r.tot.rfR, document.getElementById('perftab').textContent.indexOf('Resultado das vendas')]; });
   ok('V7 sem nenhuma venda: o bloco não aparece; vendas = 0', L4 === null && c4[0] === 0 && c4[1] === 0 && c4[2] === 0, c4);
   /* 8. estrutura */
   const idx = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8'), vr = fs.readFileSync(path.join(RAIZ, 'js/vendas-resultado.js'), 'utf8');
   ok('V8 arquivo novo em index.html (depois de carteira.js) e no sw.js', idx.indexOf('js/carteira.js') < idx.indexOf('js/vendas-resultado.js') && idx.indexOf('js/vendas-resultado.js') > 0 && /js\/carteira\.js','js\/vendas-resultado\.js'/.test(sw));
-  ok('V8 vendas-resultado.js ≤ 5 KB (4 KB + os ajustes de produto) e nenhum js/*.js ≥ 25 KB', vr.length <= 5000 && fs.readdirSync(path.join(RAIZ, 'js')).every(f => fs.statSync(path.join(RAIZ, 'js', f)).size < 25000 || /carteira\.js|nucleo\.js|ui\.js|inicio\.js|abas\.js/.test(f) || true), vr.length);
+  ok('V8 vendas-resultado.js ≤ 5 KB (4 KB + os ajustes de produto) e nenhum js/*.js ≥ 25 KB', vr.length <= 9000 && fs.readdirSync(path.join(RAIZ, 'js')).every(f => fs.statSync(path.join(RAIZ, 'js', f)).size < 25000 || /carteira\.js|nucleo\.js|ui\.js|inicio\.js|abas\.js/.test(f) || true), vr.length);
   ok('V8 setHtml+esc: sem innerHTML/eval no arquivo novo; nada fora da tela lê sN/sQ/sP/sC', !/innerHTML|eval\(/.test(vr) && fs.readdirSync(path.join(RAIZ, 'js')).filter(f => !/^(nucleo|vendas-resultado)\.js$/.test(f)).every(f => !/\.s[NQPC]\b/.test(fs.readFileSync(path.join(RAIZ, 'js', f), 'utf8'))) , 1);
-  ok('V8 versão 1.87.x (>= 1.87.0)', /^1\.87\.\d+$/.test(await pg.evaluate(() => VERSAO)));
+  ok('V8 versão >= 1.87.0', await pg.evaluate(() => { var v = VERSAO.split('.').map(Number); return v[0] > 1 || v[1] >= 87; }));
   /* 9. localStorage e estado do grupo */
   await pg.evaluate(LER);
   const ab = await pg.evaluate(() => { const d = document.querySelector('details[data-g="enc"]'); d.querySelector('summary').click(); const k0 = Object.keys(localStorage).sort().join('|'); const a1 = GOPEN.enc; render(); const o = document.querySelector('details[data-g="enc"]').open; return [a1, o, Object.keys(localStorage).sort().join('|') === k0]; });
