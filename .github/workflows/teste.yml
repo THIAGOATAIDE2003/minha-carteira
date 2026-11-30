@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm install --no-save playwright@1.63.0 eslint@9 && npx playwright install --with-deps chromium
@@ -32,6 +32,7 @@ jobs:
       - run: node tests/lucro-real.js
       - run: node tests/rolo.js
       - run: node tests/frente.js
+      - run: node tests/save-cheio.js
       - run: node tests/ao-vivo.js
       - run: node tests/mercado-abre.js
       - run: node tests/brent-pausa.js
