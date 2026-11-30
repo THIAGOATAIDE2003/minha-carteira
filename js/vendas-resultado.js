@@ -2,12 +2,17 @@
 var VR_PM='É a média do que você pagou, ponderada pela quantidade. Comprou 10 a R$ 10 e 10 a R$ 20: o preço médio é R$ 15. Vender a R$ 18 dá +R$ 3 por ação.';
 var VRREC=false;document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-vr'))VRREC=d.open},true);
 function vrQ(n){return String(+(+n).toFixed(4)).replace('.',',')}
+/* cada venda (data, quantidade, preço, preço médio na hora, resultado) e as compras que formaram o preço médio */
+function vrVendas(p,m){var L=(p.sv||[]).map(function(v){var z=Math.abs(v.r)<0.005;
+  return '<br><span class="muted small">'+fmtDate(v.d)+' · vendi '+vrQ(v.q)+' a '+m(v.px)+' (eu pagava '+m(v.pm)+') → <b class="'+cls(v.r)+'">'+(z?'zero a zero':v.r>0?'ganho de '+brl.format(v.r):'perda de '+brl.format(-v.r))+'</b></span>'}).join('');
+  var C=(p.bv||[]);
+  return L+(C.length?'<details class="vrc"><summary class="muted small">Minhas compras ('+C.length+')</summary>'+C.map(function(c){return '<span class="muted small" style="display:block">'+fmtDate(c.d)+' · comprei '+vrQ(c.q)+' a '+m(c.px)+'</span>'}).join('')+'</details>':'')}
 function vrRow(p){
   var us=p.market==='US',m=function(v){return us?usd.format(v):brl.format(v)},g=p.rA+p.rF,z=Math.abs(g)<0.005,n=p.sN||1,pv=p.sP/p.sQ,pg=p.sC/p.sQ,full=p.qty<1e-9;
   return '<li><span><b>'+esc(p.ticker)+'</b> <span class="tag">'+(full?'Vendida por completo':'Vendida em parte')+'</span>'+
     '<br><span class="muted small">'+(full?'':'Ainda tenho '+vrQ(p.qty)+'. ')+'Vendi '+vrQ(p.sQ)+(p.sQ===1?' unidade':' unidades')+(n>1?' (em '+n+' vendas)':'')+' a '+m(pv)+' em média.</span>'+
     '<br><span class="muted small">Eu tinha pago '+m(pg)+' em média. Resultado: '+(z?'ficou no zero a zero':g>0?'ganho de '+brl.format(g):'perda de '+brl.format(-g))+'.</span>'+
-    (us?'<br><span class="muted small">Em reais: '+sgn(p.rA)+' do preço da ação e '+sgn(p.rF)+' do dólar.</span>':'')+'</span><span class="num '+cls(g)+'">'+sgn(g)+'</span></li>';
+    vrVendas(p,m)+(us?'<br><span class="muted small">Em reais: '+sgn(p.rA)+' do preço da ação e '+sgn(p.rF)+' do dólar.</span>':'')+'</span><span class="num '+cls(g)+'">'+sgn(g)+'</span></li>';
 }
 function vendasRes(R,rfc){
   var T=R.tot,all=R.held.concat(R.closed).map(function(x){return x.p||x}),ac=all.filter(function(p){return p.sQ>0}),rows=ac.map(function(p){return {g:p.rA+p.rF,h:vrRow(p)}});
