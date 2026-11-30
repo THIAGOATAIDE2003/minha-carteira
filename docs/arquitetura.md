@@ -296,3 +296,6 @@ O minério de ferro (TIO=F) só tem uma cotação por dia: `idxVal0` (ramo `cmd`
 
 ### 1.105.3 — corte de contrato mais seguro
 `finRolo` só corta se TODOS os pontos de antes do salto (no dia) estiverem mais longe do fechamento anterior que o depois (mais 1 ponto percentual): contrato velho o dia inteiro. Uma alta que começa perto do fechamento anterior e depois reverte não é cortada. Teste novo em `tests/rolo.js`.
+
+### 1.105.4 — commodities: proteção contra variação absurda
+No ramo `cmd` de `idxVal0` o preço ao vivo só vale se a variação for menor que 15% e o minério nunca usa o ao vivo (cotação diária). Robô: `corrige_fut` só aceita o `chartPreviousClose` do Yahoo (range=1d) se diferir até 8% do diário; além disso ignora (o minério TIO=F vinha com base 133,82 e a faixa mostrou -32%).
