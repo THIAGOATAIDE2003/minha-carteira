@@ -1,3 +1,6 @@
+/* ações que você acompanha também aparecem nas Cotações (1.97.0); o ✕ para de acompanhar */
+function wkCard(tk){var lv=livePx(tk),F=isBR(tk)?brl:usd,p=lv&&lv.p>0?lv.p:null;
+  return '<div class="idx"'+(MKED?'':' data-stk="'+esc(tk)+'" role="button" tabindex="0"')+'>'+(MKED?'<button type="button" class="idxx" data-wtog="'+esc(tk)+'" aria-label="Tirar '+esc(tk)+'">✕</button>':'')+'<small>'+esc(tk)+'</small><b>'+(p?F.format(p):'—')+'</b>'+(lv&&lv.pct!=null&&isFinite(lv.pct)?'<span class="num '+cls(lv.pct)+'">'+sg0(lv.pct)+pf.format(Math.abs(lv.pct))+'%</span>':'<span class="small muted">sem dado</span>')+'</div>'}
 /* Aporte · js/mercado-setores.js — Mercado: setores, catálogo da B3, mdStk e índices (parte 4 de 4). Faz parte do antigo mercado.js (mesmo escopo global, ordem de carga importa). */
 /* Setores da B3: cada setor com as suas ações (catálogo do robô); pouca liquidez fica escondida, a não ser que você peça */
 var SETID='',CATALL=false;try{CATALL=localStorage.getItem(LS+'-catall')==='1'}catch(e){}
@@ -65,9 +68,9 @@ function renderMkt0(){
   h+='<div class="seg" id="ixseg">'+[['lista','Cotações'],['fg','Medo e Ganância']].map(function(v){return '<button type="button" data-ixv="'+v[0]+'" aria-pressed="'+(IXV===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>';
   if(IXV==='fg'){try{h+=fgHtml()||'<div class="panel"><p class="muted" style="margin:0">Carregando o índice Medo e Ganância...</p></div>'}catch(e){}}else{
   h+='<div class="panel"><div class="grp"><h2>Cotações</h2><span style="display:flex;gap:10px;align-items:center"><span class="det">'+(MKT.busy?'atualizando...':MKT.at?'às '+new Date(MKT.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</span><button type="button" class="link" data-mked="1">'+(MKED?'Pronto':'Editar')+'</button></span></div>'+
-(sel.length?'<div class="idxg'+(MKED?' ed':'')+'">'+sel.map(function(k){var x=idxDef(k),o=idxVal(x);
-      return '<div class="idx"'+(MKED?'':' data-idxo="'+k+'" role="button" tabindex="0"')+'>'+(MKED?'<button type="button" class="idxx" data-idxt="'+k+'" aria-label="Remover '+esc(x.n)+'">✕</button>':'')+'<small>'+esc(x.n)+'</small><b>'+(o&&isFinite(o.v)?idxFmt(x,o.v):'—')+'</b>'+(o&&isFinite(o.p)?'<span class="num '+cls(o.p)+'">'+sg0(o.p)+pf.format(Math.abs(o.p))+'%</span>':'<span class="small muted">'+(o&&o.sub?esc(o.sub):'sem dado')+'</span>')+'</div>'}).join('')+'</div>':'<p class="muted small">Nenhum índice escolhido. Use a busca acima para adicionar.</p>')+
-(MKED?'<p class="note">Toque no ✕ para tirar. Para colocar outro, procure na busca acima.</p>':'')+'</div>';
+(sel.length||wlist().length?'<div class="idxg'+(MKED?' ed':'')+'">'+sel.map(function(k){var x=idxDef(k),o=idxVal(x);
+      return '<div class="idx"'+(MKED?'':' data-idxo="'+k+'" role="button" tabindex="0"')+'>'+(MKED?'<button type="button" class="idxx" data-idxt="'+k+'" aria-label="Remover '+esc(x.n)+'">✕</button>':'')+'<small>'+esc(x.n)+'</small><b>'+(o&&isFinite(o.v)?idxFmt(x,o.v):'—')+'</b>'+(o&&isFinite(o.p)?'<span class="num '+cls(o.p)+'">'+sg0(o.p)+pf.format(Math.abs(o.p))+'%</span>':'<span class="small muted">'+(o&&o.sub?esc(o.sub):'sem dado')+'</span>')+'</div>'}).join('')+wlist().map(wkCard).join('')+'</div>':'<p class="muted small">Nenhum índice escolhido. Use a busca acima para adicionar.</p>')+
+(MKED?'<p class="note">Toque no ✕ para tirar. Para colocar outro (índice, moeda ou ação), procure na busca acima.</p>':'')+'</div>';
   h+='<p class="note exp" style="margin:0 4px">Ibovespa e IFIX vêm do brapi, S&P 500 e Nasdaq do Finnhub (pelos ETFs SPY e QQQ), dólar, euro e bitcoin da AwesomeAPI, CDI do Banco Central. Toque numa ação para ver gráfico e indicadores. A lista de acompanhamento fica salva na nuvem.</p>';
   }
   }else if(MKV==='bc'){h+=bcHtml()}else{h+=anaHtml()}

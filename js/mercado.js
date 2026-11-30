@@ -101,7 +101,7 @@ function mkSug(q,max){var f=MD.d&&MD.d.fund&&MD.d.fund.d;if(!f)return [];var nq=
   var seen={},o=[];Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]||liq(b)-liq(a)||(a<b?-1:1)}).forEach(function(tk){var k=tk.slice(0,4)+(sc[tk]>=80?tk:'');if(seen[k]&&sc[tk]<80)return;seen[k]=1;o.push(tk)});
   return o.slice(0,max||8)}
 function mkSugRow(x){var iw=wlist().indexOf(x)>=0,nm=nomeEmp(x),sub=fundSub(x);
-  return '<li><span><b>'+esc(x)+(nm?' <span style="font-weight:400;color:var(--muted)">· '+esc(nm)+'</span>':'')+'</b><small>'+(sub||'Ação ou ETF')+'</small></span><span style="display:flex;gap:6px"><button type="button" class="btn small ghost" data-stk="'+esc(x)+'">Ver</button><button type="button" class="btn small'+(iw?' ghost':'')+'" data-wtog="'+esc(x)+'">'+(iw?'Remover':'Acompanhar')+'</button></span></li>'}
+  return '<li><span><b>'+esc(x)+(nm?' <span style="font-weight:400;color:var(--muted)">· '+esc(nm)+'</span>':'')+'</b><small>'+(sub||'Ação ou ETF')+'</small></span><span style="display:flex;gap:6px"><button type="button" class="btn small ghost" data-stk="'+esc(x)+'">Ver</button><button type="button" class="btn small'+(iw?' ghost':'')+'" data-wtog="'+esc(x)+'">'+(iw?(MKV==='idx'?'Tirar das cotações':'Remover'):(MKV==='idx'?'Pôr nas cotações':'Acompanhar'))+'</button></span></li>'}
 function mkSearch(q){
   var el=$('mk-res');if(!el)return;q=String(q||'').trim();if(!q){setHtml(el,'');el.hidden=true;return}
   var nq=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),sel=idxSel();
@@ -110,7 +110,7 @@ function mkSearch(q){
   var tk=q.toUpperCase().replace(/[^A-Z0-9]/g,''),sg=mkSug(q,hits.length?4:8);
   sg.forEach(function(x){h+=mkSugRow(x)});
   if(/^[A-Z0-9]{2,7}$/.test(tk)&&sg.indexOf(tk)<0&&(MKV!=='idx'?(/\d/.test(tk)||!sg.length):!hits.length&&!sg.length)){var inW=wlist().indexOf(tk)>=0,F=fundOf(tk);
-    h+='<li><span><b>'+esc(tk)+'</b><small>'+(F?'Ação do Brasil · P/L '+(F.pl!=null?num(F.pl,1):'—')+' · DY '+(F.dy!=null?pf.format(F.dy)+'%':'—'):'Ação ou ETF')+'</small></span><span style="display:flex;gap:6px"><button type="button" class="btn small ghost" data-stk="'+esc(tk)+'">Ver</button><button type="button" class="btn small'+(inW?' ghost':'')+'" data-wtog="'+esc(tk)+'">'+(inW?'Remover':'Acompanhar')+'</button></span></li>'}
+    h+='<li><span><b>'+esc(tk)+'</b><small>'+(F?'Ação do Brasil · P/L '+(F.pl!=null?num(F.pl,1):'—')+' · DY '+(F.dy!=null?pf.format(F.dy)+'%':'—'):'Ação ou ETF')+'</small></span><span style="display:flex;gap:6px"><button type="button" class="btn small ghost" data-stk="'+esc(tk)+'">Ver</button><button type="button" class="btn small'+(inW?' ghost':'')+'" data-wtog="'+esc(tk)+'">'+(inW?(MKV==='idx'?'Tirar das cotações':'Remover'):(MKV==='idx'?'Pôr nas cotações':'Acompanhar'))+'</button></span></li>'}
   setHtml(el,h?'<ul class="mkres">'+h+'</ul>':'<p class="muted small" style="padding:8px 2px">Nada encontrado.</p>');el.hidden=false}
 function idxCard(lbl,o,fmt){return '<div class="idx"><small>'+lbl+'</small><b>'+(o&&isFinite(o.v)?fmt(o.v):'—')+'</b>'+(o&&isFinite(o.p)?'<span class="num '+cls(o.p)+'">'+sg0(o.p)+pf.format(Math.abs(o.p))+'%</span>':'<span class="small muted">sem dado</span>')+'</div>'}
 /* Mercado em 3 partes: Minhas ações, Índices e Análise */
