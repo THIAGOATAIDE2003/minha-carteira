@@ -84,12 +84,13 @@ document.addEventListener('scroll',function(e){var hc=e.target;if(!hc||hc.id!=='
 
 /* toque nos números do Início: gráfico com períodos (evolução mensal) */
 var HERON={luc:'Lucro total',inv:'Custo dos ativos',cam:'Câmbio',pat:'Patrimônio total',val:'Valorização (ganho de capital)',dia:'Variação de hoje'};
-function heroOpen(k){STK={tk:'',hero:k,rng:k==='cam'?'1y':'1d',d:null,cv:'luc'};$('stk').hidden=false;document.body.style.overflow='hidden';$('stk-h').textContent=HERON[k]||'';heroRender()}
+function heroOpen(k){STK={tk:'',hero:k,rng:'1d',d:null,cv:'luc'};$('stk').hidden=false;document.body.style.overflow='hidden';$('stk-h').textContent=HERON[k]||'';heroRender()}
 function heroRender(){
   var b=$('stk-b'),k=STK.hero;if(!b)return;
   if(k==='cam'){heroCam(b);return}
   if(k==='inv'&&(STK.rng==='1d'||STK.rng==='5d')){heroInv(b);return}
-  if(k!=='inv'&&(STK.rng==='1d'||STK.rng==='5d'||k==='dia')){if(k==='dia'&&STK.rng!=='1d'&&STK.rng!=='5d')STK.rng='1d';heroIntra(b,k);return}
+  if(k==='dia'&&STK.rng!=='1d'&&STK.rng!=='5d'){heroDiaLong(b);return}
+  if(k!=='inv'&&(STK.rng==='1d'||STK.rng==='5d')){heroIntra(b,k);return}
   var rows=evoData(),T=compute().tot,rg=STK.rng,days={'1mo':31,'3mo':93,'6mo':183,'1y':366,'ytd':366,'2y':731}[rg],t0=days?Date.now()-days*864e5:0;
   var all=rows.map(function(r){var g=0;['BR','US','RF'].forEach(function(s){var q=r.seg&&r.seg[s];if(q)g+=q.v-q.c});return {t:Date.parse(monthEnd(r.m)),c:k==='pat'?r.pat:k==='luc'?r.lucro:k==='inv'?r.seg.BR.c+r.seg.US.c+r.seg.RF.c:g}});
   var Rn=compute(),ctn=0;Rn.held.forEach(function(x){ctn+=x.p.market==='US'?x.p.cN*T.fxNow:x.p.cB});ctn+=T.rfC;var now=k==='pat'?T.value+T.cash:k==='inv'?ctn:k==='luc'?T.gain:all.length?all[all.length-1].c:0;if(all.length)all[all.length-1]={t:Date.now(),c:k==='pat'||k==='inv'||k==='luc'?now:all[all.length-1].c};
@@ -114,7 +115,7 @@ function heroIntra(b,k){
   var R=compute(),T=R.tot,rg=STK.rng,hs=R.held.filter(function(x){return x.p.qty>0}),lista=[],falta=0,sem=0,nb=0,C=rg==='1d'?vdCart(hs,T.fxNow):null,vr=null;
   hs.forEach(function(x){var tk=x.p.ticker,c=FIN['intra/'+ySym(tk)],v=finView(ySym(tk),rg==='5d'?'5d':'1d'),ci=C&&C[tk],f=x.p.market==='US'?T.fxNow:1;if(v&&v.st==='load')falta++;else if(!v||v.st!=='ok')sem++;else if(C&&!ci)nb++;
     else{lista.push({q:x.p.qty,f:f,h:v.hist,prev:ci?ci.c/(x.p.qty*f):(v.o&&v.o.prev)||v.hist[0].c,pz:ci&&ci.pz,at:ci&&ci.at});if(!vr||v.hist[v.hist.length-1].t>vr.hist[vr.hist.length-1].t)vr=v}});
-  var head=function(){return rngBar(rg,k==='dia'?['yr','max','ytd','3mo','1y','5y','1mo','6mo']:['yr'])};
+  var head=function(){return rngBar(rg,['yr'])};
   if(falta&&!lista.length){setHtml(b,head()+'<p class="muted small" style="margin:12px 0">Carregando os pontos do dia...</p>');return}
   if(!lista.length){if(pdAutoH(k))return heroRender();setHtml(b,head()+'<p class="muted small" style="margin:12px 0">'+(nb&&!sem&&!falta?'Falta o fechamento de ontem das suas ações para mostrar a variação de hoje.':'Ainda não há pontos de 5 minutos das suas ações. O robô os grava durante o pregão (a cada 30 min); volte depois da abertura.')+'</p>');return}
   var ts={};lista.forEach(function(a){a.h.forEach(function(p){ts[p.t]=1})});var tt=Object.keys(ts).map(Number).sort(function(a,c){return a-c}),idx=lista.map(function(){return 0}),px=lista.map(function(a){return a.prev}),pts=[],base=0;
