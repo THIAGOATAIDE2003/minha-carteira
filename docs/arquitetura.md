@@ -278,3 +278,6 @@ Só exibição. Ativo dos EUA ganha uma 2ª linha pequena na célula do ticker c
 
 ### 1.103.0 — parte ao vivo separada (`js/ao-vivo.js`)
 O robô em modo faixa (a cada 15 min) grava só `ao-vivo.json` `{v,ts,tape,rank,fg,why}` e não reescreve mais o `mercado.json` de ~1 MB (só nas rodadas completas). `loadLive(force)` busca o `ao-vivo.json` (ETag próprio, trava de 4 min, 404 tolerado por 30 min = robô antigo) e `mdVivo` copia tape/rank/fg/why para `MD.d` quando `tape.ts` é mais novo. `loadMD` virou wrapper: `loadMD0` (mercado.json) e depois `loadLive`. Sem o arquivo, tudo funciona como antes.
+
+### 1.103.1 — proventos sem brapi quando o robô cobre
+`loadDivs` só consulta o brapi para os tickers que não estão em `MD.d.prov` (proventos do Yahoo feitos pelo robô, já aplicados por `provMD`). Se o robô cobre todos, não chama o brapi (marca `DV.at` e segue). Histórico (`loadHist`, 24 h) e comparação (`loadBench`, 12 h) continuam no brapi: usam fechamentos diários exatos que o robô não guarda.

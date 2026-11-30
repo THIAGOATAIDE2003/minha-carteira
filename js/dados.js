@@ -92,6 +92,7 @@ function loadDivs(force){
   if(!force&&Date.now()-DV.at<12*3600000)return Promise.resolve();
   var tks={};S.trades.forEach(function(t){if(t.market==='BR'&&(t.side==='buy'||t.side==='sell'))tks[t.ticker]=1});
   var list=Object.keys(tks).filter(function(k){return /^[A-Z0-9]{4}\d{1,2}$/.test(k)});if(!list.length)return Promise.resolve();
+  var pv=MD.d&&MD.d.prov;if(pv){list=list.filter(function(k){return !pv[k]});if(!list.length){DV.at=Date.now();DV.err='';return Promise.resolve()}} /* quem o robô já cobre (proventos do Yahoo em mercado.json) não gasta o brapi */
   var start=new Date(Date.now()-60*864e5).toISOString().slice(0,10);
   DV.busy=true;var wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})},acc=[],fails=0,last=0;
   return list.reduce(function(p,tk,i){return p.then(function(){return i?wait(700):null}).then(function(){
