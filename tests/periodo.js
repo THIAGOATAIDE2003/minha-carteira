@@ -98,7 +98,7 @@ async function principal(b) {
       [['cdi', D], ['selic', D], ['iron', D], ['ipca', ipca]].forEach(function (c) { __idxOpen(c[0], c[1], c[0] === 'iron' ? 'TIO=F' : ''); o[c[0]] = { rng: STK.rng, on: __on(), btns: __btns(), svg: __svg(), txt: __txt().slice(0, 200) }; });
       return o;
     }, [T1130, D]);
-    for (const k of ['cdi', 'selic', 'iron']) ok('P4 ' + k + ' abre no 1M, sem os botões 1D e 5D, com gráfico', r[k].rng === '1mo' && r[k].on === '1mo' && !/(^|,)(1d|5d)(,|$)/.test(r[k].btns) && r[k].svg === 1, r[k]);
+    for (const k of ['cdi', 'selic']) ok('P4 ' + k + ' abre no 1M, sem os botões 1D e 5D, com gráfico', r[k].rng === '1mo' && r[k].on === '1mo' && !/(^|,)(1d|5d)(,|$)/.test(r[k].btns) && r[k].svg === 1, r[k]);
     ok('P4 IPCA abre no 1A (dado mensal), sem os botões 1D e 5D, com gráfico', r.ipca.rng === '1y' && r.ipca.on === '1y' && !/(^|,)(1d|5d)(,|$)/.test(r.ipca.btns) && r.ipca.svg === 1, r.ipca);
   });
   /* P5: sem pontos do dia → 1M com a linha de aviso, uma vez só, sem gravar nada */

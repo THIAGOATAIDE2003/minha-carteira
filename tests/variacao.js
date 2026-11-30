@@ -202,7 +202,7 @@ async function principal(b, snap) {
   });
   /* ----- V11 escopo: dólar, euro, commodities, bitcoin, juros e outros índices ficam de fora ----- */
   await sec('V11 escopo', async () => {
-    const r = await p.evaluate(() => ['BRL=X', 'EURBRL=X', 'BTC-USD', '^TNX', '^GSPC', '', null].map(function (s) { return vdEscopo(s); }).concat(['PETR4.SA', '^BVSP', 'SPY', 'BRK-B', 'USAX', 'GC=F', 'BZ=F', 'SI=F', 'TIO=F'].map(function (s) { return vdEscopo(s); })));
+    const r = await p.evaluate(() => ['BRL=X', 'EURBRL=X', 'BTC-USD', '^TNX', '^FTSE', '', null].map(function (s) { return vdEscopo(s); }).concat(['PETR4.SA', '^BVSP', '^GSPC', 'SPY', 'BRK-B', 'USAX', 'GC=F', 'BZ=F', 'SI=F', 'TIO=F'].map(function (s) { return vdEscopo(s); })));
     ok('V11 fora do escopo: dólar, euro, bitcoin, ^TNX, outros índices; dentro: B3, ^BVSP, EUA e (1.83.8) commodities XX=F', r.slice(0, 7).every(v => v === false) && r.slice(7).every(v => v === true), r);
   });
   /* ----- V13/V12/V14: o que não pode mudar (texto das funções, páginas fora do escopo, outros períodos, carteira e Início) ----- */

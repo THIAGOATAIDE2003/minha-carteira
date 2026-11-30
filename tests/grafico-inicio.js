@@ -57,7 +57,7 @@ async function principal(b) {
   await sec('G1 abertura', async () => {
     await cfg(); const r = await p.evaluate(() => { var o = {}; ['pat', 'luc', 'val', 'inv', 'dia', 'cam'].forEach(function (k) { heroOpen(k); o[k] = STK.rng; __fecha(); }); return { o: o, ls: __lsKeys() }; });
     for (const k of ['pat', 'luc', 'val', 'inv', 'dia']) ok('G1 ' + k + ' abre no 1D', r.o[k] === '1d', r.o);
-    ok('G1 câmbio continua abrindo no 1A', r.o.cam === '1y', r.o);
+    ok('G1 todos os gráficos do Início abrem no 1D (o Câmbio cai para 1A se não houver pontos de 5 min)', Object.values(r.o).every(v => v === '1d'), r.o);
   });
   /* G2: a base é o fechamento diário do cartão (16,54 e 10), não o último ponto de 5 min de ontem (16,30 e 9,9): +R$ 153,00 sobre R$ 2.154,00 = +7,10% */
   await sec('G2 base', async () => {

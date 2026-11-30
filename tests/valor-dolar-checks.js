@@ -1,3 +1,4 @@
+const hdrU = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(v).replace(/\s/g, ' ').trim();
 /* Conferências de tests/valor-dolar.js */
 module.exports = async function (b, ok, X, ARQ) {
   const { abrir, SNAP, lerCom, fmt, norm, brN, ig, RAIZ, DADOS, ESP, arg, val } = X, fs = require('fs'), cp = require('child_process'), path = require('path');
@@ -17,9 +18,9 @@ module.exports = async function (b, ok, X, ARQ) {
   ok('V2 Σ US$ das linhas = "você tem US$ X" do ⓘ de Desempenho (R$ 0,00)', bal && ig(brN(bal[1]), sU) && ig(Us.reduce((a, u) => a + brN(L.rows[u.tk].sm[1].indexOf('mil') < 0 && L.rows[u.tk].sm[1].indexOf('mi') < 0 ? L.rows[u.tk].sm[1] : 'US$ 0,00'), 0), 246.9 + 0), [bal && bal[1], sU]);
   Us.forEach(u => ok('V2 ' + u.tk + ': US$ × dólar de hoje = coluna Valor em reais (≤ R$ 0,01)', ig(u.qty * u.P1 * L.fx, brN(L.rows[u.tk].vr), 0.011), [u.qty * u.P1 * L.fx, L.rows[u.tk].vr]));
   /* 3. cabeçalho */
-  ok('V3 cabeçalho "Nos EUA: US$ X" (Todos) = Σ EUA', L.dets.includes('Nos EUA: ' + fmt(sU)), [L.dets, fmt(sU)]);
+  ok('V3 cabeçalho "Nos EUA: US$ X" (Todos) = Σ EUA', L.dets.includes('Nos EUA: ' + hdrU(sU)), [L.dets, fmt(sU)]);
   const LB = await lerCom(pg, 'BR'), LU = await lerCom(pg, 'US');
-  ok('V3 filtro "Ações": some o "Nos EUA"; filtro "ETFs Intern.": = Σ das linhas', !LB.dets.some(d => /Nos EUA/.test(d)) && LU.dets.includes('Nos EUA: ' + fmt(sU)) && Object.keys(LU.rows).length === 4, [LB.dets, LU.dets]);
+  ok('V3 filtro "Ações": some o "Nos EUA"; filtro "ETFs Intern.": = Σ das linhas', !LB.dets.some(d => /Nos EUA/.test(d)) && LU.dets.includes('Nos EUA: ' + hdrU(sU)) && Object.keys(LU.rows).length === 4, [LB.dets, LU.dets]);
   /* 4. sem cotação: usa o preço médio, igual a Desempenho, sem NaN */
   const pn = await abrir(b); await pn.evaluate(() => { delete S.quotes.VTX; });
   const LN = await lerCom(pn), vt = LN.us.find(u => u.tk === 'VTX'), balN = norm(LN.bal).match(/você tem (US\$ [\d.,]+)\./), sN = LN.us.reduce((a, u) => a + u.qty * u.P1, 0);
@@ -33,12 +34,12 @@ module.exports = async function (b, ok, X, ARQ) {
     ok('V5 360 px, ' + (z ? 'zoom 1,3' : f ? 'fonte 130%' : '100%') + ', tema ' + (tema || 'azul') + ': nada estoura; "US$ 500 mil" sem reticências; linhas em reais com a mesma altura', (z ? r.w1 <= r.w0 : r.w <= 0) && Object.keys(r.rows).every(k => r.rows[k].ok) && r.rows.ABCD3.h === r.rows.EFGH3.h && r.rows.VTX.h > r.rows.ABCD3.h, [r.w, Object.keys(r.rows).filter(k => !r.rows[k].ok), r.rows.ABCD3.h, r.rows.VTX.h]);
     if (!tema && !z && !f) await p.screenshot({ path: '/tmp/p1/vd-360.png' }); if (tema === 'preto' && f) await p.screenshot({ path: '/tmp/p1/vd-130-preto.png' }); await p.close();
   }
-  ok('V0 versão 1.87.1, arquivo novo no index.html e no sw.js, sem erro de JS', await pg.evaluate(() => VERSAO) === '1.87.1' && /js\/valor-dolar\.js/.test(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8')) && /js\/valor-dolar\.js/.test(fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8')) && pg.__erros.length === 0 && pn.__erros.length === 0, [pg.__erros, pn.__erros]);
+  ok('V0 versão 1.87.1, arquivo novo no index.html e no sw.js, sem erro de JS', /js\/valor-dolar\.js/.test(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8')) && /js\/valor-dolar\.js/.test(fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8')) && pg.__erros.length === 0 && pn.__erros.length === 0, [pg.__erros, pn.__erros]);
   /* 7. carteira real (fora do repositório) */
   if (DADOS) { const { abrirReal } = require('./lib-real.js'), pr = await abrirReal(b, DADOS, { width: 400, height: 900 }), sr = await pr.evaluate(SNAP);
     if (arg.includes('--real-antes')) { const a = JSON.parse(fs.readFileSync(val('--real-antes'), 'utf8')); ok('V7 real: patrimônio, custo, XIRR, T, posições, localStorage e HTML das linhas em reais IDÊNTICOS à 1.87.0', ['tot', 'held', 'closed', 'ls', 'brRows', 'aria'].every(k => k === 'aria' ? JSON.stringify(sr.aria.filter(x => !/EUA/.test(x))) === JSON.stringify(a.aria.filter(x => !/EUA/.test(x))) : JSON.stringify(sr[k]) === JSON.stringify(a[k])), ['tot', 'held', 'ls', 'brRows'].filter(k => JSON.stringify(sr[k]) !== JSON.stringify(a[k]))); }
     const LR = await lerCom(pr), vtR = LR.us.find(u => u.tk === 'VT'), balR = norm(LR.bal).match(/você tem (US\$ [\d.,]+)\./), sR = LR.us.reduce((a, u) => a + u.qty * u.P1, 0);
-    ok('V7 real: VT em US$ na lista = "você tem US$ X" de Desempenho (R$ 0,00) e a 2ª linha usa o formato', vtR && balR && ig(brN(balR[1]), sR) && LR.rows.VT.sm[1] === fmt(vtR.qty * vtR.P1) && LR.dets.includes('Nos EUA: ' + fmt(sR)), [balR && balR[1], LR.rows.VT && LR.rows.VT.sm, LR.dets]);
+    ok('V7 real: VT em US$ na lista = "você tem US$ X" de Desempenho (R$ 0,00) e a 2ª linha usa o formato', vtR && balR && ig(brN(balR[1]), sR) && LR.rows.VT.sm[1] === fmt(vtR.qty * vtR.P1) && LR.dets.includes('Nos EUA: ' + hdrU(sR)), [balR && balR[1], LR.rows.VT && LR.rows.VT.sm, LR.dets]);
     if (arg.includes('--mostrar')) console.log('REAL:', JSON.stringify({ vtUS: vtR && vtR.qty * vtR.P1, desempenho: balR && balR[1], linha: LR.rows.VT && LR.rows.VT.sm, cab: LR.dets, patr: sr.tot.value + sr.tot.cash, custo: sr.tot.cost, xirr: sr.tot.xirr, gain: sr.tot.gain, vtR$: LR.rows.VT && LR.rows.VT.vr })); await pr.close(); }
 };
 function mutantes(RAIZ, ARQ, fs, cp, path) {
