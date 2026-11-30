@@ -154,6 +154,7 @@ function heroCam(b){
   var hist=[],ref=null,msg='',o={};
   if(rg==='1d'||rg==='5d'){
     var v=finView('BRL=X',rg);
+    if(rg==='1d'&&!STK.auto&&(!v||(v.st!=='ok'&&v.st!=='load'))){STK.auto=1;STK.rng='1y';return heroRender()}
     if(!v||v.st!=='ok')msg=(v&&v.msg)||'';
     else{var prev=rg==='1d'?cxBase('BRL=X'):v.hist[0].c;
       hist=cv==='usd'?v.hist.slice():v.hist.map(function(p){return {t:p.t,c:P.u*p.c-P.b+off}});ref=!(prev>0)?null:cv==='usd'?prev:P.u*prev-P.b+off;o={intra:1,d1:rg==='1d',prev:rg==='1d'?ref:null}}
