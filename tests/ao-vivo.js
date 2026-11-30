@@ -62,7 +62,7 @@ async function pagina(b, modo) {
     await p.clock.setFixedTime(new Date(AG * 1000 + 60000));
     await p.goto(APP); await p.waitForFunction(() => window.__aporte);
     const lê = () => p.evaluate(() => { var v = idxVal(idxDef('brent')); return { p: v.p, sub: v.sub, tried: ML.tried }; });
-    const a1 = await lê(); ok('cópia velha + atualização a caminho: sem variação velha', a1.p === null && a1.sub === 'atualizando...' && !a1.tried, a1);
+    const a1 = await lê(); ok('cópia velha + atualização a caminho: sem variação velha', (a1.p == null || Number.isNaN(a1.p)) && a1.sub === 'atualizando...' && !a1.tried, a1);
     await p.waitForFunction(() => ML.tried, null, { timeout: 5000 }); const a2 = await lê();
     ok('depois da atualização: variação certa (+0,28%)', a2.p !== null && Math.abs(a2.p - 0.284) < 0.01, a2);
     ok('sem erro de JS (cópia velha)', er.length === 0, er); await c.close(); }

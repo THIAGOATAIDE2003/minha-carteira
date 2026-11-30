@@ -305,3 +305,6 @@ No ramo `cmd` de `idxVal0` o preço ao vivo só vale se a variação for menor q
 
 ### 1.105.6 — commodities sem variação velha na 1ª tela
 No ramo `cmd` de `idxVal0`: se a faixa tem mais de 30 min, o app tem token do GitHub, o CME está aberto e `loadLive` ainda não terminou (`ML.tried`), o card mostra só o preço e `atualizando...` (sem % velha); ao terminar a atualização (ou o ao vivo do Worker chegar) mostra o valor certo. `ML.tried` vira true ao fim de qualquer tentativa (sucesso, 304, 404 ou erro), então offline não esconde para sempre.
+
+### 1.105.7 — 1ª tela do Mercado sem variação velha (de verdade)
+Reproduzido com gravação dos cards: cópia guardada (`-md`) com faixa velha mostrava o Brent −2,10% e só depois +0,10%. Correções: (1) `idxVal0` (ramo `cmd`): faixa com mais de 30 min e ainda sem conferência no robô nesta sessão (`MD.ok`, setado em 200/304 de `loadMD0`; `MD.err` se falhar) mostra só o preço e `atualizando...` (p NaN: `isFinite(null)` é true e viraria 0,00%; `idxVal` agora checa `isFinite`); (2) `loadMD0`: a trava de 30 min não vale enquanto a faixa guardada tem mais de 20 min e a sessão ainda não conferiu no robô.
