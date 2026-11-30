@@ -229,7 +229,9 @@ var EXT={};
 function extOf(tk){var c=EXT[tk],px=pxBase();if(isBR(tk)||tk.charAt(0)==='^'||!px)return null;
   if(!c||Date.now()-c.at>60000){if(!c||!c.busy){EXT[tk]={d:c&&c.d,at:c?c.at:0,busy:1};getJSON(px+'/x?s='+encodeURIComponent(tk)).then(function(j){EXT[tk]={d:j&&j[tk]||null,at:Date.now()};try{if(STK.tk===tk)stkRender()}catch(e){}}).catch(function(){EXT[tk]={d:null,at:Date.now()}})}}
   var d=c&&c.d;return d&&Date.now()/1000-d.t<5*3600?d:null}
-function extHtml(tk){var x=extOf(tk);if(!x||!(x.ref>0))return '';var pc=(x.p/x.ref-1)*100,ab=x.p-x.ref;
+/* base do pré-mercado = último fechamento regular. O servidor às vezes manda o fechamento de DOIS pregões atrás (ex.: segunda cedo, depois de sexta com meio expediente); o último preço regular que o app já tem, mais antigo que o pré, é a base certa */
+function extRef(tk,x){if(x.fase!=='pre')return x.ref;var r=null;try{r=livePx(tk)}catch(e){}return r&&r.p>0&&r.at&&r.at<x.t*1000&&r.fase!=='ao-vivo'?r.p:x.ref}
+function extHtml(tk){var x=extOf(tk);if(!x||!(x.ref>0))return '';var rf=extRef(tk,x),pc=(x.p/rf-1)*100,ab=x.p-rf;
   return '<p class="small gext"><span class="muted">'+(x.fase==='pre'?'Pré-mercado':'Após o fechamento')+'</span> <b class="num">'+usd.format(x.p)+'</b> <span class="num '+cls(pc)+'">'+sg0(ab)+usd.format(Math.abs(ab)).replace('US$','').trim()+' ('+sg0(pc)+pf.format(Math.abs(pc))+'%)</span></p>'}
 function pxQuotes(tks){var u=pxBase();if(!u||!tks.length)return Promise.resolve({});
   return getJSON(u+'/q?s='+encodeURIComponent(tks.map(ySym).join(','))).then(function(j){var got={};tks.forEach(function(tk){var q=j&&j[ySym(tk)];if(q&&q.p>0){var tw=Math.min(Date.now(),(q.t||0)*1000)||Date.now();pxPut(tk,'S',{price:q.p,prev:q.prev,at:tw},'worker',tw);got[tk]=1}});return got}).catch(function(){return {}})}
