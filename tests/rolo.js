@@ -14,10 +14,12 @@ let f = 0, n = 0; const ok = (a, c, x) => { n++; if (!c) { f++; console.log('✗
     o.b = finRolo('AAPL', d) === d;
     var q = { p: mk([88, 88.1, 88.0, 85.0, 84.9, 85.1]), prev: 88.05, off: -10800 }; o.c = finRolo('BZ=F', q) === q;
     var s = { p: mk([88, 88.2, 88.1, 88.4, 88.3, 88.5]), prev: 88.05, off: -10800 }; o.d = finRolo('BZ=F', s) === s;
+    var u = { p: mk([88.1, 89.5, 91, 92, 89.3, 89.1]), prev: 88.05, off: -10800 }; o.e = finRolo('BZ=F', u) === u;
     return o; });
   ok('corta os pontos do contrato velho', r.a.n === 3 && r.a.p0 === 89.3 && r.a.rolo === 1 && r.a.orig === 6, r.a);
   ok('abertura, máxima e mínima refeitas', r.a.o === 89.3 && r.a.h === 89.3 && r.a.l === 88.9, r.a);
   ok('ação comum não é mexida', r.b); ok('queda real (depois mais longe do fechamento anterior) não é cortada', r.c); ok('série calma não muda', r.d);
+  ok('alta que depois reverte (começou perto do fechamento anterior) não é cortada', r.e);
   ok('sem erro de JS', er.length === 0, er); await b.close();
   console.log(f ? '✗ Rolo: ' + f + ' falha(s) de ' + n : '✓ Rolo: ' + n + ' conferências ok'); process.exit(f ? 1 : 0);
 })();

@@ -293,3 +293,6 @@ O minério de ferro (TIO=F) só tem uma cotação por dia: `idxVal0` (ramo `cmd`
 
 ### 1.105.2 — troca de contrato no gráfico de 5 min dos futuros
 `finRolo(sym,d)` (js/grafico.js, chamado em `finGet` para `intra`): em símbolos `=F`, se no último dia houver salto >= 2% entre pontos de 5 min e o lado de depois estiver mais perto do `prev`, descarta os pontos de antes (contrato vencido) e refaz `o/h/l`. Corrige o Brent no dia do vencimento (gráfico caindo de 92 para 89, abertura 91,87, mas fechamento anterior 88,05).
+
+### 1.105.3 — corte de contrato mais seguro
+`finRolo` só corta se TODOS os pontos de antes do salto (no dia) estiverem mais longe do fechamento anterior que o depois (mais 1 ponto percentual): contrato velho o dia inteiro. Uma alta que começa perto do fechamento anterior e depois reverte não é cortada. Teste novo em `tests/rolo.js`.
