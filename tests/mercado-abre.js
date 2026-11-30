@@ -12,7 +12,7 @@ await c.route(u=>!/^(file|data):/.test(u.toString()),async r=>{const u=r.request
  return r.abort()});
 await p.addInitScript(([velho])=>{window.__APORTE_TESTE__=true;localStorage.setItem('minha-carteira-v1',JSON.stringify({trades:[],keys:{gh:'tok',repo:'u/r',proxy:'https://x.workers.dev'},quotes:{},pend:[],idxSel:['ibov','SPY','QQQ','DIA','brent','iron','GLD','silver','usd']}));
 localStorage.setItem('minha-carteira-v1-md',JSON.stringify({d:velho,etag:'"x"',at:Date.now()-3600000}));},[velho]);
-await p.clock.setFixedTime(new Date(AG*1000));await p.goto('file:///home/claude/minha-carteira/index.html');await p.waitForFunction(()=>window.__aporte);await p.waitForTimeout(1500);
+await p.clock.setFixedTime(new Date(AG*1000));await p.goto('file://'+require('path').join(__dirname,'..','index.html'));await p.waitForFunction(()=>window.__aporte);await p.waitForTimeout(1500);
 await p.evaluate(()=>{window.__L=[];var t0=Date.now();var last='';function snap(){var out=[];[].slice.call(document.querySelectorAll('#mkttab *')).filter(function(n){var t=n.textContent.replace(/\s+/g,' ').trim();return /^(Petróleo Brent|Minério de ferro|Prata|Ouro|Petróleo WTI)/.test(t)&&t.length<60&&n.children.length<5}).forEach(function(n){out.push(n.textContent.replace(/\s+/g,' ').trim())});out=out.filter(function(v,i){return out.indexOf(v)===i});var s=out.join(' | ');if(s!==last){last=s;window.__L.push((Date.now()-t0)+'ms  '+s)}}
 new MutationObserver(snap).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true});window.__snap=snap;
 var btn=document.querySelector('[data-tab-go="mercado"],button[data-go="mercado"]');});
