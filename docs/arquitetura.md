@@ -324,5 +324,5 @@ O BZ=F do Yahoo pulou um vencimento em 30/11/2026 (foi do jan/27 ao mar/27: 88,0
 ### 1.105.12 — Futuros: dia do pregão desde as 18h de Nova York
 `finDiaF(sym,off)` (grafico.js) conta +6h nos =F (domingo à noite já é segunda), usado em `finRolo` e `finView`; `finSess(sym,d)` refaz abertura/máxima/mínima do pregão inteiro e põe a base do contrato (`finRef`), porque o servidor de cotações corta à meia-noite de NY (Brent 30/11/2026 mostrava abertura 91,87 contra 90,66). O robô (intradia.py) faz o mesmo. Teste: tests/sessao.js.
 
-### 1.106.0 — Página da ação redesenhada
-`skTop` (nome, setor e estrela ☆ Acompanhar, que antes era um botão no rodapé) e `skPos` (sua posição numa linha, abaixo do preço; saiu o painel "Sua posição" do Resumo) em acao-pagina.js. Períodos numa linha só (`.sk-rng`, rola de lado). Seções em abas com sublinhado que ficam presas no topo ao rolar (`nav.sk-tabs`, no lugar da grade 3×3; ordem: Resumo, Preço justo, Indicadores, Resultados, Dividendos, Tese, Receita, Sobre, Notícias). Indicadores em grupos (Preço, Rentabilidade, Dividendos e dívida, Tamanho e faixa) em blocos de 2 colunas (`.sk-ind`, `.sk-kg`). Números do dia em tabela; "Analisar" com contorno; cadastro da CVM em 2 colunas. Estilos em style-acao.css (novo, também no sw.js). Tirado o texto de imposto dos Últimos pagamentos (regra: proventos sem texto de imposto).
+### 1.106.1 — Volta da página da ação de antes
+O redesenho da 1.106.0 foi desfeito a pedido do Thiago (não gostou). Página da ação igual à 1.105.12; versão nova só para o celular trocar o cache.
