@@ -35,6 +35,7 @@ jobs:
       - run: node tests/save-cheio.js
       - run: node tests/sessao.js
       - run: node tests/rf-editar.js
+      - run: node tests/cdi-madrugada.js
       - run: node tests/sem-iof.js
       - run: node tests/ao-vivo.js
       - run: node tests/mercado-abre.js

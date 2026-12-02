@@ -117,14 +117,19 @@ try{var c0=JSON.parse(localStorage.getItem(LS+'-cdi')||'null');if(c0)ingestCdi(c
 var IOFT=[96,93,90,86,83,80,76,73,70,66,63,60,56,53,50,46,43,40,36,33,30,26,23,20,16,13,10,6,3];
 function dayDiff(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)}
 function irRate(d){return d<=180?22.5:d<=360?20:d<=720?17.5:15}
+/* dias úteis já passados que o Banco Central ainda não publicou (ele publica o CDI do dia só na manhã seguinte; os bancos creditam de madrugada).
+   Esses dias rendem pela última taxa oficial (o CDI só muda em dia de Copom) e são trocados pelo valor oficial assim que ele chega. No máximo 5 dias. */
+function cdiEst(end){var o=[];if(!CDI.dates.length)return o;var lst=CDI.dates[CDI.dates.length-1],t=Date.parse(lst)+864e5;
+  for(var k=0;k<10&&o.length<5;k++,t+=864e5){var d=new Date(t).toISOString().slice(0,10),wd=new Date(t).getUTCDay();if(d>=end)break;if(wd>0&&wd<6&&!b3Hol(d))o.push(d)}return o}
 function rfCalc(t,rs){
-  var end=rs?rs.date:today(),f=1,n=0,last='',lastR=0;
+  var end=rs?rs.date:today(),f=1,n=0,last='',lastR=0,est=0;
   CDI.dates.forEach(function(d){if(d>=t.date&&d<end){var r=CDI.s[d]/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r}});
+  if(!rs&&CDI.dates.length){var r0=CDI.s[CDI.dates[CDI.dates.length-1]];cdiEst(end).forEach(function(d){if(d>=t.date){var r=r0/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r;est++}})}
   var bruto=t.price*f,gain=bruto-t.price,days=Math.max(0,dayDiff(t.date,end));
   var iofP=t.semIof||days>=30?0:IOFT[Math.max(1,days)-1],iof=gain>0?gain*iofP/100:0;
   var irP=t.isento?0:irRate(days),ir=gain-iof>0?(gain-iof)*irP/100:0;
   var liq=bruto-iof-ir;
-  return {t:t,rs:rs,bruto:bruto,gain:gain,days:days,iofP:iofP,iof:iof,irP:irP,ir:ir,liq:liq,n:n,last:last,lastGain:bruto-bruto/(1+lastR),
+  return {t:t,rs:rs,bruto:bruto,gain:gain,days:days,iofP:iofP,iof:iof,irP:irP,ir:ir,liq:liq,n:n,last:last,est:est,lastGain:bruto-bruto/(1+lastR),
     realized:rs?rs.price-t.price:0,stale:!CDI.dates.length};
 }
 

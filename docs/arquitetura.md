@@ -332,3 +332,6 @@ Caixa "Sem IOF (o banco não cobra IOF no resgate)" no lançamento/edição de r
 
 ### 1.106.2 — Renda fixa: botão Editar no cartão
 O cartão de cada aplicação (rfCard, carteira.js) ganhou "Editar aplicação (% do CDI, sem IOF, isento de IR)", que abre o mesmo formulário de edição (data-edit/startEdit) com as caixas "Sem IOF" e "Isento de IR". Antes só dava para editar pelo extrato.
+
+### 1.106.3 — Renda fixa: rendimento de madrugada
+`cdiEst(end)` (dados.js): dias úteis já passados (seg a sex, sem `b3Hol`) depois do último CDI oficial, no máximo 5, rendem pela última taxa oficial; `rfCalc` soma esses dias (só aplicação ainda não resgatada) e devolve `est`. Assim o rendimento de ontem entra logo depois da meia-noite, como no banco, e é trocado pelo oficial quando o Banco Central publica (de manhã). Cartão: "dia DD/MM, estimado ⓘ" ou "CDI oficial". Teste: tests/cdi-madrugada.js.
