@@ -50,7 +50,7 @@ function dropEdit(){if(!EDIT)return;var id=EDIT;S.trades=S.trades.filter(functio
 function endEdit(){EDIT=null;$('f-submit').textContent='Lançar';$('f-cancel').hidden=true;$('newbox').querySelector('summary').textContent='Novo lançamento'}
 function startEdit(id){
   var t=S.trades.filter(function(x){return x.id===id})[0];if(!t)return;
-  EDIT=id;var bx=$('newbox');bx.open=true;bx.querySelector('summary').textContent='Editar lançamento';
+  EDIT=id;var bx=$('newbox');if(bx.hidden){try{showTab('extrato')}catch(e){}}/* veio do cartão da renda fixa: o formulário fica no Extrato */bx.open=true;bx.querySelector('summary').textContent='Editar lançamento';
   $('f-market').value=t.market==='RF'?'RF':t.market;$('f-side').value=t.side==='rf'?'buy':t.side;
   $('f-ticker').value=t.ticker;$('f-date').value=t.date;$('f-qty').value=String(t.qty).replace('.',',');$('f-price').value=String(t.price).replace('.',',');$('f-taxa').value=t.taxa?String(t.taxa).replace('.',','):'';
   if(t.side==='rf'){$('f-pct').value=String(t.pct).replace('.',',');$('f-venc').value=t.venc||'';$('f-isento').checked=!!t.isento;$('f-semiof').checked=!!t.semIof}

@@ -329,3 +329,6 @@ O redesenho da 1.106.0 foi desfeito a pedido do Thiago (não gostou). Página da
 
 ### 1.106.2 — Renda fixa: opção "Sem IOF"
 Caixa "Sem IOF (o banco não cobra IOF no resgate)" no lançamento/edição de renda fixa (`f-semiof`, campo `semIof` do lançamento). `rfCalc` (dados.js) zera o IOF quando marcado; o IR continua pela tabela (22,5% até 180 dias...). Teste: tests/sem-iof.js.
+
+### 1.106.2 — Renda fixa: botão Editar no cartão
+O cartão de cada aplicação (rfCard, carteira.js) ganhou "Editar aplicação (% do CDI, sem IOF, isento de IR)", que abre o mesmo formulário de edição (data-edit/startEdit) com as caixas "Sem IOF" e "Isento de IR". Antes só dava para editar pelo extrato.

@@ -134,6 +134,7 @@ function rfCard(c){
     '<li><span>− IR <span class="muted">('+(t.isento?'isento':num(c.irP,1)+'% do rendimento')+')</span></span><span class="num">'+brl.format(c.ir)+'</span></li>'+
     '<li class="tot"><span>= Líquido se resgatar hoje</span><span class="num">'+brl.format(c.liq)+'</span></li></ul>'+
     '<div class="det">'+(c.n?'Último rendimento: '+sgn(c.lastGain)+' (CDI de '+dm(c.last)+', creditado na manhã seguinte).':(CDI.dates.length?'Ainda sem rendimento: o primeiro entra na manhã do próximo dia útil.':'Esperando o CDI do Banco Central para calcular.'))+'</div>'+
+    '<p style="margin:8px 0 0"><button class="link" type="button" data-edit="'+esc(t.id)+'">Editar aplicação (% do CDI, sem IOF, isento de IR)</button></p>'+
     '<details style="margin-top:6px"><summary>Resgatar</summary><div class="stack" style="margin-top:10px">'+
     '<label class="small muted">Data do resgate<input type="date" id="rfd-'+esc(t.id)+'" value="'+today()+'"></label>'+
     '<label class="small muted">Valor que caiu na conta (R$)<input inputmode="decimal" id="rfv-'+esc(t.id)+'" value="'+String(Math.round(c.liq*100)/100).replace('.',',')+'"></label>'+
