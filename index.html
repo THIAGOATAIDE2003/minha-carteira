@@ -56,6 +56,7 @@
       <label for="f-venc" id="w-venc" hidden>Vencimento (opcional)
         <input id="f-venc" type="date"></label>
       <label class="full" id="w-isento" hidden style="display:flex;gap:8px;align-items:center;flex-direction:row"><input id="f-isento" type="checkbox" style="width:auto"> Isento de IR (LCI, LCA)</label>
+      <label class="full" id="w-semiof" hidden style="display:flex;gap:8px;align-items:center;flex-direction:row"><input id="f-semiof" type="checkbox" style="width:auto"> Sem IOF (o banco não cobra IOF no resgate)</label>
       <p class="full hint" id="w-rfhint" hidden>O rendimento entra todo dia útil, de manhã cedo, com o CDI do dia anterior, como no banco. O app desconta o IOF (se resgatar antes de 30 dias) e o IR pela tabela regressiva, e mostra o valor líquido.</p>
       <div class="full" id="w-fx"><div class="fxline"><span>Dólar da operação: <b class="num" id="fx-show"></b></span><button class="link" type="button" id="fx-edit">usar outro</button></div><div class="stack" id="fx-box" hidden style="margin-top:8px">
         <input id="f-fx" inputmode="decimal" placeholder="5,00" aria-label="Dólar da operação">

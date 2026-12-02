@@ -53,7 +53,7 @@ function startEdit(id){
   EDIT=id;var bx=$('newbox');bx.open=true;bx.querySelector('summary').textContent='Editar lançamento';
   $('f-market').value=t.market==='RF'?'RF':t.market;$('f-side').value=t.side==='rf'?'buy':t.side;
   $('f-ticker').value=t.ticker;$('f-date').value=t.date;$('f-qty').value=String(t.qty).replace('.',',');$('f-price').value=String(t.price).replace('.',',');$('f-taxa').value=t.taxa?String(t.taxa).replace('.',','):'';
-  if(t.side==='rf'){$('f-pct').value=String(t.pct).replace('.',',');$('f-venc').value=t.venc||'';$('f-isento').checked=!!t.isento}
+  if(t.side==='rf'){$('f-pct').value=String(t.pct).replace('.',',');$('f-venc').value=t.venc||'';$('f-isento').checked=!!t.isento;$('f-semiof').checked=!!t.semIof}
   fxCustom=t.market==='US';if(fxCustom)$('f-fx').value=String(t.fx).replace('.',',');
   $('f-submit').textContent='Salvar alteração';$('f-cancel').hidden=false;$('formmsg').textContent='';
   syncForm();bx.scrollIntoView({block:'start'});
@@ -67,7 +67,7 @@ function syncForm(){
   var side=$('f-side').value,rf=isRF&&side==='buy',rs=isRF&&side==='sell',ot=side==='out',dv=side==='div'||ot||isRF;
   var us=!isRF&&mk==='US';
   $('w-fx').hidden=!us;$('w-qty').hidden=dv;$('w-taxa').hidden=dv||us;
-  ['w-pct','w-venc','w-isento','w-rfhint'].forEach(function(k){$(k).hidden=!rf});$('w-isento').style.display=rf?'flex':'none';
+  ['w-pct','w-venc','w-isento','w-semiof','w-rfhint'].forEach(function(k){$(k).hidden=!rf});$('w-isento').style.display=rf?'flex':'none';$('w-semiof').style.display=rf?'flex':'none';
   $('w-rfsel').hidden=!rs;
   $('l-ticker').textContent=rf?'Nome do investimento':'Ticker';$('f-ticker').placeholder=rf?'CDB Banco X':'AAPL ou PETR4';$('f-ticker').autocapitalize=rf?'sentences':'characters';
   var tl=$('f-ticker').closest('label');tl.hidden=ot||rs;$('f-ticker').required=!(ot||rs);$('f-price').required=!rs;
@@ -113,10 +113,10 @@ $('addform').addEventListener('submit',function(e){
   }
   if($('f-market').value==='RF'&&$('f-side').value==='buy'){
     var rt={id:newId(),side:'rf',market:'RF',ticker:$('f-ticker').value.trim().slice(0,40),date:$('f-date').value,qty:1,price:parseNum($('f-price').value),fx:1,
-      pct:parseNum($('f-pct').value),venc:$('f-venc').value||'',isento:$('f-isento').checked};
+      pct:parseNum($('f-pct').value),venc:$('f-venc').value||'',isento:$('f-isento').checked,semIof:$('f-semiof').checked};
     if(!rt.ticker||!rt.date||!(rt.price>0)||!(rt.pct>0)||rt.pct>300){m.className='msg err';m.textContent='Confira: nome, data, valor aplicado e % do CDI (ex.: 110).';return}
     var wasE=!!EDIT;dropEdit();S.trades.push(rt);S.pend.push({t:'add',tr:rt});save();endEdit();
-    $('f-ticker').value='';$('f-price').value='';$('f-pct').value='';$('f-venc').value='';$('f-isento').checked=false;
+    $('f-ticker').value='';$('f-price').value='';$('f-pct').value='';$('f-venc').value='';$('f-isento').checked=false;$('f-semiof').checked=false;
     ghSync();loadCDI(true);m.textContent=wasE?'Aplicação em '+rt.ticker+' alterada.':'Aplicação em '+rt.ticker+' lançada. Veja o rendimento na aba Carteira.';render();return;
   }
   var us=$('f-market').value==='US';

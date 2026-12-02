@@ -326,3 +326,6 @@ O BZ=F do Yahoo pulou um vencimento em 30/11/2026 (foi do jan/27 ao mar/27: 88,0
 
 ### 1.106.1 — Volta da página da ação de antes
 O redesenho da 1.106.0 foi desfeito a pedido do Thiago (não gostou). Página da ação igual à 1.105.12; versão nova só para o celular trocar o cache.
+
+### 1.106.2 — Renda fixa: opção "Sem IOF"
+Caixa "Sem IOF (o banco não cobra IOF no resgate)" no lançamento/edição de renda fixa (`f-semiof`, campo `semIof` do lançamento). `rfCalc` (dados.js) zera o IOF quando marcado; o IR continua pela tabela (22,5% até 180 dias...). Teste: tests/sem-iof.js.

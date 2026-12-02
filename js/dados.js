@@ -121,7 +121,7 @@ function rfCalc(t,rs){
   var end=rs?rs.date:today(),f=1,n=0,last='',lastR=0;
   CDI.dates.forEach(function(d){if(d>=t.date&&d<end){var r=CDI.s[d]/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r}});
   var bruto=t.price*f,gain=bruto-t.price,days=Math.max(0,dayDiff(t.date,end));
-  var iofP=days>=30?0:IOFT[Math.max(1,days)-1],iof=gain>0?gain*iofP/100:0;
+  var iofP=t.semIof||days>=30?0:IOFT[Math.max(1,days)-1],iof=gain>0?gain*iofP/100:0;
   var irP=t.isento?0:irRate(days),ir=gain-iof>0?(gain-iof)*irP/100:0;
   var liq=bruto-iof-ir;
   return {t:t,rs:rs,bruto:bruto,gain:gain,days:days,iofP:iofP,iof:iof,irP:irP,ir:ir,liq:liq,n:n,last:last,lastGain:bruto-bruto/(1+lastR),
