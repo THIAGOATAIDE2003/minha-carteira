@@ -335,3 +335,6 @@ O cartão de cada aplicação (rfCard, carteira.js) ganhou "Editar aplicação (
 
 ### 1.106.3 — Renda fixa: rendimento de madrugada
 `cdiEst(end)` (dados.js): dias úteis já passados (seg a sex, sem `b3Hol`) depois do último CDI oficial, no máximo 5, rendem pela última taxa oficial; `rfCalc` soma esses dias (só aplicação ainda não resgatada) e devolve `est`. Assim o rendimento de ontem entra logo depois da meia-noite, como no banco, e é trocado pelo oficial quando o Banco Central publica (de manhã). Cartão: "dia DD/MM, estimado ⓘ" ou "CDI oficial". Teste: tests/cdi-madrugada.js.
+
+### 1.106.4 — Variação de hoje com a renda fixa
+`renderSummary` (inicio.js): o rendimento líquido que entrou hoje (o do último dia útil antes de hoje, `c.last===ud`, proporcional ao líquido/bruto) entra no card "Variação de hoje"/"Último pregão" (soma no valor e na porcentagem) e aparece na linha "Renda fixa". Patrimônio e Valorização já contavam a renda fixa. Teste em tests/cdi-madrugada.js.
