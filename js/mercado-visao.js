@@ -58,7 +58,7 @@ function qHtml(tk){var q=cvmQ(tk);if(!q||q.length<2)return '';var l=q[q.length-1
 
 var ANV='opp';try{var av0=localStorage.getItem(LS+'-anv');if(av0==='cmp'||av0==='rank')ANV=av0}catch(e){}
 function anSeg(){try{opData()}catch(e){}/* o número vermelho saiu (E8); o cálculo e o registro diário das ideias continuam como antes */
-  return '<div class="seg anseg" id="anseg">'+[['opp','Ideias'],['cmp','Comparar'],['rank','Ranking']].map(function(v){return '<button type="button" data-anv="'+v[0]+'" aria-pressed="'+(ANV===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>'}
+  return '<div class="seg anseg" id="anseg">'+[['opp','Ideias'],['cmp','Comparar'],['rank','Ações']].map(function(v){return '<button type="button" data-anv="'+v[0]+'" aria-pressed="'+(ANV===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>'}
 /* Relatório da carteira (IA): aba própria, sempre aberta, com a data de quando foi escrito logo no topo; o texto de economia (macro) não aparece mais */
 function rsRel(){var c=MD.d&&MD.d.res&&MD.d.res.cart;if(!c||!c.ai)return '<div class="panel"><h2>Relatório da carteira · IA</h2><p class="muted">O relatório chega com o robô, uma vez por dia. Volte em alguns minutos.</p></div>';var a=c.ai;
   var lst=function(t,arr,cl){return arr&&arr.length?'<h3 class="rkh3">'+t+'</h3><ul class="rkl">'+arr.map(function(x){return '<li>'+rkLvl(cl)+'<div><p style="margin:0;color:var(--fg)">'+esc(x)+'</p></div></li>'}).join('')+'</ul>':''};

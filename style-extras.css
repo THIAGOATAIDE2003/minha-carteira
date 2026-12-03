@@ -209,3 +209,7 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .vrc{margin-top:8px}.vrc summary{min-height:40px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13.5px;cursor:pointer}
 .vrc .vrr{padding:7px 0;font-size:13.5px}
 .vrgeral{margin-top:14px}.vrt0{border-top:0;margin-top:0;padding-top:2px}
+/* Mercado → Análise → Ações → Altas e baixas */
+.rkplc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}.rkplc div{background:var(--tint);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.rkplc b{font-size:22px;font-weight:700}.rkplc small{color:var(--muted);font-size:12.5px}
+.rkbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line);margin:0 0 6px}.rkbar i{display:block;height:100%}.rkbar .g{background:var(--gain)}.rkbar .l{background:var(--loss)}.rkbar .z{background:var(--muted);opacity:.5}
+.rkdia .rkv b.num{font-size:15px}

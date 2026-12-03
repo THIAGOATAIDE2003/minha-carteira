@@ -347,3 +347,6 @@ O cartão de cada aplicação (rfCard, carteira.js) ganhou "Editar aplicação (
 
 ### 1.106.7 — Saiu a aba Próximo aporte
 O botão "Próximo aporte" saiu de Carteira (index.html #carseg); `showTab('aporte')` agora cai em Ativos. O código do cálculo (splitNeed, #apotab) continua, porque o assistente usa o motor de aporte.
+
+### 1.107.0 — Mercado → Ações (era Ranking) com Altas e baixas
+O botão "Ranking" de Ideias e análise virou "Ações" (anSeg). Novo chip "Altas e baixas" (RKS='dia', primeiro da fila) em `rkDiaHtml` (mercado-ranking.js): placar de quantas das 100 maiores estão em alta, em queda e sem mudar, barra proporcional, e as listas Maiores altas / Maiores baixas (da maior para a menor), com as iguais num details. Variação = `rkPx` (livePx, zerada antes do pregão). Estilos .rkplc/.rkbar em style-extras.css.
