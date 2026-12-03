@@ -344,3 +344,6 @@ O cartão de cada aplicação (rfCard, carteira.js) ganhou "Editar aplicação (
 
 ### 1.106.6 — "Se vendesse tudo hoje" sem o lucro já recebido; renda fixa contra o CDI
 `vendaCalc` ganhou `V.hoje = posLuc − custo` (só as posições de hoje menos custos de venda). `vendaHtml`: o destaque e o item 2 passam a ser "Lucro se vender hoje"; "Já ganho antes" (vendas e proventos menos taxas, `V.bolso`) fica à parte, com "Lucro total desde o começo" (`V.lucro`). `perfHtml`: "Sua carteira contra o mercado" ganhou a linha Renda fixa contra 100% do CDI no mesmo período (bruto contra bruto, `rfCalc` com pct 100).
+
+### 1.106.7 — Saiu a aba Próximo aporte
+O botão "Próximo aporte" saiu de Carteira (index.html #carseg); `showTab('aporte')` agora cai em Ativos. O código do cálculo (splitNeed, #apotab) continua, porque o assistente usa o motor de aporte.

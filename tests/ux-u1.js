@@ -17,7 +17,6 @@ const MUTANTES = {
   'organizar-antigo': ['js/organizar.js', "'Mercado → Ideias e análise'", "'Mercado → Análise'"],
   'bc-sigla': ['js/bc.js', 'previsão do Banco Central.', 'previsão do BC.'],
   'foto-antiga': ['js/foto.js', 'Mercado → Ideias e análise).', 'Mercado → Ideias).'],
-  'aporte-curto': ['index.html', 'data-cv="apo">Próximo aporte<', 'data-cv="apo">Aporte<'],
   'icone-antigo': ['index.html', '<circle cx="5" cy="12" r="1.9" fill="currentColor"/>', '<circle cx="5" cy="12" r="0"/>'],
 };
 async function principal(b) {
@@ -36,7 +35,7 @@ async function principal(b) {
     var t = document.createElement('div'); t.className = 'rng'; t.innerHTML = '<button type="button">1D</button>'; document.body.appendChild(t); o.rng = Math.round(t.firstChild.getBoundingClientRect().height); t.remove();
     return o;
   });
-  ok('U1 Carteira: 7º botão "Próximo aporte"', r.car.indexOf('Próximo aporte') === 2 && r.car.indexOf('Aporte') < 0, r.car);
+  ok('U1 Carteira: sem a aba "Próximo aporte" (saiu na 1.106.7)', r.car.join() === 'Ativos,Evolução,Desempenho,Risco,Plano,Extrato', r.car);
   ok('U1 barra de baixo: ícone de 3 pontos e rótulo "Mais"', r.mais === '3/Mais', r.mais);
   ok('U1 Mercado: Índices / Banco Central / Ideias e análise', JSON.stringify(r.mk) === JSON.stringify(['Índices', 'Banco Central', 'Ideias e análise']), r.mk);
   ok('U1 botões do Mercado com pelo menos 44 px de altura', r.mkh.every(h => h >= 44), r.mkh);
