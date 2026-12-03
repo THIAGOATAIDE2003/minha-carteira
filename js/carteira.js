@@ -79,7 +79,7 @@ document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribut
 function perfHtml(R){
   var T=R.tot,h='',bm=cdiBench(R),nBR=R.held.some(function(x){return x.p.market==='BR'}),nUS=R.held.some(function(x){return x.p.market==='US'});
   var pz=T.uA+T.rfU,rz=T.rA+T.rF+T.rfR;
-  var VZ=valoriz(R),fxp=pz+T.uF-VZ.pv;var wfi=[['Preço das ações que você tem',VZ.pv]];if(nUS||Math.abs(fxp)>0.005)wfi.push(['Dólar (sobre o VT que você tem)',fxp]);wfi.push(['Resultado das vendas',rz],['Proventos recebidos',T.div]);if(T.fees>0.005)wfi.push(['Taxas da B3 pagas nas notas',-T.fees]);
+  var VZ=valoriz(R),fxp=pz+T.uF-VZ.pv;var nRF=(R.rfs||[]).some(function(c){return !c.rs}),wfi=[['Preço das ações que você tem',nRF?VZ.pv-T.rfU:VZ.pv]];if(nUS||Math.abs(fxp)>0.005)wfi.push(['Dólar (sobre o VT que você tem)',fxp]);if(nRF)wfi.push(['Renda fixa (rendimento líquido)',T.rfU]);wfi.push(['Resultado das vendas',rz],['Proventos recebidos',T.div]);if(T.fees>0.005)wfi.push(['Taxas da B3 pagas nas notas',-T.fees]);
   var wmx=Math.max.apply(null,wfi.map(function(w){return Math.abs(w[1])}))||1;
   h+='<div class="panel"><h2>Tudo que você já '+(T.gain>=0?'lucrou':'perdeu')+'</h2><p class="note" style="margin:-6px 0 12px">Se vendesse tudo hoje, juntando preço, dólar, vendas e proventos.</p><ul class="calc wf">'+
     wfi.map(function(w){var hk=w[0].indexOf('Preço das')===0?'val':w[0].indexOf('Dólar')===0?'cam':'';return '<li'+(hk?' class="hcl" data-hero="'+hk+'" role="button" tabindex="0"':'')+'><span>'+w[0]+(hk?' ›':'')+'</span><span class="num '+cls(w[1])+'">'+sgn(w[1])+'</span><span class="trk"><i class="'+(w[1]>=0?'g':'l')+'" style="width:'+Math.max(1.5,Math.abs(w[1])/wmx*100).toFixed(1)+'%"></i></span></li>'}).join('')+
@@ -95,6 +95,12 @@ function perfHtml(R){
     (Math.abs(T.check-T.gain)>0.01?'<p class="warn">A conta não fecha em '+brl.format(Math.abs(T.check-T.gain))+'. Revise os lançamentos.</p>':'')+
     '</details></div>';
 
+  /* só o que o que você tem hoje rendeu: preço, dólar e renda fixa, sem vendas e proventos (que você já reinvestiu e estão dentro dos ativos) */
+  var so=T.uA+T.uF+T.rfU,soF=so-T.fees,bs=T.cost||0;
+  if(bs>0)h+='<div class="panel"><h2>Só o que você tem hoje rendeu '+bal('Tira do lucro total as vendas e os proventos, porque esse dinheiro você já reinvestiu e ele está dentro dos ativos de hoje. Sobra só quanto o que você tem na carteira está acima (ou abaixo) do que você pagou: preço das ações, dólar sobre o VT e rendimento da renda fixa. A porcentagem é sobre o que você pagou nesses ativos. O lucro total acima continua valendo: esse número só mostra a parte que a carteira de hoje fez sozinha.')+'</h2><ul class="calc">'+
+    '<li><span>Sem as taxas da B3</span><span class="num '+cls(so)+'">'+sgn(so)+' <span class="muted small">('+pct(so/bs)+')</span></span></li>'+
+    '<li class="tot"><span>Com as taxas da B3 pagas</span><span class="num '+cls(soF)+'">'+sgn(soF)+' <span class="muted small">('+pct(soF/bs)+')</span></span></li></ul>'+
+    '<p class="note exp">Preço das ações + dólar + renda fixa, sem o resultado das vendas e sem os proventos.</p></div>';
   h+=vendaHtml(R);
   var sb=nBR?benchSeg('BR','BOVA11'):null,su=nUS?benchSeg('US','IVVB11'):null;
   if(sb||su){var ln=function(lab,a,bl,b){var d=a.gP-a.gB;return '<li class="vsli"><span><b>'+lab+'</b></span><span class="num '+cls(d)+'">'+sgn(d)+'</span>'+vsBars(a.pP,'Você',a.pB,bl)+'</li>'};

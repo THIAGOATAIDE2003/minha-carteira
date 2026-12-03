@@ -338,3 +338,6 @@ O cartão de cada aplicação (rfCard, carteira.js) ganhou "Editar aplicação (
 
 ### 1.106.4 — Variação de hoje com a renda fixa
 `renderSummary` (inicio.js): o rendimento líquido que entrou hoje (o do último dia útil antes de hoje, `c.last===ud`, proporcional ao líquido/bruto) entra no card "Variação de hoje"/"Último pregão" (soma no valor e na porcentagem) e aparece na linha "Renda fixa". Patrimônio e Valorização já contavam a renda fixa. Teste em tests/cdi-madrugada.js.
+
+### 1.106.5 — Desempenho: renda fixa à vista e "Só o que você tem hoje rendeu"
+`perfHtml` (carteira.js): a linha "Preço das ações que você tem" agora não leva mais o rendimento da renda fixa (antes ele ficava escondido dentro dela, `valoriz().pv` inclui `rfU`); nova linha "Renda fixa (rendimento líquido)" (só quando há renda fixa não resgatada). Novo painel "Só o que você tem hoje rendeu": `T.uA+T.uF+T.rfU` (preço + dólar + renda fixa, sem vendas e proventos, que já foram reinvestidos), sem e com as taxas da B3, e a porcentagem sobre `T.cost`. O Lucro total não muda.
