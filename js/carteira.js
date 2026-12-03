@@ -43,6 +43,7 @@ function vendaCalc(R){
   out.pos=sum(out.segs,function(x){return x.v});out.pago=T.cost;out.contrib=T.contrib;out.cash=T.cash||0;out.posLuc=sum(out.segs,function(x){return x.luc});
   out.valor=out.pos-out.custo+out.cash;
   out.lucro=T.gain-out.custo;
+  out.hoje=out.posLuc-out.custo;/* o que vender hoje ainda te dá: as posições de hoje menos os custos; o que você já ganhou antes (vendas e proventos) já está no seu bolso e fica de fora */
   out.v=sum(out.segs.filter(function(x){return x.k==='us'}),function(x){return x.v});
   var u=out.segs.filter(function(x){return x.k==='us'})[0];if(u){out.c=u.c;out.spr=u.spr;out.iof=u.iof;out.ir=u.ir;out.liq=u.v-u.custo}
   return out.segs.length?out:null}
@@ -52,19 +53,20 @@ function vendaHtml(R){
   var row=function(l,n,o){o=o||{};return '<li'+(o.tot?' class="tot"':'')+'><span>'+l+'</span><span class="num '+(o.cl===undefined?'':o.cl)+'">'+(o.sg?sgn(n):brl.format(n))+'</span></li>'};
   var br=V.segs.filter(function(x){return x.k==='br'})[0],us=V.segs.filter(function(x){return x.k==='us'})[0],rf=V.segs.filter(function(x){return x.k==='rf'})[0];
   var liqSeg=function(x){return '<div class="vsr"><div class="vsh"><span>'+x.n+'</span><b class="num">'+brl.format(x.v-x.custo)+'</b></div><small>Vale '+brl.format(x.v)+' hoje'+(x.custo>0.005?' · custos de venda −'+brl.format(x.custo):' · sem custos de venda')+'</small></div>'};
-  var h='<div class="panel"><h2>Se vendesse tudo hoje '+bal('Quanto você teria em reais e quanto sobraria de lucro de verdade se vendesse tudo agora e trouxesse o dinheiro para a conta brasileira, já descontando os custos e os impostos. É uma estimativa: o spread muda a cada dia e o IR final é fechado na declaração anual.')+'</h2>'+
+  var h='<div class="panel"><h2>Se vendesse tudo hoje '+bal('Quanto você teria em reais e quanto as posições de hoje ainda te dariam de lucro se vendesse tudo agora e trouxesse o dinheiro para a conta brasileira, já descontando os custos e os impostos. O que você já ganhou antes com vendas e proventos aparece à parte, porque esse dinheiro já está no seu bolso. É uma estimativa: o spread muda a cada dia e o IR final é fechado na declaração anual.')+'</h2>'+
     '<p class="note" style="margin:-6px 0 4px">Você ficaria com</p><div class="num" style="font-size:30px;font-weight:700">'+brl.format(V.valor)+'</div>'+
-    '<p style="margin:6px 0 0">Lucro de verdade: <b class="num '+cls(V.lucro)+'">'+sgn(V.lucro)+'</b> <span class="muted small">(depois dos custos e impostos)</span></p>'+
+    '<p style="margin:6px 0 0">Lucro se vender hoje: <b class="num '+cls(V.hoje)+'">'+sgn(V.hoje)+'</b> <span class="muted small">(depois dos custos e impostos)</span></p>'+
     '<h3 style="margin:18px 0 0;font-size:15px">1. O que você teria</h3><div style="padding-top:2px">'+V.segs.map(liqSeg).join('')+
     (V.cash>0.005?'<div class="vsr"><div class="vsh"><span>Saldo parado na carteira</span><b class="num">'+brl.format(V.cash)+'</b></div><small>Dinheiro de proventos e vendas que você ainda não reinvestiu</small></div>':'')+
     '<div class="vsr tot"><div class="vsh"><span>Total que você teria</span><b class="num">'+brl.format(V.valor)+'</b></div></div></div>'+
-    '<h3 style="margin:14px 0 0;font-size:15px">2. De onde vem o lucro</h3><ul class="calc" style="margin-top:6px">'+
+    '<h3 style="margin:14px 0 0;font-size:15px">2. Lucro se vender hoje</h3><ul class="calc" style="margin-top:6px">'+
     (br?row('Ações e FIIs do Brasil (preço)',br.luc,{sg:1,cl:cls(br.luc)}):'')+(us?row('Dólares (VT e câmbio)',us.luc,{sg:1,cl:cls(us.luc)}):'')+(rf?row('Renda fixa',rf.luc,{sg:1,cl:cls(rf.luc)}):'')+
-    (Math.abs(V.bolso)>0.005?row('Proventos, vendas com lucro já feitas e taxas',V.bolso,{sg:1,cl:cls(V.bolso)}):'')+
     row('Custos para vender (IR, IOF e spread)',-V.custo,{sg:1,cl:cls(-V.custo)})+
-    row('Lucro de verdade',V.lucro,{sg:1,cl:cls(V.lucro),tot:1})+'</ul>'+
-    '<p class="note" style="margin:8px 0 0">Suas posições: você pagou <b>'+brl.format(V.pago)+'</b> e elas valem <b>'+brl.format(V.pos)+'</b> hoje ('+sgn(V.posLuc)+'). O que você já tinha ganho antes com proventos e vendas com lucro (a linha de proventos acima) entra aqui porque esse dinheiro foi reinvestido e faz parte do que você tem.</p>'+
-    '<h3 style="margin:14px 0 0;font-size:15px">3. Conferindo</h3><ul class="calc" style="margin-top:6px">'+row('Você colocou do seu bolso',V.contrib)+row('Você ficaria com',V.valor)+row('Diferença (seu lucro de verdade)',V.valor-V.contrib,{sg:1,cl:cls(V.valor-V.contrib),tot:1})+'</ul>'+
+    row('Lucro se vender hoje',V.hoje,{sg:1,cl:cls(V.hoje),tot:1})+'</ul>'+
+    '<p class="note" style="margin:8px 0 0">Só o que as posições de hoje te dariam: você pagou <b>'+brl.format(V.pago)+'</b> e elas valem <b>'+brl.format(V.pos)+'</b> ('+sgn(V.posLuc)+'), menos os custos para vender.</p>'+
+    (Math.abs(V.bolso)>0.005?'<ul class="calc" style="margin-top:10px"><li><span>Já ganho antes <span class="muted small">(vendas e proventos, menos taxas da B3) — já está no seu bolso e foi reinvestido, por isso não entra acima</span></span><span class="num muted">'+sgn(V.bolso)+'</span></li>'+
+      row('Lucro total desde o começo',V.lucro,{sg:1,cl:cls(V.lucro),tot:1})+'</ul>':'')+
+    '<h3 style="margin:14px 0 0;font-size:15px">3. Conferindo</h3><ul class="calc" style="margin-top:6px">'+row('Você colocou do seu bolso',V.contrib)+row('Você ficaria com',V.valor)+row('Diferença (lucro total desde o começo)',V.valor-V.contrib,{sg:1,cl:cls(V.valor-V.contrib),tot:1})+'</ul>'+
     '<details><summary>Ver os impostos e ajustar</summary><ul class="calc small" style="margin-top:10px">'+
     (br?'<li><span>IR nas ações do Brasil '+(br.isento?'(vendas até R$ 20 mil no mês: isento)':'(15% sobre o lucro)')+'</span><span class="num">'+brl.format(br.iA)+'</span></li>'+(br.iF>0.005?'<li><span>IR nos FIIs (20% sobre o lucro)</span><span class="num">'+brl.format(br.iF)+'</span></li>':''):'')+
     (us?'<li><span>Spread do Inter ('+fm(VND.spr)+'%)</span><span class="num">'+brl.format(us.spr)+'</span></li><li><span>IOF dólar para real ('+fm(VND.iof)+'%)</span><span class="num">'+brl.format(us.iof)+'</span></li><li><span>IR no exterior ('+fm(VND.ir)+'% do lucro em reais)</span><span class="num">'+brl.format(us.ir)+'</span></li>':'')+
@@ -102,10 +104,13 @@ function perfHtml(R){
     '<li class="tot"><span>Com as taxas da B3 pagas</span><span class="num '+cls(soF)+'">'+sgn(soF)+' <span class="muted small">('+pct(soF/bs)+')</span></span></li></ul>'+
     '<p class="note exp">Preço das ações + dólar + renda fixa, sem o resultado das vendas e sem os proventos.</p></div>';
   h+=vendaHtml(R);
+  /* renda fixa contra 100% do CDI no mesmo período (bruto contra bruto) */
+  var srf=null;(R.rfs||[]).forEach(function(c){if(c.rs||!CDI.dates.length)return;var t2={},k;for(k in c.t)t2[k]=c.t[k];t2.pct=100;var b=rfCalc(t2,null);srf=srf||{gP:0,gB:0,ap:0};srf.gP+=c.gain;srf.gB+=b.gain;srf.ap+=c.t.price});
+  if(srf&&srf.ap>0){srf.pP=srf.gP/srf.ap;srf.pB=srf.gB/srf.ap;if(!(srf.gP||srf.gB))srf=null}
   var sb=nBR?benchSeg('BR','BOVA11'):null,su=nUS?benchSeg('US','IVVB11'):null;
-  if(sb||su){var ln=function(lab,a,bl,b){var d=a.gP-a.gB;return '<li class="vsli"><span><b>'+lab+'</b></span><span class="num '+cls(d)+'">'+sgn(d)+'</span>'+vsBars(a.pP,'Você',a.pB,bl)+'</li>'};
-    h+='<div class="panel"><h2>Sua carteira contra o mercado</h2><ul class="calc">'+(sb?ln('Ações do Brasil',sb,'Ibovespa'):'')+(su?ln('VT (em reais)',su,'S&P 500'):'')+'</ul>'+
-      '<p class="note exp">Valor em reais: quanto você ganhou a mais (+) ou a menos (−) do que teria ganho se, em cada compra e venda, tivesse comprado e vendido o índice no mesmo dia. Ibovespa pelo BOVA11 e S&P 500 pelo IVVB11, que já inclui o dólar. Inclui seus proventos; os ETFs não pagam proventos. As porcentagens são sobre o total que você comprou em cada parte.</p></div>'}
+  if(sb||su||srf){var ln=function(lab,a,bl,b){var d=a.gP-a.gB;return '<li class="vsli"><span><b>'+lab+'</b></span><span class="num '+cls(d)+'">'+sgn(d)+'</span>'+vsBars(a.pP,'Você',a.pB,bl)+'</li>'};
+    h+='<div class="panel"><h2>Sua carteira contra o mercado</h2><ul class="calc">'+(sb?ln('Ações do Brasil',sb,'Ibovespa'):'')+(su?ln('VT (em reais)',su,'S&P 500'):'')+(srf?ln('Renda fixa',srf,'100% do CDI'):'')+'</ul>'+
+      '<p class="note exp">Valor em reais: quanto você ganhou a mais (+) ou a menos (−) do que teria ganho se, em cada compra e venda, tivesse comprado e vendido o índice no mesmo dia. Ibovespa pelo BOVA11 e S&P 500 pelo IVVB11, que já inclui o dólar. Inclui seus proventos; os ETFs não pagam proventos. As porcentagens são sobre o total que você comprou em cada parte.'+(srf?' Renda fixa: rendimento antes de IOF e IR contra o que 100% do CDI teria rendido no mesmo período.':'')+'</p></div>'}
   else if(S.keys.brapi&&(nBR||nUS)&&!BX.at)h+='<div class="panel"><h2>Sua carteira contra o mercado</h2><p class="muted small">'+(BX.err?esc(BX.err):'Buscando Ibovespa e S&P 500...')+'</p></div>';
   if(bm){var dif=(T.value+T.cash)-bm.val;
     h+='<div class="panel"><h2>Sua carteira contra o CDI</h2><ul class="calc">'+

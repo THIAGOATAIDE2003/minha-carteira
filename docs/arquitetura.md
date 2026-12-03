@@ -341,3 +341,6 @@ O cartão de cada aplicação (rfCard, carteira.js) ganhou "Editar aplicação (
 
 ### 1.106.5 — Desempenho: renda fixa à vista e "Só o que você tem hoje rendeu"
 `perfHtml` (carteira.js): a linha "Preço das ações que você tem" agora não leva mais o rendimento da renda fixa (antes ele ficava escondido dentro dela, `valoriz().pv` inclui `rfU`); nova linha "Renda fixa (rendimento líquido)" (só quando há renda fixa não resgatada). Novo painel "Só o que você tem hoje rendeu": `T.uA+T.uF+T.rfU` (preço + dólar + renda fixa, sem vendas e proventos, que já foram reinvestidos), sem e com as taxas da B3, e a porcentagem sobre `T.cost`. O Lucro total não muda.
+
+### 1.106.6 — "Se vendesse tudo hoje" sem o lucro já recebido; renda fixa contra o CDI
+`vendaCalc` ganhou `V.hoje = posLuc − custo` (só as posições de hoje menos custos de venda). `vendaHtml`: o destaque e o item 2 passam a ser "Lucro se vender hoje"; "Já ganho antes" (vendas e proventos menos taxas, `V.bolso`) fica à parte, com "Lucro total desde o começo" (`V.lucro`). `perfHtml`: "Sua carteira contra o mercado" ganhou a linha Renda fixa contra 100% do CDI no mesmo período (bruto contra bruto, `rfCalc` com pct 100).
