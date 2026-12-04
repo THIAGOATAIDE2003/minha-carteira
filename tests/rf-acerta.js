@@ -1,0 +1,21 @@
+/* Renda fixa: "Acertar pelo saldo do banco" acha o % do CDI que faz o líquido bater com o saldo digitado. Uso: node tests/rf-acerta.js */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(), p = await b.newPage(); const er = []; p.on('pageerror', e => er.push(e.message)); let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) f++; };
+  await p.clock.setFixedTime(new Date('2026-12-04T11:00:00Z'));
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = 1; });
+  await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort()); await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(400);
+  await p.evaluate(() => { ingestCdi({ s: { '2026-12-01': 0.0508, '2026-12-02': 0.0508 }, at: 1 }); S.trades.push({ id: 'rfx', side: 'rf', market: 'RF', ticker: 'Mercado Pago', qty: 1, price: 10000, fees: 0, date: '2026-12-02', pct: 120, venc: '', isento: false, semIof: true }); save(); showTab('ativos'); render(); });
+  const antes = await p.evaluate(() => rfCalc(S.trades.filter(t => t.ticker === 'Mercado Pago')[0], null).liq);
+  ok(Math.abs(antes - 10009.45) < 0.02, 'antes: líquido de R$ ' + antes.toFixed(2) + ' com 120%');
+  await p.evaluate(() => { const i = document.getElementById('rfa-rfx'); let d = i; while (d) { if (d.tagName === 'DETAILS') d.open = true; d = d.parentElement } });
+  await p.fill('#rfa-rfx', '10.009,33'); await p.click('[data-rfacerta="rfx"]'); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const t = S.trades.filter(t => t.ticker === 'Mercado Pago'); return { n: t.length, pct: t[0].pct, liq: rfCalc(t[0], null).liq, semIof: t[0].semIof, msg: (document.querySelector('[id^="rfam-"]') || {}).textContent || '', pend: S.pend.slice(-2).map(x => x.t).join(',') } });
+  ok(r.n === 1 && Math.abs(r.liq - 10009.33) < 0.006, 'depois: líquido de R$ ' + r.liq.toFixed(2) + ' bate com o banco (taxa ' + r.pct + '%)');
+  ok(r.pct > 117 && r.pct < 120 && r.semIof === true, 'só a taxa mudou (sem IOF continua marcado)');
+  ok(/passou de 120% para/.test(r.msg), 'mostra o aviso: ' + r.msg.slice(0, 70));
+  ok(r.pend === 'del,add', 'vai para a nuvem como edição');
+  await p.evaluate(() => { const i = document.querySelector('[id^="rfa-"]'); let d = i; while (d) { if (d.tagName === 'DETAILS') d.open = true; d = d.parentElement } });
+  await p.fill('[id^="rfa-"]', '9.000,00'); await p.click('[data-rfacerta]'); await p.waitForTimeout(200);
+  ok(/maior que o valor aplicado/.test(await p.textContent('[id^="rfam-"]')), 'saldo menor que o aplicado: avisa e não muda');
+  ok(!er.length, 'sem erro de JavaScript ' + (er[0] || ''));
+  await b.close(); console.log(f ? '✗ Acertar RF: ' + f + ' falha(s)' : '✓ Acertar RF ok'); process.exit(f ? 1 : 0); })().catch(e => { console.log('ERRO', e.message); process.exit(1); });

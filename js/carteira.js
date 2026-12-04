@@ -146,6 +146,10 @@ function rfCard(c){
     '<li class="tot"><span>= Líquido se resgatar hoje</span><span class="num">'+brl.format(c.liq)+'</span></li></ul>'+
     '<div class="det">'+(c.n?'Último rendimento: '+sgn(c.lastGain)+' (dia '+dm(c.last)+(c.est?', estimado'+bal('O Banco Central só publica o CDI do dia na manhã seguinte. Até lá o app credita o rendimento logo depois da meia-noite pela última taxa oficial (o CDI só muda quando o Copom mexe na Selic) e troca pelo valor oficial assim que ele sai. A diferença, quando tem, é de centavos.',null,'Rendimento estimado')+')':', CDI oficial)')+'.':(CDI.dates.length?'Ainda sem rendimento: o primeiro entra logo depois da meia-noite do próximo dia útil.':'Esperando o CDI do Banco Central para calcular.'))+'</div>'+
     '<p style="margin:8px 0 0"><button class="link" type="button" data-edit="'+esc(t.id)+'">Editar aplicação (% do CDI, sem IOF, isento de IR)</button></p>'+
+    (c.n?'<details style="margin-top:6px"'+(RFAOK&&RFAOK.id===t.id?' open':'')+'><summary>Acertar pelo saldo do banco</summary><div class="stack" style="margin-top:10px">'+
+      '<p class="small muted" style="margin:0">Digite o saldo que o app do banco mostra hoje. O app descobre a taxa de verdade (o % do CDI que bate com esse saldo) e passa a usar ela.</p>'+
+      '<label class="small muted">Saldo no banco hoje (R$)<input inputmode="decimal" id="rfa-'+esc(t.id)+'" placeholder="ex.: '+String((Math.round(c.liq*100)/100).toFixed(2)).replace('.',',')+'"></label>'+
+      '<button type="button" class="btn" data-rfacerta="'+esc(t.id)+'">Acertar</button><p class="small" id="rfam-'+esc(t.id)+'" style="margin:0">'+(RFAOK&&RFAOK.id===t.id?esc(RFAOK.msg):'')+'</p></div></details>':'')+
     '<details style="margin-top:6px"><summary>Resgatar</summary><div class="stack" style="margin-top:10px">'+
     '<label class="small muted">Data do resgate<input type="date" id="rfd-'+esc(t.id)+'" value="'+today()+'"></label>'+
     '<label class="small muted">Valor que caiu na conta (R$)<input inputmode="decimal" id="rfv-'+esc(t.id)+'" value="'+String(Math.round(c.liq*100)/100).replace('.',',')+'"></label>'+
@@ -267,3 +271,16 @@ function renderFx(){
     '<p><b>Total</b> = dólar de referência + spread + IOF, e bate com o valor debitado na sua conta.</p></div></details>';
   setHtml(el,h);
 }
+
+var RFAOK=null;
+/* Acertar pelo saldo do banco: acha o % do CDI que faz o líquido de hoje bater com o saldo que o banco mostra (busca binária de 1% a 300%) e grava como edição da aplicação */
+function rfAcerta(id){var t=S.trades.filter(function(x){return x.id===id})[0],inp=$('rfa-'+id),m=$('rfam-'+id);if(!t||!inp)return;var v=parseNum(inp.value);
+  var liq=function(p){var u={},k;for(k in t)u[k]=t[k];u.pct=p;return rfCalc(u,null).liq};
+  if(!(v>0)){m.className='small err';m.textContent='Digite o saldo, por exemplo 10.009,33.';return}
+  if(v<=t.price){m.className='small err';m.textContent='O saldo precisa ser maior que o valor aplicado ('+brl.format(t.price)+').';return}
+  var lo=1,hi=300;if(liq(hi)<v||liq(lo)>v){m.className='small err';m.textContent='Esse saldo não bate com nenhuma taxa entre 1% e 300% do CDI. Confira o valor.';return}
+  for(var i=0;i<60;i++){var md=(lo+hi)/2;if(liq(md)<v)lo=md;else hi=md}
+  var p=Math.round((lo+hi)/2*100)/100,nt={},k;for(k in t)nt[k]=t[k];nt.id=newId();nt.pct=p;
+  S.trades=S.trades.filter(function(x){return x.id!==id});S.pend.push({t:'del',id:id});S.trades.push(nt);S.pend.push({t:'add',tr:nt});RFAOK={id:nt.id,msg:'Pronto: a taxa passou de '+num(t.pct,2)+'% para '+num(p,2)+'% do CDI. O líquido de hoje agora bate com o banco.'};save();render();ghSync();
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rfacerta]');if(b)rfAcerta(b.getAttribute('data-rfacerta'))});

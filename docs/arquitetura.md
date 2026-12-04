@@ -362,3 +362,6 @@ O robô grava `dados/acoes-hist.json` (scripts/acoes_hist.py, nas rodadas comple
 
 ### 1.107.4 — Abertura: preço gravado igual ao da tela + diagnóstico
 No fim de `doRefresh`, cada ativo da carteira grava em S.quotes o mesmo preço que a tela usa (`livePx`), para a próxima abertura começar no mesmo número. `ABRE`/`abreFoto` guardam (LS -abre) patrimônio, dólar e preço de cada ativo antes e depois da primeira busca; o texto do medidor de tempos (Ajustes → Copiar) traz a linha "Abertura: patrimônio X→Y, dólar a→b, ATIVO p→q" para achar o que pula.
+
+### 1.108.0 — Renda fixa: acertar pelo saldo do banco
+No cartão de cada aplicação com rendimento, "Acertar pelo saldo do banco" (carteira.js `rfAcerta`): a pessoa digita o saldo que o banco mostra e o app acha por busca binária (1% a 300%) o % do CDI que faz `rfCalc(...).liq` bater com esse saldo, e grava como edição (del + add, vai para a nuvem). Aviso em `RFAOK`. Teste: tests/rf-acerta.js.
