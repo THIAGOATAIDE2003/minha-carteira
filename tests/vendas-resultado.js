@@ -35,7 +35,7 @@ async function abrir(b, trades, tema, vp, zoom) {
 }
 const SNAP = () => { const R = compute(), t = {}; Object.keys(R.tot).forEach(k => { if (typeof R.tot[k] === 'number' || R.tot[k] == null) t[k] = R.tot[k]; });
   const pos = {}; R.held.concat(R.closed).forEach(x => { const p = x.p || x; pos[p.ticker] = { qty: p.qty, cN: p.cN, cB: p.cB, rA: p.rA, rF: p.rF, div: p.div || 0 }; });
-  return { tot: t, pos: pos, held: R.held.map(x => (x.p || x).ticker).sort(), closed: R.closed.map(x => (x.p || x).ticker).sort(), ls: Object.keys(localStorage).sort().join('|') }; };
+  return { tot: t, pos: pos, held: R.held.map(x => (x.p || x).ticker).sort(), closed: R.closed.map(x => (x.p || x).ticker).sort(), ls: Object.keys(localStorage).filter(k => !/-abre$/.test(k)).sort().join('|') }; };
 async function abrirRealPg(b) { const { abrirReal } = require('./lib-real.js'); return abrirReal(b, DADOS, { width: 400, height: 900 }); }
 module.exports = { SINT, SEMV, abrir, SNAP, abrirRealPg, DADOS, ESP, RAIZ, arg, NOW };
 if (require.main === module) (async () => {

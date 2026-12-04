@@ -189,9 +189,11 @@ function usRefresh(R){if(!S.keys.finnhub)return Promise.resolve();USR.at=Date.no
         if(o.ik){pxIdxPut(o.ik,d.c,pc,d.t>0?d.t*1000:now);return}
         var m0=MKT.q[o.tk];pxPut(o.tk,'M',{price:d.c,pct:pc,cur:'USD',name:m0&&m0.name||'',at:now},'finnhub',d.t>0&&d.t*1000<=now?d.t*1000:now,!(d.t>0))}).catch(function(){})})},Promise.resolve());
   }}
+/* diagnóstico da abertura: o que a tela mostrava antes da primeira busca e depois dela (patrimônio, dólar e preço de cada ativo); vai no texto do medidor de tempos (Ajustes) */
+var ABRE=null;function abreFoto(){var R=compute(),f=(fxToday()||{}).rate,o={v:Math.round((R.tot.value+R.tot.cash)*100)/100,fx:f,px:{}};R.held.forEach(function(x){var l=livePx(x.p.ticker);o.px[x.p.ticker]=l&&l.p||(S.quotes[x.p.ticker]||{}).price||null});return o}
 function doRefresh(silent){
   var st=$('status'),R=compute();
-  if(RF.busy)return;
+  if(RF.busy)return;if(!ABRE)try{ABRE={a:abreFoto(),t:Date.now()}}catch(e){ABRE={}}
   if(!R.held.length){BOOTW=0;if(!silent)st.textContent='Lance uma compra primeiro.';return}
   RF.busy=true;if(!silent){st.className='msg muted';st.textContent='Buscando cotações...'}
   (S.keys.proxy?pxQuotes(R.held.map(function(x){return x.p.ticker})):Promise.resolve({})).then(function(got){
@@ -220,6 +222,10 @@ function doRefresh(silent){
     var mo=today().slice(0,7),dd=today(),chg=0;S.mcDay=S.mcDay||{};S.mclose=S.mclose||{};
     Object.keys(S.quotes).forEach(function(tk){var q=S.quotes[tk];if(!q||q.src!=='auto'||Date.now()-q.at>3600000||!R.held.some(function(x){return x.p.ticker===tk}))return;
       if(S.mcDay[tk+'|'+mo]===dd)return;S.mcDay[tk+'|'+mo]=dd;(S.mclose[tk]=S.mclose[tk]||{})[mo]=q.price;S.pend.push({t:'px',tk:tk,m:mo,p:q.price});chg++});
+    /* grava na carteira o mesmo preço que a tela usa (livePx): ao abrir de novo, antes de qualquer busca, o app mostra o mesmo número, sem pular */
+    try{R.held.forEach(function(x){var tk=x.p.ticker,lv=livePx(tk),q=S.quotes[tk];if(!lv||!(lv.p>0)||(q&&q.src!=='auto'))return;if(q&&q.price===lv.p)return;
+      S.quotes[tk]={price:lv.p,prev:lv.pct!=null&&isFinite(lv.pct)&&lv.pct>-100?lv.p/(1+lv.pct/100):(q&&q.prev)||null,at:lv.at||Date.now(),src:'auto'}})}catch(e){}
+    try{if(ABRE&&ABRE.a&&!ABRE.b){ABRE.b=abreFoto();localStorage.setItem(LS+'-abre',JSON.stringify(ABRE))}}catch(e){}
     BOOTW=0;save();render();if(chg)ghSync();
     if(okc===0){RF.err='Não consegui buscar os preços agora. Confira a internet e as chaves em Ajustes.';if(!silent){st.className='msg err';st.textContent=RF.err}}
     else{RF.err=fails.length?'Sem atualização para: '+fails.join(', '):'';st.className='msg muted';st.textContent=fails.length?'Atualizado, menos: '+fails.join(', ')+'.':''}

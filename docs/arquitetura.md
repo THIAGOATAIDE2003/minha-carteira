@@ -359,3 +359,6 @@ O robô grava `dados/acoes-hist.json` (scripts/acoes_hist.py, nas rodadas comple
 
 ### 1.107.3 — Ao abrir, sem número que pula
 `BOOTW` (inicio.js): ao abrir com o dólar guardado há mais de 10 min (abas.js, antes do primeiro `doRefresh`), os cards do topo do Início (menos o custo) e o total da Distribuição mostram "Atualizando…" até a primeira atualização terminar (`doRefresh` zera) ou 5 s. Antes o app mostrava o valor velho e pulava 1–2 s depois (Thiago: −2,33% → −2,69%). Teste: tests/boot-espera.js.
+
+### 1.107.4 — Abertura: preço gravado igual ao da tela + diagnóstico
+No fim de `doRefresh`, cada ativo da carteira grava em S.quotes o mesmo preço que a tela usa (`livePx`), para a próxima abertura começar no mesmo número. `ABRE`/`abreFoto` guardam (LS -abre) patrimônio, dólar e preço de cada ativo antes e depois da primeira busca; o texto do medidor de tempos (Ajustes → Copiar) traz a linha "Abertura: patrimônio X→Y, dólar a→b, ATIVO p→q" para achar o que pula.
