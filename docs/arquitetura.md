@@ -353,3 +353,6 @@ O botão "Ranking" de Ideias e análise virou "Ações" (anSeg). Novo chip "Alta
 
 ### 1.107.1 — Altas e baixas: placar clicável
 Os três números do placar viraram botões (`data-rkd`, `RKD`): "em alta" mostra só as que subiram (da maior alta), "em queda" só as que caíram (da maior queda), "sem mudar" só as iguais; tocar de novo volta a mostrar todas. O escolhido fica com contorno.
+
+### 1.107.2 — Página da ação das 100 maiores sem brapi
+O robô grava `dados/acoes-hist.json` (scripts/acoes_hist.py, nas rodadas completas: uma consulta ao Yahoo de 5 anos por ação → `d` 1 ano diário, `w` 5 anos semanal, `div`, `last`, `prev`, `name`) para as 100 maiores que não estão no `hist` do mercado.json. O app (`AH`/`ahLoad` em mercado-setores.js) baixa esse arquivo uma vez a cada 6 h quando abre a página de uma ação do Brasil sem histórico, e `mdStk` usa `MD.d.hist[tk] || AH.d[tk]`: a página abre pelo caminho rápido (robô + Fundamentus), sem gastar o brapi. Só se a ação não estiver em nenhum dos dois o app vai ao brapi.

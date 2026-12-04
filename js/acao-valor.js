@@ -96,6 +96,7 @@ function stkLoad(){
   if(STK.idx){idxRender();return}
   var tk=STK.tk,rg=rgEff(),key=tk+'|'+rg;
   var fast=mdStk(tk,rg);
+  if(!fast&&isBR(tk)&&S.keys.gh&&!AH.at){STK.busy=true;stkRender();ahLoad().then(function(){if(STK.tk===tk&&!STK.idx&&!STK.hero)stkLoad()});return}/* primeiro o histórico do robô (100 maiores); só se não tiver, o brapi */
   if(fast){STK.d=fast;STK.busy=false;STK.err='';stkRender();
     if(fast.cur==='USD'&&S.keys.finnhub&&!STKC['m|'+tk])getJSON('https://finnhub.io/api/v1/stock/metric?symbol='+encodeURIComponent(tk)+'&metric=all&token='+encodeURIComponent(S.keys.finnhub)).then(function(m){var x=m&&m.metric||{};STKC['m|'+tk]={d:x,at:Date.now()};stkUSk(tk,x)}).catch(function(){});
     else if(STKC['m|'+tk])stkUSk(tk,STKC['m|'+tk].d);

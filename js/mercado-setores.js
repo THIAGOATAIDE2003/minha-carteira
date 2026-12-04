@@ -110,8 +110,13 @@ if(q&&q.src==='auto'){if(pxEff(pxInfo(l,q.price,q.at))<=at-PXEST){pxPut(l,'S',{p
 else if(!q){var m=MKT.q[l];pxPut(l,'M',{price:x[1],pct:(x[1]/x[2]-1)*100,cur:x[3],name:m&&m.name||'',at:at},'robo',at,1)}});
   if(ch)save()}
 function tapeIdx(lbl){var t=MD.d&&MD.d.tape;if(!t||!t.it)return null;for(var i=0;i<t.it.length;i++)if(t.it[i][0]===lbl)return {v:t.it[i][1],p:(t.it[i][1]/t.it[i][2]-1)*100,at:t.ts*1000};return null}
+/* histórico das 100 maiores (Mercado → Ações), gravado pelo robô em dados/acoes-hist.json: a página dessas ações abre sem gastar o brapi */
+var AH={d:null,at:0,p:null};
+function ahLoad(){if(AH.p)return AH.p;if(!S.keys.gh||(AH.at&&Date.now()-AH.at<(AH.d?6*3600e3:10*60000)))return Promise.resolve();
+  AH.p=fetch('https://api.github.com/repos/'+ghRepo()+'/contents/dados/acoes-hist.json?ref=main',{headers:{'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'},cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.h)AH.d=j.h}).catch(function(){}).then(function(){AH.at=Date.now();AH.p=null});return AH.p}
 function mdStk(tk,rg){
-  var h=MD.d&&MD.d.hist&&MD.d.hist[tk];if(!h||!h.d||h.d.length<2)return null;
+  var h=(MD.d&&MD.d.hist&&MD.d.hist[tk])||(AH.d&&AH.d[tk]);if(!h||!h.d||h.d.length<2)return null;
   var days={'1mo':31,'3mo':93,'6mo':183,'1y':366,'2y':731}[rg],src=rg==='5y'||rg==='2y'?(h.w||[]):h.d,t0=days?Date.now()/864e5-days:0;
   var hist=src.filter(function(p){return p[0]>=t0}).map(function(p){return {t:p[0]*864e5,c:p[1]}});
   var pv=h.d.length>1?h.d[h.d.length-2][1]:null,lv=livePx(tk),price=lv?lv.p:h.last,pct=lv&&lv.pct!=null?(lv.pr!=null?lv.pr:lv.pct):(h.last&&pv?(h.last/pv-1)*100:null);
