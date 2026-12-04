@@ -350,3 +350,6 @@ O botão "Próximo aporte" saiu de Carteira (index.html #carseg); `showTab('apor
 
 ### 1.107.0 — Mercado → Ações (era Ranking) com Altas e baixas
 O botão "Ranking" de Ideias e análise virou "Ações" (anSeg). Novo chip "Altas e baixas" (RKS='dia', primeiro da fila) em `rkDiaHtml` (mercado-ranking.js): placar de quantas das 100 maiores estão em alta, em queda e sem mudar, barra proporcional, e as listas Maiores altas / Maiores baixas (da maior para a menor), com as iguais num details. Variação = `rkPx` (livePx, zerada antes do pregão). Estilos .rkplc/.rkbar em style-extras.css.
+
+### 1.107.1 — Altas e baixas: placar clicável
+Os três números do placar viraram botões (`data-rkd`, `RKD`): "em alta" mostra só as que subiram (da maior alta), "em queda" só as que caíram (da maior queda), "sem mudar" só as iguais; tocar de novo volta a mostrar todas. O escolhido fica com contorno.

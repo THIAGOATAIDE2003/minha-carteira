@@ -13,6 +13,8 @@ function rkLoad(K){var px=pxBase();if(!px||Date.now()-RKQ<3*60000)return;RKQ=Dat
   Promise.all(ps).then(function(){try{if(ANV==='rank'&&document.querySelector('.rkl2'))renderMkt()}catch(e){}})}
 /* valor de mercado ao vivo: o do robô × (preço de agora ÷ preço do robô); o de ontem tira a variação do dia (só existe com o pregão aberto: fora dele a variação é 0 e a posição não muda) */
 function rkMc(r,x){var m=r[2];if(m==null)return {n:null,o:null};var n=x.p>0&&r[5]>0?m*x.p/r[5]:m,o=x.c!=null&&x.c>-99?n/(1+x.c/100):n;return {n:n,o:o}}
+/* toque no placar: só as que subiram (da maior alta), só as que caíram (da maior queda) ou só as iguais; tocar de novo mostra todas */
+var RKD='';document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rkd]');if(!b)return;var k=b.getAttribute('data-rkd');RKD=RKD===k?'':k;renderMkt()});
 /* Altas e baixas do dia entre as 100 maiores: placar (quantas subiram, caíram, ficaram iguais) e a lista da maior alta à maior baixa */
 function rkDiaHtml(top,X,mine,ch,K){
   var L=top.filter(function(r){return X[r[0]].px.c!=null}).sort(function(a,b){return X[b[0]].px.c-X[a[0]].px.c}),up=0,dn=0,eq=0;
@@ -21,14 +23,17 @@ function rkDiaHtml(top,X,mine,ch,K){
     return '<li><button type="button" class="str rkrow" data-stk="'+esc(r[0])+'">'+tkLogo(r[0],false)+'<span class="cct"><b>'+esc(r[0])+(mine[r[0]]?' <span class="tag">sua</span>':'')+'</b><small>'+esc(rkNome(r))+'</small></span>'+
       '<span class="rkv"><b class="num '+(z?'muted':cls(c))+'">'+sg0(c)+pf.format(Math.abs(c))+'%'+(z?'':' <i class="rka">'+(c>0?'▲':'▼')+'</i>')+'</b>'+(x.px.p>0?'<small class="num">'+brl.format(x.px.p)+'</small>':'')+'</span></button></li>'};
   var al=L.filter(function(r){return X[r[0]].px.c>=0.005}),bx=L.filter(function(r){return X[r[0]].px.c<=-0.005}).reverse(),iq=L.filter(function(r){return Math.abs(X[r[0]].px.c)<0.005});
-  var pl='<div class="rkplc"><div><b class="num gain">'+up+'</b><small>em alta</small></div><div><b class="num loss">'+dn+'</b><small>em queda</small></div><div><b class="num muted">'+eq+'</b><small>sem mudar</small></div></div>';
+  var cd=function(k,n,c,t){return '<button type="button" data-rkd="'+k+'" aria-pressed="'+(RKD===k)+'"><b class="num '+c+'">'+n+'</b><small>'+t+'</small></button>'};
+  var pl='<div class="rkplc">'+cd('up',up,'gain','em alta')+cd('dn',dn,'loss','em queda')+cd('eq',eq,'muted','sem mudar')+'</div>';
+  if(RKD==='up'){bx=[];iq=[]}else if(RKD==='dn'){al=[];iq=[]}else if(RKD==='eq'){al=[];bx=[]}
   var bar=L.length?'<div class="rkbar" aria-hidden="true"><i class="g" style="width:'+(up/L.length*100).toFixed(1)+'%"></i><i class="z" style="width:'+(eq/L.length*100).toFixed(1)+'%"></i><i class="l" style="width:'+(dn/L.length*100).toFixed(1)+'%"></i></div>':'';
   return '<div class="panel rkdia"><div class="grp"><h2>Altas e baixas do dia '+bal('Como fecharam ou estão hoje as 100 maiores empresas da bolsa: quantas subiram, quantas caíram e a lista da maior alta para a maior baixa. A variação é a do dia, pelo mesmo preço que o app usa em todo lugar; antes de o pregão abrir ela fica zerada.')+'</h2><span class="det">'+rsWhen(K.at)+'</span></div>'+ch+
     (L.length?pl+bar+
       (al.length?'<h3 class="rkh3">Maiores altas</h3><ul class="rkl2">'+al.map(row).join('')+'</ul>':'')+
       (bx.length?'<h3 class="rkh3">Maiores baixas</h3><ul class="rkl2">'+bx.map(row).join('')+'</ul>':'')+
-      (iq.length&&(al.length||bx.length)?'<details><summary>Sem mudar ('+iq.length+')</summary><ul class="rkl2">'+iq.map(row).join('')+'</ul></details>':'')+
-      (!al.length&&!bx.length?'<p class="muted" style="margin-top:12px">A bolsa ainda não abriu hoje: as variações voltam quando o pregão começar.</p>':'')
+      (RKD==='eq'&&iq.length?'<h3 class="rkh3">Sem mudar</h3><ul class="rkl2">'+iq.map(row).join('')+'</ul>':iq.length&&(al.length||bx.length)?'<details><summary>Sem mudar ('+iq.length+')</summary><ul class="rkl2">'+iq.map(row).join('')+'</ul></details>':'')+
+      (RKD?'<p class="note" style="margin-top:10px">Toque de novo no número para ver todas.</p>':'')+
+      (!RKD&&!al.length&&!bx.length?'<p class="muted" style="margin-top:12px">A bolsa ainda não abriu hoje: as variações voltam quando o pregão começar.</p>':'')
     :'<p class="muted">Ainda sem os preços de hoje. Volte em alguns minutos.</p>')+'</div>'}
 function rankHtml(){
   var K=MD.d&&MD.d.rank,seg=anSeg();
