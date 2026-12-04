@@ -224,7 +224,7 @@ function doRefresh(silent){
       if(S.mcDay[tk+'|'+mo]===dd)return;S.mcDay[tk+'|'+mo]=dd;(S.mclose[tk]=S.mclose[tk]||{})[mo]=q.price;S.pend.push({t:'px',tk:tk,m:mo,p:q.price});chg++});
     /* grava na carteira o mesmo preço que a tela usa (livePx): ao abrir de novo, antes de qualquer busca, o app mostra o mesmo número, sem pular */
     try{R.held.forEach(function(x){var tk=x.p.ticker,lv=livePx(tk),q=S.quotes[tk];if(!lv||!(lv.p>0)||(q&&q.src!=='auto'))return;if(q&&q.price===lv.p)return;
-      S.quotes[tk]={price:lv.p,prev:lv.pct!=null&&isFinite(lv.pct)&&lv.pct>-100?lv.p/(1+lv.pct/100):(q&&q.prev)||null,at:lv.at||Date.now(),src:'auto'}})}catch(e){}
+      pxPut(tk,'S',{price:lv.p,prev:lv.pct!=null&&isFinite(lv.pct)&&lv.pct>-100?lv.p/(1+lv.pct/100):(q&&q.prev)||null,at:lv.at||Date.now()},lv.via,lv.at,lv.est)})}catch(e){}
     try{if(ABRE&&ABRE.a&&!ABRE.b){ABRE.b=abreFoto();localStorage.setItem(LS+'-abre',JSON.stringify(ABRE))}}catch(e){}
     BOOTW=0;save();render();if(chg)ghSync();
     if(okc===0){RF.err='Não consegui buscar os preços agora. Confira a internet e as chaves em Ajustes.';if(!silent){st.className='msg err';st.textContent=RF.err}}
