@@ -32,7 +32,10 @@ setInterval(function(){if(!document.hidden)ghSync()},5*60000);
 setInterval(function(){if(!document.hidden)try{renderTape()}catch(e){}},15000);
 setInterval(renderMktSt,60000);setInterval(renderSync,60000);setTimeout(renderMktSt,0);
 setInterval(function(){if(!document.hidden)doRefresh(true)},5*60000);
+try{if(navigator.onLine!==false&&S.trades.length&&!(S.fx&&S.fx.at&&Date.now()-S.fx.at<10*60000)){BOOTW=1;render()}}catch(e){}setTimeout(function(){if(BOOTW){BOOTW=0;render()}},5000);
 setTimeout(function(){doRefresh(true)},600);
+/* grava ao sair do app (trocar de app, bloquear a tela, fechar): o que já chegou de preço e dólar fica guardado mesmo se a atualização ainda não terminou */
+document.addEventListener('visibilitychange',function(){if(document.hidden)try{save()}catch(e){}});window.addEventListener('pagehide',function(){try{save()}catch(e){}});
 setTimeout(function(){loadCDI()},900);
 setTimeout(function(){loadDivs()},2500);
 setTimeout(function(){loadDivsUS()},4200);

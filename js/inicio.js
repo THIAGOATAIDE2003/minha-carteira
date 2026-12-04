@@ -1,3 +1,5 @@
+/* ao abrir com preços guardados velhos (mais de 10 min), o patrimônio espera a primeira atualização (até 5 s) em vez de mostrar um número que vai pular */
+var BOOTW=0;
 /* Aporte · js/inicio.js — aba Início: valorização, distribuição e cartões do topo.
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* rótulo da variação do dia: fora do pregão mostra o último dia de negociação */
@@ -21,7 +23,7 @@ function distHtml(R){
   var pg=pages.map(function(p){var it=p.it.slice().sort(function(a,b){return b.v-a.v}),tot=sm(it),top=it.slice(0,6),rest=sm(it.slice(6));if(rest>0)top.push({n:'Outros',v:rest});
     top.forEach(function(x,i){x.c=x.n==='Outros'?'var(--muted)':cs[i%cs.length]});
     var r=70,C=2*Math.PI*r,off=0,seg=top.map(function(i){var f=i.v/tot,l=Math.max(0,f*C-(top.length>1?2:0)),o='<circle class="dsl" data-n="'+esc(i.n)+'" data-p="'+pf.format(f*100)+'%" data-v="'+brl.format(i.v)+'" r="'+r+'" cx="100" cy="100" fill="none" stroke="'+i.c+'" stroke-width="44" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 100 100)"/>';off+=f*C;return o}).join('');
-    return '<div class="dpg"><div class="dttl">'+esc(p.t)+'<span>'+brl.format(tot)+'</span></div><div class="dwr2"><svg viewBox="0 0 200 200" class="dnt2" role="img" aria-label="Distribuição '+esc(p.t)+'">'+seg+'</svg></div>'+
+    return '<div class="dpg"><div class="dttl">'+esc(p.t)+'<span>'+(BOOTW?'Atualizando…':brl.format(tot))+'</span></div><div class="dwr2"><svg viewBox="0 0 200 200" class="dnt2" role="img" aria-label="Distribuição '+esc(p.t)+'">'+seg+'</svg></div>'+
       '<ul class="leg2">'+top.map(function(i){return '<li><i style="background:'+i.c+'"></i><span>'+esc(i.n)+'</span><span class="num">'+pf.format(i.v/tot*100)+'%</span></li>'}).join('')+'</ul></div>'}).join('');
   return '<div class="panel dpanel"><div class="grp"><h2>Distribuição</h2></div><div class="dcar" id="dcar">'+pg+'</div><div class="hdots">'+pages.map(function(p,i){return '<i data-dci="'+i+'"'+(i===DCI?' class="on"':'')+'></i>'}).join('')+'</div></div>';
 }
@@ -46,7 +48,7 @@ function renderSummary(R){
   if(vRF>0&&dRF!==0){dn+=vRF;dp+=vRF-dRF;dok++}
   var VZ=valoriz(R),dl=dayLbl(),ctp=0,vtp=0;R.held.forEach(function(x){if(x.p.market==='US'){ctp+=x.p.cN*T.fxNow;vtp+=x.p.qty*x.P1*T.fxNow}else{ctp+=x.p.cB;vtp+=x.v}});ctp+=T.rfC;vtp+=T.rfV;
   var pv=vtp-ctp,arrow=function(v){return '<span class="arw '+cls(v)+'">'+(Math.abs(v)<0.005?'':v>0?'▲':'▼')+'</span>'};
-  var card=function(ic,tit,info,main,sub,hk){return '<div class="hc"><div class="hct"><span class="hci">'+ic+'</span><span>'+tit+'</span>'+bal(info)+'</div><div class="hcg" data-hero="'+hk+'" role="button" tabindex="0">'+main+'</div><div class="hcs">'+sub+'</div></div>'};
+  var card=function(ic,tit,info,main,sub,hk){if(BOOTW){main='<div class="hcm"><b class="num muted" style="font-size:22px">Atualizando…</b></div>';if(hk!=='pat')sub=''}return '<div class="hc"><div class="hct"><span class="hci">'+ic+'</span><span>'+tit+'</span>'+bal(info)+'</div><div class="hcg" data-hero="'+hk+'" role="button" tabindex="0">'+main+'</div><div class="hcs">'+sub+'</div></div>'};
   var IC={pat:'<svg viewBox="0 0 24 24"><path d="M4 11a7 6 0 0 1 13-2h2v4l-2 1-1 3h-3v-2H9v2H6l-1-3a5 5 0 0 1-1-3z"/><circle cx="15" cy="11" r="1"/></svg>',
     val:'<svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg>',
     cam:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M14.5 9.2c-.4-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.9 0 2.7 5 1.3 5 4 0 1.2-1.1 2-2.5 2-1.2 0-2.2-.5-2.6-1.4M12 6.5V8m0 8v1.5"/></svg>',
@@ -54,7 +56,7 @@ function renderSummary(R){
     dia:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'};
   var cards=[
     card(IC.pat,'Patrimônio total','Quanto vale tudo o que você tem hoje: os ativos mais o saldo parado, que é o dinheiro de vendas e proventos que ainda não foi reaplicado. A porcentagem mede só os ativos, só pelo preço: compara o valor de hoje com o que você pagou por eles. Ela não conta o saldo parado, as vendas já feitas, os proventos, nem o que o dólar mexeu no VT desde a compra. Tudo isso entra no Lucro total. Para ver as vendas e o saldo parado: Carteira → Desempenho.',
-      '<div class="hcm"><b class="num">'+brl.format(T.value+T.cash)+'</b>'+(ctp?'<span class="num '+cls(pv)+'">'+(T.cash>0.005?'<span class="hcq">ativos</span> ':'')+pct(pv/ctp)+' '+arrow(pv)+'</span>':'')+'</div>',
+      ('<div class="hcm"><b class="num">'+brl.format(T.value+T.cash)+'</b>'+(ctp?'<span class="num '+cls(pv)+'">'+(T.cash>0.005?'<span class="hcq">ativos</span> ':'')+pct(pv/ctp)+' '+arrow(pv)+'</span>':'')+'</div>'),
       (T.cash>0.005?'<div><small>Ativos</small><span class="num">'+brl.format(T.value)+'</span></div><div><small>Saldo parado</small><span class="num">'+brl.format(T.cash)+'</span></div>':'')+'<div class="hcl" data-hero="inv" role="button" tabindex="0"><small>Custo dos ativos ›</small><span class="num">'+brl.format(ctp)+'</span></div><button type="button" class="evolink" data-goto="evolucao">Ver evolução</button>','pat'),
     card(IC.val,'Valorização','Quanto o preço de tudo que você tem subiu ou caiu desde a compra (ganho de capital), mais os proventos que você já recebeu. Sem câmbio e sem vendas: esses ficam em Carteira → Desempenho.',
       '<div class="hcm"><b class="num '+cls(VZ.g)+'">'+sgn(VZ.g)+'</b><span class="num '+cls(VZ.g)+'">'+pct(VZ.p)+' '+arrow(VZ.g)+'</span></div>',

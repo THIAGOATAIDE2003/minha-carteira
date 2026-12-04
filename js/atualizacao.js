@@ -192,11 +192,11 @@ function usRefresh(R){if(!S.keys.finnhub)return Promise.resolve();USR.at=Date.no
 function doRefresh(silent){
   var st=$('status'),R=compute();
   if(RF.busy)return;
-  if(!R.held.length){if(!silent)st.textContent='Lance uma compra primeiro.';return}
+  if(!R.held.length){BOOTW=0;if(!silent)st.textContent='Lance uma compra primeiro.';return}
   RF.busy=true;if(!silent){st.className='msg muted';st.textContent='Buscando cotações...'}
   (S.keys.proxy?pxQuotes(R.held.map(function(x){return x.p.ticker})):Promise.resolve({})).then(function(got){
-  var jobs=[],fails=[],okc=0;Object.keys(got).forEach(function(){okc++});
-  jobs.push(getJSON('https://economia.awesomeapi.com.br/json/last/USD-BRL').then(function(d){var r=parseFloat(d.USDBRL.bid),pc=parseFloat(d.USDBRL.pctChange);if(r>3&&r<10){S.fx={rate:r,at:Date.now(),src:'auto',prev:isFinite(pc)?r/(1+pc/100):null};okc++}else fails.push('dólar')}).catch(function(){fails.push('dólar')}));
+  var jobs=[],fails=[],okc=0;Object.keys(got).forEach(function(){okc++});if(okc)save();
+  jobs.push(getJSON('https://economia.awesomeapi.com.br/json/last/USD-BRL').then(function(d){var r=parseFloat(d.USDBRL.bid),pc=parseFloat(d.USDBRL.pctChange);if(r>3&&r<10){S.fx={rate:r,at:Date.now(),src:'auto',prev:isFinite(pc)?r/(1+pc/100):null};okc++;save();if(BOOTW){BOOTW=0;render()}}else fails.push('dólar')}).catch(function(){fails.push('dólar')}));
   var br=[];
   R.held.forEach(function(x){
     var tk=x.p.ticker;if(got[tk])return;
@@ -220,7 +220,7 @@ function doRefresh(silent){
     var mo=today().slice(0,7),dd=today(),chg=0;S.mcDay=S.mcDay||{};S.mclose=S.mclose||{};
     Object.keys(S.quotes).forEach(function(tk){var q=S.quotes[tk];if(!q||q.src!=='auto'||Date.now()-q.at>3600000||!R.held.some(function(x){return x.p.ticker===tk}))return;
       if(S.mcDay[tk+'|'+mo]===dd)return;S.mcDay[tk+'|'+mo]=dd;(S.mclose[tk]=S.mclose[tk]||{})[mo]=q.price;S.pend.push({t:'px',tk:tk,m:mo,p:q.price});chg++});
-    save();render();if(chg)ghSync();
+    BOOTW=0;save();render();if(chg)ghSync();
     if(okc===0){RF.err='Não consegui buscar os preços agora. Confira a internet e as chaves em Ajustes.';if(!silent){st.className='msg err';st.textContent=RF.err}}
     else{RF.err=fails.length?'Sem atualização para: '+fails.join(', '):'';st.className='msg muted';st.textContent=fails.length?'Atualizado, menos: '+fails.join(', ')+'.':''}
   });

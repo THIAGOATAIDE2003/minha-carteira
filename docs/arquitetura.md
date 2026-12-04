@@ -356,3 +356,6 @@ Os três números do placar viraram botões (`data-rkd`, `RKD`): "em alta" mostr
 
 ### 1.107.2 — Página da ação das 100 maiores sem brapi
 O robô grava `dados/acoes-hist.json` (scripts/acoes_hist.py, nas rodadas completas: uma consulta ao Yahoo de 5 anos por ação → `d` 1 ano diário, `w` 5 anos semanal, `div`, `last`, `prev`, `name`) para as 100 maiores que não estão no `hist` do mercado.json. O app (`AH`/`ahLoad` em mercado-setores.js) baixa esse arquivo uma vez a cada 6 h quando abre a página de uma ação do Brasil sem histórico, e `mdStk` usa `MD.d.hist[tk] || AH.d[tk]`: a página abre pelo caminho rápido (robô + Fundamentus), sem gastar o brapi. Só se a ação não estiver em nenhum dos dois o app vai ao brapi.
+
+### 1.107.3 — Ao abrir, sem número que pula
+`BOOTW` (inicio.js): ao abrir com o dólar guardado há mais de 10 min (abas.js, antes do primeiro `doRefresh`), os cards do topo do Início (menos o custo) e o total da Distribuição mostram "Atualizando…" até a primeira atualização terminar (`doRefresh` zera) ou 5 s. Antes o app mostrava o valor velho e pulava 1–2 s depois (Thiago: −2,33% → −2,69%). Teste: tests/boot-espera.js.
