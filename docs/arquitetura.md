@@ -365,3 +365,6 @@ No fim de `doRefresh`, cada ativo da carteira grava em S.quotes o mesmo preço q
 
 ### 1.108.0 — Renda fixa: acertar pelo saldo do banco
 No cartão de cada aplicação com rendimento, "Acertar pelo saldo do banco" (carteira.js `rfAcerta`): a pessoa digita o saldo que o banco mostra e o app acha por busca binária (1% a 300%) o % do CDI que faz `rfCalc(...).liq` bater com esse saldo, e grava como edição (del + add, vai para a nuvem). Aviso em `RFAOK`. Teste: tests/rf-acerta.js.
+
+### 1.108.1 — Bitcoin em reais pela conta, não pela AwesomeAPI
+A cotação BTC-BRL da AwesomeAPI ficou parada em R$ 369 mil (5/12/2026) com o bitcoin perto de US$ 44 mil, e o gráfico de 5 dias e Abertura/Alta/Baixa vinham em dólar com rótulo de reais (salto de 45 mil para 369 mil). Agora `btcBRL()` (mercado.js) = BTC-USD do servidor de cotações (24 h, entrou no `futLoad`; reserva: a faixa do robô) × dólar de hoje, com a variação em reais; a AwesomeAPI só é usada se não houver as duas e se bater com o último fechamento do robô (até 20%). `btcFv`/`btcSt` convertem os pontos de 5 min, os diários e as estatísticas da página para reais.

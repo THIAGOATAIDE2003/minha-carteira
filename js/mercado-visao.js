@@ -30,7 +30,7 @@ var CMDL=['GC=F','BZ=F','CL=F','TIO=F','SI=F','HG=F','ZS=F','ZC=F','KC=F','NG=F'
 function venceBrent(y,m){var mm=m-2,yy=y;if(mm<1){mm+=12;yy--}var ul=new Date(Date.UTC(yy,mm,0)).getUTCDate(),d=Date.UTC(yy,mm-1,ul);for(;;){var q=new Date(d),wd=q.getUTCDay(),uk=(mm===5||mm===8)&&wd===1&&q.getUTCDate()>ul-7;if(wd>0&&wd<6&&!uk)return d;d-=864e5}}
 function frente(sym,ms){if(sym!=='BZ=F')return sym;var t=new Date((ms||Date.now())-3*3600e3),y=t.getUTCFullYear(),m=t.getUTCMonth()+1,hoje=Date.UTC(y,m-1,t.getUTCDate());for(var k=0;k<4;k++){m++;if(m>12){m=1;y++}if(venceBrent(y,m)>hoje)return 'BZ'+'FGHJKMNQUVXZ'.charAt(m-1)+('0'+y%100).slice(-2)+'.NYM'}return sym}
 function futLoad(){var u=pxBase();if(!u||FUT.busy||Date.now()-FUT.at<60000)return;FUT.busy=true;FUT.at=Date.now();
-  var bz=frente('BZ=F'),syms=FUTL.concat(EURL).map(function(f){return f[0]}).concat(CMDL).concat(bz!=='BZ=F'?[bz]:[]).join(',');
+  var bz=frente('BZ=F'),syms=FUTL.concat(EURL).map(function(f){return f[0]}).concat(CMDL).concat(['BTC-USD']).concat(bz!=='BZ=F'?[bz]:[]).join(',');
   getJSON(u+'/q?s='+encodeURIComponent(syms)).catch(function(){return null}).then(function(r){
     FUT.busy=false;if(r){if(r[bz]&&r[bz].p>0)r['BZ=F']=r[bz];FUT.d=r;FUT.ok=true}FUT.at=Date.now();
     try{if(STK&&STK.idx&&$('stk')&&!$('stk').hidden)idxRender()}catch(e){}

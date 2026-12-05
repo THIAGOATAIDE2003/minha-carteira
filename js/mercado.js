@@ -79,7 +79,18 @@ function loadMkt(force){
 }
 var IDZ={ibov:0,XFIX11:0,SMAL11:0,DIVO11:0,SPY:1,QQQ:1,DIA:1,ACWI:1,EEM:1};
 function idxVal(x){var r=idxVal0(x);if(r&&r.p!=null&&isFinite(r.p)&&idxFechado(x))return {v:r.v,p:0,sub:r.sub};if(r&&r.p!=null&&isFinite(r.p)&&IDZ[x.k]!=null&&!r.z&&dzero(!!IDZ[x.k],MKT.at))return {v:r.v,p:0,sub:r.sub};return r}
+/* Bitcoin em reais = Bitcoin em dólar (servidor de cotações, 24 h; reserva: a faixa do robô) × dólar de hoje. A cotação pronta em reais da AwesomeAPI ficou parada (5/12/2026: R$ 369 mil com o bitcoin valendo uns R$ 240 mil), então só vale se bater com essa conta */
+function btcBRL(){var r=(fxToday()||{}).rate;if(!(r>3&&r<15))return null;var lq=FUT.d&&FUT.d['BTC-USD'],tb=tapeIdx('BITCOIN'),u=null;
+  if(lq&&lq.p>0&&lq.prev>0&&lq.t>0&&Date.now()/1000-lq.t<30*60)u={p:lq.p,pc:(lq.p/lq.prev-1)*100,at:lq.t*1000};else if(tb&&tb.v>0)u={p:tb.v,pc:tb.p,at:tb.at};
+  var aw=MKT.idx.btc;if(!u){if(aw&&aw.v>0){var D=MD.d&&MD.d.idx&&MD.d.idx.btc,ref=D&&D.last;if(ref>0&&Math.abs(aw.v/ref-1)>0.2)return {v:ref,p:NaN,sub:'último fechamento'}}return null}
+  var fp=S.fx&&S.fx.prev>0?r/S.fx.prev-1:0;return {v:u.p*r,p:((1+u.pc/100)*(1+fp)-1)*100,at:u.at,sub:'bitcoin em dólar × dólar de hoje'}}
+/* Bitcoin: os pontos de 5 min e os diários vêm em dólar (BTC-USD); a página é em reais, então converte pelo dólar de hoje */
+function btcR(x){var r=x&&x.k==='btc'&&(fxToday()||{}).rate;return r>3&&r<15?r:0}
+function btcFv(x,fv){var r=btcR(x);if(!r||!fv||fv.st!=='ok')return fv;var o={},k;for(k in fv)o[k]=fv[k];o.hist=fv.hist.map(function(p){var q={},j;for(j in p)q[j]=p[j];q.c=p.c*r;return q});
+  if(fv.o){o.o={};for(k in fv.o)o.o[k]=fv.o[k];if(o.o.prev)o.o.prev*=r}return o}
+function btcSt(x,st){var r=btcR(x);if(!r||!st)return st;var o={},k;for(k in st)o[k]=st[k];['o','h','l','prev'].forEach(function(k){if(o[k]!=null)o[k]*=r});return o}
 function idxVal0(x){var I=MKT.idx;
+  if(x.k==='btc'){var b=btcBRL();if(b)return b}
   if(x.ix){var tv0=tapeIdx(x.tp);if(tv0&&tv0.v>0)return {v:tv0.v,p:dzero(true,tv0.at)?0:tv0.p,at:tv0.at,z:1,sub:'robô, a cada 15 min no pregão'}}/* S&P, Nasdaq e Dow: os pontos do próprio índice (os mesmos da faixa), não o preço do fundo SPY/QQQ/DIA */
   if(x.k==='ibov'||x.k==='eur'){var pk=pxIdxPick(x.k,x.k==='ibov'?'IBOV':'EURO'),ce=x.k==='eur'&&pk&&cxVar('eur',pk.v);if(ce)pk={v:pk.v,p:ce.pct,at:pk.at};if(pk)return pk.at>0?{v:pk.v,p:pk.p,at:pk.at}:{v:pk.v,p:pk.p}}
   if(x.src==='cmd'){var tv=x.tp&&tapeIdx(x.tp),D0=MD.d&&MD.d.idx&&MD.d.idx[x.k],lq=FUT.d&&FUT.d[x.s],fe=x.k==='iron'&&D0&&D0.d&&D0.d.length?'fechamento de '+new Date(D0.d[D0.d.length-1][0]*864e5).toISOString().slice(8,10)+'/'+new Date(D0.d[D0.d.length-1][0]*864e5).toISOString().slice(5,7):'';/* minério: cotação diária (uma por dia), então mostra o dia do fechamento em vez de "a cada 15 min" */
