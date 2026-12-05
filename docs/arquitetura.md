@@ -368,3 +368,6 @@ No cartão de cada aplicação com rendimento, "Acertar pelo saldo do banco" (ca
 
 ### 1.108.1 — Bitcoin em reais pela conta, não pela AwesomeAPI
 A cotação BTC-BRL da AwesomeAPI ficou parada em R$ 369 mil (5/12/2026) com o bitcoin perto de US$ 44 mil, e o gráfico de 5 dias e Abertura/Alta/Baixa vinham em dólar com rótulo de reais (salto de 45 mil para 369 mil). Agora `btcBRL()` (mercado.js) = BTC-USD do servidor de cotações (24 h, entrou no `futLoad`; reserva: a faixa do robô) × dólar de hoje, com a variação em reais; a AwesomeAPI só é usada se não houver as duas e se bater com o último fechamento do robô (até 20%). `btcFv`/`btcSt` convertem os pontos de 5 min, os diários e as estatísticas da página para reais.
+
+### 1.108.2 — Acertar pelo saldo: aviso de erro não some
+Os avisos de erro de `rfAcerta` também vão para `RFAOK` (com `err`), então sobrevivem a um redesenho da tela (no CI um redesenho apagava o aviso e o teste falhava às vezes).

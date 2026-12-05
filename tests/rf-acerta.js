@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(/passou de 120% para/.test(r.msg), 'mostra o aviso: ' + r.msg.slice(0, 70));
   ok(r.pend === 'del,add', 'vai para a nuvem como edição');
   await p.evaluate(() => { const i = document.querySelector('[id^="rfa-"]'); let d = i; while (d) { if (d.tagName === 'DETAILS') d.open = true; d = d.parentElement } });
-  await p.fill('[id^="rfa-"]', '9.000,00'); await p.click('[data-rfacerta]'); await p.waitForTimeout(200);
+  await p.fill('[id^="rfa-"]', '9.000,00'); await p.click('[data-rfacerta]'); await p.waitForFunction(() => /maior que o valor aplicado/.test((document.querySelector('[id^="rfam-"]') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
   ok(/maior que o valor aplicado/.test(await p.textContent('[id^="rfam-"]')), 'saldo menor que o aplicado: avisa e não muda');
   ok(!er.length, 'sem erro de JavaScript ' + (er[0] || ''));
   await b.close(); console.log(f ? '✗ Acertar RF: ' + f + ' falha(s)' : '✓ Acertar RF ok'); process.exit(f ? 1 : 0); })().catch(e => { console.log('ERRO', e.message); process.exit(1); });
