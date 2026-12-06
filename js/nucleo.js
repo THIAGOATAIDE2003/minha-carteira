@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.108.3';
+var VERSAO='1.108.4';
 /* Enquanto os arquivos de js/ ainda estão carregando, render() não faz nada (senão chamaria funções de arquivos que ainda não chegaram). abas.js liga isto no fim. */
 var BOOT=false;
 window.addEventListener('error',function(e){var s=document.getElementById('status');if(s){s.className='msg err';s.textContent='Erro na página: '+e.message}logErro('erro de código',e.message+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':''))});
@@ -58,10 +58,11 @@ function sanitize(){
 }
 var MK={fxSeries:{},fxDates:[],fxLatest:null,fxLatestDate:'',fxMeta:null};
 function ingestFx(d){MK.fxMeta=d||null;MK.fxSeries=(d&&d.series)||{};MK.fxDates=Object.keys(MK.fxSeries).sort();var n=MK.fxDates.length;MK.fxLatestDate=n?MK.fxDates[n-1]:'';MK.fxLatest=n?MK.fxSeries[MK.fxLatestDate]:null}
+/* reserva do dólar de um dia: a série diária do robô (mercado.json, índice usd), para quando o histórico do Banco Central não carregou */
+function fxRobo(date){try{var a=MD.d&&MD.d.idx&&MD.d.idx.usd&&MD.d.idx.usd.d;if(!a)return null;var t=Math.floor(Date.parse(date)/864e5);for(var i=a.length-1;i>=0;i--)if(a[i][0]<=t)return t-a[i][0]<10&&a[i][1]>3&&a[i][1]<15?{rate:a[i][1],date:new Date(a[i][0]*864e5).toISOString().slice(0,10),robo:1}:null}catch(e){}return null}
 function fxOn(date){
-  var ds=MK.fxDates;if(!ds.length)return null;
+  var ds=MK.fxDates;if(!ds.length||date<ds[0])return fxRobo(date);
   if(date>=MK.fxLatestDate)return {rate:MK.fxLatest,date:MK.fxLatestDate};
-  if(date<ds[0])return null;
   var lo=0,hi=ds.length-1;while(lo<hi){var mid=(lo+hi+1)>>1;if(ds[mid]<=date)lo=mid;else hi=mid-1}
   return {rate:MK.fxSeries[ds[lo]],date:ds[lo]};
 }

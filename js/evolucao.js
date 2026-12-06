@@ -32,6 +32,9 @@ function loadHist(force){
     HI.busy=false;render();
   });
 }
+/* reservas do robô para meses sem histórico do brapi: fechamento do ativo (mercado.json hist, ou o histórico das 100 maiores) e dólar (índice usd do mercado.json) no último dia até a data */
+function evMd(k,e){var h=(typeof MD!=='undefined'&&MD.d&&MD.d.hist&&MD.d.hist[k])||(typeof AH!=='undefined'&&AH.d&&AH.d[k]);if(!h)return null;var t=Math.floor(Date.parse(e)/864e5),best=null;
+  [h.d||[],h.w||[]].forEach(function(a){for(var i=a.length-1;i>=0;i--)if(a[i][0]<=t){if(t-a[i][0]<10&&(!best||a[i][0]>best[0]))best=a[i];break}});return best&&best[1]>0?best[1]:null}
 function evoData(){
   var ms=evoMonths(),cur=today().slice(0,7),R=compute(),rows=[];
   var ts=S.trades.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)});
@@ -53,6 +56,7 @@ function evoData(){
       if(m===cur){var gq=getQuote(k);px=gq&&gq.price}
       if(!px&&HI.px[k]&&HI.px[k][m])px=HI.px[k][m];
       if(!px&&S.mclose&&S.mclose[k]&&S.mclose[k][m])px=S.mclose[k][m];
+      if(!px)px=evMd(k,e);
       if(!px){px=p.cN/p.q;approx.push(k)}
       var F2=p.mk==='US'?(fx||1):1;if(p.mk==='US'&&!fx)approx.push('dólar');
       val+=p.q*px*F2;var sg=seg[p.mk==='US'?'US':'BR'];sg.v+=p.q*px*F2;sg.c+=p.cN*F2});
@@ -68,7 +72,8 @@ function niceStep(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;
 function kfmt(v){var a=Math.abs(v);return (v<0?'R$ -':'R$ ')+(a>=1000?num(a/1000,a%1000?1:0)+'K':num(a,2))}
 function renderEvo(){
   var el=$('evotab');if(!el)return;
-  var all=evoData();if(!all.length){setHtml(el,'<div class="panel"><p class="muted">Lance sua primeira compra para começar a acompanhar a evolução.</p></div>');return}
+  var all=evoData();if(S.keys.gh&&!AH.at&&!AH.p&&all.some(function(r){return r.approx.some(function(k){return k!=='dólar'})}))ahLoad().then(function(){if(AH.d)render()});/* meses sem preço: tenta o histórico das 100 maiores do robô */
+  if(!all.length){setHtml(el,'<div class="panel"><p class="muted">Lance sua primeira compra para começar a acompanhar a evolução.</p></div>');return}
   var rows=EVF.p==='all'?all:all.slice(-(+EVF.p));
   var has={BR:0,US:0,RF:0};all.forEach(function(r){['BR','US','RF'].forEach(function(k){if(r.seg[k].c>0)has[k]=1})});
   if(EVF.t!=='all'&&!has[EVF.t])EVF.t='all';

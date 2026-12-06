@@ -374,3 +374,6 @@ Os avisos de erro de `rfAcerta` também vão para `RFAOK` (com `err`), então so
 
 ### 1.108.3 — Revisão: proventos futuros, metas em dezembro, nomes do lucro
 Meus proventos: a tabela tem 3 colunas (Ativo, Líquido com "R$ por ação × quantidade" embaixo, Status; `.pvr3`), porque no celular o valor por ação colava no nome do ativo. Metas sem meta definida: em novembro e dezembro sugere a do ano que vem. Desempenho: "Tudo que você já lucrou" diz que é antes dos custos de venda, e em "Se vendesse tudo hoje" o total virou "Lucro total, já sem os custos de venda" (antes os dois se chamavam "Lucro total" com valores diferentes).
+
+### 1.108.4 — Evolução e câmbio sem buracos de histórico
+`fxRobo(date)` (nucleo.js): quando o histórico do dólar do Banco Central não carregou, `fxOn` usa a série diária do robô (mercado.json idx.usd). Antes, sem ele, a Evolução contava o VT em dólar como se fosse real (meses de R$ 13 mil com R$ 38 mil de patrimônio) e o Custo do câmbio mostrava referência R$ 0,00. `evMd(k,e)` (evolucao.js): mês sem preço do brapi usa o fechamento do robô (mercado.json hist ou acoes-hist das 100 maiores; `renderEvo` baixa esse arquivo se faltar preço). Extrato: "automático," sem vírgula sobrando. Robô: renda fixa entra nos pesos do relatório da IA.
