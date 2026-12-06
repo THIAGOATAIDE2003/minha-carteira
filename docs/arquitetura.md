@@ -383,3 +383,6 @@ Foto de notícia que não carrega (`.nti img`) some com o quadro inteiro pelo ou
 
 ### 1.108.6 — Robô mais econômico
 O robô (repositório privado) ia gastar ~2.600 min/mês do GitHub Actions (cota grátis de 2.000). Agora: notícias fora do pregão de 2 em 2 h (fim de semana de 3 em 3 h), rodada da manhã de domingo a sexta, pontos de 5 min de hora em hora (o app usa os ao vivo do servidor de cotações; os do robô são reserva) e sem instalar o leitor de PDF nas rodadas curtas. Textos do app sobre os pontos de 5 min dizem "de hora em hora".
+
+### 1.108.7 — Bens e Direitos: códigos certos
+VT e outros ETFs no exterior: Grupo 07, código 99 (fundos no exterior, Lei 14.754/2023), localização 249 (antes "Grupo 07 ou 04, conforme o tipo"). Renda fixa: Grupo 04, código 02, e no lugar da quantidade "1" aparece "aplicação, pelo valor aplicado". Conferido também: virada do ano (jan/2027 e abr/2027) sem erro, meta sugerida de 2027 e declaração "entregue em 2027, referente a 2026".
