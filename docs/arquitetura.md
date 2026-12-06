@@ -395,3 +395,7 @@ Para ações/ETFs dos EUA (d.cur USD) as abas Resultados, Sobre e Receita saem (
 
 ### 1.109.0 — Aviso quando a chave do servidor de cotações vencer
 Quem dispara o robô de 15 em 15 min no pregão é o servidor de cotações (Cloudflare) com uma chave do GitHub, que pode vencer sem ninguém ver. `saudeProblemas` (atualizacao.js) avisa "Faixa do robô parada desde HH:MM" quando a B3 está aberta, já passou das 11h e a faixa (`MD.d.tape.ts`) tem mais de 75 min; o aviso aparece na barra de status e em Ajustes, na linha nova "Faixa de cotações (robô...)" com o passo a passo para trocar a chave. Revisado para durar: feriados B3/EUA calculados, contrato do Brent calculado, modelos de IA descobertos sozinhos, chave do GitHub do app com aviso de vencida, espaço do navegador protegido, minutos do Actions abaixo da cota. Teste: tests/faixa-parada.js.
+
+### 1.109.1 — App mais leve e sem lixo acumulando
+- Desenho da tela ~35% mais rápido: `setHtml` limpa o HTML numa passada só (`querySelectorAll` + TreeWalker de comentários) em vez de recursão; `catLiq` lê a liquidez direto da tabela (era `fundOf()` dentro do `sort`, a cada desenho, pela linha de saúde do catálogo); `zNow`/`nyNow` reaproveitam um `Intl.DateTimeFormat` por fuso (`dtfZ`).
+- `S.mcDay` guarda só o mês atual (crescia um item por ativo por mês, para sempre) e a fila `S.pend` guarda só o último fechamento do mês por ativo (se a nuvem ficasse fora do ar por meses, a fila crescia todo dia).

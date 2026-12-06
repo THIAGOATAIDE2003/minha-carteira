@@ -28,7 +28,9 @@ function usHol(ymd){var y=+ymd.slice(0,4);if(!USHC[y]){var o={},f=function(m,d){
   obs(1,1);obs(6,19);obs(7,4);obs(12,25);o[nth(1,1,3)]=1;o[nth(2,1,3)]=1;o[last(5,1)]=1;o[nth(9,1,1)]=1;o[nth(11,4,4)]=1;
   var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,g0=Math.floor((b+8)/25),g=Math.floor((b-g0+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;
   o[new Date(Date.UTC(y,mo-1,da)-2*864e5).toISOString().slice(0,10)]=1;USHC[y]=o}return !!USHC[y][ymd]}
-function nyNow(){try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+/* um formatador por fuso, criado uma vez (criar um Intl.DateTimeFormat é caro e isto roda dezenas de vezes por desenho) */
+var DTFZ={};function dtfZ(tz){return DTFZ[tz]||(DTFZ[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}
+function nyNow(){try{var p={};dtfZ('America/New_York').formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
   var d=new Date(Date.UTC(+p.year,+p.month-1,+p.day));return {d:d,min:(+p.hour%24)*60+ +p.minute}}catch(e){return null}}
 /* câmbio (dólar, euro...) negocia de domingo 17h a sexta 17h (Nova York); fora disso a variação do dia fica zerada */
 function fxParado(){var n=nyNow();if(!n)return false;var w=n.d.getUTCDay();return w===6||(w===5&&n.min>=1020)||(w===0&&n.min<1020)}
@@ -49,7 +51,7 @@ function dur(m){return m<60?m+' min':hfm(m)}
 var DSEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function nextOpen(d,ok){var x=new Date(d.getTime()+864e5),k=0;while(!ok(x)&&k<15){x=new Date(x.getTime()+864e5);k++}return x}
 /* mercados do mundo: horário local, feriados (com nome) e estado agora; Brasília é a referência de leitura */
-function zNow(tz){try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return {d:new Date(Date.UTC(+p.year,+p.month-1,+p.day)),min:(+p.hour%24)*60+ +p.minute}}catch(e){return null}}
+function zNow(tz){try{var p={};dtfZ(tz).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return {d:new Date(Date.UTC(+p.year,+p.month-1,+p.day)),min:(+p.hour%24)*60+ +p.minute}}catch(e){return null}}
 function ymdS(t){return new Date(t).toISOString().slice(0,10)}
 function easterMs(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);return Date.UTC(y,Math.floor((h+l-7*m+114)/31)-1,(h+l-7*m+114)%31+1)}
 function nthD(y,m,wd,n){var t=Date.UTC(y,m-1,1),c=0;while(true){if(new Date(t).getUTCDay()===wd&&++c===n)return ymdS(t);t+=864e5}}
@@ -221,9 +223,9 @@ function doRefresh(silent){
   Promise.all(jobs).then(function(){
     RF.fails=fails.slice();RF.okc=okc;
     RF.busy=false;RF.last=Date.now();
-    var mo=today().slice(0,7),dd=today(),chg=0;S.mcDay=S.mcDay||{};S.mclose=S.mclose||{};
+    var mo=today().slice(0,7),dd=today(),chg=0;S.mcDay=S.mcDay||{};for(var mk0 in S.mcDay)if(mk0.slice(-7)!==mo)delete S.mcDay[mk0];/* só o mês atual importa: sem isto a lista crescia um item por ativo por mês, para sempre */S.mclose=S.mclose||{};
     Object.keys(S.quotes).forEach(function(tk){var q=S.quotes[tk];if(!q||q.src!=='auto'||Date.now()-q.at>3600000||!R.held.some(function(x){return x.p.ticker===tk}))return;
-      if(S.mcDay[tk+'|'+mo]===dd)return;S.mcDay[tk+'|'+mo]=dd;(S.mclose[tk]=S.mclose[tk]||{})[mo]=q.price;S.pend.push({t:'px',tk:tk,m:mo,p:q.price});chg++});
+      if(S.mcDay[tk+'|'+mo]===dd)return;S.mcDay[tk+'|'+mo]=dd;(S.mclose[tk]=S.mclose[tk]||{})[mo]=q.price;S.pend=S.pend.filter(function(o){return !(o&&o.t==='px'&&o.tk===tk&&o.m===mo)});S.pend.push({t:'px',tk:tk,m:mo,p:q.price});chg++});
     /* grava na carteira o mesmo preço que a tela usa (livePx): ao abrir de novo, antes de qualquer busca, o app mostra o mesmo número, sem pular */
     try{R.held.forEach(function(x){var tk=x.p.ticker,lv=livePx(tk),q=S.quotes[tk];if(!lv||!(lv.p>0)||(q&&q.src!=='auto'))return;if(q&&q.price===lv.p)return;
       pxPut(tk,'S',{price:lv.p,prev:lv.pct!=null&&isFinite(lv.pct)&&lv.pct>-100?lv.p/(1+lv.pct/100):(q&&q.prev)||null,at:lv.at||Date.now()},lv.via,lv.at,lv.est)})}catch(e){}

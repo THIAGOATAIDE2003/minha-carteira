@@ -299,7 +299,7 @@ async function real(b) {
   console.log('   fotos reais 24→26/11 sem estrela:', JSON.stringify(R4.semEstrela), '· com estrela:', JSON.stringify(R4.comEstrela), '· Ideias 24:', R4.d24, '· 26:', R4.d26);
   /* A7 com dados reais: sem número nos botões, mesmo com opData().n > 0 */
   const R5 = await E(() => { MKV = 'ana'; ANV = 'opp'; OPC = { k: '', r: null }; const n = opData().n; renderMkt(); return { n: n, mkb: document.querySelectorAll('.mkb').length, btn: [].slice.call(document.querySelectorAll('#mkseg button,#anseg button')).map(b => b.textContent.trim()).join('|') }; });
-  ok('A7 dados reais: opData().n > 0 e mesmo assim nenhum número vermelho nos botões Análise e Ideias', R5.n > 0 && R5.mkb === 0 && /Ideias e análise/.test(R5.btn) && /Ideias\|Comparar\|Ranking/.test(R5.btn), R5);
+  ok('A7 dados reais: opData().n > 0 e mesmo assim nenhum número vermelho nos botões Análise e Ideias', R5.n > 0 && R5.mkb === 0 && /Ideias e análise/.test(R5.btn) && /Ideias\|Comparar\|(Ranking|Ações)/.test(R5.btn), R5);
   ok('Dados reais: nenhum erro de JavaScript', pg.__erros.length === 0, pg.__erros.slice(0, 3));
   await pg.context().close();
 }

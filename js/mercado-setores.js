@@ -1,7 +1,7 @@
 /* ações que você acompanha também aparecem nas Cotações (1.97.0); o ✕ para de acompanhar */
 function wkCard(tk){var lv=livePx(tk),F=isBR(tk)?brl:usd,p=lv&&lv.p>0?lv.p:null;
   return '<div class="idx"'+(MKED?'':' data-stk="'+esc(tk)+'" role="button" tabindex="0"')+'>'+(MKED?'<button type="button" class="idxx" data-wtog="'+esc(tk)+'" aria-label="Tirar '+esc(tk)+'">✕</button>':'')+'<small>'+esc(tk)+'</small><b>'+(p?F.format(p):'—')+'</b>'+(lv&&lv.pct!=null&&isFinite(lv.pct)?'<span class="num '+cls(lv.pct)+'">'+sg0(lv.pct)+pf.format(Math.abs(lv.pct))+'%</span>':'<span class="small muted">sem dado</span>')+'</div>'}
-/* Aporte · js/mercado-setores.js — Mercado: setores, catálogo da B3, mdStk e índices (parte 4 de 4). Faz parte do antigo mercado.js (mesmo escopo global, ordem de carga importa). */
+/* Aporte · js/mercado-setores.js — Mercado: setores, catálogo da B3, mdStk e índices (parte 4 de 4). Mesmo escopo global de mercado*.js. */
 /* Setores da B3: cada setor com as suas ações (catálogo do robô); pouca liquidez fica escondida, a não ser que você peça */
 var SETID='',CATALL=false;try{CATALL=localStorage.getItem(LS+'-catall')==='1'}catch(e){}
 function medOf(a){a=a.filter(function(v){return v!=null&&isFinite(v)}).sort(function(x,y){return x-y});return a.length?a[Math.floor(a.length/2)]:null}
@@ -92,7 +92,7 @@ var et=r.headers.get('ETag')||'';return r.json().then(function(j){MD.d=j;MD.etag
 var CATLIQ=2e5;
 function catOk(){return !!(MD.d&&MD.d.cat&&MD.d.cat.a)}
 function catNovo(tk){var c=MD.d&&MD.d.cat,p=c&&c.a&&c.a[tk];if(!p||!p[0])return false;var t=new Date(p[0]+'T12:00:00-03:00').getTime();return isFinite(t)&&(Date.now()-t)/864e5<=90}
-function catLiq(tk){var F=fundOf(tk);return F&&F.liq2m?F.liq2m:0}
+function catLiq(tk){var f=MD.d&&MD.d.fund,r=f&&f.d&&f.d[tk],i=r&&f.cols?f.cols.indexOf('liq2m'):-1;return i>=0&&r[i]?r[i]:0}
 function catTickers(todas){if(!catOk())return [];return Object.keys(MD.d.cat.a).filter(function(tk){return todas||catLiq(tk)>=CATLIQ}).sort(function(a,b){return catLiq(b)-catLiq(a)||(a<b?-1:1)})}
 function catSetores(todas){if(!catOk())return [];var c=MD.d.cat,g={};
   catTickers(todas).forEach(function(tk){var p=c.a[tk],id=p[1]==null?'0':String(p[1]),o=g[id];if(!o)o=g[id]={id:id,n:id==='0'?'Sem setor':(c.n&&c.n[id])||'Setor '+id,t:[],sub:{}};o.t.push(tk);var ss=p[2]||'Outros';(o.sub[ss]=o.sub[ss]||[]).push(tk)});
