@@ -182,3 +182,7 @@
 .asdel{background:none;border:0;border-left:1px solid var(--line);color:var(--muted);padding:0 14px;font-size:14px}
 
 .pvr.pvr3{grid-template-columns:minmax(0,1fr) auto auto}.pvr3 .pva b{overflow:hidden;text-overflow:ellipsis}
+
+/* cadastro da CVM (Sobre): 2 colunas, para o setor e o nome não cortarem no celular */
+.anc{grid-template-columns:repeat(2,minmax(0,1fr))}.anc div{text-align:left;padding:8px 10px}
+.trtb{font-size:13px}.trtb td,.trtb th{padding-left:4px;padding-right:4px}

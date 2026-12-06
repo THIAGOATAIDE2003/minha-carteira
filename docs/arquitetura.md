@@ -386,3 +386,6 @@ O robô (repositório privado) ia gastar ~2.600 min/mês do GitHub Actions (cota
 
 ### 1.108.7 — Bens e Direitos: códigos certos
 VT e outros ETFs no exterior: Grupo 07, código 99 (fundos no exterior, Lei 14.754/2023), localização 249 (antes "Grupo 07 ou 04, conforme o tipo"). Renda fixa: Grupo 04, código 02, e no lugar da quantidade "1" aparece "aplicação, pelo valor aplicado". Conferido também: virada do ano (jan/2027 e abr/2027) sem erro, meta sugerida de 2027 e declaração "entregue em 2027, referente a 2026".
+
+### 1.108.8 — Página da ação: tabelas e rótulos que cabem no celular
+Resultados: a tabela "Como vêm os trimestres" (`.trtb`) usa 3T26, valores sem "R$" e % com 1 casa, e cabe sem cortar o lucro. Receita: rótulos dos gráficos trimestrais de 2 em 2 (ou 3 em 3) quando há muitos trimestres, sem encavalar. Sobre: cadastro da CVM (`.anc`) em 2 colunas (o setor cortava). Dividendos: sem texto de imposto nos Últimos pagamentos. Rodapé: o preço de agora é o do resto do app, não do brapi.
