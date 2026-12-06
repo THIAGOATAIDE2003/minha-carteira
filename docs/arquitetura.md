@@ -389,3 +389,6 @@ VT e outros ETFs no exterior: Grupo 07, código 99 (fundos no exterior, Lei 14.7
 
 ### 1.108.8 — Página da ação: tabelas e rótulos que cabem no celular
 Resultados: a tabela "Como vêm os trimestres" (`.trtb`) usa 3T26, valores sem "R$" e % com 1 casa, e cabe sem cortar o lucro. Receita: rótulos dos gráficos trimestrais de 2 em 2 (ou 3 em 3) quando há muitos trimestres, sem encavalar. Sobre: cadastro da CVM (`.anc`) em 2 colunas (o setor cortava). Dividendos: sem texto de imposto nos Últimos pagamentos. Rodapé: o preço de agora é o do resto do app, não do brapi.
+
+### 1.108.9 — Página da ação: sem abas vazias nos EUA, sem "Acompanhar" no que você já tem
+Para ações/ETFs dos EUA (d.cur USD) as abas Resultados, Sobre e Receita saem (vêm só da CVM; no VT ficavam com "só para ações do Brasil"). O botão Acompanhar some quando a ação já está na carteira (ela já aparece em Sua carteira nas Ideias); se ela já estava na lista, continua o "Parar de acompanhar".
