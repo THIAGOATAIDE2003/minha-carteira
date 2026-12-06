@@ -95,7 +95,7 @@ function finRedo(){if($('stk').hidden)return;if(STK.hero)heroRender();else if(ST
 function finView(sym,rg,ext){var kind=rg==='1d'||rg==='5d'?'intra':rg==='max'?'dia':null;if(!kind||!sym)return null;
   var k=kind+'/'+sym,c=FIN[k];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:kind==='intra'?(pxBase()?60000:240000):6*3600000)))finGet(kind,sym).then(finRedo);
   c=FIN[k];var d=c&&c.d;if(d&&kind==='intra')d=finSess(sym,finRolo(sym,d));if(c&&c.err&&!c.p&&d===undefined)return {st:'none',msg:'Não consegui carregar o histórico agora. Tente de novo em instantes.'};if(!c||c.p&&d===undefined)return {st:'load',msg:'Carregando o histórico...'};
-  if(!d||!(d.p||d.d)||(d.p||d.d).length<2)return {st:'none',msg:kind==='intra'?'Ainda não há pontos de 5 minutos desse ativo. O robô os grava durante o pregão (a cada 30 min); volte depois da abertura.':'Ainda não há o histórico completo desse ativo.'};
+  if(!d||!(d.p||d.d)||(d.p||d.d).length<2)return {st:'none',msg:kind==='intra'?'Ainda não há pontos de 5 minutos desse ativo. O robô os grava durante o pregão (de hora em hora); volte depois da abertura.':'Ainda não há o histórico completo desse ativo.'};
   if(kind==='dia')return {st:'ok',hist:d.d.map(function(r){return {t:r[0]*864e5,c:r[4]}}),o:{}};
   var off=d.off==null?-10800:d.off,dia=finDiaF(sym,off),ult=dia(d.p[d.p.length-1][0]),pts=d.p.filter(function(p){return rg==='5d'||dia(p[0])===ult}),xo=function(t){var q=(((t+off)%86400)+86400)%86400;return d.ext&&(q<34200||q>=57600)};/* d.ext: o servidor mandou pré (4h–9h30) e pós-mercado (16h–20h) do horário de Nova York */
   if(!ext)pts=pts.filter(function(p){return !xo(p[0])});

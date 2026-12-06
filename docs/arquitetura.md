@@ -380,3 +380,6 @@ Meus proventos: a tabela tem 3 colunas (Ativo, Líquido com "R$ por ação × qu
 
 ### 1.108.5 — Notícias sem foto quebrada; texto do Medo e Ganância
 Foto de notícia que não carrega (`.nti img`) some com o quadro inteiro pelo ouvinte de erro de imagem em nucleo.js (antes ficava um quadro vazio com o ícone de imagem quebrada); o favicon (`.ntf`) também. Medo e Ganância: "Conferido pelo app hoje às 15:22" (antes "às hoje às").
+
+### 1.108.6 — Robô mais econômico
+O robô (repositório privado) ia gastar ~2.600 min/mês do GitHub Actions (cota grátis de 2.000). Agora: notícias fora do pregão de 2 em 2 h (fim de semana de 3 em 3 h), rodada da manhã de domingo a sexta, pontos de 5 min de hora em hora (o app usa os ao vivo do servidor de cotações; os do robô são reserva) e sem instalar o leitor de PDF nas rodadas curtas. Textos do app sobre os pontos de 5 min dizem "de hora em hora".

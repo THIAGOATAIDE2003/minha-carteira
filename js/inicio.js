@@ -123,7 +123,7 @@ function heroIntra(b,k){
     else{lista.push({q:x.p.qty,f:f,h:v.hist,prev:ci?ci.c/(x.p.qty*f):(v.o&&v.o.prev)||v.hist[0].c,pz:ci&&ci.pz,at:ci&&ci.at});if(!vr||v.hist[v.hist.length-1].t>vr.hist[vr.hist.length-1].t)vr=v}});
   var head=function(){return rngBar(rg,['yr'])};
   if(falta&&!lista.length){setHtml(b,head()+'<p class="muted small" style="margin:12px 0">Carregando os pontos do dia...</p>');return}
-  if(!lista.length){if(pdAutoH(k))return heroRender();setHtml(b,head()+'<p class="muted small" style="margin:12px 0">'+(nb&&!sem&&!falta?'Falta o fechamento de ontem das suas ações para mostrar a variação de hoje.':'Ainda não há pontos de 5 minutos das suas ações. O robô os grava durante o pregão (a cada 30 min); volte depois da abertura.')+'</p>');return}
+  if(!lista.length){if(pdAutoH(k))return heroRender();setHtml(b,head()+'<p class="muted small" style="margin:12px 0">'+(nb&&!sem&&!falta?'Falta o fechamento de ontem das suas ações para mostrar a variação de hoje.':'Ainda não há pontos de 5 minutos das suas ações. O robô os grava durante o pregão (de hora em hora); volte depois da abertura.')+'</p>');return}
   var ts={};lista.forEach(function(a){a.h.forEach(function(p){ts[p.t]=1})});var tt=Object.keys(ts).map(Number).sort(function(a,c){return a-c}),idx=lista.map(function(){return 0}),px=lista.map(function(a){return a.prev}),pts=[],base=0;
   lista.forEach(function(a){base+=a.q*a.f*a.prev});
   tt.forEach(function(t){var v=0;lista.forEach(function(a,i){while(idx[i]<a.h.length&&a.h[idx[i]].t<=t){px[i]=a.h[idx[i]].c;idx[i]++}v+=a.q*a.f*px[i]});pts.push({t:t,c:v})});
