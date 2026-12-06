@@ -377,3 +377,6 @@ Meus proventos: a tabela tem 3 colunas (Ativo, Líquido com "R$ por ação × qu
 
 ### 1.108.4 — Evolução e câmbio sem buracos de histórico
 `fxRobo(date)` (nucleo.js): quando o histórico do dólar do Banco Central não carregou, `fxOn` usa a série diária do robô (mercado.json idx.usd). Antes, sem ele, a Evolução contava o VT em dólar como se fosse real (meses de R$ 13 mil com R$ 38 mil de patrimônio) e o Custo do câmbio mostrava referência R$ 0,00. `evMd(k,e)` (evolucao.js): mês sem preço do brapi usa o fechamento do robô (mercado.json hist ou acoes-hist das 100 maiores; `renderEvo` baixa esse arquivo se faltar preço). Extrato: "automático," sem vírgula sobrando. Robô: renda fixa entra nos pesos do relatório da IA.
+
+### 1.108.5 — Notícias sem foto quebrada; texto do Medo e Ganância
+Foto de notícia que não carrega (`.nti img`) some com o quadro inteiro pelo ouvinte de erro de imagem em nucleo.js (antes ficava um quadro vazio com o ícone de imagem quebrada); o favicon (`.ntf`) também. Medo e Ganância: "Conferido pelo app hoje às 15:22" (antes "às hoje às").

@@ -1,14 +1,14 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.108.4';
+var VERSAO='1.108.5';
 /* Enquanto os arquivos de js/ ainda estão carregando, render() não faz nada (senão chamaria funções de arquivos que ainda não chegaram). abas.js liga isto no fim. */
 var BOOT=false;
 window.addEventListener('error',function(e){var s=document.getElementById('status');if(s){s.className='msg err';s.textContent='Erro na página: '+e.message}logErro('erro de código',e.message+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':''))});
 window.addEventListener('unhandledrejection',function(e){logErro('promessa sem tratamento',e.reason)});
 var LS='minha-carteira-v1';
 /* Logo que não carrega some (a CSP não aceita onerror escrito no HTML). O evento error não sobe, por isso a captura. */
-document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.tlg'))t.remove()},true);
+document.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG'||!t.closest)return;var n=t.closest('.nti');/* foto de notícia que não carregou: some o quadro inteiro, sem ícone de imagem quebrada */if(n){n.remove();return}if(t.closest('.tlg')||t.classList.contains('ntf'))t.remove()},true);
 /* Só abre link http(s): o endereço da notícia vem do robô e nunca pode virar javascript: */
 function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)?u:'#'}try{var vE=document.getElementById('ver');if(vE)vE.textContent=VERSAO}catch(e){}
 /* setHtml(el,html[,modo]) é a ÚNICA porta de entrada de HTML montado em texto (nada de .innerHTML=, .outerHTML= ou insertAdjacentHTML fora daqui; o lint avisa).
