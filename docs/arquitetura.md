@@ -405,3 +405,6 @@ O robô (intradia.diario, `&events=split`) guarda os eventos em `dados/dia/<SIM>
 
 ### 1.110.1 — Tema voltou a mudar
 O `#ajcol` recebe `data-ajv` (CSS das abas de Ajustes) e o clique geral (tela.js) procurava `closest('[data-ajv]')` antes de `[data-tema]`: qualquer toque dentro de Ajustes virava "trocar de aba" e parava ali. Agora é `button[data-ajv]`. Teste: tests/tema-ajustes.js.
+
+### 1.110.2 — Revisão de durabilidade
+"Quanto você investiu" (Desempenho): as explicações viraram balões ⓘ. Conferido sem mudança: varredura de botões mortos (todos respondem), app aberto com a carteira real em 2027, 29/02/2028, 2031 e 31/12/2036 sem erro nem NaN, robô sem APIs obsoletas do Python (testes com DeprecationWarning como erro), Actions em v5 (Node 24). `tests/lib-real.js` aceita `APORTE_DATA` para abrir em outra data.

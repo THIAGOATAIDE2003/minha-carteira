@@ -87,7 +87,7 @@ if (arg.includes('--mutantes')) {
   await pc.close();
   /* U11: Carteira → Valor investido com texto novo */
   const pk = await abrir(b, COM); await pk.evaluate(() => { showTab('ativos'); render(); }); await pk.waitForTimeout(300);
-  const ct = await pk.evaluate(() => [...document.querySelectorAll('[data-tab="ativos"]')].map(e => e.textContent).join(' ').replace(/\s+/g, ' '));
+  const ct = await pk.evaluate(() => [...document.querySelectorAll('[data-tab="ativos"]')].map(e => e.textContent + ' ' + [...e.querySelectorAll('[data-bal]')].map(x => x.getAttribute('data-bal')).join(' ')).join(' ').replace(/\s+/g, ' '));
   ok('U11 Carteira mantém "Valor investido" e explica a diferença', /Valor investido/.test(ct) && /no Início, "Custo dos ativos" conta o VT pelo dólar de hoje/.test(ct), ct.length);
   ok('U11b sem erros de JS', pk.__erros.length === 0 && pc.__erros.length === 0, [pk.__erros, pc.__erros]); await pk.close();
   /* U12: sem saldo parado: a linha nova NÃO aparece */

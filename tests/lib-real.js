@@ -8,7 +8,7 @@ async function abrirReal(b, DADOS, vp, tema) {
   
   const ctx = await b.newContext({ viewport: vp }), pg = await ctx.newPage(); pg.__erros = [];
   pg.on('pageerror', e => pg.__erros.push(e.message));
-  await pg.clock.setFixedTime(new Date('2026-11-23T15:00:00-03:00'));
+  await pg.clock.setFixedTime(new Date(process.env.APORTE_DATA || '2026-11-23T15:00:00-03:00'));
   await pg.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
   await pg.addInitScript(([o, t]) => { window.__APORTE_TESTE__ = true; if (!sessionStorage.getItem('ok')) { localStorage.clear(); localStorage.setItem('minha-carteira-v1', o); sessionStorage.setItem('ok', '1'); } }, [JSON.stringify(estado), tema || '']);
   await pg.goto('file://' + path.resolve(process.env.APORTE_APP_DIR || path.resolve(__dirname, '..'), 'index.html')); await pg.waitForFunction(() => window.__aporte, null, { timeout: 15000 }); await pg.waitForTimeout(400);
