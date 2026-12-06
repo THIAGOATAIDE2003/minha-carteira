@@ -231,7 +231,7 @@ function renderTrades(){
   setHtml(el,h);
 }
 
-function renderBanner(){setHtml($('banner'),'')}
+function renderBanner(){var h='';try{h=evBanner()}catch(e){}setHtml($('banner'),h)}
 
 function renderFx(){
   var el=$('fxtab');if(!el)return;

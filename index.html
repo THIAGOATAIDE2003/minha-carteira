@@ -72,6 +72,9 @@
     <h2 id="h-tr">Extrato</h2>
     <input id="tr-q" type="search" placeholder="Buscar ativo, ex.: ITUB4" autocomplete="off" autocapitalize="characters" aria-label="Buscar no extrato" style="margin-bottom:10px">
     <div id="trades"></div>
+    <details class="evtr"><summary class="small muted">Uma ação mudou de código?</summary>
+      <form id="ev-troca" class="add" autocomplete="off"><label for="ev-de">Código antigo<input id="ev-de" autocapitalize="characters" placeholder="ELET3"></label><label for="ev-para">Código novo<input id="ev-para" autocapitalize="characters" placeholder="AXIA3"></label>
+        <div class="full stack"><button class="btn small" type="submit">Trocar nos lançamentos</button><p class="small muted">Passa todas as compras, vendas e proventos do código antigo para o novo. Preço médio e histórico continuam iguais. Desdobramentos e grupamentos o app avisa sozinho.</p><p class="msg" id="ev-msg" role="status"></p></div></form></details>
   </section>
 
   <div class="seg" id="maisseg" data-tab="mais" hidden><button type="button" data-mais="cambio">Câmbio</button><button type="button" data-mais="imposto">Imposto</button><button type="button" data-mais="ajustes">Ajustes</button></div>
@@ -191,6 +194,7 @@
 <script src="js/risco.js"></script>
 <script src="js/carteira.js"></script>
 <script src="js/vendas-resultado.js"></script>
+<script src="js/eventos.js"></script>
 <script src="js/valor-dolar.js"></script>
 <script src="js/tela.js"></script>
 <script src="js/metas-aporte-imposto.js"></script>

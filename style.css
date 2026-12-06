@@ -233,3 +233,5 @@ details.info>summary::after{width:6px;height:6px;border-width:1.5px}
 .tr .side.p{color:var(--gain)}
 .tr .x{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
 
+
+.evb{border-color:var(--accent);margin-bottom:12px}.evb p{margin:6px 0 10px}.evbb{display:flex;gap:8px;flex-wrap:wrap}.evtr{margin-top:14px}.evtr summary{cursor:pointer}.evtr form{margin-top:10px}
