@@ -392,3 +392,6 @@ Resultados: a tabela "Como vêm os trimestres" (`.trtb`) usa 3T26, valores sem "
 
 ### 1.108.9 — Página da ação: sem abas vazias nos EUA, sem "Acompanhar" no que você já tem
 Para ações/ETFs dos EUA (d.cur USD) as abas Resultados, Sobre e Receita saem (vêm só da CVM; no VT ficavam com "só para ações do Brasil"). O botão Acompanhar some quando a ação já está na carteira (ela já aparece em Sua carteira nas Ideias); se ela já estava na lista, continua o "Parar de acompanhar".
+
+### 1.109.0 — Aviso quando a chave do servidor de cotações vencer
+Quem dispara o robô de 15 em 15 min no pregão é o servidor de cotações (Cloudflare) com uma chave do GitHub, que pode vencer sem ninguém ver. `saudeProblemas` (atualizacao.js) avisa "Faixa do robô parada desde HH:MM" quando a B3 está aberta, já passou das 11h e a faixa (`MD.d.tape.ts`) tem mais de 75 min; o aviso aparece na barra de status e em Ajustes, na linha nova "Faixa de cotações (robô...)" com o passo a passo para trocar a chave. Revisado para durar: feriados B3/EUA calculados, contrato do Brent calculado, modelos de IA descobertos sozinhos, chave do GitHub do app com aviso de vencida, espaço do navegador protegido, minutos do Actions abaixo da cota. Teste: tests/faixa-parada.js.
