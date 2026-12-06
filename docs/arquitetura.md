@@ -402,3 +402,6 @@ Quem dispara o robô de 15 em 15 min no pregão é o servidor de cotações (Clo
 
 ### 1.110.0 — Desdobramento, grupamento, bonificação e troca de código
 O robô (intradia.diario, `&events=split`) guarda os eventos em `dados/dia/<SIM>.json` (`s`) e publica `MD.d.splits` {TICKER:[[data,novas,antigas]]} das ações que a carteira tem ou teve. `js/eventos.js`: `evPend()` lista eventos depois de compras ainda em carteira na véspera e sem escolha em `S.eventos`; `evBanner()` (via `renderBanner`) mostra as duas quantidades; "Ajustar" (`evAplica`) multiplica qty e divide preço dos compra/venda anteriores (custo, preço médio em reais e IR iguais; mesmo id, ops del+add); "Já está certo" marca `ign`. `S.eventos` sincroniza como cfg `eventos`. Troca de código: formulário `#ev-troca` no Extrato (`evTroca`) passa todos os lançamentos (inclusive proventos) e a lista de acompanhamento. Teste: tests/eventos.js.
+
+### 1.110.1 — Tema voltou a mudar
+O `#ajcol` recebe `data-ajv` (CSS das abas de Ajustes) e o clique geral (tela.js) procurava `closest('[data-ajv]')` antes de `[data-tema]`: qualquer toque dentro de Ajustes virava "trocar de aba" e parava ali. Agora é `button[data-ajv]`. Teste: tests/tema-ajustes.js.
