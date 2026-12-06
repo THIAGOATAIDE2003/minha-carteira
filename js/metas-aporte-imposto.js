@@ -115,7 +115,7 @@ function metasHtml(R){
   /* em quantos meses o patrimônio chega a cada valor no ritmo atual (aporte médio + CDI) */
   var etaDe=function(V){if(pat>=V)return 0;if(apm<=0)return -1;var v=pat,mm=0;while(v<V&&mm<600){v=v*(1+cdiM)+apm;mm++}return mm>=600?-1:mm};
   h+='<div class="mt">';
-  if(ci<0){h+='<div class="mth"><div><span class="k">'+(G.length?'Sem meta para este ano':'Nenhuma meta definida')+'</span><div class="v">Defina a de '+ya+'</div></div></div><p class="small muted" style="margin:8px 0 0">Toque em Ajustar, escreva quanto quer juntar até dezembro de '+ya+' e salve. Você muda ou apaga quando quiser.</p>'}
+  if(ci<0){var yd=+today().slice(5,7)>=11?ya+1:ya;/* em novembro e dezembro já sugere a meta do ano que vem */h+='<div class="mth"><div><span class="k">'+(G.length?'Sem meta para '+(yd>ya?'o ano que vem':'este ano'):'Nenhuma meta definida')+'</span><div class="v">Defina a de '+yd+'</div></div></div><p class="small muted" style="margin:8px 0 0">Toque em Ajustar, escreva quanto quer juntar até dezembro de '+yd+' e salve. Você muda ou apaga quando quiser.</p>'}
   else{var g=G[ci],V=g.v,done=pat>=V,pc=Math.min(1,pat/V),fal=Math.max(0,V-pat),n=mesesAte(g.a+'-12'),e=etaDe(V),chips='',t2;
     chips+='<span class="pill">até dezembro de '+g.a+'</span>';
     if(done)chips+='<span class="pill" style="color:var(--gain)">meta batida ✓</span>';

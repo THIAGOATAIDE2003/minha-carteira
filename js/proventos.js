@@ -126,8 +126,8 @@ function pvList(items){
   var h='<div class="panel"><h2>Meus proventos</h2><div class="pvbt"><button type="button" class="evfbtn" data-pvo="pvlsheet">'+PVIC.cal+'<span>'+esc(pvLblP(LP))+'</span><i>▾</i></button><button type="button" class="evfbtn" data-pvo="pvfsheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>'+(flt?esc(flt):'Filtros')+'</span><i>▾</i></button></div>'+
     '<div class="pvtl"><b>Total de proventos:</b><b class="num gain">'+brl.format(tot)+'</b></div>';
   if(!its.length)h+='<p class="muted" style="margin:10px 0 4px">Nenhum provento nesse período.</p>';
-  else h+='<div class="pvl"><div class="pvr pvh"><span>Ativo</span><span>Valor</span><span>Líquido</span><span>Status</span></div>'+its.slice(0,6).map(function(i){var s=PVST[i.st];
-    return '<div class="pvr"><span class="pva" data-stk="'+esc(i.tk)+'">'+tkLogo(i.tk,i.us)+'<span><b>'+esc(i.tk)+'</b><small>'+(i.pay?fmtDate(i.pay):'A definir')+'</small></span></span><span class="num"><b class="gain">'+vps(i)+'</b><small>'+(i.q!=null?num(i.q,i.us?2:0):'')+'</small></span><b class="num gain">'+brl.format(i.liq)+'</b><span><em class="pst '+s[1]+'">'+s[0]+'</em></span></div>'}).join('')+'</div>'+
+  else h+='<div class="pvl"><div class="pvr pvr3 pvh"><span>Ativo</span><span>Líquido</span><span>Status</span></div>'+its.slice(0,6).map(function(i){var s=PVST[i.st];
+    return '<div class="pvr pvr3"><span class="pva" data-stk="'+esc(i.tk)+'">'+tkLogo(i.tk,i.us)+'<span><b>'+esc(i.tk)+'</b><small>'+(i.pay?fmtDate(i.pay):'A definir')+'</small></span></span><span class="num"><b class="gain">'+brl.format(i.liq)+'</b><small>'+vps(i)+(i.q!=null?' × '+num(i.q,i.us?2:0):'')+'</small></span><span><em class="pst '+s[1]+'">'+s[0]+'</em></span></div>'}).join('')+'</div>'+
     '<button type="button" class="evfbtn pvdet" data-pvo="pvdsheet">Ver detalhes'+(its.length>6?' ('+its.length+')':'')+'</button>';
   h+='</div>';
   var yy=PVLY||today().slice(0,4),cy=+today().slice(0,4);

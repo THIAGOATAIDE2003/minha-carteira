@@ -371,3 +371,6 @@ A cotação BTC-BRL da AwesomeAPI ficou parada em R$ 369 mil (5/12/2026) com o b
 
 ### 1.108.2 — Acertar pelo saldo: aviso de erro não some
 Os avisos de erro de `rfAcerta` também vão para `RFAOK` (com `err`), então sobrevivem a um redesenho da tela (no CI um redesenho apagava o aviso e o teste falhava às vezes).
+
+### 1.108.3 — Revisão: proventos futuros, metas em dezembro, nomes do lucro
+Meus proventos: a tabela tem 3 colunas (Ativo, Líquido com "R$ por ação × quantidade" embaixo, Status; `.pvr3`), porque no celular o valor por ação colava no nome do ativo. Metas sem meta definida: em novembro e dezembro sugere a do ano que vem. Desempenho: "Tudo que você já lucrou" diz que é antes dos custos de venda, e em "Se vendesse tudo hoje" o total virou "Lucro total, já sem os custos de venda" (antes os dois se chamavam "Lucro total" com valores diferentes).
