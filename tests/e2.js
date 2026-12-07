@@ -29,7 +29,7 @@ const MUTANTES = {
   'registro-preco-do-motor': ['js/resultados.js', 'var px=fotoPx(o.tk);if(px)l.push([o.tk,Math.round(px.p*100)/100', 'var px={p:o.d.price};if(px)l.push([o.tk,Math.round(px.p*100)/100'],
   'registro-grava-vazio': ['js/resultados.js', 'if(!l.length)return;g.r[td]', 'g.r[td]'],
   'formato-do-registro-muda': ['js/resultados.js', 'l.push([o.tk,Math.round(px.p*100)/100,o.score,o.V?Math.round(o.V.med*100)/100:null])', 'l.push([o.tk,Math.round(px.p*100)/100,o.score,o.V?Math.round(o.V.med*100)/100:null,px.pd])'],
-  'robo-304-nao-limpa-erro': ['js/mercado-setores.js', "MD.at=Date.now();if(MD.d)MD.err='';return null", 'MD.at=Date.now();return null'],
+  'robo-304-nao-limpa-erro': ['js/mercado-setores.js', "MD.at=Date.now();MD.ok=true;if(MD.d)MD.err='';return null", 'MD.at=Date.now();MD.ok=true;return null'],
   'arquivo-novo-sem-cache': ['sw.js', "'js/precos.js',", '']
 };
 const ideia = (tk, price) => ({ tk: tk, d: { cur: 'BRL', price: price }, fx: { ok: true, cons: 12, cen: 18, oti: 26, esp: 18.6, ms: 0.12, est: 'abaixo', trap: null }, score: 7, cf: { n: 'Alta', w: [], f: 1 }, sd: { mot: [] }, V: { med: 18 } });

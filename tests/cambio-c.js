@@ -20,7 +20,7 @@ const MUTANTES = {
   'cartao-pct-sobre-outra-base': ['js/inicio.js', 'pct(fxr/fp-1)', 'pct(fxr/S.fx.prev-1)'],
   'faixa-nao-se-refaz': ['js/cambio.js', 'then(function(){render()})', 'then(function(){})'],
   'feriado-longo-corta-a-busca': ['js/cambio.js', 'i<10&&', 'i<3&&'],
-  'data-em-utc-ate-meia-noite': ['js/cambio.js', 'n=(now||Date.now())-10800000', 'n=(now||Date.now())'],
+  'data-em-utc-ate-meia-noite': ['js/cambio.js', 'n=(now||Date.now())+brOff(now||Date.now())', 'n=(now||Date.now())'],
   'cinco-dias-usa-a-base-do-1d': ['js/cambio.js', "if(rg!=='1d'||rate", 'if(rate'],
   'preco-zero-vira-menos-100': ['js/cambio.js', 'if(!s||!(pr>0))return null;', 'if(!s)return null;'],
 };

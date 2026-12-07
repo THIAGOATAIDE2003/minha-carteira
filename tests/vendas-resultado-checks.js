@@ -92,7 +92,7 @@ module.exports = async function (b, ok, X, ARQUIVO) {
 };
 function mutantes(RAIZ, ARQ, fs, cp, path) {
   const M = [['a: somar p.div na linha', 'js/vendas-resultado.js', 'p.rA+p.rF', '(p.rA+p.rF+(p.div||0))', 'all'], ['b: listar só quem zerou (perde as parciais)', 'js/vendas-resultado.js', 'return p.sQ>0}', 'return p.sQ>0&&p.qty<1e-9}'],
-    ['c: descontar taxa por linha', 'js/vendas-resultado.js', 'g=p.rA+p.rF,z', 'g=p.rA+p.rF-1,z'], ['d: média errada (divide pelo nº de vendas)', 'js/vendas-resultado.js', 'pv=p.sP/p.sQ', 'pv=p.sP/(p.sN*p.sQ)'],
+    ['c: descontar taxa por linha', 'js/vendas-resultado.js', 'g=p.rA+p.rF,n', 'g=p.rA+p.rF-1,n'], ['d: média errada (divide pelo nº de vendas)', 'js/vendas-resultado.js', 'pv=p.sP/p.sQ', 'pv=p.sP/(p.sN*p.sQ)'],
     ['e: acumular antes do corte (usa t.qty)', 'js/nucleo.js', 'p.sQ=(p.sQ||0)+q;', 'p.sQ=(p.sQ||0)+t.qty;'], ['f: P0 errado (cN sem dividir)', 'js/nucleo.js', 'p.sC=(p.sC||0)+q*P0', 'p.sC=(p.sC||0)+q*p.cN'],
     ['g: inverter o sinal das perdas', 'js/vendas-resultado.js', 'else if(r.g<-0.005)per+=r.g', 'else if(r.g<-0.005)per-=r.g'], ['h: reconciliação sem a linha de taxas', 'js/vendas-resultado.js', '(T.fees>0.005?', '(false?'],
     ['i: rF = 0 na ação dos EUA', 'js/vendas-resultado.js', 'p.rA+p.rF', "(p.rA+(p.market==='US'?0:p.rF))", 'all'], ['k: reconciliação aberta por padrão', 'js/vendas-resultado.js', "(VRREC?' open':'')", "' open'"], ['l: aviso de conta dentro da conta recolhida', 'js/vendas-resultado.js', "body+='</details>';", "body+='';"], ['j: incluir ticker só com provento', 'js/vendas-resultado.js', 'return p.sQ>0}', 'return p.sQ>0||(p.div||0)>0}']];

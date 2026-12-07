@@ -30,7 +30,7 @@ const MUTANTES = {
   'carteira-nao-acompanha': ['js/precos.js', "var s=S.quotes[tk];if(s&&s.src==='auto'", "var s=S.quotes[tk];if(0&&s&&s.src==='auto'"],
   'robo-compara-hora-da-busca': ['js/mercado-setores.js', "if(pxEff(pxInfo(l,q.price,q.at))<=at-PXEST){pxPut", "if((q.at||0)<at){pxPut"],
   'pagina-sem-fonte-e-hora': ['js/precos.js', "fo=v?' · '+v:''", "fo=''"],
-  'pagina-sem-icone-de-explicacao': ['js/acao-pagina.js', "lv1&&lv1.at?bal(pxWhy(lv1),null,'De onde vem este preço'):'')+", "'')+"],
+  'pagina-sem-icone-de-explicacao': ['js/acao-pagina.js', "lv1&&lv1.at?bal(pxWhy(lv1),null,'De onde vem este preço'):''))+", "''))+"],
   'formato-guardado-muda': ['js/precos.js', "MKT.q[tk]={price:pr,pct:q.pct,cur:q.cur,name:q.name||'',at:q.at||t||Date.now()};", "MKT.q[tk]={price:pr,pct:q.pct,cur:q.cur,name:q.name||'',at:q.at||t||Date.now(),via:via};"],
   'arquivo-fora-do-cache': ['sw.js', "'js/precos.js',", ''],
   'finnhub-fora-da-carteira-grava-direto': ['js/atualizacao-faixa.js', "pxPut(o.tk,'M',{price:d.c,pct:pc,cur:'USD',name:m0&&m0.name||'',at:now},'finnhub',d.t>0&&d.t*1000<=now?d.t*1000:now,!(d.t>0))}", "MKT.q[o.tk]={price:d.c,pct:pc,cur:'USD',name:m0&&m0.name||'',at:now}}"],
@@ -42,7 +42,7 @@ const MUTANTES = {
   'ux-atrasado-sempre-em-horas': ['js/precos.js', 'm>=1440?', 'm>=99999999?'],
   'ux-faixa-apagada-demais': ['style.css', '.tpi.old b,.tpi.old span,.tpi.old em{opacity:.7}', '.tpi.old b,.tpi.old span,.tpi.old em{opacity:.55}'],
   'ux-faixa-sem-aviso': ['js/atualizacao-faixa.js', "function tapeAttr(x,r){var nt=", "function tapeAttr(x,r){return '';var nt="],
-  'ux-bal-numa-linha-so-dele': ['js/acao-pagina.js', "(lv1&&lv1.at?pxLinha(lv1):gWhen(fat||d.at,tk)),lv1&&lv1.at?bal(pxWhy(lv1),null,'De onde vem este preço'):'')+", "(lv1&&lv1.at?pxLinha(lv1):gWhen(fat||d.at,tk)),'')+(lv1&&lv1.at?'<p class=\"small\">'+bal(pxWhy(lv1),null,'De onde vem este preço')+'</p>':'')+"],
+  'ux-bal-numa-linha-so-dele': ['js/acao-pagina.js', "(lv1&&lv1.at?pxLinha(lv1):gWhen(fat||d.at,tk)),lv1&&lv1.at?bal(pxWhy(lv1),null,'De onde vem este preço'):''))+", "(lv1&&lv1.at?pxLinha(lv1):gWhen(fat||d.at,tk)),''))+(lv1&&lv1.at?'<p class=\"small\">'+bal(pxWhy(lv1),null,'De onde vem este preço')+'</p>':'')+"],
   'ux-why-tecnico': ['js/precos.js', "'. É a hora em que a ação foi negociada, não a hora em que o app buscou.'", "' (hora do mercado, rodada do negócio).'"],
   'sem-aviso-duas-fontes': ['js/precos.js', "Math.abs(a.p/b.p-1)>.05&&Math.abs(a.at-b.at)<30*60000", 'false']
 };

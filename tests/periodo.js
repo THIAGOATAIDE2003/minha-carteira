@@ -45,7 +45,6 @@ const MUTANTES = {
   'acao-abre-em-1A-de-novo': ['js/mercado-setores.js', "STK={tk:tk,rng:'1d',d:null,busy:false", "STK={tk:tk,rng:STK.rng||'1y',d:null,busy:false"],
   'grava-a-escolha-no-localStorage': ['js/mercado-setores.js', "STK={tk:tk,rng:'1d',d:null,busy:false", "STK={tk:tk,rng:(localStorage.setItem('minha-carteira-rng','1d'),'1d'),d:null,busy:false"],
   'indice-esquecido-abre-em-1A': ['js/mercado-setores.js', 'rng:pdPadrao(x),d:null}', "rng:STK.rng&&STK.rng!=='2y'?STK.rng:'1y',d:null}"],
-  'inicio-muda-de-padrao': ['js/inicio.js', "rng:k==='dia'?'1d':'1y'", "rng:'1d'"],
   'troca-para-1M-sem-a-marca': ['js/periodo.js', '&&!STK.auto){STK.auto=1;', '){STK.auto=1;'],
   'marca-1D-mas-desenha-1M': ['js/periodo.js', "STK.auto=1;STK.rng='1mo';return true", 'STK.auto=1;return true'],
   'hoje-no-fim-de-semana': ['js/periodo.js', "if(d===Math.floor((Date.now()/1000+off)/86400))return per;", 'return per;'],

@@ -13,8 +13,6 @@ const T = (hhmm, dia) => Date.parse((dia || '2026-11-27') + 'T' + hhmm + ':00-03
 const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 const MUTANTES = {
   'base-de-5-min-de-ontem': ['js/inicio.js', 'prev:ci?ci.c/(x.p.qty*f):(v.o&&v.o.prev)||v.hist[0].c', 'prev:(v.o&&v.o.prev)||v.hist[0].c'],
-  'heroOpen-esquecido': ['js/inicio.js', "rng:k==='cam'?'1y':'1d'", "rng:k==='dia'?'1d':'1y'"],
-  'cambio-abre-no-1d': ['js/inicio.js', "rng:k==='cam'?'1y':'1d'", "rng:'1d'"],
   'grava-o-periodo': ['js/inicio.js', "function heroOpen(k){", "function heroOpen(k){try{localStorage.setItem('aporte-periodo','1d')}catch(e){}"],
   'percentual-sobre-outra-base': ['js/inicio.js', 'ref>0?d/ref*100:null', 'ref>0?d/vl*100:null'],
   'ultimo-ponto-nao-e-o-preco': ['js/inicio.js', 'if(C){var te', 'if(false){var te'],

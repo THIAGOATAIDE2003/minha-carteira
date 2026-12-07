@@ -18,7 +18,7 @@ const MUTANTES = {
   'preco-zero-vira-100': ['js/variacao.js', 'return b>0&&preco>0?{pct:(preco/b-1)*100,abs:preco-b,base:b}:null}\n/* cópia', 'return b>0?{pct:(preco/b-1)*100,abs:preco-b,base:b}:null}\n/* cópia'],
   'base-do-proprio-dia': ['js/variacao.js', 'if(r&&r[0]<dia&&r[0]>bd)', 'if(r&&r[0]<=dia&&r[0]>bd)'],
   'faixa-muda-de-base': ['js/mercado-setores.js', 'p:(t.it[i][1]/t.it[i][2]-1)*100,at:t.ts*1000}', 'p:(t.it[i][1]/(t.it[i][2]*1.01)-1)*100,at:t.ts*1000}'],
-  'cartao-nao-zera-parado': ['js/atualizacao.js', 'if(x.src===\'cmd\')return cmeParado();', 'if(x.src===\'cmd\')return false;'],
+  'cartao-nao-zera-parado': ['js/atualizacao.js', 'if(x.src===\'cmd\')return (cmeParado()&&!cmePausa())||cmdVelho(x);', 'if(x.src===\'cmd\')return false;'],
   'pagina-so-a-primeira': ['js/variacao.js', '!fo||!vdEscopo(sym))return null;\n  var v=same?', '!fo||sym!==\'GC=F\')return null;\n  var v=same?'],
 };
 const PRE = () => {

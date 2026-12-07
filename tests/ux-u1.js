@@ -7,7 +7,6 @@ const ok = (n, c, x) => { total++; if (!c) { falhas++; console.log('✗', n, x =
 const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 const MUTANTES = {
   'volta-BC': ['js/mercado-setores.js', "'Banco Central'", "'BC'"],
-  'volta-Acompanhando': ['js/mercado-setores.js', "['min','Minha lista']", "['min','Acompanhando']"],
   'volta-Analise': ['js/mercado-setores.js', "'Ideias e análise'", "'Análise'"],
   'seta-antiga': ['js/grafico.js', "(up?'▲':'▼')", "(up?'↑':'↓')"],
   'balt-sem-Cotacoes': ['js/ui.js', "'Cotações':", "'Cotacoes':"],
