@@ -63,4 +63,5 @@ jobs:
       - run: node tests/seguradora.js
       - run: node tests/financeiras.js
       - run: node tests/sethtml.js
+      - run: node tests/bc-robo.js
       - run: node tests/erros.js

@@ -489,3 +489,6 @@ No gráfico de Evolução do patrimônio, um ganho de capital levemente negativo
 
 ### 1.116.7 — textos acertados
 Proventos: período curto nos botões (`12 meses`, `5 anos`) para não cortar no celular (PVPN e o seletor de Proventos por ativo). Metas: o exemplo do campo usa o mesmo ano sugerido no título (nov/dez → ano que vem). Nomes antigos trocados: "Garimpo" → "Ideias novas" (lista vazia em Ideias) e "Minha lista" → "sua lista" (tese).
+
+### 1.117.0 — Banco Central com plano B
+Se o Focus não carrega direto do BC (Olinda fora do ar) e não há nada salvo, `bcHtml` mostra `bcRobo()`: Selic, IPCA 12m, Selic esperada no fim dos próximos 3 anos e PTAX, vindos de `MD.d.macro` (robô), mais o painel do Copom. Teste: `tests/bc-robo.js`.
