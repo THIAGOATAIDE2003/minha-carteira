@@ -408,3 +408,6 @@ O `#ajcol` recebe `data-ajv` (CSS das abas de Ajustes) e o clique geral (tela.js
 
 ### 1.110.2 — Revisão de durabilidade
 "Quanto você investiu" (Desempenho): as explicações viraram balões ⓘ. Conferido sem mudança: varredura de botões mortos (todos respondem), app aberto com a carteira real em 2027, 29/02/2028, 2031 e 31/12/2036 sem erro nem NaN, robô sem APIs obsoletas do Python (testes com DeprecationWarning como erro), Actions em v5 (Node 24). `tests/lib-real.js` aceita `APORTE_DATA` para abrir em outra data.
+
+### 1.110.3 — Consenso dos analistas finalmente com dados
+O robô (scripts/consenso.py) nunca tinha trazido nada: o Yahoo dá 429 no crumb para o Chrome de Linux. Agora `uas()` tenta Chrome de Windows com a versão estimada pela data (não envelhece), depois versões fixas e Safari; 404 (ETF) não conta como erro. App (resultados.js): sem `recommendationMean`, a nota sai da contagem (média 1 a 5; Compra só abaixo de 2,5); tabelas "Superou" e "Projeções" no formato curto `.trtb` (3T26, Acima/Abaixo e a diferença, o ano em vez de "Este ano", receita sem moeda) e cabem no celular. Teste: tests/consenso.js. Robô: RSS da CNN Brasil e Exame/mundo (404) retirados.

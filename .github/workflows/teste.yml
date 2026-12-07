@@ -41,6 +41,7 @@ jobs:
       - run: node tests/faixa-parada.js
       - run: node tests/eventos.js
       - run: node tests/tema-ajustes.js
+      - run: node tests/consenso.js
       - run: node tests/sem-iof.js
       - run: node tests/ao-vivo.js
       - run: node tests/mercado-abre.js
