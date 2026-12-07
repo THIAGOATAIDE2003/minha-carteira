@@ -470,3 +470,6 @@ Com a carteira vazia (app reinstalado, celular novo), Início ganhou o botão "L
 
 ### 1.116.1 — Meses dos gráficos na horizontal
 Gráficos de Evolução do patrimônio e Evolução de proventos: os meses (`.evxl span`) ficam na horizontal, centrados na barra, no formato "06/26" (antes inclinados a 45°, e "06/2026" nos proventos); até 8 meses aparecem todos, acima disso de tantos em tantos (~7 rótulos). A faixa de baixo (`PB`) caiu de ~47 para 24 px, então as barras ficaram mais altas.
+
+### 1.116.2 — Evolução sem faixa negativa vazia
+No gráfico de Evolução do patrimônio, um ganho de capital levemente negativo (ex.: −R$ 1,4 mil) puxava o eixo até −R$ 20K e gastava ~1/4 da altura com espaço vazio. Agora, se a perda é menor que 35% de um degrau do eixo, o piso fica só 40% abaixo dela e a linha de −20K não é desenhada (`bot=lo*1.4`; as linhas de grade começam no 1º múltiplo do degrau acima do piso).

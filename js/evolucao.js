@@ -81,8 +81,9 @@ function renderEvo(){
   var P=rows.map(pick),n=rows.length,last=P[n-1];
   var hi=Math.max.apply(null,P.map(function(o){return Math.max(o.c,o.c+o.g,0)}))||1,lo=Math.min.apply(null,P.map(function(o){return Math.min(0,o.g)}));
   var st=niceStep((hi-lo)/4||1),top=Math.ceil(hi/st)*st,bot=Math.floor(lo/st)*st;if(bot===0&&lo<0)bot=-st;
+  if(lo<0&&-lo<st*0.35)bot=lo*1.4;  /* perda pequena: espaço só do tamanho dela, sem uma faixa inteira de −20K vazia */
   var H=230,PT=10,PB=24,ph=H-PT-PB,y=function(v){return PT+(top-v)/(top-bot)*ph},W=300,bw=W/n,grid='',ax='';
-  for(var v=bot;v<=top+1e-6;v+=st){var yy=y(v).toFixed(1);grid+='<line x1="0" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/>';ax+='<text x="54" y="'+(+yy+4)+'" text-anchor="end">'+kfmt(v)+'</text>'}
+  for(var v=Math.ceil(bot/st-1e-9)*st;v<=top+1e-6;v+=st){var yy=y(v).toFixed(1);grid+='<line x1="0" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/>';ax+='<text x="54" y="'+(+yy+4)+'" text-anchor="end">'+kfmt(v)+'</text>'}
   var bars='',lbl='';
   P.forEach(function(o,i){var x=i*bw+bw*.18,w=bw*.64,r=rows[i];
     bars+='<g data-slot="'+i+'"><rect x="'+x.toFixed(1)+'" y="'+y(o.c).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(0,y(0)-y(o.c)).toFixed(1)+'" rx="3" fill="var(--ev1)"/>'+
