@@ -425,3 +425,6 @@ O robô (scripts/consenso.py) nunca tinha trazido nada: o Yahoo dá 429 no crumb
 
 ### 1.111.0 — Aviso de fonte do robô quebrada
 O robô grava `falhas` em mercado.json ({fonte:[1º dia, último dia]}, `mercado.falhas`, teste scripts/test_falhas.py): só fontes que falharam em rodadas completas seguidas; erro de uma ação só não conta, a mesma fonte em 2+ ações conta; sai da lista quando volta a funcionar. `saudeProblemas` avisa "Robô: <fonte> falhando há N dias (um site grátis pode ter mudado; peça para arrumar)" a partir de 7 dias (barra de status e Ajustes). É o alarme para quando uma fonte grátis (Fundamentus, Yahoo, CVM, Banco Central...) mudar daqui a anos. Teste: tests/faixa-parada.js.
+
+### 1.111.1 — Telas estreitas e letra grande
+Varredura de transbordo em todas as abas (320 e 390 px, letra 100% e 125%): Imposto › Dividendos do exterior passou a quebrar "bruto" e "retido nos EUA" em duas linhas (vazava 31 px em 320 px); a barra Notificações/Notícias (`.atl`) quebra a linha com letra grande em vez de vazar.
