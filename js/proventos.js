@@ -21,7 +21,7 @@ function pvItems(){
 }
 function mAdd(m,k){var y=+m.slice(0,4),mo=+m.slice(5,7)-1+k;y+=Math.floor(mo/12);mo=((mo%12)+12)%12;return y+'-'+(mo<9?'0':'')+(mo+1)}
 function pvTipoOk(it,t,a){return (t==='all'||(t==='US')===it.us)&&(a==='all'||it.tk===a)}
-var PVPN={'12':'Últimos 12 meses',ano:'Ano atual','5a':'Últimos 5 anos',all:'Desde o início'};
+var PVPN={'12':'12 meses',ano:'Ano atual','5a':'5 anos',all:'Desde o início'};
 var PVLN={ano:'Ano atual','30':'Últimos 30 dias','12':'Últimos 12 meses','5a':'Últimos 5 anos',mes:'Mês atual',prox:'Próximo mês',fut:'Futuros',rec:'Recebidos',all:'Todos'};
 function pvIn(it,p){var td=today(),d=it.pay,cm=td.slice(0,7);
   if(p==='fut')return it.st!=='rec';if(p==='rec')return it.st==='rec';if(p==='all')return true;
@@ -106,7 +106,7 @@ function pvAtivos(items){
   var rows=Object.keys(g).map(function(k){return {n:k,v:g[k]}}).sort(function(a,b){return b.v-a.v}),tot=rows.reduce(function(s,x){return s+x.v},0);
   rows.forEach(function(x,i){x.c=cs[i%cs.length]});
   var sel=function(k,opts){return '<select class="pvsel" data-pvs="'+k+'" aria-label="'+(k==='ap'?'Período':'Agrupar')+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(PV[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
-  var h='<div class="panel"><h2>Proventos por ativo</h2><div class="pvbt">'+sel('ap',[['12','Últimos 12 meses'],['ano','Ano atual'],['all','Desde o início']])+sel('ag',[['tk','Por ativo'],['cl','Por tipo de ativo'],['pv','Dividendo ou JCP']])+'</div>';
+  var h='<div class="panel"><h2>Proventos por ativo</h2><div class="pvbt">'+sel('ap',[['12','12 meses'],['ano','Ano atual'],['all','Desde o início']])+sel('ag',[['tk','Por ativo'],['cl','Por tipo de ativo'],['pv','Dividendo ou JCP']])+'</div>';
   if(!tot)return h+'<p class="muted" style="margin:14px 0 4px">Nenhum provento recebido nesse período.</p></div>';
   var r=70,C=2*Math.PI*r,off=0,seg=rows.map(function(i){var f=i.v/tot,l=Math.max(0,f*C-(rows.length>1?2:0)),o='<circle class="dsl" data-n="'+esc(i.n)+'" data-p="'+pf.format(f*100)+'%" data-v="'+brl.format(i.v)+'" r="'+r+'" cx="100" cy="100" fill="none" stroke="'+i.c+'" stroke-width="44" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 100 100)"/>';off+=f*C;return o}).join('');
   var mx=rows[0].v,show=PV.more?rows:rows.slice(0,5);

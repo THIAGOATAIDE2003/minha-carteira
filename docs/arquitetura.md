@@ -485,3 +485,7 @@ No gráfico de Evolução do patrimônio, um ganho de capital levemente negativo
 
 ### 1.116.6 — atualizacao.js dividido
 `js/atualizacao.js` (36 KB) virou `atualizacao.js` (busca HTTP, câmbio histórico, relógios e feriados B3/EUA, mercados do mundo, `mktState`) e `atualizacao-faixa.js` (faixa de cotações, `dzero`, `mktOpen`/`lastClose`, `saudeProblemas`, `usRefresh`, `doRefresh`), em sequência no index.html e no sw.js. Mutantes de tests/precos.js, e2.js e cambio.js apontam para o arquivo novo. Nenhuma mudança de comportamento.
+
+
+### 1.116.7 — textos acertados
+Proventos: período curto nos botões (`12 meses`, `5 anos`) para não cortar no celular (PVPN e o seletor de Proventos por ativo). Metas: o exemplo do campo usa o mesmo ano sugerido no título (nov/dez → ano que vem). Nomes antigos trocados: "Garimpo" → "Ideias novas" (lista vazia em Ideias) e "Minha lista" → "sua lista" (tese).
