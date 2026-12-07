@@ -498,3 +498,6 @@ Se a série 12 do BC falha e não há CDI salvo no aparelho (ou o que existe vei
 
 ### 1.119.0 — Índices com plano B
 `idxVal0` (js/mercado.js): IFIX, small caps e dividendos (src 'br', vindos do brapi) caem para `idxRobo(k)` = último fechamento do robô (`MD.d.idx[k].d`, sub "último fechamento") quando o brapi não responde; IPCA cai para `MD.d.macro.ipca12`. Fonte ao vivo continua com prioridade. Teste: `tests/idx-robo.js`.
+
+### 1.120.0 — gráficos de Evolução e Proventos
+Evolução do patrimônio: a barra inteira é o patrimônio. Aplicado (--ev1, azul-acinzentado; cinza no Branco) embaixo, ganho por cima em --gain; com perda, o pedaço do patrimônio até o aplicado fica em --loss a 45% (nada mais abaixo do zero). Legenda Valor aplicado/Ganho/Perda (.evlg .pd). Eixo com 5 faixas e sem espaço negativo. Meses por nome (`EVMES`), ano só quando muda no rótulo visível (`EVYL`); tabela e balão como "dez/26". Proventos: mesmos rótulos (`lbx`). --ev2 saiu.

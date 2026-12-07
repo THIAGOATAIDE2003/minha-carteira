@@ -3,6 +3,7 @@
 /* evolução do patrimônio: fechamento de cada mês */
 var HI={px:{},at:0,busy:false,err:''},EVY=null;
 try{var h0=JSON.parse(localStorage.getItem(LS+'-hist')||'null');if(h0){HI.px=h0.px||{};HI.at=h0.at||0}}catch(e){}
+var EVYL='',EVMES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function monthEnd(m){var y=+m.slice(0,4),mm=+m.slice(5,7);var d=new Date(Date.UTC(y,mm,0));return d.toISOString().slice(0,10)}
 function evoMonths(){
   var ds=S.trades.map(function(t){return t.date}).sort();if(!ds.length)return [];
@@ -79,28 +80,29 @@ function renderEvo(){
   if(EVF.t!=='all'&&!has[EVF.t])EVF.t='all';
   var pick=function(r){var o={v:0,c:0};(EVF.t==='all'?['BR','US','RF']:[EVF.t]).forEach(function(k){o.v+=r.seg[k].v;o.c+=r.seg[k].c});o.g=o.v-o.c;return o};
   var P=rows.map(pick),n=rows.length,last=P[n-1];
-  var hi=Math.max.apply(null,P.map(function(o){return Math.max(o.c,o.c+o.g,0)}))||1,lo=Math.min.apply(null,P.map(function(o){return Math.min(0,o.g)}));
-  var st=niceStep((hi-lo)/4||1),top=Math.ceil(hi/st)*st,bot=Math.floor(lo/st)*st;if(bot===0&&lo<0)bot=-st;
+  var hi=Math.max.apply(null,P.map(function(o){return Math.max(o.c,o.c+o.g,0)}))||1,lo=Math.min.apply(null,P.map(function(o){return Math.min(0,o.v)}));
+  var st=niceStep((hi-lo)/5||1),top=Math.ceil(hi/st)*st,bot=Math.floor(lo/st)*st;if(bot===0&&lo<0)bot=-st;
   if(lo<0&&-lo<st*0.35)bot=lo*1.4;  /* perda pequena: espaço só do tamanho dela, sem uma faixa inteira de −20K vazia */
   var H=230,PT=10,PB=24,ph=H-PT-PB,y=function(v){return PT+(top-v)/(top-bot)*ph},W=300,bw=W/n,grid='',ax='';
   for(var v=Math.ceil(bot/st-1e-9)*st;v<=top+1e-6;v+=st){var yy=y(v).toFixed(1);grid+='<line x1="0" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/>';ax+='<text x="54" y="'+(+yy+4)+'" text-anchor="end">'+kfmt(v)+'</text>'}
-  var bars='',lbl='';
+  var bars='',lbl='';EVYL='';
   P.forEach(function(o,i){var x=i*bw+bw*.18,w=bw*.64,r=rows[i];
-    bars+='<g data-slot="'+i+'"><rect x="'+x.toFixed(1)+'" y="'+y(o.c).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(0,y(0)-y(o.c)).toFixed(1)+'" rx="3" fill="var(--ev1)"/>'+
-      (o.g>=0?'<rect x="'+x.toFixed(1)+'" y="'+y(o.c+o.g).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,y(o.c)-y(o.c+o.g)).toFixed(1)+'" rx="2" fill="var(--ev2)"/>':'<rect x="'+x.toFixed(1)+'" y="'+y(0).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,y(o.g)-y(0)).toFixed(1)+'" rx="2" fill="var(--ev2)"/>')+'</g>';
-    var cx=i*bw+bw/2,lx=r.m.slice(5,7)+'/'+r.m.slice(2,4);if(n<=8||i%Math.ceil(n/7)===0)lbl+='<span style="left:'+(cx/W*100).toFixed(2)+'%;top:'+(H-PB+6)+'px">'+lx+'</span>'});
+    var top0=o.g>=0?o.c:o.v;/* a barra inteira é o patrimônio: aplicado embaixo; ganho em cima (verde); se perdeu, o pedaço que falta até o aplicado fica em vermelho claro */
+    bars+='<g data-slot="'+i+'"><rect x="'+x.toFixed(1)+'" y="'+y(Math.max(0,top0)).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(0,y(0)-y(Math.max(0,top0))).toFixed(1)+'" rx="3" fill="var(--ev1)"/>'+
+      (o.g>=0?'<rect x="'+x.toFixed(1)+'" y="'+y(o.c+o.g).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,y(o.c)-y(o.c+o.g)).toFixed(1)+'" rx="2" fill="var(--gain)"/>':'<rect x="'+x.toFixed(1)+'" y="'+y(o.c).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,y(Math.max(0,o.v))-y(o.c)).toFixed(1)+'" rx="2" fill="var(--loss)" fill-opacity=".45"/>')+'</g>';
+    var cx=i*bw+bw/2,lx;if(n<=8||i%Math.ceil(n/7)===0){lx=EVMES[+r.m.slice(5,7)-1]+(r.m.slice(0,4)!==EVYL?' '+r.m.slice(2,4):'');EVYL=r.m.slice(0,4);lbl+='<span style="left:'+(cx/W*100).toFixed(2)+'%;top:'+(H-PB+6)+'px">'+lx+'</span>'}});
   var zero='<line x1="0" x2="'+W+'" y1="'+y(0).toFixed(1)+'" y2="'+y(0).toFixed(1)+'" stroke="var(--muted)" stroke-width="1.2"/>';
-  var tip={n:n,pts:rows.map(function(r,i){var o=P[i];return {i:i,t:r.m.slice(5,7)+'/'+r.m.slice(2,4)+(r.m===today().slice(0,7)?' (até hoje)':''),r:[['var(--c1)','Patrimônio',brl.format(o.v)],['var(--ev1)','Valor aplicado',brl.format(o.c)],['var(--ev2)','Ganho de capital',sgn(o.g),o.g>=0?'gain':'loss']]}})};
+  var tip={n:n,pts:rows.map(function(r,i){var o=P[i];return {i:i,t:EVMES[+r.m.slice(5,7)-1]+'/'+r.m.slice(2,4)+(r.m===today().slice(0,7)?' (até hoje)':''),r:[['var(--c1)','Patrimônio',brl.format(o.v)],['var(--ev1)','Valor aplicado',brl.format(o.c)],[o.g>=0?'var(--gain)':'var(--loss)','Ganho de capital',sgn(o.g),o.g>=0?'gain':'loss']]}})};
   var h='<div class="panel"><div class="split"><div><span class="lbl">Patrimônio'+(EVF.t!=='all'?' ('+EVTN[EVF.t]+')':'')+'</span><span class="num">'+brl.format(last.v)+'</span></div>'+
     '<div><span class="lbl">Ganho de capital</span><span class="num '+cls(last.g)+'">'+sgn(last.g)+(last.c?' <span class="small">('+pct(last.g/last.c)+')</span>':'')+'</span></div></div></div>';
   h+='<div class="panel evp"><div class="grp"><h2>Evolução do patrimônio</h2><button type="button" class="evfbtn" data-evf="open"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filtros</button></div>'+
     '<p class="evsub">'+EVPN[EVF.p]+(EVF.t!=='all'?' · '+EVTN[EVF.t]:'')+'</p>'+
-    '<div class="dvleg evlg"><span class="a">Valor aplicado</span><span class="g">Ganho de capital</span></div>'+
+    '<div class="dvleg evlg"><span class="a">Valor aplicado</span><span class="g">Ganho</span><span class="pd">Perda</span></div>'+
     '<div class="evch"><svg class="evax" viewBox="0 0 58 '+H+'" width="58" height="'+H+'" aria-hidden="true">'+ax+'</svg>'+
     '<div class="tipc evpl"'+tipAttr(tip)+'><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" width="100%" height="'+H+'" role="img" aria-label="Evolução do patrimônio por mês">'+grid+zero+bars+'</svg>'+
     '<div class="evxl" aria-hidden="true">'+lbl+'</div></div></div>';
   h+='<details class="evtb"><summary>Ver tabela mês a mês</summary><div style="overflow-x:auto"><table class="dvtab"><thead><tr><th>Mês</th><th>Patrimônio</th><th>Aplicado</th><th>Ganho</th></tr></thead><tbody>'+
-    rows.slice().reverse().map(function(r,k){var o=P[n-1-k];return '<tr><td>'+r.m.slice(5,7)+'/'+r.m.slice(2,4)+(r.approx.length?' <span class="muted">*</span>':'')+'</td><td>'+brl.format(o.v)+'</td><td>'+brl.format(o.c)+'</td><td class="'+cls(o.g)+'">'+sgn(o.g)+'</td></tr>'}).join('')+'</tbody></table></div></details></div>';
+    rows.slice().reverse().map(function(r,k){var o=P[n-1-k];return '<tr><td>'+EVMES[+r.m.slice(5,7)-1]+'/'+r.m.slice(2,4)+(r.approx.length?' <span class="muted">*</span>':'')+'</td><td>'+brl.format(o.v)+'</td><td>'+brl.format(o.c)+'</td><td class="'+cls(o.g)+'">'+sgn(o.g)+'</td></tr>'}).join('')+'</tbody></table></div></details></div>';
   var anyA=rows.some(function(r){return r.approx.length});
   h+='<p class="note exp" style="margin:0 4px"><b>Patrimônio</b> é quanto valia o que você tinha no fim de cada mês (ações pelo fechamento, VT pelo dólar daquele dia, renda fixa líquida). <b>Valor aplicado</b> é quanto você pagou por esses ativos (preço médio), com o VT pelo mesmo dólar. <b>Ganho de capital</b> é a diferença: só o preço, sem câmbio, vendas ou proventos, igual ao Investidor10.'+
     (anyA?' * Mês em que faltou o preço de fechamento de algum ativo; usei o preço médio dele.':'')+(HI.busy?' Buscando preços antigos no brapi...':HI.err?' '+esc(HI.err):'')+'</p>';
