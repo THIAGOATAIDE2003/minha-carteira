@@ -227,3 +227,5 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 @media (max-width:400px){.mks .mkl{display:none}.mks b{text-transform:none}.mks b::first-letter{text-transform:uppercase}}
 /* botão do assistente redondo, só o ícone: o rótulo grande cobria números no canto da tela */
 .asfab{width:52px;height:52px;padding:0;justify-content:center;gap:0}.asfab svg{width:23px;height:23px}.asfab .asfl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 1.113.0 índice da aba Risco */
+.rkjump{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}.rkjump button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500;min-height:36px}.rkjump button:active{background:var(--tint)}

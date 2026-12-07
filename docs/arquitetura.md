@@ -431,3 +431,6 @@ Varredura de transbordo em todas as abas (320 e 390 px, letra 100% e 125%): Impo
 
 ### 1.112.0 — Cabeçalho numa linha e botão do assistente redondo
 A faixa `.atl` (Notificações · ajuste da faixa · Notícias) saiu: o sino (`#bell`, com o número `#bellb`) e as notícias (`#newsbtn`) viraram ícones em `.top .hico`, ao lado do indicador de mercado; o botão de editar a faixa (`.tpe`, `data-tpe`) fica na ponta direita da faixa (`.tapew`), some junto com ela. O indicador diz só "Aberto/Fechado" até 400 px (`.mkl`). Ganha ~55 px de conteúdo em toda tela. O botão do assistente (`.asfab`) virou um círculo de 52 px só com o ícone (o rótulo fica para leitor de tela, `.asfl`), porque cobria números no canto. Nomes das abas continuam os da U1 (tests/ux-u1.js).
+
+### 1.113.0 — Aba Risco: veredito primeiro e índice
+A aba Risco tinha ~14 partes numa página de ~6.000 px, e o veredito ("Moderado", ok/atenção/alerta) aparecia depois do relatório longo da IA. Agora `renderRisk` monta `riskHtml(R, rel)`: card do veredito primeiro, depois um índice de botões (`.rkjump`, `data-rkj` → rola até `#rk-diag`, `#rk-rel`, `#rk-cen`, `#rk-sim`, `#rk-pas`, `#rk-din`, `#rk-at`, `#rk-cor`, sem mexer no `location.hash`, que guarda a aba; parte que não aparece hoje some do índice), Diagnóstico, e o relatório da IA (`rsRel`) logo depois.
