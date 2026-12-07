@@ -516,3 +516,6 @@ Explicações viraram ⓘ: Imposto › Impostos pagos ("já descontados…"), Pr
 
 ### 1.124.0 — minigráfico no Patrimônio e atalho de lançamento
 Início › Patrimônio total: `heroSpk()` (js/inicio.js) desenha o fim de cada mês (`evoData`, mesma base da Evolução: valor dos ativos contra o custo, BR+US+RF), linha cheia verde/vermelha e aplicado tracejado; guardado em `HSPK` até mudar histórico/lançamentos/CDI/dia; some com menos de 2 meses e enquanto BOOTW. Carteira › Ativos: botão "+ Novo lançamento" (`.atnovo`, `data-novo`) logo abaixo da tabela. Renda fixa: subtítulo "N aplicação(ões) · valor líquido".
+
+### 1.124.1 — minigráfico removido; bolinhas da Distribuição
+O minigráfico do Patrimônio (1.124.0) saiu a pedido. Bug: ao deslizar os cartões do topo, o handler acendia todas as bolinhas `.hdots i` da página (as da Distribuição não têm data-hci, e +null===0); agora só `.hdots i[data-hci]`.
