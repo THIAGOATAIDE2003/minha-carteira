@@ -504,3 +504,6 @@ Evolução do patrimônio: a barra inteira é o patrimônio. Aplicado (--ev1, az
 
 ### 1.121.0 — Início › Distribuição compacta
 Cada página do carrossel virou `.dbody`: rosca de 104px à esquerda e legenda `.leg3` à direita (nome, valor em R$ embaixo, % à direita). O painel ficou com cerca de metade da altura.
+
+### 1.122.0 — Proventos por ativo: total no meio da rosca
+Rosca mais fina (r 78, traço 28) e menor (`.dnt2.pvdn`, até 210px), com o total recebido no centro (`.pvctr`, fonte ajustada ao tamanho do número) e "recebidos" embaixo; a linha `.pvtot` abaixo da rosca saiu.
