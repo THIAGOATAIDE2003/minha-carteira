@@ -464,3 +464,6 @@ Varredura de alvos de toque em todas as abas: os links de texto (`.link`: Editar
 
 ### 1.115.5 — Carteira vazia com ação direta
 Com a carteira vazia (app reinstalado, celular novo), Início ganhou o botão "Lançar uma compra" ao lado de "Conectar meus dados", e Carteira › Ativos troca "Lance uma compra no Extrato" pelo botão. `data-novo` (carteira.js) abre o Extrato com o "Novo lançamento" (`#newbox`) já aberto e o foco no 1º campo.
+
+### 1.116.0 — Abas da página da ação no padrão
+`.stseg` (Resumo, Preço justo, Indicadores, Resultados, Tese, Dividendos, Sobre, Receita, Notícias) usa o mesmo controle segmentado das abas de 1º nível (1.114.0): moldura única, escolhida em `--accent`. Varredura de transbordo na página da ação (ITUB4, VT, PETR4 × 9 abas): nada vaza (tabelas largas ficam em caixa com rolagem própria).

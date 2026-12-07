@@ -247,3 +247,8 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 /* 1.115.4 área de toque maior sem mudar o desenho: links de texto (Editar, Excluir, Ver mais...) e os títulos que ordenam a tabela tinham ~20 px de altura */
 .link,.ath{position:relative}
 .link::after,.ath::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:40px;transform:translateY(-50%)}
+/* 1.116.0 abas da página da ação no mesmo controle segmentado das abas de cima (moldura única, escolhida em azul) */
+.seg.stseg:not([hidden]){gap:3px!important;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.stseg button{border:0!important;background:transparent!important;color:var(--muted)!important;border-radius:12px!important;font-weight:600!important;font-size:14px!important;min-height:44px}
+.stseg button[aria-pressed="true"]{background:var(--accent)!important;color:var(--accent-fg)!important;box-shadow:0 2px 8px -3px rgba(0,0,0,.45)}
+.stseg button:active{background:var(--tint)!important}
