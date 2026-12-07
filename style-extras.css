@@ -237,3 +237,6 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 /* sub-abas de segundo nível (Mercado › Cotações/Medo e Ganância, Ideias/Comparar/Ações): mais leves que as de cima, para ficar claro o que está dentro do quê */
 #ixseg button,#anseg button{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600!important;font-size:14px!important;border-radius:999px!important}
 #ixseg button[aria-pressed="true"],#anseg button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
+/* 1.114.1 um só jeito de "escolher um" dentro das telas: filtros e sub-abas de dentro (Todos/Ações, Sua lista/Sua carteira, chips de Ajustes) iguais às pílulas de 2º nível */
+.opseg button,.chips button,.cchips button{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600;border-radius:999px!important}
+.opseg button[aria-pressed="true"],.chips button[aria-pressed="true"],.cchips button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}

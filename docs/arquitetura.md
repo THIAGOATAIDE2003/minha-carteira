@@ -440,3 +440,6 @@ Plano, Relatório de risco e Explicar com a IA (Banco Central), sem chave, dizia
 
 ### 1.114.0 — Sub-abas como controle segmentado
 `#carseg`, `#mkseg`, `#maisseg` (1º nível): uma moldura só (`--surface`, borda, raio 16), botões sem borda, texto `--muted`, o ativo em `--accent` com sombra; continua a grade de 3 colunas e 44 px de toque (U1). 2º nível (`#ixseg`, `#anseg`): pílulas contornadas, o ativo com fundo `--accent` 16% e texto `--accent`, para separar visualmente o que está dentro do quê. Só CSS (style-extras.css).
+
+### 1.114.1 — Filtros no mesmo estilo
+`.opseg` (Sua lista/Sua carteira/Ideias novas), `.chips` (Todos/Ações/ETFs) e `.cchips` (Perfil/Aparência... em Ajustes) usam a mesma pílula do 2º nível: contorno `--line`, texto `--muted`; escolhida com fundo `--accent` 16%, borda `--accent` 55% e texto `--accent`. Antes eram 3 estilos diferentes (um deles azul sólido, igual às abas de cima).
