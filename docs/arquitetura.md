@@ -458,3 +458,6 @@ Filtros das gavetas de Notificações e Notícias (`.ntch`) na pílula padrão (
 
 ### 1.115.3 — Contraste no tema Branco
 Medido o contraste das cores de texto nos 3 temas: no Branco, verde (4,4:1) e vermelho (4,0:1) ficavam abaixo do mínimo de leitura (4,5:1) para letra pequena. `--gain` #08683f e `--loss` #b52a1c (e `--op-abaixo`/`--op-acima` do cartão de ideias) passam a 5,2–6,2:1. Os outros temas já passavam (≥4,9:1).
+
+### 1.115.4 — Área de toque dos links
+Varredura de alvos de toque em todas as abas: os links de texto (`.link`: Editar, Excluir, Ver mais…, ~20 px de altura, centenas na tela) e os títulos que ordenam a tabela de Ativos (`.ath`, 19 px) ganharam área de toque invisível de 40 px de altura (`::after`), sem mudar o desenho; os ⓘ (`.bal`) já tinham 44 px.

@@ -244,3 +244,6 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .yrs button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
 .ntch button{min-height:36px}
 .ntch button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
+/* 1.115.4 área de toque maior sem mudar o desenho: links de texto (Editar, Excluir, Ver mais...) e os títulos que ordenam a tabela tinham ~20 px de altura */
+.link,.ath{position:relative}
+.link::after,.ath::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:40px;transform:translateY(-50%)}
