@@ -157,7 +157,7 @@ function rfCard(c){
 }
 function renderPositions(R){
   var el=$('positions'),rfs=R.rfs||[],rfo=rfs.filter(function(c){return !c.rs}),rfc=rfs.filter(function(c){return c.rs}),T=R.tot;
-  if(!R.held.length&&!R.closed.length&&!rfs.length){setHtml(el,'<div class="panel"><p class="muted">Nenhum ativo ainda. Lance uma compra no Extrato.</p></div>');return}
+  if(!R.held.length&&!R.closed.length&&!rfs.length){setHtml(el,'<div class="panel"><p class="muted">Nenhum ativo ainda.</p><button class="btn" data-novo="1" type="button" style="margin-top:10px">Lançar uma compra</button></div>');return}
   var grp=function(title,sub,total,body,res,key){return '<details class="panel gbox" data-g="'+key+'"'+(GOPEN[key]?' open':'')+'><summary><div class="grp"><div><h2>'+title+'</h2>'+(sub?'<span class="det">'+sub+'</span>':'')+'</div><div class="gr">'+(total!=null?'<span class="num gt">'+brl.format(total)+'</span>':'')+(res?'<span class="num small '+cls(res[0])+'">'+sgn(res[0])+(res[1]!=null?' ('+pct(res[1])+')':'')+'</span>':'')+'</div></div></summary><div class="gbody">'+body+'</div></details>'};
   var gsum=function(a){var g=sum(a,function(x){return x.gain}),c=sum(a,function(x){return x.p.cB});return [g,c?g/c:null]};
   var sum=function(a,f){return a.reduce(function(s,x){return s+f(x)},0)};
@@ -287,3 +287,6 @@ function rfAcerta(id){var t=S.trades.filter(function(x){return x.id===id})[0],in
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rfacerta]');if(b)rfAcerta(b.getAttribute('data-rfacerta'))});
 
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cxall]');if(!b)return;CXALL=!CXALL;render()});
+/* carteira vazia: "Lançar uma compra" leva ao Extrato com o formulário já aberto */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-novo]');if(!b)return;CARV='ext';try{vlHash('extrato')}catch(x){}showTab('extrato');
+  var nb=$('newbox');if(nb){nb.open=true;setTimeout(function(){try{nb.scrollIntoView({block:'start'});var i=nb.querySelector('input,select');if(i)i.focus({preventScroll:true})}catch(x){}},60)}});

@@ -37,7 +37,7 @@ document.addEventListener('pointerdown',function(e){var c=e.target.closest&&e.ta
 function renderSummary(R){
   var T=R.tot,el=$('summary');
   if(!S.trades.length){
-    setHtml(el,'<div class="panel empty"><h2>Sua carteira está vazia</h2><p>Conecte seus dados da nuvem em Mais, ou lance sua primeira compra no Extrato.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="goimp" type="button">Conectar meus dados</button></div></div>');
+    setHtml(el,'<div class="panel empty"><h2>Sua carteira está vazia</h2><p>Conecte seus dados da nuvem em Mais, ou lance sua primeira compra no Extrato.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="goimp" type="button">Conectar meus dados</button><button class="btn ghost" data-novo="1" type="button">Lançar uma compra</button></div></div>');
     return;
   }
   var times=Object.keys(S.quotes).map(function(k){return S.quotes[k].at}).filter(Boolean);times.sort();

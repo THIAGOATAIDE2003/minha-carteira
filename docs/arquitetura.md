@@ -461,3 +461,6 @@ Medido o contraste das cores de texto nos 3 temas: no Branco, verde (4,4:1) e ve
 
 ### 1.115.4 — Área de toque dos links
 Varredura de alvos de toque em todas as abas: os links de texto (`.link`: Editar, Excluir, Ver mais…, ~20 px de altura, centenas na tela) e os títulos que ordenam a tabela de Ativos (`.ath`, 19 px) ganharam área de toque invisível de 40 px de altura (`::after`), sem mudar o desenho; os ⓘ (`.bal`) já tinham 44 px.
+
+### 1.115.5 — Carteira vazia com ação direta
+Com a carteira vazia (app reinstalado, celular novo), Início ganhou o botão "Lançar uma compra" ao lado de "Conectar meus dados", e Carteira › Ativos troca "Lance uma compra no Extrato" pelo botão. `data-novo` (carteira.js) abre o Extrato com o "Novo lançamento" (`#newbox`) já aberto e o foco no 1º campo.
