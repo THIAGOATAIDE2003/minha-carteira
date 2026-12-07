@@ -510,3 +510,6 @@ Rosca mais fina (r 78, traço 28) e menor (`.dnt2.pvdn`, até 210px), com o tota
 
 ### 1.123.0 — Câmbio num quadro só; aviso de versão embaixo
 Mais › Câmbio: Custo do câmbio, a conta (referência + spread + IOF = total) e as médias viraram um quadro só (`.cxsec` separa as partes); os avisos de comprovante entram no quadro como nota. O aviso de dólares sem comprovante desconta os dividendos reinvestidos (`dvu`) do que falta. Rótulos: "Média paga (com custos)", "Média de referência". O aviso "Aporte · versão X" (`.vtoast`) aparece embaixo, acima do menu, para não cobrir o título das telas por cima (Notificações).
+
+### 1.123.1 — menos texto solto
+Explicações viraram ⓘ: Imposto › Impostos pagos ("já descontados…"), Proventos › Quanto cada ativo paga (aviso de menos de 12 meses) e Notificações › Notícias ("Últimas 36 horas ⓘ"). A dica "Toque nas barras" do gráfico de proventos ficou uma linha discreta, sem caixa.

@@ -184,5 +184,5 @@ function divPorAtivo(){
     rows.map(function(x){return '<tr><td><b>'+esc(x.tk)+'</b>'+(x.up?'<br><span class="small muted">+'+brl.format(x.up)+' a receber</span>':'')+'</td><td class="'+(x.r?'gain':'')+'">'+(x.r?brl.format(x.r):'—')+'</td><td>'+(x.r?pf.format(x.yc*100)+'%':'—')+'</td><td>'+(x.r?pf.format(x.dy*100)+'%':'—')+'</td></tr>'}).join('')+
     '<tr class="tot"><td>Carteira</td><td class="gain">'+brl.format(tr)+'</td><td>'+pf.format(tc?tr/tc*100:0)+'%</td><td>'+pf.format(tv?tr/tv*100:0)+'%</td></tr></tbody></table></div>'+
     (sold>0.005?'<p class="note">Mais '+brl.format(sold)+' de ações que você já vendeu, que não entram na tabela.</p>':'')+
-    '<p class="note">Renda estimada por ano, no ritmo atual: <b>'+brl.format(tr/mesesH*12)+'</b> ('+brl.format(tr/mesesH)+' por mês).'+(full?'':' Com menos de 12 meses de carteira, os percentuais ainda estão abaixo do que seria um ano inteiro, e um mês de provento grande puxa a média para cima.')+'</p></div>';
+    '<p class="note">Renda estimada por ano, no ritmo atual: <b>'+brl.format(tr/mesesH*12)+'</b> ('+brl.format(tr/mesesH)+' por mês).'+(full?'':' '+bal('Com menos de 12 meses de carteira, os percentuais ainda estão abaixo do que seria um ano inteiro, e um mês de provento grande puxa a média para cima.'))+'</p></div>';
 }

@@ -186,7 +186,7 @@ function renderIR(){
   var ys={};S.trades.forEach(function(t){ys[t.date.slice(0,4)]=1});var years=Object.keys(ys).sort();if(!IRY||!ys[IRY])IRY=years[years.length-1]||today().slice(0,4);
   var pgIof=0,pgIofN=0,pgExt=0;(S.cambio||[]).forEach(function(c){if(String(c[0]).slice(0,4)===IRY&&c[4]>0){pgIof+=c[4];pgIofN++}});
   S.trades.forEach(function(t){if(t.side==='div'&&t.market==='US'&&t.date.slice(0,4)===IRY)pgExt+=(t.irExt||0)*(t.fx||0)});
-  if(pgIof>0||pgExt>0)h+='<div class="panel"><div class="grp"><h2>Impostos pagos em '+IRY+'</h2><span class="det">já descontados do que você recebeu</span></div><ul class="calc">'+
+  if(pgIof>0||pgExt>0)h+='<div class="panel"><div class="grp"><h2>Impostos pagos em '+IRY+' '+bal('Esses impostos já saíram do seu dinheiro: o IOF foi cobrado na compra do dólar e o IR foi retido nos EUA antes do dividendo cair. Não precisa pagar de novo.')+'</h2></div><ul class="calc">'+
     (pgIof>0?'<li><span>IOF na compra de dólar<br><span class="muted small">'+pgIofN+(pgIofN>1?' operações':' operação')+' de câmbio, valor exato do comprovante</span></span><span class="num loss">'+brl.format(pgIof)+'</span></li>':'')+
     (pgExt>0?'<li><span>IR retido nos EUA<br><span class="muted small">sobre dividendos do exterior</span></span><span class="num loss">'+brl.format(pgExt)+'</span></li>':'')+
     '<li class="tot"><span>Total pago</span><span class="num loss">'+brl.format(pgIof+pgExt)+'</span></li></ul></div>';
