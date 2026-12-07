@@ -446,3 +446,6 @@ Plano, Relatório de risco e Explicar com a IA (Banco Central), sem chave, dizia
 
 ### 1.114.2 — Extrato e anos no mesmo estilo
 `.yrs` (filtro do Extrato Tudo/Compras/Vendas/Proventos/Renda fixa e anos do Imposto) passa a usar a pílula padrão de filtro (1.114.1). Conferido: títulos dos painéis já são todos iguais (h2 19 px/650, painel com 16 px de folga e raio 16).
+
+### 1.115.0 — Ativos: Total e Hoje visíveis sem arrastar
+Na tabela de Ativos (`atvTable`, carteira.js) a ordem das colunas virou Ativo · Total · Hoje · Quant. · Total R$ · Preço médio · Preço atual · Valor (`.atr` 118/86/80/48 px...): num celular de 390 px as duas porcentagens que importam cabem sem rolar; antes "Hoje" ficava cortado. A dica "Arraste para o lado…" saiu do rodapé e foi para o balão ⓘ do título. Snapshot `tests/esperado-valor-dolar.json` regravado (só a ordem das colunas mudou).

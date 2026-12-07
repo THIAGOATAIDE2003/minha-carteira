@@ -36,10 +36,11 @@
   "closed": [],
   "ls": "minha-carteira-v1|minha-carteira-v1-erros|minha-carteira-v1-ntseen",
   "brRows": [
-   "<div class=\"atr\"><button type=\"button\" class=\"a1\" data-stk=\"ABCD3\" aria-label=\"Abrir análise de ABCD3\"><span class=\"tlg\"><span>AB</span><img alt=\"\" loading=\"lazy\" src=\"https://icons.brapi.dev/icons/ABCD3.svg\"></span><span class=\"an\"><b>ABCD3</b><small>R$ 1,2 mil</small></span></button><span class=\"aq\">100</span><button type=\"button\" class=\"bal\" data-bal=\"ABCD3: +R$&nbsp;200,00 desde a compra (100 ações, preço médio R$&nbsp;10,00, agora R$&nbsp;12,00).\" aria-label=\"Explicação\"><span class=\"vpl g\">+20,00% <i>▲</i></span></button><span class=\"vpl n\">—</span><span class=\"av gain\">+R$&nbsp;200,00</span><span class=\"av\">R$&nbsp;10,00</span><span class=\"av\">R$&nbsp;12,00</span><span class=\"av\">R$&nbsp;1.200,00</span></div>",
-   "<div class=\"atr\"><button type=\"button\" class=\"a1\" data-stk=\"EFGH3\" aria-label=\"Abrir análise de EFGH3\"><span class=\"tlg\"><span>EF</span><img alt=\"\" loading=\"lazy\" src=\"https://icons.brapi.dev/icons/EFGH3.svg\"></span><span class=\"an\"><b>EFGH3</b><small>R$&nbsp;900,00</small></span></button><span class=\"aq\">50</span><button type=\"button\" class=\"bal\" data-bal=\"EFGH3: −R$&nbsp;100,00 desde a compra (50 ações, preço médio R$&nbsp;20,00, agora R$&nbsp;18,00).\" aria-label=\"Explicação\"><span class=\"vpl l\">−10,00% <i>▼</i></span></button><span class=\"vpl n\">—</span><span class=\"av loss\">−R$&nbsp;100,00</span><span class=\"av\">R$&nbsp;20,00</span><span class=\"av\">R$&nbsp;18,00</span><span class=\"av\">R$&nbsp;900,00</span></div>"
+   "<div class=\"atr\"><button type=\"button\" class=\"a1\" data-stk=\"ABCD3\" aria-label=\"Abrir análise de ABCD3\"><span class=\"tlg\"><span>AB</span><img alt=\"\" loading=\"lazy\" src=\"https://icons.brapi.dev/icons/ABCD3.svg\"></span><span class=\"an\"><b>ABCD3</b><small>R$ 1,2 mil</small></span></button><button type=\"button\" class=\"bal\" data-bal=\"ABCD3: +R$&nbsp;200,00 desde a compra (100 ações, preço médio R$&nbsp;10,00, agora R$&nbsp;12,00).\" aria-label=\"Explicação\"><span class=\"vpl g\">+20,00% <i>▲</i></span></button><span class=\"vpl n\">—</span><span class=\"aq\">100</span><span class=\"av gain\">+R$&nbsp;200,00</span><span class=\"av\">R$&nbsp;10,00</span><span class=\"av\">R$&nbsp;12,00</span><span class=\"av\">R$&nbsp;1.200,00</span></div>",
+   "<div class=\"atr\"><button type=\"button\" class=\"a1\" data-stk=\"EFGH3\" aria-label=\"Abrir análise de EFGH3\"><span class=\"tlg\"><span>EF</span><img alt=\"\" loading=\"lazy\" src=\"https://icons.brapi.dev/icons/EFGH3.svg\"></span><span class=\"an\"><b>EFGH3</b><small>R$&nbsp;900,00</small></span></button><button type=\"button\" class=\"bal\" data-bal=\"EFGH3: −R$&nbsp;100,00 desde a compra (50 ações, preço médio R$&nbsp;20,00, agora R$&nbsp;18,00).\" aria-label=\"Explicação\"><span class=\"vpl l\">−10,00% <i>▼</i></span></button><span class=\"vpl n\">—</span><span class=\"aq\">50</span><span class=\"av loss\">−R$&nbsp;100,00</span><span class=\"av\">R$&nbsp;20,00</span><span class=\"av\">R$&nbsp;18,00</span><span class=\"av\">R$&nbsp;900,00</span></div>"
   ],
   "aria": [
+   "Explicação",
    "Explicação",
    "Abrir análise de MILX",
    "Explicação",
@@ -57,9 +58,9 @@
   "nhd": 1,
   "cols": [
    "Ativo ⇅",
-   "Quant. ⇅",
    "Total ⇅",
    "Hoje ⇅",
+   "Quant. ⇅",
    "Total R$ ⇅",
    "Preço médio ⇅",
    "Preço atual ⇅",

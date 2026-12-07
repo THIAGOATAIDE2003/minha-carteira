@@ -27,7 +27,7 @@
 #dtip{position:absolute;z-index:60;background:var(--bg);color:var(--fg);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
 .atv{padding-bottom:12px}.atv .grp{align-items:center}.atv .gr{flex-direction:row!important;gap:6px!important}.atf{margin:12px 0 4px}
 .atsc{overflow-x:auto;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.atr{display:grid;grid-template-columns:118px 48px 86px 80px 100px 96px 96px 104px;width:max-content;min-width:100%;align-items:center;gap:6px;padding:11px 0;border-top:1px solid var(--line)}
+.atr{display:grid;grid-template-columns:118px 86px 80px 48px 100px 96px 96px 104px;width:max-content;min-width:100%;align-items:center;gap:6px;padding:11px 0;border-top:1px solid var(--line)}
 .atr>.a1,.atr>.ath.a1{position:sticky;left:-16px;z-index:2;background:var(--surface);padding-left:16px;margin-left:-16px;height:100%;box-shadow:6px 0 8px -6px rgba(0,0,0,.45)}
 .atr>.a1{border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;width:calc(100% + 16px)}
 .av{text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap;padding-right:6px}.av.gain{color:var(--gain)}.av.loss{color:var(--loss)}
