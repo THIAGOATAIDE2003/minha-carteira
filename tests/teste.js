@@ -299,7 +299,7 @@ function contasAMao(F, P) {
     /* sino à esquerda (gaveta de notificações) e ícone de notícias à direita (tela só de toque) */
     const nt = await pg.evaluate(() => { var now = Math.floor(Date.now() / 1000), mk = function (i, c, sc, n, mins, tt) { return { id: 'x' + i, t: tt || 'Notícia ' + i, s: 'Folha', d: now - mins * 60, l: 'https://exemplo.com.br/' + i, i: i % 2 ? 'https://exemplo.com.br/i.jpg' : '', c: c, sc: sc, n: n }; };
       NT.d = { v: 1, at: now, itens: [mk(1, 'BR', 12, 2, 5), mk(2, 'EX', 5, 1, 20), mk(3, 'BR', 7, 3, 60), mk(4, 'EX', 11, 1, 90), mk(5, 'BR', 4, 1, 120, 'Petrobras sobe com petróleo')] }; NT.seen = Date.now() - 3 * 3600000; ntBadge();
-      var r = { badge: document.getElementById('bellb').textContent, bellEsq: !!document.querySelector('.atl > .bell#bell'), jornalDir: !!document.querySelector('.atl #newsbtn') }; ndOpen();
+      var r = { badge: document.getElementById('bellb').textContent, bellEsq: !!document.querySelector('.top .hico > .bell#bell'), jornalDir: !!document.querySelector('.top .hico > #bell + #newsbtn') }; ndOpen();
       r.notif = document.querySelectorAll('#nd-b .ndi').length; r.novas = document.querySelectorAll('#nd-b .ndi.nw').length; ndClose();
       ntOpen(); r.cards = document.querySelectorAll('#nt-b .ntc').length; r.link = document.querySelector('#nt-b .ntc').getAttribute('target'); r.semAbas = !document.querySelector('[data-ntp]');
       NT.cat = 'all'; ntRender(); r.todas = document.querySelectorAll('#nt-b .ntc').length; NT.cat = 'EX'; ntRender(); r.mundo = document.querySelectorAll('#nt-b .ntc').length;
@@ -436,7 +436,7 @@ function contasAMao(F, P) {
       var r = { esc: A.catTickers(false).join(), tod: A.catTickers(true).length, set: A.catSetores(false).map(function (x) { return x.n + ':' + x.t.join('/'); }).join('|'), todSet: A.catSetores(true).map(function (x) { return x.n; }).join('|'), novo: [A.catNovo('NEWC3'), A.catNovo('AAAA3')], saiu: A.catSaiu().join() };
       M.d = old; return r; });
     confere('catálogo: pouca liquidez escondida, setores, IPO novo e ação que saiu', [cat.esc, cat.tod, cat.set, cat.todSet, cat.novo, cat.saiu], ['AAAA3,CCCC3,NEWC3', 4, 'Bancos:AAAA3|Energia:CCCC3|Sem setor:NEWC3', 'Bancos|Energia|Sem setor', [true, false], 'OLDD3']);
-    confere('sino embaixo da logo com número, gaveta de notificações, ícone de notícias à direita e filtros', [nt.badge, nt.bellEsq, nt.jornalDir, nt.notif, nt.novas, nt.cards, nt.link, nt.semAbas, nt.todas, nt.mundo], ['3', true, true, 3, 3, 3, '_blank', true, 5, 2]);
+    confere('sino no topo, ao lado do mercado, com número, gaveta de notificações, ícone de notícias depois do sino e filtros', [nt.badge, nt.bellEsq, nt.jornalDir, nt.notif, nt.novas, nt.cards, nt.link, nt.semAbas, nt.todas, nt.mundo], ['3', true, true, 3, 3, 3, '_blank', true, 5, 2]);
     /* 1D/5D com pontos de 5 minutos de mentira (arquivos do robô) e a carteira ao longo do dia */
     const g2 = await pg.evaluate(() => { var now = Math.floor(Date.now() / 1000), p5 = []; for (var i = 0; i < 40; i++) p5.push([now - (40 - i) * 300, 20 + i * .05]);
       var mk = function (prev) { return { d: { cur: 'BRL', off: -10800, at: now, prev: prev, p: p5 }, at: Date.now() }; };

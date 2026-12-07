@@ -428,3 +428,6 @@ O robô grava `falhas` em mercado.json ({fonte:[1º dia, último dia]}, `mercado
 
 ### 1.111.1 — Telas estreitas e letra grande
 Varredura de transbordo em todas as abas (320 e 390 px, letra 100% e 125%): Imposto › Dividendos do exterior passou a quebrar "bruto" e "retido nos EUA" em duas linhas (vazava 31 px em 320 px); a barra Notificações/Notícias (`.atl`) quebra a linha com letra grande em vez de vazar.
+
+### 1.112.0 — Cabeçalho numa linha e botão do assistente redondo
+A faixa `.atl` (Notificações · ajuste da faixa · Notícias) saiu: o sino (`#bell`, com o número `#bellb`) e as notícias (`#newsbtn`) viraram ícones em `.top .hico`, ao lado do indicador de mercado; o botão de editar a faixa (`.tpe`, `data-tpe`) fica na ponta direita da faixa (`.tapew`), some junto com ela. O indicador diz só "Aberto/Fechado" até 400 px (`.mkl`). Ganha ~55 px de conteúdo em toda tela. O botão do assistente (`.asfab`) virou um círculo de 52 px só com o ícone (o rótulo fica para leitor de tela, `.asfl`), porque cobria números no canto. Nomes das abas continuam os da U1 (tests/ux-u1.js).

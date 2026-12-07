@@ -90,7 +90,7 @@ function mkEval(m){var z=zNow(m.tz),b=zNow('America/Sao_Paulo');if(!z||!b)return
   return {m:m,on:on,pz:pz,st:on?'Aberta':pz?'Pausa':'Fechada',sub:sub,hrs:hrs,nf:nf}}
 function mktState(){return MKS.map(mkEval).filter(Boolean)}
 function renderMktSt(){var el=$('mktst');if(!el)return;var st=mktState(),on=st.some(function(x){return x.m.p&&x.on});
-  setHtml(el,'<button type="button" class="mks'+(on?' on':'')+'" data-mk="open" aria-label="Situação dos mercados"><i></i><b>'+(on?'Mercado aberto':'Mercado fechado')+'</b></button>');
+  setHtml(el,'<button type="button" class="mks'+(on?' on':'')+'" data-mk="open" aria-label="Situação dos mercados"><i></i><b><span class="mkl">Mercado </span>'+(on?'aberto':'fechado')+'</b></button>');
   if($('mk')&&!$('mk').hidden)mkRender(st)}
 function mkCard(x){return '<div class="mkc'+(x.on?' on':x.pz?' pz':'')+'"><i></i><div><div class="mkt"><b>'+x.m.n+'</b><span>'+x.m.s+'</span><em>'+x.st+'</em></div><div class="mkd">'+x.sub+'</div><div class="mkh">'+x.hrs+'</div>'+(x.nf?'<div class="mkf">Próximo feriado: '+esc(x.nf)+'</div>':'')+'</div></div>'}
 function mkRender(st){st=st||mktState();var el=$('mk-b');if(!el)return;

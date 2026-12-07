@@ -216,3 +216,14 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 
 /* letra grande no celular (acessibilidade): a barra de Notificações/Notícias quebra a linha em vez de vazar da tela */
 .atl{flex-wrap:wrap;row-gap:2px}
+/* 1.112.0 cabeçalho numa linha só: sino e notícias viram ícones no topo; o ajuste da faixa fica na ponta da faixa */
+.hico{display:flex;align-items:center;gap:0;flex:none;margin-right:-6px}
+.hico .bell{margin:0;padding:8px;border-radius:12px;color:var(--fg)}.hico .bell:active{background:var(--tint)}
+.hico .bell svg{width:24px;height:24px}
+.tapew{position:relative;margin:-6px 0}.tapew .tape{margin:0}
+.tpe{position:absolute;right:1px;top:1px;bottom:1px;width:52px;border:0;border-radius:0 13px 13px 0;background:linear-gradient(90deg,rgba(0,0,0,0),#000 45%);color:#a9b4bf;display:flex;align-items:center;justify-content:flex-end;padding:0 12px 0 0;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tpe svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tpe:active{color:#fff}
+#tape[hidden]+.tpe{display:none}
+@media (max-width:400px){.mks .mkl{display:none}.mks b{text-transform:none}.mks b::first-letter{text-transform:uppercase}}
+/* botão do assistente redondo, só o ícone: o rótulo grande cobria números no canto da tela */
+.asfab{width:52px;height:52px;padding:0;justify-content:center;gap:0}.asfab svg{width:23px;height:23px}.asfab .asfl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
