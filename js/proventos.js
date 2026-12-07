@@ -15,7 +15,7 @@ function pvItems(){
   var out=[];
   S.trades.forEach(function(t){if(t.side!=='div')return;var us=t.market==='US',fx=us?(t.fx||1):1,m=t.pq?{q:t.pq,r:t.pr,dc:''}:(us?null:pvMatch(t));
     var br=us?(t.bruto?t.bruto*fx:null):(m?m.q*m.r:null);
-    out.push({tk:t.ticker,us:us,tipo:t.tipo||'Dividendo',dc:m&&m.dc||'',pay:t.date,q:m?m.q:null,r:m?m.r:null,br:br,liq:t.price*fx,st:'rec'})});
+    out.push({tk:t.ticker,us:us,tipo:t.tipo||'Dividendo',dc:m&&m.dc||'',pay:t.date,q:m?m.q:null,r:m?m.r:null,br:br,liq:t.price*fx,st:t.date>today()?'up':'rec'})});  /* lançado com data futura: ainda não caiu na conta */
   DV.up.forEach(function(u){var f=u.us&&u.usd?u.val/u.usd:1;out.push({tk:u.tk,us:!!u.us,tipo:u.tipo,dc:u.dc||'',pay:u.pay||'',q:u.q,r:u.r||null,br:u.us?(u.brU?u.brU*f:null):(u.br||null),liq:u.val,st:u.pay?'up':'def'})});
   return out;
 }

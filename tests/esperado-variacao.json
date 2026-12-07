@@ -21,7 +21,7 @@
  "pag": {
   "usd": "a34b9e1af8ef1219",
   "eur": "1e151be68e2f620d",
-  "btc": "d042ef13a2ea3074",
+  "btc": "cec9af830e109911",
   "tnx": "27f6db4bd173be6d"
  },
  "per": {
@@ -42,6 +42,6 @@
   "ibov yr": "5c49d9b063afa527",
   "alfa yr": "055a62217d41c870"
  },
- "compute": "a47aab9ded9acedf",
+ "compute": "ea440b64d7d4f5ae",
  "inicio": "49b7c39b2c7d9936"
 }

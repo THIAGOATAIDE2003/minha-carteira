@@ -418,3 +418,7 @@ O robô (scripts/consenso.py) nunca tinha trazido nada: o Yahoo dá 429 no crumb
 
 ### 1.110.5 — Pronto para o horário de verão
 `brt()` (atualizacao.js) usa o fuso oficial do aparelho (`America/Sao_Paulo` via `dtfZ`), com UTC−3 fixo só se o Intl falhar. Antes era UTC−3 fixo: se o Brasil voltar a ter horário de verão (o governo reavalia todo ano), a B3 ficaria "fechada" na 1ª hora do pregão e a variação do dia zerada. O robô (metodo.agora_brt, catalogo) usa `zoneinfo`. Os horários UTC do Actions e do Worker continuam fixos (perderiam só a 1ª hora da faixa); worker/LEIA-ME.md diz como ajustar. Teste: tests/brt-fuso.js (dez/2018 tinha horário de verão).
+
+### 1.110.6 — Proventos futuros e dólar de reserva
+- Proventos (`pvItems`): um provento lançado com data futura entrava em "Total de proventos recebidos" e na lista como "Recebido"; agora fica "a receber" até a data (`st:'up'`).
+- `fxToday()` (nucleo.js): sem dólar salvo e sem AwesomeAPI, usa o dólar do robô (`fxRobo`, até 10 dias) em vez de `null`; antes o VT ficava sem dólar no Início/Evolução/compute nesse caso.
