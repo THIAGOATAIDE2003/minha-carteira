@@ -467,3 +467,6 @@ Com a carteira vazia (app reinstalado, celular novo), Início ganhou o botão "L
 
 ### 1.116.0 — Abas da página da ação no padrão
 `.stseg` (Resumo, Preço justo, Indicadores, Resultados, Tese, Dividendos, Sobre, Receita, Notícias) usa o mesmo controle segmentado das abas de 1º nível (1.114.0): moldura única, escolhida em `--accent`. Varredura de transbordo na página da ação (ITUB4, VT, PETR4 × 9 abas): nada vaza (tabelas largas ficam em caixa com rolagem própria).
+
+### 1.116.1 — Meses dos gráficos na horizontal
+Gráficos de Evolução do patrimônio e Evolução de proventos: os meses (`.evxl span`) ficam na horizontal, centrados na barra, no formato "06/26" (antes inclinados a 45°, e "06/2026" nos proventos); até 8 meses aparecem todos, acima disso de tantos em tantos (~7 rótulos). A faixa de baixo (`PB`) caiu de ~47 para 24 px, então as barras ficaram mais altas.
