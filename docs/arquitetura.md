@@ -479,3 +479,6 @@ No gráfico de Evolução do patrimônio, um ganho de capital levemente negativo
 
 ### 1.116.4 — Resto do app pronto para o horário de verão
 `brOff(ms)` (nucleo.js): diferença de Brasília para UTC naquele instante pelo fuso oficial (Intl, guardada por hora; −3 h se o Intl falhar). Troca os "−3 h fixos" que sobravam: base do câmbio às 17:00 (`cxBase`), data dos preços diários (dados.js, evolucao.js, atualizacao.js), último fechamento às 18:15 (`lastClose`) e o contrato do Brent pela data (`frente`). Os que usam o fuso que vem do próprio Yahoo (`d.off`) já estavam certos. Teste: tests/brt-fuso.js.
+
+### 1.116.5 — carteira.js dividido
+`js/carteira.js` (41 KB) virou três arquivos em sequência, mesmo escopo global: `carteira.js` (Hoje, Quanto você investiu, Se vendesse, Desempenho), `carteira-ativos.js` (cartões, `renderPositions`, `atvTable`) e `carteira-extrato.js` (Extrato, aviso do topo, Câmbio, `rfAcerta`, atalhos da carteira vazia). Ordem em index.html e sw.js: carteira → carteira-ativos → carteira-extrato → vendas-resultado. Nenhuma mudança de comportamento.

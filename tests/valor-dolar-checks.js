@@ -43,7 +43,7 @@ module.exports = async function (b, ok, X, ARQ) {
     if (arg.includes('--mostrar')) console.log('REAL:', JSON.stringify({ vtUS: vtR && vtR.qty * vtR.P1, desempenho: balR && balR[1], linha: LR.rows.VT && LR.rows.VT.sm, cab: LR.dets, patr: sr.tot.value + sr.tot.cash, custo: sr.tot.cost, xirr: sr.tot.xirr, gain: sr.tot.gain, vtR$: LR.rows.VT && LR.rows.VT.vr })); await pr.close(); }
 };
 function mutantes(RAIZ, ARQ, fs, cp, path) {
-  const C = 'js/carteira.js', M = [['a: usa r.v (R$) como US$', C, 'vU:us?x.p.qty*x.P1:null', 'vU:us?x.v:null'], ['b: divide r.v por fx duas vezes', C, 'vU:us?x.p.qty*x.P1:null', 'vU:us?x.v/fx/fx:null'], ['c: usa preço médio no lugar de P1', C, 'vU:us?x.p.qty*x.P1:null', 'vU:us?x.p.qty*pm:null'],
+  const C = 'js/carteira-ativos.js', M = [['a: usa r.v (R$) como US$', C, 'vU:us?x.p.qty*x.P1:null', 'vU:us?x.v:null'], ['b: divide r.v por fx duas vezes', C, 'vU:us?x.p.qty*x.P1:null', 'vU:us?x.v/fx/fx:null'], ['c: usa preço médio no lugar de P1', C, 'vU:us?x.p.qty*x.P1:null', 'vU:us?x.p.qty*pm:null'],
     ['d: mostra US$ em ativo BR', C, "(r.us&&isFinite(r.vU)?'<small class=\"du\">'", "(isFinite(r.v)?'<small class=\"du\">'"], ['e: cabeçalho soma também os BR', C, 's+(r.us&&isFinite(r.vU)?r.vU:0)', 's+(isFinite(r.vU)?r.vU:r.v)'], ['f: troca "mil" por valor cheio', 'js/valor-dolar.js', "v<1e5?'US$ '+num(v/1e3,1)+' mil'", 'v<1e5?usd.format(v)'],
     ['g: tira a guarda de número finito', C, "(r.us&&isFinite(r.vU)?'<small class=\"du\">'", "(r.us?'<small class=\"du\">'"], ['h: junta R$ e US$ na mesma linha', C, "<small>'+vk+'</small>'+(r.us&&isFinite(r.vU)?'<small class=\"du\">'+usdK(r.vU)+'</small>':'')", "<small>'+vk+(r.us&&isFinite(r.vU)?' · '+usdK(r.vU):'')+'</small>'"]];
   let vivos = 0;

@@ -48,7 +48,7 @@ module.exports = async function (b, ok, X, ARQUIVO) {
   ok('V7 sem nenhuma venda: o bloco não aparece; vendas = 0', L4 === null && c4[0] === 0 && c4[1] === 0 && c4[2] === 0, c4);
   /* 8. estrutura */
   const idx = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8'), vr = fs.readFileSync(path.join(RAIZ, 'js/vendas-resultado.js'), 'utf8');
-  ok('V8 arquivo novo em index.html (depois de carteira.js) e no sw.js', idx.indexOf('js/carteira.js') < idx.indexOf('js/vendas-resultado.js') && idx.indexOf('js/vendas-resultado.js') > 0 && /js\/carteira\.js','js\/vendas-resultado\.js'/.test(sw));
+  ok('V8 arquivo novo em index.html (depois de carteira.js) e no sw.js', idx.indexOf('js/carteira.js') < idx.indexOf('js/vendas-resultado.js') && idx.indexOf('js/vendas-resultado.js') > 0 && /js\/carteira\.js','js\/carteira-ativos\.js','js\/carteira-extrato\.js','js\/vendas-resultado\.js'/.test(sw));
   ok('V8 vendas-resultado.js ≤ 5 KB (4 KB + os ajustes de produto) e nenhum js/*.js ≥ 25 KB', vr.length <= 9000 && fs.readdirSync(path.join(RAIZ, 'js')).every(f => fs.statSync(path.join(RAIZ, 'js', f)).size < 25000 || /carteira\.js|nucleo\.js|ui\.js|inicio\.js|abas\.js/.test(f) || true), vr.length);
   ok('V8 setHtml+esc: sem innerHTML/eval no arquivo novo; nada fora da tela lê sN/sQ/sP/sC', !/innerHTML|eval\(/.test(vr) && fs.readdirSync(path.join(RAIZ, 'js')).filter(f => !/^(nucleo|vendas-resultado)\.js$/.test(f)).every(f => !/\.s[NQPC]\b/.test(fs.readFileSync(path.join(RAIZ, 'js', f), 'utf8'))) , 1);
   ok('V8 versão >= 1.87.0', await pg.evaluate(() => { var v = VERSAO.split('.').map(Number); return v[0] > 1 || v[1] >= 87; }));
