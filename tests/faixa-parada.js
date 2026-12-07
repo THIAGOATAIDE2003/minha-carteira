@@ -12,6 +12,9 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(r.fresca === 0, 'faixa de 20 min atrás: sem aviso');
   ok(r.parada === 1, 'faixa de 3 h atrás com a B3 aberta: avisa');
   ok(r.semChave === 0, 'sem chave do GitHub: não avisa');
+  const fl = await p.evaluate(() => { S.keys.gh = 'x'; const n = Date.now() / 1000; MD.d = { ts: n, at: '2026-12-02T12:00+00:00', tape: { ts: n, it: [] }, falhas: { fundamentus: ['2026-11-20', '2026-12-02'], consenso: ['2026-11-29', '2026-12-02'], velho: ['2026-10-01', '2026-10-20'] } };
+    return saudeProblemas().filter(x => /^Robô:/.test(x)) });
+  ok(fl.length === 1 && /indicadores \(Fundamentus\) falhando há 12 dias/.test(fl[0]), 'fonte do robô falhando há 12 dias avisa; 3 dias não; falha antiga que parou não', fl);
   await p.clock.setFixedTime(new Date('2026-12-05T17:00:00Z'));   // sábado
   const s = await p.evaluate(() => { S.keys.gh = 'x'; MD.d.tape.ts = Date.now() / 1000 - 30 * 3600; return saudeProblemas().filter(x => /Faixa/.test(x)).length });
   ok(s === 0, 'sábado: não avisa');

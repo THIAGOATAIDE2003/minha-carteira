@@ -180,6 +180,10 @@ function saudeProblemas(){var p=[],now=Date.now(),on=false;
   if(on&&RF.last&&now-RF.last>25*60000)p.push('Preços sem atualizar há '+dur(Math.round((now-RF.last)/60000)));
   if(on&&S.fx&&S.fx.src==='auto'&&S.fx.at&&now-S.fx.at>25*60000)p.push('Dólar atrasado ('+dur(Math.round((now-S.fx.at)/60000))+')');
   try{if(S.keys.gh&&MD.d&&MD.d.ts&&bDay(brt().d)&&now-MD.d.ts*1000>30*3600000)p.push('Robô diário parado há mais de 30 h')}catch(e){}
+  /* fonte do robô falhando em todas as rodadas completas há uma semana ou mais (site grátis que mudou ou saiu do ar): avisa para pedir conserto */
+  try{var FL=MD.d&&MD.d.falhas,ad=MD.d&&MD.d.at?String(MD.d.at).slice(0,10):'',FN={fundamentus:'indicadores (Fundamentus)',consenso:'consenso dos analistas (Yahoo)',notícias:'notícias',cvm:'balanços (CVM)',copom:'Copom',com:'comunicado do Copom',macro:'Banco Central (Focus)',anual:'resultados anuais (CVM)',prov:'proventos',intradia:'histórico de preços',pesquisa:'pesquisa de resultados',riscos:'riscos'};
+    if(FL&&typeof FL==='object')Object.keys(FL).forEach(function(k){var v=FL[k];if(!Array.isArray(v)||!v[0]||!v[1])return;var n=Math.round((Date.parse(v[1])-Date.parse(v[0]))/864e5);
+      if(n>=7&&(!ad||Math.abs(Date.parse(ad)-Date.parse(v[1]))<=2*864e5))p.push('Robô: '+(FN[k]||k)+' falhando há '+n+' dias (um site grátis pode ter mudado; peça para arrumar)')})}catch(e){}
   /* faixa do robô (a cada 15 min no pregão, disparada pelo servidor de cotações): parada há mais de 75 min com a B3 aberta quase sempre é a chave do GitHub que o servidor usa para disparar o robô, que venceu */
   try{var bOn=mktState().some(function(x){return x.m.id==='br'&&x.on}),tt=MD.d&&MD.d.tape&&MD.d.tape.ts;if(S.keys.gh&&bOn&&tt&&now-tt*1000>75*60000&&brt().min>=11*60)p.push('Faixa do robô parada desde '+new Date(tt*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' (se continuar, a chave do GitHub do servidor de cotações pode ter vencido)')}catch(e){}
   return p}

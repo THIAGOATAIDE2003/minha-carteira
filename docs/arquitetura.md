@@ -422,3 +422,6 @@ O robô (scripts/consenso.py) nunca tinha trazido nada: o Yahoo dá 429 no crumb
 ### 1.110.6 — Proventos futuros e dólar de reserva
 - Proventos (`pvItems`): um provento lançado com data futura entrava em "Total de proventos recebidos" e na lista como "Recebido"; agora fica "a receber" até a data (`st:'up'`).
 - `fxToday()` (nucleo.js): sem dólar salvo e sem AwesomeAPI, usa o dólar do robô (`fxRobo`, até 10 dias) em vez de `null`; antes o VT ficava sem dólar no Início/Evolução/compute nesse caso.
+
+### 1.111.0 — Aviso de fonte do robô quebrada
+O robô grava `falhas` em mercado.json ({fonte:[1º dia, último dia]}, `mercado.falhas`, teste scripts/test_falhas.py): só fontes que falharam em rodadas completas seguidas; erro de uma ação só não conta, a mesma fonte em 2+ ações conta; sai da lista quando volta a funcionar. `saudeProblemas` avisa "Robô: <fonte> falhando há N dias (um site grátis pode ter mudado; peça para arrumar)" a partir de 7 dias (barra de status e Ajustes). É o alarme para quando uma fonte grátis (Fundamentus, Yahoo, CVM, Banco Central...) mudar daqui a anos. Teste: tests/faixa-parada.js.
