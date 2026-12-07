@@ -13,7 +13,12 @@ function loadFxHistory(){
   }).catch(function(){});
 }
 /* bolsa: 10h às 18h15 (Brasília), dias úteis. Fora disso, o preço não muda e não gasto a cota grátis do brapi. */
-function brt(){var d=new Date(Date.now()-3*3600000);return {wd:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes(),d:d}}
+/* um formatador por fuso, criado uma vez (criar um Intl.DateTimeFormat é caro e isto roda dezenas de vezes por desenho) */
+var DTFZ={};function dtfZ(tz){return DTFZ[tz]||(DTFZ[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}
+/* relógio de Brasília pelo fuso do aparelho (America/Sao_Paulo): se o horário de verão voltar, o celular já sabe e o pregão continua certo. Sem Intl, UTC−3 fixo */
+function brt(){try{var p={};dtfZ('America/Sao_Paulo').formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+  var d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,new Date().getUTCSeconds()));if(!isNaN(d))return {wd:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes(),d:d}}catch(e){}
+  var f=new Date(Date.now()-3*3600000);return {wd:f.getUTCDay(),min:f.getUTCHours()*60+f.getUTCMinutes(),d:f}}
 /* feriados da B3: fixos + Carnaval, Sexta-feira Santa e Corpus Christi (pela Páscoa) */
 var HOLC={};
 function b3Hol(ymd){var y=+ymd.slice(0,4);if(!HOLC[y]){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;
@@ -28,8 +33,6 @@ function usHol(ymd){var y=+ymd.slice(0,4);if(!USHC[y]){var o={},f=function(m,d){
   obs(1,1);obs(6,19);obs(7,4);obs(12,25);o[nth(1,1,3)]=1;o[nth(2,1,3)]=1;o[last(5,1)]=1;o[nth(9,1,1)]=1;o[nth(11,4,4)]=1;
   var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,g0=Math.floor((b+8)/25),g=Math.floor((b-g0+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;
   o[new Date(Date.UTC(y,mo-1,da)-2*864e5).toISOString().slice(0,10)]=1;USHC[y]=o}return !!USHC[y][ymd]}
-/* um formatador por fuso, criado uma vez (criar um Intl.DateTimeFormat é caro e isto roda dezenas de vezes por desenho) */
-var DTFZ={};function dtfZ(tz){return DTFZ[tz]||(DTFZ[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}
 function nyNow(){try{var p={};dtfZ('America/New_York').formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
   var d=new Date(Date.UTC(+p.year,+p.month-1,+p.day));return {d:d,min:(+p.hour%24)*60+ +p.minute}}catch(e){return null}}
 /* câmbio (dólar, euro...) negocia de domingo 17h a sexta 17h (Nova York); fora disso a variação do dia fica zerada */
