@@ -229,3 +229,11 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .asfab{width:52px;height:52px;padding:0;justify-content:center;gap:0}.asfab svg{width:23px;height:23px}.asfab .asfl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* 1.113.0 índice da aba Risco */
 .rkjump{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}.rkjump button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500;min-height:36px}.rkjump button:active{background:var(--tint)}
+/* 1.114.0 sub-abas (Carteira, Mercado, Mais) como um controle segmentado: uma moldura só, botões sem borda própria, o ativo destacado */
+#carseg:not([hidden]),#mkseg:not([hidden]),#maisseg:not([hidden]){gap:3px!important;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#carseg button,#mkseg button,#maisseg button{border:0!important;background:transparent!important;color:var(--muted)!important;border-radius:12px!important;font-weight:600!important;font-size:14px!important;min-height:44px}
+#carseg button[aria-pressed="true"],#mkseg button[aria-pressed="true"],#maisseg button[aria-pressed="true"]{background:var(--accent)!important;color:var(--accent-fg)!important;box-shadow:0 2px 8px -3px rgba(0,0,0,.45)}
+#carseg button:active,#mkseg button:active,#maisseg button:active{background:var(--tint)!important}
+/* sub-abas de segundo nível (Mercado › Cotações/Medo e Ganância, Ideias/Comparar/Ações): mais leves que as de cima, para ficar claro o que está dentro do quê */
+#ixseg button,#anseg button{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600!important;font-size:14px!important;border-radius:999px!important}
+#ixseg button[aria-pressed="true"],#anseg button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}

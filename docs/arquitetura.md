@@ -437,3 +437,6 @@ A aba Risco tinha ~14 partes numa página de ~6.000 px, e o veredito ("Moderado"
 
 ### 1.113.1 — Atalho para a chave da IA
 Plano, Relatório de risco e Explicar com a IA (Banco Central), sem chave, diziam "cole a chave em Mais → Ajustes → Assistente". Agora `ajCta(txt)` (tela.js) mostra o mesmo aviso com o botão "Abrir Ajustes › Assistente" (`data-ajgo`), que abre Ajustes já na parte do Assistente.
+
+### 1.114.0 — Sub-abas como controle segmentado
+`#carseg`, `#mkseg`, `#maisseg` (1º nível): uma moldura só (`--surface`, borda, raio 16), botões sem borda, texto `--muted`, o ativo em `--accent` com sombra; continua a grade de 3 colunas e 44 px de toque (U1). 2º nível (`#ixseg`, `#anseg`): pílulas contornadas, o ativo com fundo `--accent` 16% e texto `--accent`, para separar visualmente o que está dentro do quê. Só CSS (style-extras.css).
