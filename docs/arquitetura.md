@@ -495,3 +495,6 @@ Se o Focus não carrega direto do BC (Olinda fora do ar) e não há nada salvo, 
 
 ### 1.118.0 — CDI com plano B
 Se a série 12 do BC falha e não há CDI salvo no aparelho (ou o que existe veio do robô), `cdiRobo(start)` (js/dados.js) monta o CDI diário com `MD.d.idx.cdi.d` (% a.a. por dia útil, ~1 ano): taxa do dia = (1+a)^(1/252)−1. Só vale se cobrir desde o 1º lançamento; não é salvo no aparelho e expira em 15 min para tentar o BC de novo (`CDI.robo`). Se o robô chega depois da falha, `cdiRoboTarde()` (chamado no carregamento do MD) aplica na hora. Assim renda fixa e "contra o CDI" não zeram com o BC fora do ar. Teste: `tests/cdi-robo.js`.
+
+### 1.119.0 — Índices com plano B
+`idxVal0` (js/mercado.js): IFIX, small caps e dividendos (src 'br', vindos do brapi) caem para `idxRobo(k)` = último fechamento do robô (`MD.d.idx[k].d`, sub "último fechamento") quando o brapi não responde; IPCA cai para `MD.d.macro.ipca12`. Fonte ao vivo continua com prioridade. Teste: `tests/idx-robo.js`.

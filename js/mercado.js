@@ -103,8 +103,10 @@ function idxVal0(x){var I=MKT.idx;
   if(x.src==='usd'){var f0=fxToday();return f0?{v:f0.rate,p:(cxVar('usd',f0.rate)||{}).pct}:null}
   if(x.src==='cdi')return CDI.dates.length?{v:(Math.pow(1+CDI.s[CDI.dates[CDI.dates.length-1]]/100,252)-1)*100,sub:'Banco Central'}:null;
   if(x.src==='selic'){if(I.selic)return {v:I.selic.v,sub:'Copom'};var Ds=MD.d&&MD.d.idx&&MD.d.idx.selic;return Ds&&Ds.last?{v:Ds.last,sub:'Copom'}:null}
-  if(x.src==='ipca')return I.ipca?{v:I.ipca.v,sub:'até '+String(I.ipca.m||'').slice(3)}:null;
-  return I[x.k]||null}
+  if(x.src==='ipca'){if(I.ipca)return {v:I.ipca.v,sub:'até '+String(I.ipca.m||'').slice(3)};var Mi=MD.d&&MD.d.macro&&MD.d.macro.ipca12;return Mi&&Mi.v!=null&&isFinite(Mi.v)?{v:+Mi.v,sub:'até '+String(Mi.ref||'').slice(5,7)+'/'+String(Mi.ref||'').slice(0,4)}:null}
+  return I[x.k]||(x.src==='br'&&x.k!=='ibov'?idxRobo(x.k):null)}
+/* plano B dos índices sem fonte ao vivo (IFIX, small caps, dividendos): o último fechamento que o robô guardou */
+function idxRobo(k){var D=MD.d&&MD.d.idx&&MD.d.idx[k],d=D&&D.d;if(!d||d.length<2)return null;var a=d[d.length-1][1],b=d[d.length-2][1];return a>0&&b>0?{v:a,p:(a/b-1)*100,sub:'último fechamento'}:null}
 function idxFmt(x,v){return x.f==='pts'?num(v,0)+' pts':x.f==='usd'?usd.format(v):x.f==='fx'?'R$ '+v.toFixed(4).replace('.',','):x.f==='pct'?pf.format(v)+'%':brl.format(v)}
 /* sugestões de ações: por sigla (começa com), por nome da empresa (palavras que começam com o que foi digitado) e por apelido (magalu) */
 function mkNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
