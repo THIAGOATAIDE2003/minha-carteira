@@ -5,6 +5,7 @@ function showTab(n){
   if(n==='cambio'||n==='ajustes'||n==='imposto'){MAISV=n;n='mais'}
   if(n==='evolucao'){CARV='evo';n='ativos'}else if(n==='aporte'){CARV='pos';n='ativos'}/* a aba Próximo aporte saiu (1.106.7): link antigo cai em Ativos */else if(n==='desempenho'){CARV='perf';n='ativos'}else if(n==='risco'){CARV='risk';n='ativos'}else if(n==='plano'){CARV='plano';n='ativos'}else if(n==='lancamentos'||n==='extrato'){CARV='ext';n='ativos'}else if(n==='ativos')CARV='pos';
   if(TABS.indexOf(n)<0)n='resumo';
+  CURT=n;
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(el){el.hidden=el.getAttribute('data-tab')!==n||(!!el.dataset.sub&&el.dataset.sub!==MAISV)||(!!el.dataset.sub2&&el.dataset.sub2!==CARV)});
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){if(b.dataset.go===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   mtCenter();
@@ -13,6 +14,7 @@ function showTab(n){
   window.scrollTo(0,0);
   if(n==='ativos'&&CARV==='plano'){try{renderPlano()}catch(e){}}
   if(n==='mercado'){loadMkt();loadMD()}
+  if(LZ.mkt||LZ.risk||LZ.ext||LZ.pv)render();/* a aba que estava escondida chega atualizada */
 }
 BOOT=true;
 Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.addEventListener('click',function(){try{vlHash(b.dataset.go)}catch(e){}showTab(b.dataset.go)})});

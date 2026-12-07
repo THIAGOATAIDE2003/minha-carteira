@@ -1,5 +1,9 @@
 /* Aporte · js/tela.js — render() central, formulário de lançamento, tema e cliques gerais.
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
+/* eficiência (1.125.0): Mercado, Risco, Extrato e Proventos são os pedaços mais pesados; só se refazem quando estão na tela.
+   Os escondidos ficam marcados (LZ) e showTab() refaz a tela ao abrir a aba. Antes do 1º showTab (CURT vazio) refaz tudo. */
+var CURT='',LZ={};
+function lzVe(tab,sub,k){if(!CURT||(CURT===tab&&(!sub||CARV===sub))){LZ[k]=0;return true}LZ[k]=1;return false}
 function render(){
   if(!BOOT)return;
   /* quem está digitando não perde o foco nem o cursor quando a tela é refeita por uma atualização de preço */
@@ -11,8 +15,8 @@ function renderBody(){
   try{tapeMerge()}catch(e){}
   CMEMO=null;var R=compute();CMEMO=R;
   try{renderTape()}catch(e){}
-  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement)))renderSummary(R);renderPositions(R);renderPerf(R);try{renderRisk(R)}catch(e){}try{if(CARV==='plano'&&!PL.busy)renderPlano()}catch(e){}renderMkt();renderTrades();renderFx();renderEvo();renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
-  pvRedraw();
+  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement)))renderSummary(R);renderPositions(R);renderPerf(R);if(lzVe('ativos','risk','risk'))try{renderRisk(R)}catch(e){}try{if(CARV==='plano'&&!PL.busy)renderPlano()}catch(e){}if(lzVe('mercado','','mkt'))renderMkt();else try{opData()}catch(e){}/* o registro diário das ideias continua mesmo sem abrir o Mercado */if(lzVe('ativos','ext','ext'))renderTrades();renderFx();renderEvo();renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
+  if(lzVe('proventos','','pv'))pvRedraw();
   if(document.activeElement!==$('c-fx'))$('c-fx').value=S.fx&&S.fx.rate&&S.fx.src!=='auto'?String(S.fx.rate).replace('.',','):'';
   $('c-fx').placeholder=S.fx&&S.fx.src==='auto'?String(S.fx.rate).replace('.',','):(MK.fxLatest?String(MK.fxLatest).replace('.',','):'5,35');
   var ft=fxToday();

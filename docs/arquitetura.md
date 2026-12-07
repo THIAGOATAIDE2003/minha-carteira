@@ -522,3 +522,6 @@ O minigráfico do Patrimônio (1.124.0) saiu a pedido. Bug: ao deslizar os cart�
 
 ### 1.124.2 — chave do GitHub vencida avisa; CDI do robô com 5 anos
 `saudeProblemas` avisa quando o GitHub recusa a chave do app (MD.err com 401/403): antes o app só ficava sem robô, notícias e nuvem sem dizer por quê. Robô: `idx.cdi.dl` = 5 anos dia a dia (o `d` segue com 1 ano para os gráficos); `cdiRobo` prefere o `dl`, então o plano B do CDI cobre carteiras de até 5 anos. Teste: faixa-parada.js e cdi-robo.js.
+
+### 1.125.0 — telas escondidas não se refazem
+`render()` refazia todas as abas a cada atualização de preço (~60 ms no PC, bem mais no celular). Agora Mercado, Risco, Extrato e Proventos (os mais pesados) só se refazem visíveis: `lzVe(tab,sub,k)` em js/tela.js marca `LZ[k]` quando pula, e `showTab()` (que guarda a aba em `CURT`) chama `render()` se algo ficou para trás. Antes do 1º showTab tudo é refeito. O registro diário das ideias (`opData`) roda mesmo com o Mercado escondido. Início: ~60 ms → ~12 ms por atualização.
