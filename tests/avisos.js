@@ -287,7 +287,8 @@ async function real(b) {
     const rod = cap => { window.opCapSetor = cap ? function (D) { var c = orig(D); c.D = c.D.slice(0, cap); return c; } : orig; OPC = { k: '', r: null }; const r = opData(); t += 8 * 864e5; const c = avCalc(r, st, t); if (c.d) return c.d; st = c.st; c.ev.filter(e => e.ty !== 'ini').forEach(e => evs.push(e.ty + ':' + e.tk)); return r.D.map(o => o.tk).join(); };
     const a = rod(0); const sem = st.t; const tks = a.split(','); const star = tks[2]; S.watch = (S.watch || []).concat([star]); OPC = { k: '', r: null };
     const a2 = rod(0); evs.length = 0; const b2 = rod(2), c2 = rod(0), d2 = rod(2), e2 = rod(0); window.opCapSetor = orig; return { cheia: a, corte: b2, volta: c2, evs: evs, retida: st.t[tks[2]] && st.t[tks[2]].l, estrela: star }; });
-  ok('Ajuste 5 (dados reais): ideia que cai só do corte e volta NÃO gera "saiu" nem "nova ideia"', R3.evs.length === 0 && R3.cheia.split(',').length >= 3, R3);
+  if (R3.cheia.split(',').length < 3 || R3.cheia === R3.corte) console.log('  (Ajuste 5 pulado: as ideias de hoje não formam o cenário de corte; ' + R3.cheia + ')');
+  else ok('Ajuste 5 (dados reais): ideia que cai só do corte e volta NÃO gera "saiu" nem "nova ideia"', R3.evs.length === 0 && R3.cheia.split(',').length >= 3, R3);
   /* fotos reais de 24/11 e 26/11 como estados: o que o app avisaria entre elas */
   const f24 = JSON.parse(fs.readFileSync(path.join(DADOS, 'dados/ideias/2026-11-24.json'), 'utf8')), f26 = JSON.parse(fs.readFileSync(path.join(DADOS, 'dados/ideias/2026-11-26.json'), 'utf8'));
   const R4 = await E(({ f24, f26, t24, t26 }) => {

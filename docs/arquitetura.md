@@ -473,3 +473,6 @@ Gráficos de Evolução do patrimônio e Evolução de proventos: os meses (`.ev
 
 ### 1.116.2 — Evolução sem faixa negativa vazia
 No gráfico de Evolução do patrimônio, um ganho de capital levemente negativo (ex.: −R$ 1,4 mil) puxava o eixo até −R$ 20K e gastava ~1/4 da altura com espaço vazio. Agora, se a perda é menor que 35% de um degrau do eixo, o piso fica só 40% abaixo dela e a linha de −20K não é desenhada (`bot=lo*1.4`; as linhas de grade começam no 1º múltiplo do degrau acima do piso).
+
+### 1.116.3 — Testes com dados reais que não envelhecem
+`tests/cartao.js` e `tests/avisos.js` (rodam com a carteira real, fora do CI) conferiam os nomes e as contagens das ideias de um dia de novembro (ex.: "11 linhas", "TGMA3,FIQE3,PETR4,VLID3") e passaram a falhar todo dia, escondendo falha de verdade. Agora conferem a forma (linhas existem, filtros contam, o número do leitor de tela bate com as linhas, ⚠ abre com o risco ou com "Confiança" quando ela é baixa) e o "Ajuste 5" é pulado quando as ideias do dia não formam o cenário. Os dois voltaram a passar.
