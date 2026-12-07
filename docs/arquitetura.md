@@ -507,3 +507,6 @@ Cada página do carrossel virou `.dbody`: rosca de 104px à esquerda e legenda `
 
 ### 1.122.0 — Proventos por ativo: total no meio da rosca
 Rosca mais fina (r 78, traço 28) e menor (`.dnt2.pvdn`, até 210px), com o total recebido no centro (`.pvctr`, fonte ajustada ao tamanho do número) e "recebidos" embaixo; a linha `.pvtot` abaixo da rosca saiu.
+
+### 1.123.0 — Câmbio num quadro só; aviso de versão embaixo
+Mais › Câmbio: Custo do câmbio, a conta (referência + spread + IOF = total) e as médias viraram um quadro só (`.cxsec` separa as partes); os avisos de comprovante entram no quadro como nota. O aviso de dólares sem comprovante desconta os dividendos reinvestidos (`dvu`) do que falta. Rótulos: "Média paga (com custos)", "Média de referência". O aviso "Aporte · versão X" (`.vtoast`) aparece embaixo, acima do menu, para não cobrir o título das telas por cima (Notificações).
