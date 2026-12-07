@@ -434,3 +434,6 @@ A faixa `.atl` (Notificações · ajuste da faixa · Notícias) saiu: o sino (`#
 
 ### 1.113.0 — Aba Risco: veredito primeiro e índice
 A aba Risco tinha ~14 partes numa página de ~6.000 px, e o veredito ("Moderado", ok/atenção/alerta) aparecia depois do relatório longo da IA. Agora `renderRisk` monta `riskHtml(R, rel)`: card do veredito primeiro, depois um índice de botões (`.rkjump`, `data-rkj` → rola até `#rk-diag`, `#rk-rel`, `#rk-cen`, `#rk-sim`, `#rk-pas`, `#rk-din`, `#rk-at`, `#rk-cor`, sem mexer no `location.hash`, que guarda a aba; parte que não aparece hoje some do índice), Diagnóstico, e o relatório da IA (`rsRel`) logo depois.
+
+### 1.113.1 — Atalho para a chave da IA
+Plano, Relatório de risco e Explicar com a IA (Banco Central), sem chave, diziam "cole a chave em Mais → Ajustes → Assistente". Agora `ajCta(txt)` (tela.js) mostra o mesmo aviso com o botão "Abrir Ajustes › Assistente" (`data-ajgo`), que abre Ajustes já na parte do Assistente.

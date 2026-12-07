@@ -246,6 +246,10 @@ document.addEventListener('change',function(e){
 });
 
 /* Ajustes em abas lado a lado (1.20.0): só a aba escolhida aparece (CSS por data-ajv no #ajcol) */
+/* aviso de "falta a chave da IA" com botão que leva direto a Ajustes › Assistente (antes era só o caminho escrito) */
+function ajCta(txt){return '<p class="note">'+esc(txt)+', cole a chave da Groq (grátis). <button type="button" class="link" data-ajgo="assistente">Abrir Ajustes › Assistente</button></p>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ajgo]');if(!b)return;AJV=b.getAttribute('data-ajgo');try{localStorage.setItem(LS+'-ajv',AJV)}catch(x){}
+  try{vlHash('ajustes')}catch(x){}showTab('ajustes');ajApply();window.scrollTo(0,0)});
 var AJV='perfil';
 try{var aj0=localStorage.getItem(LS+'-ajv');if(/^(perfil|aparencia|dados|precos|assistente)$/.test(aj0))AJV=aj0}catch(e){}
 function ajApply(){var c=$('ajcol');if(!c)return;c.setAttribute('data-ajv',AJV);[].forEach.call(c.querySelectorAll('#ajseg button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ajv')===AJV))})}
