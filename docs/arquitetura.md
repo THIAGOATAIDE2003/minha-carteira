@@ -513,3 +513,6 @@ Mais › Câmbio: Custo do câmbio, a conta (referência + spread + IOF = total)
 
 ### 1.123.1 — menos texto solto
 Explicações viraram ⓘ: Imposto › Impostos pagos ("já descontados…"), Proventos › Quanto cada ativo paga (aviso de menos de 12 meses) e Notificações › Notícias ("Últimas 36 horas ⓘ"). A dica "Toque nas barras" do gráfico de proventos ficou uma linha discreta, sem caixa.
+
+### 1.124.0 — minigráfico no Patrimônio e atalho de lançamento
+Início › Patrimônio total: `heroSpk()` (js/inicio.js) desenha o fim de cada mês (`evoData`, mesma base da Evolução: valor dos ativos contra o custo, BR+US+RF), linha cheia verde/vermelha e aplicado tracejado; guardado em `HSPK` até mudar histórico/lançamentos/CDI/dia; some com menos de 2 meses e enquanto BOOTW. Carteira › Ativos: botão "+ Novo lançamento" (`.atnovo`, `data-novo`) logo abaixo da tabela. Renda fixa: subtítulo "N aplicação(ões) · valor líquido".

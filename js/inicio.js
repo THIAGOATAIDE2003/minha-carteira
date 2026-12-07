@@ -3,6 +3,17 @@ var BOOTW=0;
 /* Aporte · js/inicio.js — aba Início: valorização, distribuição e cartões do topo.
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* rótulo da variação do dia: fora do pregão mostra o último dia de negociação */
+/* minigráfico do Patrimônio (1.124.0): fim de cada mês, linha cheia = patrimônio, tracejada = aplicado. Guardado até mudar o histórico, os lançamentos ou o dia */
+var HSPK={k:'',h:''};
+function heroSpk(){try{var k=(typeof HI!=='undefined'?HI.at:0)+'|'+S.trades.length+'|'+CDI.dates.length+'|'+today();if(k===HSPK.k)return HSPK.h;HSPK.k=k;HSPK.h='';
+  var rows=(evoData()||[]).map(function(r){var o={pat:0,apl:0};['BR','US','RF'].forEach(function(q){var g=r.seg&&r.seg[q];if(g){o.pat+=g.v;o.apl+=g.c}});return o});/* mesma base da Evolução e do % ao lado: valor dos ativos contra o custo */if(rows.length<2)return '';var n=rows.length,W=300,H=40,all=[];rows.forEach(function(r){all.push(r.pat,r.apl)});
+  var mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),pd=(mx-mn)*0.1||mx*0.05||1;mn-=pd;mx+=pd;
+  var x=function(i){return (i/(n-1)*W).toFixed(1)},y=function(v){return (H-(v-mn)/(mx-mn)*H).toFixed(1)};
+  var lp=rows.map(function(r,i){return x(i)+','+y(r.pat)}).join(' '),la=rows.map(function(r,i){return x(i)+','+y(r.apl)}).join(' '),up=rows[n-1].pat>=rows[n-1].apl;
+  HSPK.h='<svg class="hspk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Patrimônio no fim de cada mês">'+
+    '<polyline points="'+la+'" fill="none" stroke="var(--hero-muted)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'+
+    '<polyline points="'+lp+'" fill="none" stroke="var('+(up?'--hero-gain':'--hero-loss')+')" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  return HSPK.h}catch(e){return ''}}
 function dayLbl(){var b=brt();
   if(bDay(b.d)&&b.min>=600)return {t:'hoje',b:'Quanto suas ações e o VT subiram ou caíram hoje, comparando o preço de agora com o fechamento do pregão anterior.'};
   return {t:'hoje',d:'',b:'A bolsa ainda não abriu (ou está fechada hoje): a variação do dia fica zerada e volta a mexer quando o pregão abrir.'}}
@@ -56,7 +67,7 @@ function renderSummary(R){
     dia:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'};
   var cards=[
     card(IC.pat,'Patrimônio total','Quanto vale tudo o que você tem hoje: os ativos mais o saldo parado, que é o dinheiro de vendas e proventos que ainda não foi reaplicado. A porcentagem mede só os ativos, só pelo preço: compara o valor de hoje com o que você pagou por eles. Ela não conta o saldo parado, as vendas já feitas, os proventos, nem o que o dólar mexeu no VT desde a compra. Tudo isso entra no Lucro total. Para ver as vendas e o saldo parado: Carteira → Desempenho.',
-      ('<div class="hcm"><b class="num">'+brl.format(T.value+T.cash)+'</b>'+(ctp?'<span class="num '+cls(pv)+'">'+(T.cash>0.005?'<span class="hcq">ativos</span> ':'')+pct(pv/ctp)+' '+arrow(pv)+'</span>':'')+'</div>'),
+      ('<div class="hcm"><b class="num">'+brl.format(T.value+T.cash)+'</b>'+(ctp?'<span class="num '+cls(pv)+'">'+(T.cash>0.005?'<span class="hcq">ativos</span> ':'')+pct(pv/ctp)+' '+arrow(pv)+'</span>':'')+'</div>'+(BOOTW?'':heroSpk())),
       (T.cash>0.005?'<div><small>Ativos</small><span class="num">'+brl.format(T.value)+'</span></div><div><small>Saldo parado</small><span class="num">'+brl.format(T.cash)+'</span></div>':'')+'<div class="hcl" data-hero="inv" role="button" tabindex="0"><small>Custo dos ativos ›</small><span class="num">'+brl.format(ctp)+'</span></div><button type="button" class="evolink" data-goto="evolucao">Ver evolução</button>','pat'),
     card(IC.val,'Valorização','Quanto o preço de tudo que você tem subiu ou caiu desde a compra (ganho de capital), mais os proventos que você já recebeu. Sem câmbio e sem vendas: esses ficam em Carteira → Desempenho.',
       '<div class="hcm"><b class="num '+cls(VZ.g)+'">'+sgn(VZ.g)+'</b><span class="num '+cls(VZ.g)+'">'+pct(VZ.p)+' '+arrow(VZ.g)+'</span></div>',
