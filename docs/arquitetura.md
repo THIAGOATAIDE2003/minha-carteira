@@ -501,3 +501,6 @@ Se a série 12 do BC falha e não há CDI salvo no aparelho (ou o que existe vei
 
 ### 1.120.0 — gráficos de Evolução e Proventos
 Evolução do patrimônio: a barra inteira é o patrimônio. Aplicado (--ev1, azul-acinzentado; cinza no Branco) embaixo, ganho por cima em --gain; com perda, o pedaço do patrimônio até o aplicado fica em --loss a 45% (nada mais abaixo do zero). Legenda Valor aplicado/Ganho/Perda (.evlg .pd). Eixo com 5 faixas e sem espaço negativo. Meses por nome (`EVMES`), ano só quando muda no rótulo visível (`EVYL`); tabela e balão como "dez/26". Proventos: mesmos rótulos (`lbx`). --ev2 saiu.
+
+### 1.121.0 — Início › Distribuição compacta
+Cada página do carrossel virou `.dbody`: rosca de 104px à esquerda e legenda `.leg3` à direita (nome, valor em R$ embaixo, % à direita). O painel ficou com cerca de metade da altura.
