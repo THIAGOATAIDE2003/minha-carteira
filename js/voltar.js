@@ -57,3 +57,5 @@ try{
   var vlm=new MutationObserver(vlAg);vlm.observe(document.body,{childList:true});
   ['divtab','evotab'].forEach(function(id){var e=document.getElementById(id);if(e)vlm.observe(e,{childList:true})});
 }catch(x){}
+/* tecla Esc (teclado, computador): fecha a camada de cima, igual ao Voltar do Android */
+document.addEventListener('keydown',function(e){if(e.key!=='Escape'&&e.key!=='Esc')return;try{var c=vlAb();if(c.length){vlFecha(c[c.length-1]);e.preventDefault()}}catch(x){}});

@@ -449,3 +449,6 @@ Plano, Relatório de risco e Explicar com a IA (Banco Central), sem chave, dizia
 
 ### 1.115.0 — Ativos: Total e Hoje visíveis sem arrastar
 Na tabela de Ativos (`atvTable`, carteira.js) a ordem das colunas virou Ativo · Total · Hoje · Quant. · Total R$ · Preço médio · Preço atual · Valor (`.atr` 118/86/80/48 px...): num celular de 390 px as duas porcentagens que importam cabem sem rolar; antes "Hoje" ficava cortado. A dica "Arraste para o lado…" saiu do rodapé e foi para o balão ⓘ do título. Snapshot `tests/esperado-valor-dolar.json` regravado (só a ordem das colunas mudou).
+
+### 1.115.1 — Gavetas: filtros, Esc e atalho
+Filtros das gavetas de Notificações e Notícias (`.ntch`) na pílula padrão (escolhido azulado, não mais branco sólido). Tecla Esc fecha a camada de cima (voltar.js, mesmo caminho do Voltar do Android). Notícias sem nuvem: botão "Abrir Ajustes › Dados" (`data-ajgo`); `data-ajgo` agora fecha as gavetas abertas antes de ir para Ajustes.

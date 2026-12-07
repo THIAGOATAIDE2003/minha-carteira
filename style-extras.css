@@ -242,3 +242,5 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .opseg button[aria-pressed="true"],.chips button[aria-pressed="true"],.cchips button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
 .yrs button{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600}
 .yrs button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
+.ntch button{min-height:36px}
+.ntch button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
