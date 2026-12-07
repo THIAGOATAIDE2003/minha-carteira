@@ -6,10 +6,10 @@
 var CXT={};
 function cxK(s){return s==='BRL=X'||s==='usd'||s==='DÓLAR'?'BRL=X':s==='EURBRL=X'||s==='eur'||s==='EURO'?'EURBRL=X':''}
 /* base (preço) de um par ou null */
-function cxBase(sym,now){var c=FIN['intra/'+sym],p=c&&c.d&&c.d.p,n=(now||Date.now())-10800000,d=Math.floor(n/864e5)*864e5,i=0,b=null,bm=-1,l,m;
+function cxBase(sym,now){var c=FIN['intra/'+sym],p=c&&c.d&&c.d.p,n=(now||Date.now())+brOff(now||Date.now()),d=Math.floor(n/864e5)*864e5,i=0,b=null,bm=-1,l,m;
   if(!p||!p.length)return null;
   do{d-=864e5;i++}while(i<10&&!bDay(new Date(d)));
-  for(i=0;i<p.length;i++){l=p[i][0]-10800;if(Math.floor(l/86400)*86400!==d/1000)continue;m=(l-d/1000)/60;if(m<=1020&&m>bm&&p[i][1]>0){bm=m;b=p[i][1]}}
+  for(i=0;i<p.length;i++){l=p[i][0]+brOff(p[i][0]*1000)/1000;if(Math.floor(l/86400)*86400!==d/1000)continue;m=(l-d/1000)/60;if(m<=1020&&m>bm&&p[i][1]>0){bm=m;b=p[i][1]}}
   return bm>=960&&isFinite(b)?b:null}
 /* {pct,abs,base} para o preço mostrado; parado = 0,00%; sem base = pct nulo */
 function cxVar(k,pr){var s=cxK(k),b=s&&cxBase(s);if(!s||!(pr>0))return null;

@@ -476,3 +476,6 @@ No gráfico de Evolução do patrimônio, um ganho de capital levemente negativo
 
 ### 1.116.3 — Testes com dados reais que não envelhecem
 `tests/cartao.js` e `tests/avisos.js` (rodam com a carteira real, fora do CI) conferiam os nomes e as contagens das ideias de um dia de novembro (ex.: "11 linhas", "TGMA3,FIQE3,PETR4,VLID3") e passaram a falhar todo dia, escondendo falha de verdade. Agora conferem a forma (linhas existem, filtros contam, o número do leitor de tela bate com as linhas, ⚠ abre com o risco ou com "Confiança" quando ela é baixa) e o "Ajuste 5" é pulado quando as ideias do dia não formam o cenário. Os dois voltaram a passar.
+
+### 1.116.4 — Resto do app pronto para o horário de verão
+`brOff(ms)` (nucleo.js): diferença de Brasília para UTC naquele instante pelo fuso oficial (Intl, guardada por hora; −3 h se o Intl falhar). Troca os "−3 h fixos" que sobravam: base do câmbio às 17:00 (`cxBase`), data dos preços diários (dados.js, evolucao.js, atualizacao.js), último fechamento às 18:15 (`lastClose`) e o contrato do Brent pela data (`frente`). Os que usam o fuso que vem do próprio Yahoo (`d.off`) já estavam certos. Teste: tests/brt-fuso.js.

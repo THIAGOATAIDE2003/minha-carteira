@@ -8,7 +8,7 @@ function getJSON(url){
 var RF={busy:false,last:0,err:''};
 function loadFxHistory(){
   return getJSON('https://economia.awesomeapi.com.br/json/daily/USD-BRL/400').then(function(a){
-    var ser={};(a||[]).forEach(function(d){var r=parseFloat(d.bid),t=parseInt(d.timestamp,10);if(r>3&&r<10&&t){var dt=new Date(t*1000-3*3600000).toISOString().slice(0,10);if(!ser[dt])ser[dt]=r}});
+    var ser={};(a||[]).forEach(function(d){var r=parseFloat(d.bid),t=parseInt(d.timestamp,10);if(r>3&&r<10&&t){var dt=new Date(t*1000+brOff(t*1000)).toISOString().slice(0,10);if(!ser[dt])ser[dt]=r}});
     if(Object.keys(ser).length>5){ingestFx({series:ser,source:'AwesomeAPI'});try{localStorage.setItem(LS+'-fxh',JSON.stringify({at:Date.now(),ser:ser}))}catch(e){}}
   }).catch(function(){});
 }
@@ -172,7 +172,7 @@ function dzero(us,at){var now=Date.now(),open;
 function mktOpen(){var b=brt();return bDay(b.d)&&b.min>=600&&b.min<1095}
 function lastClose(){var b=brt(),d=new Date(b.d.getTime());
   if(!(bDay(b.d)&&b.min>=1095)){do{d.setUTCDate(d.getUTCDate()-1)}while(!bDay(d))}
-  d.setUTCHours(18,15,0,0);return d.getTime()+3*3600000}
+  d.setUTCHours(18,15,0,0);return d.getTime()-brOff(d.getTime())}
 function needQuote(tk){if(mktOpen())return true;var q=S.quotes[tk];return !q||q.src!=='auto'||!(q.at>=lastClose())}
 /* Saúde dos dados (1.46.0): avisos de frescor. Usa a hora da última busca (RF.last, S.fx.at), não a hora do negócio, para não alarmar com ação pouco líquida. Só avisa com bolsa BR/EUA aberta e com internet. */
 function saudeProblemas(){var p=[],now=Date.now(),on=false;

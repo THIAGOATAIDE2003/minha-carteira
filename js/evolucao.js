@@ -23,7 +23,7 @@ function loadHist(force){
     if(!ranges.length){fails++;return Promise.resolve()}
     return getJSON('https://brapi.dev/api/quote/'+encodeURIComponent(tk)+'?range='+ranges[0]+'&interval=1d&token='+encodeURIComponent(S.keys.brapi)).then(function(d){
       var r=d&&d.results&&d.results[0],a=r&&r.historicalDataPrice;if(!a||!a.length)throw 0;
-      var px=HI.px[tk]=HI.px[tk]||{};a.forEach(function(x){var dt=new Date((x.date>1e12?x.date:x.date*1000)-3*3600000).toISOString().slice(0,10);if(x.close>0){var mm=dt.slice(0,7);if(!px['d'+mm]||px['d'+mm]<=dt){px[mm]=x.close;px['d'+mm]=dt}}});
+      var px=HI.px[tk]=HI.px[tk]||{};a.forEach(function(x){var dt=new Date((x.date>1e12?x.date:x.date*1000)+brOff(x.date>1e12?x.date:x.date*1000)).toISOString().slice(0,10);if(x.close>0){var mm=dt.slice(0,7);if(!px['d'+mm]||px['d'+mm]<=dt){px[mm]=x.close;px['d'+mm]=dt}}});
     }).catch(function(){return wait(800).then(function(){return one(tk,ranges.slice(1))})});
   };
   return tks.reduce(function(p,tk,i){return p.then(function(){return i?wait(700):null}).then(function(){return one(tk,['1y','6mo','3mo'])})},Promise.resolve()).then(function(){

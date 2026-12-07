@@ -144,7 +144,7 @@ function loadBench(force){
   var one=function(tk,ranges){if(!ranges.length){fails++;return Promise.resolve()}
     return getJSON('https://brapi.dev/api/quote/'+tk+'?range='+ranges[0]+'&interval=1d&token='+encodeURIComponent(S.keys.brapi)).then(function(d){
       var r=d&&d.results&&d.results[0],a=r&&r.historicalDataPrice;if(!a||!a.length)throw 0;var px={};
-      a.forEach(function(x){if(x.close>0)px[new Date((x.date>1e12?x.date:x.date*1000)-3*3600000).toISOString().slice(0,10)]=x.close});
+      a.forEach(function(x){if(x.close>0)px[new Date((x.date>1e12?x.date:x.date*1000)+brOff(x.date>1e12?x.date:x.date*1000)).toISOString().slice(0,10)]=x.close});
       if(r.regularMarketPrice>0)px[today()]=r.regularMarketPrice;BX.px[tk]=px;
     }).catch(function(){return wait(800).then(function(){return one(tk,ranges.slice(1))})})};
   return one('BOVA11',['1y','6mo','3mo']).then(function(){return wait(700)}).then(function(){return one('IVVB11',['1y','6mo','3mo'])}).then(function(){
