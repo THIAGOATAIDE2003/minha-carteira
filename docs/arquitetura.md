@@ -455,3 +455,6 @@ Filtros das gavetas de Notificações e Notícias (`.ntch`) na pílula padrão (
 
 ### 1.115.2 — Câmbio: lista de compras de dólar mais curta
 "Cada compra de dólar" mostra as 5 mais novas; o botão "Ver todas (N)" (`data-cxall`, `CXALL` em carteira.js, mesmo estilo `.evfbtn` do "Ver detalhes" de Proventos) mostra o resto e vira "Mostrar só as 5 últimas".
+
+### 1.115.3 — Contraste no tema Branco
+Medido o contraste das cores de texto nos 3 temas: no Branco, verde (4,4:1) e vermelho (4,0:1) ficavam abaixo do mínimo de leitura (4,5:1) para letra pequena. `--gain` #08683f e `--loss` #b52a1c (e `--op-abaixo`/`--op-acima` do cartão de ideias) passam a 5,2–6,2:1. Os outros temas já passavam (≥4,9:1).

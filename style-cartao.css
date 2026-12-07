@@ -1,6 +1,6 @@
 /* Aporte · style-cartao.css — cartão limpo das Ideias (1.79.0, E6). Cores só por variável; as 3 variáveis --op-* ficam só nos blocos de tema e só pintam o ponto da etiqueta. */
 :root{--op-abaixo:#4fc79a;--op-dentro:#e7eef6;--op-acima:#f3826f}
-:root[data-theme="branco"]{--op-abaixo:#0b7a4f;--op-dentro:#121417;--op-acima:#cf3a2a}
+:root[data-theme="branco"]{--op-abaixo:#08683f;--op-dentro:#121417;--op-acima:#b52a1c}
 :root[data-theme="preto"]{--op-abaixo:#81c995;--op-dentro:#e8eaed;--op-acima:#f28b82}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .opk{border-top:1px solid var(--line);padding:4px 0 2px}.opk1{display:grid;grid-template-columns:minmax(0,1fr) auto auto 40px;gap:8px;align-items:center}
