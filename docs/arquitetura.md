@@ -452,3 +452,6 @@ Na tabela de Ativos (`atvTable`, carteira.js) a ordem das colunas virou Ativo ·
 
 ### 1.115.1 — Gavetas: filtros, Esc e atalho
 Filtros das gavetas de Notificações e Notícias (`.ntch`) na pílula padrão (escolhido azulado, não mais branco sólido). Tecla Esc fecha a camada de cima (voltar.js, mesmo caminho do Voltar do Android). Notícias sem nuvem: botão "Abrir Ajustes › Dados" (`data-ajgo`); `data-ajgo` agora fecha as gavetas abertas antes de ir para Ajustes.
+
+### 1.115.2 — Câmbio: lista de compras de dólar mais curta
+"Cada compra de dólar" mostra as 5 mais novas; o botão "Ver todas (N)" (`data-cxall`, `CXALL` em carteira.js, mesmo estilo `.evfbtn` do "Ver detalhes" de Proventos) mostra o resto e vira "Mostrar só as 5 últimas".
