@@ -15,6 +15,9 @@ const { chromium } = require('playwright'); const path = require('path');
   const fl = await p.evaluate(() => { S.keys.gh = 'x'; const n = Date.now() / 1000; MD.d = { ts: n, at: '2026-12-02T12:00+00:00', tape: { ts: n, it: [] }, falhas: { fundamentus: ['2026-11-20', '2026-12-02'], consenso: ['2026-11-29', '2026-12-02'], velho: ['2026-10-01', '2026-10-20'] } };
     return saudeProblemas().filter(x => /^Robô:/.test(x)) });
   ok(fl.length === 1 && /indicadores \(Fundamentus\) falhando há 12 dias/.test(fl[0]), 'fonte do robô falhando há 12 dias avisa; 3 dias não; falha antiga que parou não', fl);
+  const gk = await p.evaluate(() => { S.keys.gh = 'x'; const a = (MD.err = 'Não consegui ler os dados do robô agora (401).', saudeProblemas().filter(x => /chave do GitHub do app/.test(x)).length);
+    const b = (MD.err = 'Não consegui ler os dados do robô agora (500).', saudeProblemas().filter(x => /chave do GitHub do app/.test(x)).length); MD.err = ''; return [a, b] });
+  ok(gk[0] === 1 && gk[1] === 0, 'GitHub recusa a chave do app (401): avisa; erro 500 do GitHub não', gk);
   await p.clock.setFixedTime(new Date('2026-12-05T17:00:00Z'));   // sábado
   const s = await p.evaluate(() => { S.keys.gh = 'x'; MD.d.tape.ts = Date.now() / 1000 - 30 * 3600; return saudeProblemas().filter(x => /Faixa/.test(x)).length });
   ok(s === 0, 'sábado: não avisa');

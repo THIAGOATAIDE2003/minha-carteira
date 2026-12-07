@@ -14,4 +14,6 @@ ok('datas em ISO, só dias úteis', ctx.CDI.dates.join() === '2026-06-01,2026-06
 const v = ctx.CDI.s['2026-06-05'], esp = (Math.pow(1.1365, 1 / 252) - 1) * 100;
 ok('13,65% a.a. → ' + v.toFixed(6) + '% a.d. (BC publica 0,050788)', Math.abs(v - esp) < 1e-12 && Math.abs(v - 0.050788) < 2e-6);
 ok('expira em 15 min para tentar o BC de novo', ctx.CDI.at < Date.now() - 2.7 * 3600e3);
+ctx.MD.d = { idx: { cdi: { d: [[dia('2026-06-05'), 13.65], [dia('2026-06-08'), 13.65]], dl: [[dia('2021-06-01'), 4.15], [dia('2026-06-05'), 13.65], [dia('2026-06-08'), 13.65]] } } };
+ok('série longa (dl, 5 anos) cobre lançamento antigo', ctx.cdiRobo('2022-01-03') === true && ctx.CDI.dates[0] === '2021-06-01');
 if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ cdiRobo ok');

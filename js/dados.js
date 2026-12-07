@@ -201,7 +201,7 @@ function loadCDI(force){
 function cdiRoboTarde(){if(CDI.dates.length||!CDI.err||!S.trades.length)return;if(cdiRobo(S.trades.map(function(t){return t.date}).sort()[0]))CDI.err='Banco Central fora do ar agora; usando o CDI que o robô coletou.'}
 /* plano B do CDI: a série diária do robô (MD.d.idx.cdi.d = [dia desde 1970, % ao ano], só dias úteis, cerca de 1 ano) vira a taxa do dia (% ao dia, como a série 12 do BC).
    Só vale se cobrir desde o 1º lançamento; não salva no aparelho, para o BC substituir assim que voltar. */
-function cdiRobo(start){var c=MD.d&&MD.d.idx&&MD.d.idx.cdi,d=c&&c.d;if(!d||!d.length)return false;
+function cdiRobo(start){var c=MD.d&&MD.d.idx&&MD.d.idx.cdi,d=c&&(c.dl&&c.dl.length>(c.d||[]).length?c.dl:c.d);/* dl: 5 anos (robô 2026-12), d: 1 ano */if(!d||!d.length)return false;
   var iso=function(n){return new Date(n*864e5).toISOString().slice(0,10)},s2={};
   if(iso(d[0][0])>start)return false;
   d.forEach(function(x){if(x&&x[1]>0&&x[1]<100)s2[iso(x[0])]=(Math.pow(1+x[1]/100,1/252)-1)*100});

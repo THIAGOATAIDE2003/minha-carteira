@@ -81,6 +81,8 @@ function saudeProblemas(){var p=[],now=Date.now(),on=false;
   try{if(navigator.onLine===false)return p;on=mktState().some(function(x){return (x.m.id==='br'||x.m.id==='us')&&x.on})}catch(e){}
   if(on&&RF.last&&now-RF.last>25*60000)p.push('Preços sem atualizar há '+dur(Math.round((now-RF.last)/60000)));
   if(on&&S.fx&&S.fx.src==='auto'&&S.fx.at&&now-S.fx.at>25*60000)p.push('Dólar atrasado ('+dur(Math.round((now-S.fx.at)/60000))+')');
+  /* a chave do GitHub do app (Ajustes) venceu ou perdeu acesso: o GitHub responde 401/403 e o app fica sem robô, notícias e nuvem sem dizer por quê */
+  if(S.keys.gh&&MD.err&&/\((401|403)\)/.test(MD.err))p.push('A chave do GitHub do app venceu ou perdeu a permissão: crie uma nova e cole em Ajustes');
   try{if(S.keys.gh&&MD.d&&MD.d.ts&&bDay(brt().d)&&now-MD.d.ts*1000>30*3600000)p.push('Robô diário parado há mais de 30 h')}catch(e){}
   /* fonte do robô falhando em todas as rodadas completas há uma semana ou mais (site grátis que mudou ou saiu do ar): avisa para pedir conserto */
   try{var FL=MD.d&&MD.d.falhas,ad=MD.d&&MD.d.at?String(MD.d.at).slice(0,10):'',FN={fundamentus:'indicadores (Fundamentus)',consenso:'consenso dos analistas (Yahoo)',notícias:'notícias',cvm:'balanços (CVM)',copom:'Copom',com:'comunicado do Copom',macro:'Banco Central (Focus)',anual:'resultados anuais (CVM)',prov:'proventos',intradia:'histórico de preços',pesquisa:'pesquisa de resultados',riscos:'riscos'};

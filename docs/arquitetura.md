@@ -519,3 +519,6 @@ Início › Patrimônio total: `heroSpk()` (js/inicio.js) desenha o fim de cada 
 
 ### 1.124.1 — minigráfico removido; bolinhas da Distribuição
 O minigráfico do Patrimônio (1.124.0) saiu a pedido. Bug: ao deslizar os cartões do topo, o handler acendia todas as bolinhas `.hdots i` da página (as da Distribuição não têm data-hci, e +null===0); agora só `.hdots i[data-hci]`.
+
+### 1.124.2 — chave do GitHub vencida avisa; CDI do robô com 5 anos
+`saudeProblemas` avisa quando o GitHub recusa a chave do app (MD.err com 401/403): antes o app só ficava sem robô, notícias e nuvem sem dizer por quê. Robô: `idx.cdi.dl` = 5 anos dia a dia (o `d` segue com 1 ano para os gráficos); `cdiRobo` prefere o `dl`, então o plano B do CDI cobre carteiras de até 5 anos. Teste: faixa-parada.js e cdi-robo.js.
