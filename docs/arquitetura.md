@@ -443,3 +443,6 @@ Plano, Relatório de risco e Explicar com a IA (Banco Central), sem chave, dizia
 
 ### 1.114.1 — Filtros no mesmo estilo
 `.opseg` (Sua lista/Sua carteira/Ideias novas), `.chips` (Todos/Ações/ETFs) e `.cchips` (Perfil/Aparência... em Ajustes) usam a mesma pílula do 2º nível: contorno `--line`, texto `--muted`; escolhida com fundo `--accent` 16%, borda `--accent` 55% e texto `--accent`. Antes eram 3 estilos diferentes (um deles azul sólido, igual às abas de cima).
+
+### 1.114.2 — Extrato e anos no mesmo estilo
+`.yrs` (filtro do Extrato Tudo/Compras/Vendas/Proventos/Renda fixa e anos do Imposto) passa a usar a pílula padrão de filtro (1.114.1). Conferido: títulos dos painéis já são todos iguais (h2 19 px/650, painel com 16 px de folga e raio 16).

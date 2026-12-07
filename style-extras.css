@@ -240,3 +240,5 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 /* 1.114.1 um só jeito de "escolher um" dentro das telas: filtros e sub-abas de dentro (Todos/Ações, Sua lista/Sua carteira, chips de Ajustes) iguais às pílulas de 2º nível */
 .opseg button,.chips button,.cchips button{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600;border-radius:999px!important}
 .opseg button[aria-pressed="true"],.chips button[aria-pressed="true"],.cchips button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
+.yrs button{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600}
+.yrs button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important;color:var(--accent)!important}
