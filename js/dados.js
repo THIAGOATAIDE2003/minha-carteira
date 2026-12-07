@@ -193,6 +193,16 @@ function loadCDI(force){
   return Promise.all(jan.map(function(j){return getJSON('https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial='+br(j[0])+'&dataFinal='+br(j[1]))})).then(function(L){var a=[].concat.apply([],L);
     var s2={};(a||[]).forEach(function(x){var q=String(x.data).split('/'),v=parseFloat(String(x.valor).replace(',','.'));if(q.length===3&&v>=0&&v<1)s2[q[2]+'-'+q[1]+'-'+q[0]]=v});
     if(!Object.keys(s2).length)throw 0;
-    var o={s:s2,at:Date.now(),start:start};ingestCdi(o);CDI.err='';try{localStorage.setItem(LS+'-cdi',JSON.stringify(o))}catch(e){}render();
-  }).catch(function(){CDI.err='Não consegui buscar o CDI no Banco Central agora'+(CDI.dates.length?'; usando o último CDI salvo.':'.');render()});
+    var o={s:s2,at:Date.now(),start:start};ingestCdi(o);CDI.err='';CDI.robo=false;try{localStorage.setItem(LS+'-cdi',JSON.stringify(o))}catch(e){}render();
+  }).catch(function(){if((CDI.robo||!CDI.dates.length)&&cdiRobo(start)){CDI.err='Banco Central fora do ar agora; usando o CDI que o robô coletou.';render();return}
+    CDI.err='Não consegui buscar o CDI no Banco Central agora'+(CDI.dates.length?'; usando o último CDI salvo.':'.');render()});
 }
+/* o robô chegou depois da falha do BC: aplica o plano B na hora */
+function cdiRoboTarde(){if(CDI.dates.length||!CDI.err||!S.trades.length)return;if(cdiRobo(S.trades.map(function(t){return t.date}).sort()[0]))CDI.err='Banco Central fora do ar agora; usando o CDI que o robô coletou.'}
+/* plano B do CDI: a série diária do robô (MD.d.idx.cdi.d = [dia desde 1970, % ao ano], só dias úteis, cerca de 1 ano) vira a taxa do dia (% ao dia, como a série 12 do BC).
+   Só vale se cobrir desde o 1º lançamento; não salva no aparelho, para o BC substituir assim que voltar. */
+function cdiRobo(start){var c=MD.d&&MD.d.idx&&MD.d.idx.cdi,d=c&&c.d;if(!d||!d.length)return false;
+  var iso=function(n){return new Date(n*864e5).toISOString().slice(0,10)},s2={};
+  if(iso(d[0][0])>start)return false;
+  d.forEach(function(x){if(x&&x[1]>0&&x[1]<100)s2[iso(x[0])]=(Math.pow(1+x[1]/100,1/252)-1)*100});
+  if(!Object.keys(s2).length)return false;ingestCdi({s:s2,at:Date.now()-3*3600000+15*60000,start:start});CDI.robo=true;return true}

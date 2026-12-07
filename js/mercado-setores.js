@@ -85,7 +85,7 @@ function loadMD0(force){
   MD.busy=true;var c=new AbortController(),to=setTimeout(function(){c.abort()},15000),h={'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'};if(MD.etag&&MD.d)h['If-None-Match']=MD.etag;
   return fetch('https://api.github.com/repos/'+ghRepo()+'/contents/mercado.json?ref=main',{headers:h,signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(to);
 if(r.status===304){MD.at=Date.now();MD.ok=true;if(MD.d)MD.err='';return null}if(r.status===404){MD.err='O robô ainda não rodou.';return null}if(!r.ok)throw new Error(r.status);
-var et=r.headers.get('ETag')||'';return r.json().then(function(j){MD.d=j;MD.etag=et;MD.at=Date.now();MD.ok=true;MD.err='';STKC={};try{provMD()}catch(e){}if(!USR.tape||Date.now()-USR.at>4*60000)usRefresh().then(function(){render()});try{localStorage.setItem(LS+'-md',JSON.stringify({d:j,etag:et,at:MD.at}))}catch(e){}render();if(!$('stk').hidden&&(STK.tk||STK.idx))stkLoad()})})
+var et=r.headers.get('ETag')||'';return r.json().then(function(j){MD.d=j;MD.etag=et;MD.at=Date.now();MD.ok=true;MD.err='';STKC={};try{provMD()}catch(e){}try{cdiRoboTarde()}catch(e){}if(!USR.tape||Date.now()-USR.at>4*60000)usRefresh().then(function(){render()});try{localStorage.setItem(LS+'-md',JSON.stringify({d:j,etag:et,at:MD.at}))}catch(e){}render();if(!$('stk').hidden&&(STK.tk||STK.idx))stkLoad()})})
 .catch(function(e){MD.err='Não consegui ler os dados do robô agora'+(e&&e.message&&e.message!=='The user aborted a request.'?' ('+e.message+')':'')+'.'}).then(function(){MD.busy=false;MD.at=MD.at||Date.now()});
 }
 /* ===== Catálogo da B3: todas as ações (ON, PN e units) por setor, feito pelo robô (MD.d.cat). Pouca liquidez fica escondida por padrão ===== */
@@ -100,7 +100,7 @@ function catSetores(todas){if(!catOk())return [];var c=MD.d.cat,g={};
 function catSaiu(){var c=MD.d&&MD.d.cat;return c&&c.x?Object.keys(c.x).sort():[]}
 function fundOf(tk){var f=MD.d&&MD.d.fund;if(!f||!f.d||!f.d[tk])return null;var o={};f.cols.forEach(function(c,i){var v=f.d[tk][i];o[c]=v===0&&c!=='dy'?null:v});
   var b=MD.d.bal&&MD.d.bal[tk];if(o.divpl==null&&b&&b.divb>0&&b.pl>0)o.divpl=b.divb/b.pl;return o}
-/* um preço só em todo o app (E1, 1.82.0): a regra inteira está em pxPick() (js/precos.js); aqui só fica o nome antigo, usado por todas as abas */
+/* um preço só em todo o app (E1, 1.82.0): a regra está em pxPick() (js/precos.js); aqui só o nome antigo */
 function livePx(tk){return pxPick(tk)}
 /* um preço só em todo o app: o mais recente entre o que o app buscou e o que o robô trouxe na faixa vale para todas as abas */
 var TPTS=0;

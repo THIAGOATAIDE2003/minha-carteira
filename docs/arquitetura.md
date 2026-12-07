@@ -492,3 +492,6 @@ Proventos: período curto nos botões (`12 meses`, `5 anos`) para não cortar no
 
 ### 1.117.0 — Banco Central com plano B
 Se o Focus não carrega direto do BC (Olinda fora do ar) e não há nada salvo, `bcHtml` mostra `bcRobo()`: Selic, IPCA 12m, Selic esperada no fim dos próximos 3 anos e PTAX, vindos de `MD.d.macro` (robô), mais o painel do Copom. Teste: `tests/bc-robo.js`.
+
+### 1.118.0 — CDI com plano B
+Se a série 12 do BC falha e não há CDI salvo no aparelho (ou o que existe veio do robô), `cdiRobo(start)` (js/dados.js) monta o CDI diário com `MD.d.idx.cdi.d` (% a.a. por dia útil, ~1 ano): taxa do dia = (1+a)^(1/252)−1. Só vale se cobrir desde o 1º lançamento; não é salvo no aparelho e expira em 15 min para tentar o BC de novo (`CDI.robo`). Se o robô chega depois da falha, `cdiRoboTarde()` (chamado no carregamento do MD) aplica na hora. Assim renda fixa e "contra o CDI" não zeram com o BC fora do ar. Teste: `tests/cdi-robo.js`.
