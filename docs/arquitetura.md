@@ -411,3 +411,7 @@ O `#ajcol` recebe `data-ajv` (CSS das abas de Ajustes) e o clique geral (tela.js
 
 ### 1.110.3 — Consenso dos analistas finalmente com dados
 O robô (scripts/consenso.py) nunca tinha trazido nada: o Yahoo dá 429 no crumb para o Chrome de Linux. Agora `uas()` tenta Chrome de Windows com a versão estimada pela data (não envelhece), depois versões fixas e Safari; 404 (ETF) não conta como erro. App (resultados.js): sem `recommendationMean`, a nota sai da contagem (média 1 a 5; Compra só abaixo de 2,5); tabelas "Superou" e "Projeções" no formato curto `.trtb` (3T26, Acima/Abaixo e a diferença, o ano em vez de "Este ano", receita sem moeda) e cabem no celular. Teste: tests/consenso.js. Robô: RSS da CNN Brasil e Exame/mundo (404) retirados.
+
+### 1.110.4 — Duas bombas-relógio de longo prazo desarmadas
+- CDI (`loadCDI`, dados.js): o Banco Central só aceita consultas de até 10 anos nas séries diárias; o app pedia tudo desde o 1º lançamento numa consulta só e pararia de achar o CDI 10 anos depois (renda fixa sem rendimento). Agora pede em janelas de 9 anos emendadas (`Promise.all`). O robô (metodo.buscar_cdi) faz o mesmo. Teste: tests/cdi-janelas.js e scripts/test_metodo.py.
+- Nuvem (`ghGrande`, nuvem.js): acima de 1 MB a API de conteúdo do GitHub manda `content` vazio (`encoding: none`); o app passaria a falhar ao ler a carteira. Agora busca o arquivo cru (`application/vnd.github.raw`). O envio (PUT) já aceita até 100 MB. Teste: cenário 5 de tests/nuvem.js.

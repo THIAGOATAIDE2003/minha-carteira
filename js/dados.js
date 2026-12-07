@@ -187,7 +187,10 @@ function loadCDI(force){
   var start=S.trades.map(function(t){return t.date}).sort()[0];
   if(!force&&CDI.dates.length&&CDI.start&&CDI.start<=start&&Date.now()-CDI.at<3*3600000)return Promise.resolve();
   var br=function(iso){var q=iso.split('-');return q[2]+'/'+q[1]+'/'+q[0]};
-  return getJSON('https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial='+br(start)+'&dataFinal='+br(today())).then(function(a){
+  /* o Banco Central só aceita janelas de até 10 anos nas séries diárias: pede em pedaços de 9 anos (sem isto, quebraria 10 anos depois do 1º lançamento) */
+  var jan=[],a0=start,hj=today(),q,b0,iso=function(t){return new Date(t).toISOString().slice(0,10)};
+  while(a0<=hj){q=a0.split('-');b0=iso(Date.UTC(+q[0]+9,+q[1]-1,+q[2]-1));if(b0>hj)b0=hj;jan.push([a0,b0]);q=b0.split('-');a0=iso(Date.UTC(+q[0],+q[1]-1,+q[2]+1))}
+  return Promise.all(jan.map(function(j){return getJSON('https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial='+br(j[0])+'&dataFinal='+br(j[1]))})).then(function(L){var a=[].concat.apply([],L);
     var s2={};(a||[]).forEach(function(x){var q=String(x.data).split('/'),v=parseFloat(String(x.valor).replace(',','.'));if(q.length===3&&v>=0&&v<1)s2[q[2]+'-'+q[1]+'-'+q[0]]=v});
     if(!Object.keys(s2).length)throw 0;
     var o={s:s2,at:Date.now(),start:start};ingestCdi(o);CDI.err='';try{localStorage.setItem(LS+'-cdi',JSON.stringify(o))}catch(e){}render();

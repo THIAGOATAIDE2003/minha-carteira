@@ -29,12 +29,16 @@ function ghAdopt(d){
   S.trades=tr;if(Array.isArray(d.cambio))S.cambio=applyCam(d.cambio,S.pend||[]);save();
   if(JSON.stringify([S.trades,S.cambio||[]])!==before){render();loadCDI()}
 }
+/* acima de 1 MB a API do GitHub não manda o conteúdo junto (encoding 'none'): aí busca o arquivo cru. Hoje a carteira tem ~40 KB, mas cresce com os anos */
+function ghGrande(r){if(!r.ok||!r.j||r.j.content||!(r.j.size>0))return r;var c=new AbortController(),to=setTimeout(function(){c.abort()},30000);
+  return fetch('https://api.github.com/repos/'+ghRepo()+'/contents/carteira.json?ref=main&_='+Date.now(),{signal:c.signal,cache:'no-store',headers:{'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'}})
+    .then(function(x){clearTimeout(to);if(!x.ok)throw {status:x.status};return x.text()}).then(function(t){r.txt=t;return r})}
 function ghRound(attempt){
-  return ghReq('GET').then(function(r){
+  return ghReq('GET').then(ghGrande).then(function(r){
     var remote,sha=null;
     if(!r.ok)throw {status:r.status};
     GH.readOk=true;
-    remote=JSON.parse(b64dec(r.j.content||''));sha=r.j.sha;
+    remote=JSON.parse(r.txt!=null?r.txt:b64dec(r.j.content||''));sha=r.j.sha;
     if(!S.ghInit){
       var ids={};(remote.trades||[]).forEach(function(x){ids[x.id]=1});
       S.trades.forEach(function(x){if(!ids[x.id]&&!/^n\d{3}$/.test(x.id)&&!S.pend.some(function(o){return o.tr&&o.tr.id===x.id}))S.pend.push({t:'add',tr:x})});

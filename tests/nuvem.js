@@ -14,6 +14,8 @@ const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toSt
       if (u.includes('api.github.com') && u.includes('carteira.json')) {
         if (srv.modo === 'rede') return r.abort();
         if (srv.modo === '401') return r.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"Bad credentials"}' });
+        if (m === 'GET' && srv.grande) { srv.gets++; const raw = /raw/.test(r.request().headers()['accept'] || ''); srv.raws = (srv.raws || 0) + (raw ? 1 : 0);
+          return r.fulfill({ status: 200, contentType: raw ? 'text/plain' : 'application/json', body: raw ? JSON.stringify(srv.dados) : JSON.stringify({ sha: 's' + srv.ver, content: '', encoding: 'none', size: 1500000 }) }); }
         if (m === 'GET') { srv.gets++; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 's' + srv.ver, content: srv.ruim ? b64('{lixo') : b64(srv.dados) }) }); }
         if (m === 'PUT') { const body = JSON.parse(r.request().postData()); srv.puts.push(body);
           if (srv.conflitos > 0) { srv.conflitos--; srv.ver++; srv.dados = Object.assign({}, srv.dados, { trades: (srv.dados.trades || []).concat([{ id: 'remoto' + srv.ver, date: '2025-01-01', ticker: 'XXXX3', side: 'buy', qty: 1, price: 1, market: 'BR' }]) }); return r.fulfill({ status: 409, contentType: 'application/json', body: '{}' }); }
@@ -61,6 +63,12 @@ const b64 = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toSt
     ok(vivo === true, 'nuvem com formato estranho ' + JSON.stringify(d).slice(0, 40) + ': app vivo' + (vivo === true ? '' : ' (' + vivo + ')'));
     await p.close();
   }
+  // 5) carteira.json acima de 1 MB (anos de uso): a API não manda o conteúdo; o app busca o arquivo cru e segue sincronizando
+  srv = base(); srv.grande = true; srv.dados.trades = [{ id: 'g1', date: '2030-01-02', ticker: 'BBSE3', side: 'buy', qty: 10, price: 30, market: 'BR' }]; p = await novo(srv);
+  await p.evaluate(() => { S.keys.gh = 'tok'; S.ghInit = true; S.pend = []; S.trades = []; ghSync(true); }); await p.waitForTimeout(1200);
+  const gr = await p.evaluate(() => ({ n: S.trades.filter(t => t.id === 'g1').length, err: GH.err || '' }));
+  ok(gr.n === 1 && srv.raws >= 1, 'carteira acima de 1 MB: lê o arquivo cru e traz os lançamentos (' + JSON.stringify(gr) + ', cru ' + srv.raws + ')');
+  await p.close();
   ok(er.length === 0, 'nenhum erro de página' + (er.length ? ': ' + Array.from(new Set(er)).join(' | ') : ''));
   await b.close(); if (falhas) { console.log('✗ Nuvem:', falhas, 'falha(s)'); process.exit(1); } console.log('✓ Nuvem: tudo certo');
 })();
