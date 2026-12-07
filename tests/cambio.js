@@ -11,11 +11,11 @@ const ok = (nome, cond, extra) => { total++; if (!cond) { falhas++; console.log(
 const T = (dia, hhmm) => Date.parse(dia + 'T' + hhmm + ':00-03:00');
 const sha = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 const MUTANTES = {
-  'faixa-volta-ao-S.fx.prev': ['js/atualizacao.js', 'if(cxK(l))p=cxTape(l,v);', ''],
+  'faixa-volta-ao-S.fx.prev': ['js/atualizacao-faixa.js', 'if(cxK(l))p=cxTape(l,v);', ''],
   'base-e-o-prev-do-arquivo': ['js/cambio.js', 'return bm>=960&&isFinite(b)?b:null}', 'return c.d.prev>0?c.d.prev:null}'],
   'ponto-depois-das-17h': ['js/cambio.js', 'm<=1020', 'm<=1110'],
   'ignora-feriado': ['js/cambio.js', '!bDay(new Date(d))', 'new Date(d).getUTCDay()%6===0'],
-  'fuso-errado': ['js/cambio.js', 'l=p[i][0]-10800;', 'l=p[i][0];'],
+  'fuso-errado': ['js/cambio.js', 'l=p[i][0]+brOff(p[i][0]*1000)/1000;', 'l=p[i][0];'],
   'aceita-ponto-velho': ['js/cambio.js', 'bm>=960', 'bm>=0'],
   'esquece-o-euro': ['js/cambio.js', "s==='EURBRL=X'||s==='eur'||s==='EURO'?'EURBRL=X':''", "''"],
   'inclui-a-libra': ['js/cambio.js', "?'EURBRL=X':''}", "?'EURBRL=X':s==='LIBRA'?'GBPBRL=X':''}"],

@@ -482,3 +482,6 @@ No gráfico de Evolução do patrimônio, um ganho de capital levemente negativo
 
 ### 1.116.5 — carteira.js dividido
 `js/carteira.js` (41 KB) virou três arquivos em sequência, mesmo escopo global: `carteira.js` (Hoje, Quanto você investiu, Se vendesse, Desempenho), `carteira-ativos.js` (cartões, `renderPositions`, `atvTable`) e `carteira-extrato.js` (Extrato, aviso do topo, Câmbio, `rfAcerta`, atalhos da carteira vazia). Ordem em index.html e sw.js: carteira → carteira-ativos → carteira-extrato → vendas-resultado. Nenhuma mudança de comportamento.
+
+### 1.116.6 — atualizacao.js dividido
+`js/atualizacao.js` (36 KB) virou `atualizacao.js` (busca HTTP, câmbio histórico, relógios e feriados B3/EUA, mercados do mundo, `mktState`) e `atualizacao-faixa.js` (faixa de cotações, `dzero`, `mktOpen`/`lastClose`, `saudeProblemas`, `usRefresh`, `doRefresh`), em sequência no index.html e no sw.js. Mutantes de tests/precos.js, e2.js e cambio.js apontam para o arquivo novo. Nenhuma mudança de comportamento.

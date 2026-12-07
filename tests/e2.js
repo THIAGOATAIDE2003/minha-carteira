@@ -13,7 +13,7 @@ const DN = dia => Math.floor(Date.parse(dia + 'T00:00:00Z') / 864e5);
 const MUT = val('--mut');
 const MUTANTES = {
   'indice-guardado-sem-hora-vence': ['js/precos.js', 'if(ok&&(!tv||pi.t>tv.at))return {v:mi.v,p:mi.p,at:pi.t,ap:1};', 'if(mi&&mi.v>0&&mi.p!=null&&(!tv||MKT.at>=tv.at))return {v:mi.v,p:mi.p,at:MKT.at,ap:1};'],
-  'faixa-usa-indice-pela-hora-da-busca': ['js/atualizacao.js', 'pk=ik&&pxIdxPick(ik,l);if(pk&&pk.ap&&pk.p!=null&&pk.at>tat)', 'pk=ik&&MKT.idx[ik];if(pk&&pk.v>0&&pk.p!=null&&MKT.at>tat)'],
+  'faixa-usa-indice-pela-hora-da-busca': ['js/atualizacao-faixa.js', 'pk=ik&&pxIdxPick(ik,l);if(pk&&pk.ap&&pk.p!=null&&pk.at>tat)', 'pk=ik&&MKT.idx[ik];if(pk&&pk.v>0&&pk.p!=null&&MKT.at>tat)'],
   'busca-do-ibov-sem-hora': ['js/mercado.js', 'if(it.k)pxIdxPut(it.k,q.price,q.pct,q.at);else', 'if(it.k)MKT.idx[it.k]={v:q.price,p:q.pct};else'],
   'hora-do-indice-no-futuro': ['js/precos.js', 'PXI[k]={v:v,t:t>0&&t<=Date.now()?t:Date.now()}', 'PXI[k]={v:v,t:t>0?t:Date.now()}'],
   'foto-sem-portao': ['js/foto.js', 'function fotoGate(){return !!(AV.md&&MD.d&&!MD.err)}', 'function fotoGate(){return true}'],
