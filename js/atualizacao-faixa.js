@@ -8,7 +8,7 @@ function tapeItems(){
   var t=MD.d&&MD.d.tape&&MD.d.tape.it||[];
   t.forEach(function(x){var l=x[0],v=x[1],p=x[2],c=x[3],fs='';
     if(l==='DÓLAR'&&S.fx&&S.fx.src==='auto'&&S.fx.prev){v=S.fx.rate;p=S.fx.prev}
-    var st=tpStk(x),tat=(MD.d.tape.ts||0)*1000;if(st){var lv=livePx(l);fs=lv&&lv.fase||'';if(lv&&lv.pct!=null){v=lv.p;p=lv.p/(1+lv.pct/100)}else if(dzero(!isBR(l),tat))p=v}else if(TPIX[l]&&dzero(l!=='IBOV',tat))p=v
+    var st=tpStk(x),tat=(x[6]>0?Math.min(x[6],MD.d.tape.ts||x[6]):(MD.d.tape.ts||0))*1000;/* x[6] = hora do último negócio de cada item (robô 2026-12): logo na abertura o Yahoo ainda dá o fechamento de ontem como último, e a variação de ontem aparecia como se fosse de hoje */if(st){var lv=livePx(l);fs=lv&&lv.fase||'';if(lv&&lv.pct!=null){v=lv.p;p=lv.p/(1+lv.pct/100)}else if(dzero(!isBR(l),tat))p=v}else if(TPIX[l]&&dzero(l!=='IBOV',tat))p=v
     var ik=l==='IBOV'?'ibov':l==='EURO'?'eur':'',pk=ik&&pxIdxPick(ik,l);if(pk&&pk.ap&&pk.p!=null&&pk.at>tat){v=pk.v;p=pk.v/(1+pk.p/100)}
     var dk=x[5]||(l==='DÓLAR'?'usd':l==='EURO'?'eur':''),dd=dk&&idxDef(dk);if(dd&&idxFechado(dd))p=v;
     if(cxK(l))p=cxTape(l,v);

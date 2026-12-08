@@ -88,7 +88,7 @@ if(r.status===304){MD.at=Date.now();MD.ok=true;if(MD.d)MD.err='';return null}if(
 var et=r.headers.get('ETag')||'';return r.json().then(function(j){MD.d=j;MD.etag=et;MD.at=Date.now();MD.ok=true;MD.err='';STKC={};try{provMD()}catch(e){}try{cdiRoboTarde()}catch(e){}if(!USR.tape||Date.now()-USR.at>4*60000)usRefresh().then(function(){render()});try{localStorage.setItem(LS+'-md',JSON.stringify({d:j,etag:et,at:MD.at}))}catch(e){}render();if(!$('stk').hidden&&(STK.tk||STK.idx))stkLoad()})})
 .catch(function(e){MD.err='Não consegui ler os dados do robô agora'+(e&&e.message&&e.message!=='The user aborted a request.'?' ('+e.message+')':'')+'.'}).then(function(){MD.busy=false;MD.at=MD.at||Date.now()});
 }
-/* ===== Catálogo da B3: todas as ações (ON, PN e units) por setor, feito pelo robô (MD.d.cat). Pouca liquidez fica escondida por padrão ===== */
+/* ===== Catálogo da B3 por setor (robô, MD.d.cat); pouca liquidez escondida ===== */
 var CATLIQ=2e5;
 function catOk(){return !!(MD.d&&MD.d.cat&&MD.d.cat.a)}
 function catNovo(tk){var c=MD.d&&MD.d.cat,p=c&&c.a&&c.a[tk];if(!p||!p[0])return false;var t=new Date(p[0]+'T12:00:00-03:00').getTime();return isFinite(t)&&(Date.now()-t)/864e5<=90}
@@ -102,14 +102,14 @@ function fundOf(tk){var f=MD.d&&MD.d.fund;if(!f||!f.d||!f.d[tk])return null;var 
   var b=MD.d.bal&&MD.d.bal[tk];if(o.divpl==null&&b&&b.divb>0&&b.pl>0)o.divpl=b.divb/b.pl;return o}
 /* um preço só em todo o app (E1, 1.82.0): a regra está em pxPick() (js/precos.js); aqui só o nome antigo */
 function livePx(tk){return pxPick(tk)}
-/* um preço só em todo o app: o mais recente entre o que o app buscou e o que o robô trouxe na faixa vale para todas as abas */
+/* um preço só: o mais recente entre app e faixa do robô vale em todas as abas */
 var TPTS=0;
-function tapeMerge(){var t=MD.d&&MD.d.tape;if(!t||!t.it||t.ts===TPTS)return;TPTS=t.ts;var at=t.ts*1000,ch=0;
-  t.it.forEach(function(x){var l=x[0];if(!tpStk(x)||!(x[1]>0))return;var q=S.quotes[l];
+function tapeMerge(){var t=MD.d&&MD.d.tape;if(!t||!t.it||t.ts===TPTS)return;TPTS=t.ts;var ch=0;
+  t.it.forEach(function(x){var l=x[0];if(!tpStk(x)||!(x[1]>0))return;var q=S.quotes[l],at=x[6]>0?Math.min(x[6],t.ts)*1000:t.ts*1000;/* hora do último negócio (robô) */
 if(q&&q.src==='auto'){if(pxEff(pxInfo(l,q.price,q.at))<=at-PXEST){pxPut(l,'S',{price:x[1],prev:x[2],at:at},'robo',at,1);ch=1}}
 else if(!q){var m=MKT.q[l];pxPut(l,'M',{price:x[1],pct:(x[1]/x[2]-1)*100,cur:x[3],name:m&&m.name||'',at:at},'robo',at,1)}});
   if(ch)save()}
-function tapeIdx(lbl){var t=MD.d&&MD.d.tape;if(!t||!t.it)return null;for(var i=0;i<t.it.length;i++)if(t.it[i][0]===lbl)return {v:t.it[i][1],p:(t.it[i][1]/t.it[i][2]-1)*100,at:t.ts*1000};return null}
+function tapeIdx(lbl){var t=MD.d&&MD.d.tape;if(!t||!t.it)return null;for(var i=0;i<t.it.length;i++)if(t.it[i][0]===lbl)return {v:t.it[i][1],p:(t.it[i][1]/t.it[i][2]-1)*100,at:(t.it[i][6]>0?Math.min(t.it[i][6],t.ts):t.ts)*1000};return null}
 /* histórico das 100 maiores (robô: dados/acoes-hist.json): a página abre sem o brapi */
 var AH={d:null,at:0,p:null};
 function ahLoad(){if(AH.p)return AH.p;if(!S.keys.gh||(AH.at&&Date.now()-AH.at<(AH.d?6*3600e3:10*60000)))return Promise.resolve();

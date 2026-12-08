@@ -540,3 +540,6 @@ Mercado: "Ideias e análise" virou **Análise** (não quebra em duas linhas; ux-
 
 ### 1.127.0 — um relatório de IA no Risco; Análise com uma camada a menos
 Risco: `rkRelIA()` junta o relatório diário do robô (`rsRel`, título agora "Relatório da IA", chave BALT renomeada) e, no fim do mesmo quadro, a análise na hora (`rpHtml` com `RP.sub=1`: h3 "Análise de risco na hora", botão "Gerar análise de risco agora"; `rpRedraw` mantém o modo). Mercado › Análise: `anSeg` mostra Sua lista (N) · Sua carteira · Ideias novas · Comparar · Ações (valores `opp:lst/car/gar` viram ANV='opp' + OPV); a barra `.opseg` dentro de "Ideias para estudar" saiu.
+
+### 1.127.1 — faixa na abertura da B3
+Às 10:00 o robô roda e o Yahoo ainda devolve o fechamento de ontem como "último" (barras diárias sem a de hoje): a faixa mostrava a variação de ontem como se fosse de hoje até a rodada das 10:15. O robô agora manda o 7º campo em cada item da faixa (`regularMarketTime`, hora do último negócio); `tapeItems`, `tapeMerge` e `tapeIdx` usam essa hora (no máximo a da faixa) em vez da hora da rodada, então `dzero` zera o item até sair o 1º negócio do dia. Item sem o campo (robô antigo) segue como antes. Teste: `tests/abertura-faixa.js`.
