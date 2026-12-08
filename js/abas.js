@@ -14,7 +14,7 @@ function showTab(n){
   window.scrollTo(0,0);
   if(n==='ativos'&&CARV==='plano'){try{renderPlano()}catch(e){}}
   if(n==='mercado'){loadMkt();loadMD()}
-  if(LZ.mkt||LZ.risk||LZ.ext||LZ.pv)render();/* a aba que estava escondida chega atualizada */
+  for(var lk in LZ)if(LZ[lk]){render();break}/* a aba que estava escondida chega atualizada */
 }
 BOOT=true;
 Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.addEventListener('click',function(){try{vlHash(b.dataset.go)}catch(e){}showTab(b.dataset.go)})});

@@ -525,3 +525,6 @@ O minigráfico do Patrimônio (1.124.0) saiu a pedido. Bug: ao deslizar os cart�
 
 ### 1.125.0 — telas escondidas não se refazem
 `render()` refazia todas as abas a cada atualização de preço (~60 ms no PC, bem mais no celular). Agora Mercado, Risco, Extrato e Proventos (os mais pesados) só se refazem visíveis: `lzVe(tab,sub,k)` em js/tela.js marca `LZ[k]` quando pula, e `showTab()` (que guarda a aba em `CURT`) chama `render()` se algo ficou para trás. Antes do 1º showTab tudo é refeito. O registro diário das ideias (`opData`) roda mesmo com o Mercado escondido. Início: ~60 ms → ~12 ms por atualização.
+
+### 1.125.1 — rápido com anos de lançamentos
+Simulado com 10 anos de lançamentos (1.381): `evoData` era calculado 2 vezes por atualização (Metas e Evolução, ~30 ms cada); agora guarda o resultado enquanto vale o mesmo `compute()` (`EVOC`, js/evolucao.js). Também só se refazem visíveis: Evolução, Ativos, Câmbio e Imposto (`lzVe` aceita sub-aba do Mais via MAISV). Desempenho continua sempre (é leve e vários testes leem). Com 10 anos: 80–110 ms → ~40 ms por atualização nas telas mais pesadas.
