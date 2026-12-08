@@ -55,3 +55,8 @@
 :root[data-theme="branco"] .aldn{background:var(--c3)}
 .plhd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
 #alocbd .plano{padding:2px 2px 8px}
+.pledf{padding:12px 0 2px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.pledf>b{font-size:15px}
+.pledf label{font-size:14px}.pledf label span{font-weight:500}
+.pledf em{font-size:12px}
+.pledf label{grid-template-columns:minmax(0,1fr) 90px 28px}

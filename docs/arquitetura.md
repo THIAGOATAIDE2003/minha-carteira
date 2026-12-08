@@ -552,3 +552,6 @@ Novo `js/plano-carteira.js` + `style-plano.css` (index.html e sw.js depois de ev
 
 ### 1.129.0 — Meu plano virou o botão Alocação
 O quadro do fim de Ativos saiu (#planobox). No cabeçalho do quadro Ativos (`atvTable`), `alocBtn(R)` põe o botão "Alocação" no canto de cima (posição absoluta; os selos de variação descem 44px) com a bolinha `alocSt` (amarelo = algum tipo/ativo acima, azul = abaixo, verde = tudo na meta); sem metas é "Montar alocação". Ele abre a janela `#alocsh` (index.html, `.sheet`/`.sbox.big`; em voltar.js VLI/VLC para o Voltar do Android) com `planoHtml` em `#alocbd` (`alocRender`; sem metas abre direto no editor). Com a janela aberta, `renderPositions` atualiza o conteúdo junto com os preços, menos durante a edição. Textos: "Editar metas", "Salvar metas", "Apagar metas".
+
+### 1.130.0 — Alocação com duas folgas
+`S.plano.f={t,a}`: folga dos tipos (padrão 5 pontos, `PLF`) e dos ativos (padrão 2). `plFg()` lê; `plConta`/`plBarra` recebem a folga; `plLinha` usa a de ativo nas linhas de dentro do tipo; `alocSt` (bolinha do botão) também. Editor: bloco "Folga" (`.pledf`, inputs `data-plf="t"|"a"`, 0 a 50, passo 0,5); selo "folga ±5 tipos · ±2 ativos" (só "pontos" quando não há meta de ativo).
