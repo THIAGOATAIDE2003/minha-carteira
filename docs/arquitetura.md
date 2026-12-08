@@ -534,3 +534,6 @@ Simulado com 10 anos de lançamentos (1.381): `evoData` era calculado 2 vezes po
 
 ### 1.125.3 — Evolução guardada entre atualizações
 `evoData()` guarda o resultado com uma chave do que entra na conta (lançamentos, câmbio, fechamentos manuais, histórico HI/AH/MD, CDI, dólar histórico e de hoje, valor total de hoje e dia); só refaz quando algo muda. Com 10 anos de lançamentos o Início caiu de ~80 ms para ~28 ms por atualização.
+
+### 1.126.0 — abas reorganizadas (pedido do Thiago)
+Mercado: "Ideias e análise" virou **Análise** (não quebra em duas linhas; ux-u1/avisos atualizados). Carteira: **Ativos, Evolução, Desempenho, Risco, Câmbio, Extrato** — o Câmbio saiu do Mais (`CARV='cx'`, div com data-sub2="cx"; `showTab('cambio')` cai aqui) e o Plano foi para o fim do Risco (`#planotab` com data-sub2="risk", `renderPlano` quando CARV==='risk'; link antigo `plano` abre o Risco). Mais: Imposto e Ajustes (grade de 2; MAISV padrão 'imposto'). Risco: "Sua carteira de hoje no passado", "Risco de cada ativo" e "Quem anda junto" viraram `<details class="panel rkdt">` fechados (GOPEN guarda aberto/fechado; o índice `data-rkj` abre antes de rolar).

@@ -15,7 +15,7 @@ function renderBody(){
   try{tapeMerge()}catch(e){}
   CMEMO=null;var R=compute();CMEMO=R;
   try{renderTape()}catch(e){}
-  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement)))renderSummary(R);if(lzVe('ativos','pos','pos'))renderPositions(R);renderPerf(R);if(lzVe('ativos','risk','risk'))try{renderRisk(R)}catch(e){}try{if(CARV==='plano'&&!PL.busy)renderPlano()}catch(e){}if(lzVe('mercado','','mkt'))renderMkt();else try{opData()}catch(e){}/* o registro diário das ideias continua mesmo sem abrir o Mercado */if(lzVe('ativos','ext','ext'))renderTrades();if(lzVe('mais','cambio','fx'))renderFx();if(lzVe('ativos','evo','evo'))renderEvo();if(lzVe('mais','imposto','ir'))renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
+  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement)))renderSummary(R);if(lzVe('ativos','pos','pos'))renderPositions(R);renderPerf(R);if(lzVe('ativos','risk','risk'))try{renderRisk(R)}catch(e){}try{if(CURT==='ativos'&&CARV==='risk'&&!PL.busy)renderPlano()}catch(e){}if(lzVe('mercado','','mkt'))renderMkt();else try{opData()}catch(e){}/* o registro diário das ideias continua mesmo sem abrir o Mercado */if(lzVe('ativos','ext','ext'))renderTrades();if(lzVe('ativos','cx','fx'))renderFx();if(lzVe('ativos','evo','evo'))renderEvo();if(lzVe('mais','imposto','ir'))renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
   if(lzVe('proventos','','pv'))pvRedraw();
   if(document.activeElement!==$('c-fx'))$('c-fx').value=S.fx&&S.fx.rate&&S.fx.src!=='auto'?String(S.fx.rate).replace('.',','):'';
   $('c-fx').placeholder=S.fx&&S.fx.src==='auto'?String(S.fx.rate).replace('.',','):(MK.fxLatest?String(MK.fxLatest).replace('.',','):'5,35');
@@ -195,7 +195,7 @@ document.addEventListener('click',function(e){
   else if(t.dataset&&t.dataset.dvy){DVY=t.dataset.dvy;render()}
   else if(t.dataset&&t.dataset.trf){TRF=t.dataset.trf;renderTrades()}
   else if(t.dataset&&t.dataset.edit){startEdit(t.dataset.edit)}
-  else if(t.dataset&&t.dataset.cv){var hv=t.dataset.cv==='evo'?'evolucao':t.dataset.cv==='apo'?'aporte':t.dataset.cv==='perf'?'desempenho':t.dataset.cv==='risk'?'risco':t.dataset.cv==='plano'?'plano':t.dataset.cv==='ext'?'extrato':'ativos';try{vlHash(hv)}catch(e){}showTab(hv)}
+  else if(t.dataset&&t.dataset.cv){var hv=t.dataset.cv==='evo'?'evolucao':t.dataset.cv==='apo'?'aporte':t.dataset.cv==='perf'?'desempenho':t.dataset.cv==='risk'?'risco':t.dataset.cv==='cx'?'cambio':t.dataset.cv==='ext'?'extrato':'ativos';try{vlHash(hv)}catch(e){}showTab(hv)}
   else if(t.closest&&t.closest('[data-evt]')){var cb=t.closest('[data-evt]');[].forEach.call(document.querySelectorAll('[data-evt]'),function(x){x.setAttribute('aria-pressed',String(x===cb))})}
   else if(t.closest&&t.closest('[data-evf]')){var ac=t.closest('[data-evf]').getAttribute('data-evf'),sh=$('evsheet');
     if(ac==='open'&&sh){sh.hidden=false;document.body.style.overflow='hidden'}

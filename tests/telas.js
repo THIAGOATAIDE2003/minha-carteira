@@ -13,7 +13,7 @@ const path = require('path'), APP = 'file://' + path.resolve(__dirname,'..','ind
     const r = await p.evaluate(() => { var o = [], ov = function(n){ var d = document.documentElement; if (d.scrollWidth > d.clientWidth + 2) o.push('scroll horizontal em ' + n + ' (' + d.scrollWidth + '>' + d.clientWidth + ')'); };
       var t = function(n, f){ try { f(); ov(n) } catch (e) { o.push(n + ': ' + e.message) } };
       ['resumo','ativos','proventos','mercado','mais'].forEach(function(x){ t('tab '+x, function(){ showTab(x); render() }) });
-      ['pos','evo','apo','perf','ext','risk','plano'].forEach(function(c){ t('carteira '+c, function(){ showTab('ativos'); CARV = c; render() }) });
+      ['pos','evo','apo','perf','ext','risk','cx'].forEach(function(c){ t('carteira '+c, function(){ showTab('ativos'); CARV = c; render() }) });
       ['min','idx','ana','bc'].forEach(function(m){ t('mercado '+m, function(){ showTab('mercado'); MKV = m; renderMkt() }) });
       t('stk', function(){ stkOpen('BBSE3'); ['res','val','ind','tri','tese','div','sob','rec','news'].forEach(function(v){ STV = v; stkRender() }) });
       return o; });

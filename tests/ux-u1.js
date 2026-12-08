@@ -7,15 +7,15 @@ const ok = (n, c, x) => { total++; if (!c) { falhas++; console.log('✗', n, x =
 const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 const MUTANTES = {
   'volta-BC': ['js/mercado-setores.js', "'Banco Central'", "'BC'"],
-  'volta-Analise': ['js/mercado-setores.js', "'Ideias e análise'", "'Análise'"],
+  'volta-Ideias-e-analise': ['js/mercado-setores.js', "['ana','Análise']", "['ana','Ideias e análise']"],
   'seta-antiga': ['js/grafico.js', "(up?'▲':'▼')", "(up?'↑':'↓')"],
   'balt-sem-Cotacoes': ['js/ui.js', "'Cotações':", "'Cotacoes':"],
   'sem-44px': ['style-extras.css', '.rng button{min-height:44px}', '.rng button{min-height:30px}'],
   'sem-area-invisivel': ['style-extras.css', '.bal::after,', '.balx::after,'],
   'ajustes-rola': ['style-extras.css', '#ajseg{display:grid;', '#ajseg{display:flex;'],
-  'organizar-antigo': ['js/organizar.js', "'Mercado → Ideias e análise'", "'Mercado → Análise'"],
+  'organizar-antigo': ['js/organizar.js', "'Mercado → Análise'", "'Mercado → Ideias e análise'"],
   'bc-sigla': ['js/bc.js', 'previsão do Banco Central.', 'previsão do BC.'],
-  'foto-antiga': ['js/foto.js', 'Mercado → Ideias e análise).', 'Mercado → Ideias).'],
+  'foto-antiga': ['js/foto.js', 'Mercado → Análise).', 'Mercado → Ideias).'],
   'icone-antigo': ['index.html', '<circle cx="5" cy="12" r="1.9" fill="currentColor"/>', '<circle cx="5" cy="12" r="0"/>'],
 };
 async function principal(b) {
@@ -34,9 +34,9 @@ async function principal(b) {
     var t = document.createElement('div'); t.className = 'rng'; t.innerHTML = '<button type="button">1D</button>'; document.body.appendChild(t); o.rng = Math.round(t.firstChild.getBoundingClientRect().height); t.remove();
     return o;
   });
-  ok('U1 Carteira: sem a aba "Próximo aporte" (saiu na 1.106.7)', r.car.join() === 'Ativos,Evolução,Desempenho,Risco,Plano,Extrato', r.car);
+  ok('U1 Carteira: sem "Próximo aporte" (1.106.7); Plano dentro do Risco e Câmbio na Carteira (1.126.0)', r.car.join() === 'Ativos,Evolução,Desempenho,Risco,Câmbio,Extrato', r.car);
   ok('U1 barra de baixo: ícone de 3 pontos e rótulo "Mais"', r.mais === '3/Mais', r.mais);
-  ok('U1 Mercado: Índices / Banco Central / Ideias e análise', JSON.stringify(r.mk) === JSON.stringify(['Índices', 'Banco Central', 'Ideias e análise']), r.mk);
+  ok('U1 Mercado: Índices / Banco Central / Análise (nome curto desde a 1.126.0: não quebra em duas linhas)', JSON.stringify(r.mk) === JSON.stringify(['Índices', 'Banco Central', 'Análise']), r.mk);
   ok('U1 botões do Mercado com pelo menos 44 px de altura', r.mkh.every(h => h >= 44), r.mkh);
   ok('U1 nada cortado nem estourando a largura a 360 px', r.estouro === false, r);
   ok('U1 Mercado › Índices: botões "Cotações" e "Medo e Ganância"; título "Cotações"', r.ix[0] === 'Cotações' && r.ix[1] === 'Medo e Ganância' && r.h2.some(t => /^Cotações/.test(t)) && !r.h2.some(t => /^Índices/.test(t)), [r.ix, r.h2]);
@@ -47,8 +47,8 @@ async function principal(b) {
     var W = document.documentElement.clientWidth, bs = [].slice.call(document.querySelectorAll('#ajseg button')); document.documentElement.style.fontSize = '';
     return { f: f, n: bs.length, fora: bs.filter(function (e) { var q = e.getBoundingClientRect(); return q.right > W + 1 || q.left < -1 || e.scrollWidth > e.clientWidth + 1 || q.height < 44; }).map(function (e) { return e.textContent.trim(); }), sobra: document.documentElement.scrollWidth > W + 1 }; }, fs_));
   aj.forEach(a => ok('U1.1 Ajustes (' + a.f + ', 360 px): 5 chips inteiros, 44 px, sem rolar nem estourar', a.n === 5 && a.fora.length === 0 && !a.sobra, a));
-  ok('U1.1 Organizar abas: barra #anseg chamada "Mercado → Ideias e análise"; Mercado → Índices e Ideias ficam', /'#anseg','Mercado → Ideias e análise'/.test(ler('js/organizar.js')) && /'#ixseg','Mercado → Índices'/.test(ler('js/organizar.js')) && !/Mercado → Análise'/.test(ler('js/organizar.js')), 0);
-  ok('U1.1 foto das ideias manda abrir "Mercado → Ideias e análise"', /abra Mercado → Ideias e análise\)/.test(ler('js/foto.js')), 0);
+  ok('U1.1 Organizar abas: barra #anseg chamada "Mercado → Análise"; Mercado → Índices e Ideias ficam', /'#anseg','Mercado → Análise'/.test(ler('js/organizar.js')) && /'#ixseg','Mercado → Índices'/.test(ler('js/organizar.js')) && !/Ideias e análise/.test(ler('js/organizar.js')), 0);
+  ok('U1.1 foto das ideias manda abrir "Mercado → Análise"', /abra Mercado → Análise\)/.test(ler('js/foto.js')), 0);
   const bcs = ler('js/bc.js').split('\n').filter(l => !/^\s*\/\*/.test(l)).join('\n').replace(/\/\*[^]*?\*\//g, '');
   ok('U1.1 bc.js: nenhuma frase de tela com a sigla "BC" solta', !/(do|o|no|para o|previsão do) BC\b/.test(bcs.replace(/BC\.[a-z]+/g, '')) && !/Site do BC/.test(bcs), (bcs.match(/.{20}\bBC\b.{10}/g) || []).slice(0, 4));
   const g = ler('js/grafico.js'), bc = ler('js/bc.js');

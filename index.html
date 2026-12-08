@@ -24,12 +24,12 @@
 
   <section id="summary" class="col" aria-label="Início" data-tab="resumo"></section>
 
-  <div class="seg" id="carseg" data-tab="ativos" hidden><button type="button" data-cv="pos">Ativos</button><button type="button" data-cv="evo">Evolução</button><button type="button" data-cv="perf">Desempenho</button><button type="button" data-cv="risk">Risco</button><button type="button" data-cv="plano">Plano</button><button type="button" data-cv="ext">Extrato</button></div>
+  <div class="seg" id="carseg" data-tab="ativos" hidden><button type="button" data-cv="pos">Ativos</button><button type="button" data-cv="evo">Evolução</button><button type="button" data-cv="perf">Desempenho</button><button type="button" data-cv="risk">Risco</button><button type="button" data-cv="cx">Câmbio</button><button type="button" data-cv="ext">Extrato</button></div>
   <section id="apotab" class="col" aria-label="Próximo aporte" data-tab="ativos" data-sub2="apo" hidden></section>
   <section id="positions" class="col" aria-label="Ativos" data-tab="ativos" data-sub2="pos" hidden></section>
   <section id="perftab" class="col" aria-label="Desempenho" data-tab="ativos" data-sub2="perf" hidden></section>
-  <section id="planotab" class="col" aria-label="Plano da carteira" data-tab="ativos" data-sub2="plano" hidden></section>
   <section id="risktab" class="col" aria-label="Risco da carteira" data-tab="ativos" data-sub2="risk" hidden></section>
+  <section id="planotab" class="col" aria-label="Plano da carteira" data-tab="ativos" data-sub2="risk" hidden></section>
   <section id="evotab" class="col" aria-label="Evolução do patrimônio" data-tab="ativos" data-sub2="evo" hidden></section>
 
   <section id="mkttab" class="col" aria-label="Mercado" data-tab="mercado" hidden></section>
@@ -80,10 +80,10 @@
         <div class="full stack"><button class="btn small" type="submit">Trocar nos lançamentos</button><p class="small muted">Passa todas as compras, vendas e proventos do código antigo para o novo. Preço médio e histórico continuam iguais. Desdobramentos e grupamentos o app avisa sozinho.</p><p class="msg" id="ev-msg" role="status"></p></div></form></details>
   </section>
 
-  <div class="seg" id="maisseg" data-tab="mais" hidden><button type="button" data-mais="cambio">Câmbio</button><button type="button" data-mais="imposto">Imposto</button><button type="button" data-mais="ajustes">Ajustes</button></div>
+  <div class="seg" id="maisseg" data-tab="mais" hidden><button type="button" data-mais="imposto">Imposto</button><button type="button" data-mais="ajustes">Ajustes</button></div>
   <section id="irtab" class="col" aria-label="Imposto de renda" data-tab="mais" data-sub="imposto" hidden></section>
 
-  <div class="col" data-tab="mais" data-sub="cambio" hidden>
+  <div class="col" data-tab="ativos" data-sub2="cx" hidden>
     <div class="panel fxbar"><div class="fxl"><label for="c-fx">Dólar de hoje</label><span class="fxsrc" id="fx-src"></span></div><input id="c-fx" inputmode="decimal" placeholder="online" aria-describedby="fx-src"></div>
     <details class="panel" id="cx-box">
       <summary>Nova compra de dólar</summary>
