@@ -543,3 +543,6 @@ Risco: `rkRelIA()` junta o relatório diário do robô (`rsRel`, título agora "
 
 ### 1.127.1 — faixa na abertura da B3
 Às 10:00 o robô roda e o Yahoo ainda devolve o fechamento de ontem como "último" (barras diárias sem a de hoje): a faixa mostrava a variação de ontem como se fosse de hoje até a rodada das 10:15. O robô agora manda o 7º campo em cada item da faixa (`regularMarketTime`, hora do último negócio); `tapeItems`, `tapeMerge` e `tapeIdx` usam essa hora (no máximo a da faixa) em vez da hora da rodada, então `dzero` zera o item até sair o 1º negócio do dia. Item sem o campo (robô antigo) segue como antes. Teste: `tests/abertura-faixa.js`.
+
+### 1.127.2 — dólar histórico com plano B
+Sonda do robô (12/2026): a AwesomeAPI respondeu 429 "QuotaExceeded" (o uso grátis sem chave passou a ter limite). `loadFxHistory` cai para `fxHistBC()`: PTAX de venda do BC (série 1, 400 dias, mesmo domínio já liberado no CSP). O dólar de hoje já tinha o plano B do robô (`fxRobo`). Teste: `tests/fx-historico.js`. Também conferido na sonda: BC (CDI, Selic, IPCA, Focus), brapi, Alpha Vantage, ícones e links do BC respondendo.

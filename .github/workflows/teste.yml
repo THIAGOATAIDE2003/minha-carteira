@@ -67,4 +67,5 @@ jobs:
       - run: node tests/cdi-robo.js
       - run: node tests/idx-robo.js
       - run: node tests/abertura-faixa.js
+      - run: node tests/fx-historico.js
       - run: node tests/erros.js

@@ -9,9 +9,14 @@ var RF={busy:false,last:0,err:''};
 function loadFxHistory(){
   return getJSON('https://economia.awesomeapi.com.br/json/daily/USD-BRL/400').then(function(a){
     var ser={};(a||[]).forEach(function(d){var r=parseFloat(d.bid),t=parseInt(d.timestamp,10);if(r>3&&r<10&&t){var dt=new Date(t*1000+brOff(t*1000)).toISOString().slice(0,10);if(!ser[dt])ser[dt]=r}});
-    if(Object.keys(ser).length>5){ingestFx({series:ser,source:'AwesomeAPI'});try{localStorage.setItem(LS+'-fxh',JSON.stringify({at:Date.now(),ser:ser}))}catch(e){}}
-  }).catch(function(){});
+    if(Object.keys(ser).length>5){ingestFx({series:ser,source:'AwesomeAPI'});try{localStorage.setItem(LS+'-fxh',JSON.stringify({at:Date.now(),ser:ser}))}catch(e){}}else throw new Error('vazio');
+  }).catch(function(){return fxHistBC()});
 }
+/* plano B do dólar histórico: a PTAX de venda do Banco Central (série 1). A AwesomeAPI passou a limitar o uso grátis (erro 429 "QuotaExceeded" visto em 12/2026) */
+function fxHistBC(){var d0=new Date(Date.now()-400*864e5),f=('0'+d0.getUTCDate()).slice(-2)+'/'+('0'+(d0.getUTCMonth()+1)).slice(-2)+'/'+d0.getUTCFullYear();
+  return getJSON('https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial='+f).then(function(a){var ser={};
+    (a||[]).forEach(function(x){var v=parseFloat(x&&x.valor),p=String(x&&x.data||'').split('/');if(v>3&&v<10&&p.length===3)ser[p[2]+'-'+p[1]+'-'+p[0]]=v});
+    if(Object.keys(ser).length>5){ingestFx({series:ser,source:'Banco Central (PTAX)'});try{localStorage.setItem(LS+'-fxh',JSON.stringify({at:Date.now(),ser:ser}))}catch(e){}}}).catch(function(){})}
 /* bolsa: 10h às 18h15 (Brasília), dias úteis. Fora disso, o preço não muda e não gasto a cota grátis do brapi. */
 /* um formatador por fuso, criado uma vez (criar um Intl.DateTimeFormat é caro e isto roda dezenas de vezes por desenho) */
 var DTFZ={};function dtfZ(tz){return DTFZ[tz]||(DTFZ[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}
