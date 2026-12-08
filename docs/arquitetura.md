@@ -537,3 +537,6 @@ Simulado com 10 anos de lançamentos (1.381): `evoData` era calculado 2 vezes po
 
 ### 1.126.0 — abas reorganizadas (pedido do Thiago)
 Mercado: "Ideias e análise" virou **Análise** (não quebra em duas linhas; ux-u1/avisos atualizados). Carteira: **Ativos, Evolução, Desempenho, Risco, Câmbio, Extrato** — o Câmbio saiu do Mais (`CARV='cx'`, div com data-sub2="cx"; `showTab('cambio')` cai aqui) e o Plano foi para o fim do Risco (`#planotab` com data-sub2="risk", `renderPlano` quando CARV==='risk'; link antigo `plano` abre o Risco). Mais: Imposto e Ajustes (grade de 2; MAISV padrão 'imposto'). Risco: "Sua carteira de hoje no passado", "Risco de cada ativo" e "Quem anda junto" viraram `<details class="panel rkdt">` fechados (GOPEN guarda aberto/fechado; o índice `data-rkj` abre antes de rolar).
+
+### 1.127.0 — um relatório de IA no Risco; Análise com uma camada a menos
+Risco: `rkRelIA()` junta o relatório diário do robô (`rsRel`, título agora "Relatório da IA", chave BALT renomeada) e, no fim do mesmo quadro, a análise na hora (`rpHtml` com `RP.sub=1`: h3 "Análise de risco na hora", botão "Gerar análise de risco agora"; `rpRedraw` mantém o modo). Mercado › Análise: `anSeg` mostra Sua lista (N) · Sua carteira · Ideias novas · Comparar · Ações (valores `opp:lst/car/gar` viram ANV='opp' + OPV); a barra `.opseg` dentro de "Ideias para estudar" saiu.

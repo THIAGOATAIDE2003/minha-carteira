@@ -104,7 +104,7 @@ function riskHtml(R,rel){
   h+='<div class="panel" id="rk-diag"><h2>Diagnóstico '+bal('O app olha sua carteira sozinho e aponta o que está bom (verde), o que merece atenção (amarelo) e o que é alerta (vermelho): dólar, concentração, setor, ações que caem juntas, oscilação e pior queda.')+'</h2><ul class="rkl">'+D.map(function(d){return '<li>'+rkLvl(d[0])+'<div><b>'+d[1]+'</b><p>'+d[2]+'</p></div></li>'}).join('')+'</ul></div>';
   /* cenários */
   var sc=[['Ibovespa cai 20%','ibov',-0.2],['Bolsa americana (S&P 500) cai 20%','SPY',-0.2],['Dólar cai 10%','usd',-0.1],['Dólar sobe 15%','usd',0.15],['Petróleo cai 25%','brent',-0.25],['Crise no Brasil (Ibovespa −25% e dólar +20%)','two',0,[-0.25,0.2]]];
-  h+=rel||'';try{h+=riPanel()}catch(e){}try{h+=rpHtml()}catch(e){}
+  h+=rel||'';try{h+=riPanel()}catch(e){}
   h+='<div class="panel" id="rk-cen"><h2>Cenários '+bal('E se acontecer isso amanhã? Mostra quanto sua carteira mudaria em situações comuns (bolsa caindo, dólar subindo...), pelo jeito que cada ativo reagiu no passado. Não é previsão.')+'</h2><p class="note" style="margin:0 0 10px">E se acontecer isso amanhã? Quanto sua carteira mudaria, pelo jeito que cada ativo reagiu nos últimos anos.</p><ul class="rksc">'+sc.map(function(s){if(s[1]!=='two'&&!r.F[s[1]])return '';var im=rkImpact(r,s[1],s[2],s[3]);
     var by=im.rows.filter(function(x){return Math.abs(x.v)>=1}).sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)}).slice(0,3);
     return '<li><div><b>'+s[0]+'</b><small>'+(by.length?'Mais afetados: '+by.map(function(x){return esc(x.tk)+' '+rs(x.v)}).join(', '):'Quase nada muda')+'</small></div><span class="num '+cls(im.tot)+'">'+rs(im.tot)+'<small>'+sg(im.tot/T)+'</small></span></li>'}).join('')+'</ul></div>';
@@ -135,7 +135,10 @@ function riskHtml(R,rel){
 function rkSimOut(r){r=r||RKC.r;if(!r)return '';var s=RSIM.s/100,im=rkImpact(r,RSIM.f,s);
   return '<p class="rksq">Se <b>'+RFAC[RSIM.f][0]+'</b> '+(s>=0?'subir':'cair')+' <b>'+Math.abs(RSIM.s)+'%</b>, sua carteira '+(im.tot>=0?'ganha':'perde')+' uns <b class="'+cls(im.tot)+'">'+brl.format(Math.abs(im.tot))+'</b> ('+(im.tot>=0?'+':'−')+pf.format(Math.abs(im.tot/r.tot*100))+'%).</p>'+
     '<ul class="calc small">'+im.rows.filter(function(x){return Math.abs(x.v)>=0.5}).sort(function(a,b){return a.v-b.v}).map(function(x){return '<li><span>'+esc(x.tk)+' <span class="muted">'+(x.d>=0?'+':'−')+pf.format(Math.abs(x.d*100))+'%</span></span><span class="num '+cls(x.v)+'">'+(x.v>=0?'+':'−')+brl.format(Math.abs(x.v))+'</span></li>'}).join('')+'</ul>'}
-function renderRisk(R){var el=$('risktab');if(!el)return;try{setHtml(el,riskHtml(R||compute(),'<div id="rk-rel">'+(function(){try{return rsRel()}catch(e){return ''}})()+'</div>'))}catch(e){setHtml(el,'<div class="panel"><p class="warn">Não consegui calcular o risco agora.</p></div>')}}
+/* um quadro só de IA no Risco (1.127.0): o relatório diário do robô e, embaixo, a análise de risco que você gera na hora (antes eram dois quadros com nomes quase iguais) */
+function rkRelIA(){var r='',p='';try{r=rsRel()}catch(e){}try{RP.sub=1;p=rpHtml()}catch(e){}
+  if(!r)return p?'<div class="panel">'+p+'</div>':'';return p?r.replace(/<\/div>\s*$/,p+'</div>'):r}
+function renderRisk(R){var el=$('risktab');if(!el)return;try{setHtml(el,riskHtml(R||compute(),'<div id="rk-rel">'+rkRelIA()+'</div>'))}catch(e){setHtml(el,'<div class="panel"><p class="warn">Não consegui calcular o risco agora.</p></div>')}}
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.id==='rk-s'){RSIM.s=+t.value;var o=$('rk-out');if(o)setHtml(o,rkSimOut())}});
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='rk-f'){RSIM.f=t.value;var o=$('rk-out');if(o)setHtml(o,rkSimOut())}});
 /* índice da aba Risco: a página é longa; o veredito (Moderado...) vem primeiro e os botões levam a cada parte (sem mexer no endereço, que guarda a aba) */

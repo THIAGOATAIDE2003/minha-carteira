@@ -50,9 +50,10 @@ function rpHtml(){
   var gq=S.keys.gq,gm=S.keys.gem,b;
   if(RP.busy&&!RP.t)b='<p class="muted">Lendo sua carteira e escrevendo o relatório…</p>';
   else if(RP.t)b='<div class="rpt">'+asMd(RP.t)+'</div><p class="note" style="margin:10px 0 0">'+(RP.busy?'Escrevendo… ':'Gerado em '+asDt(RP.at)+(RP.mod?' · '+esc(RP.mod):'')+'. ')+'É uma leitura com os dados do app, não uma previsão.</p>';
-  else b='<p class="note" style="margin:0">Uma IA lê suas maiores posições, a concentração por setor, os cenários de queda e as notícias, e explica onde estão os riscos, com o porquê. Toque em gerar.</p>';
+  else b=RP.sub?'':'<p class="note" style="margin:0">Uma IA lê suas maiores posições, a concentração por setor, os cenários de queda e as notícias, e explica onde estão os riscos, com o porquê. Toque em gerar.</p>';
   if(RP.err)b+='<p class="msg err">'+esc(RP.err)+'</p>';
-  var bt=(gq||gm)?'<button type="button" class="btn small" data-rp="go"'+(RP.busy?' disabled':'')+' style="margin-top:12px">'+(RP.busy?'Gerando…':RP.t?'Gerar de novo':'Gerar relatório')+'</button>':ajCta('Para gerar');
+  var bt=(gq||gm)?'<button type="button" class="btn small" data-rp="go"'+(RP.busy?' disabled':'')+' style="margin-top:12px">'+(RP.busy?'Gerando…':RP.t?'Gerar de novo':RP.sub?'Gerar análise de risco agora':'Gerar relatório')+'</button>':ajCta('Para gerar');
+  if(RP.sub)return '<div id="rpbox" class="rpsub"><h3 class="rkh3">Análise de risco na hora '+bal('Você toca e uma IA (Groq ou Gemini, com a sua chave) lê os números do app agora: maiores posições, concentração por setor, cenários de queda e notícias. Explica os riscos com o porquê, sem inventar probabilidade nem dado. Pode errar. Não é recomendação.')+'</h3><div id="rp-b">'+b+'</div>'+bt+'</div>';
   return '<div class="panel" id="rpbox"><h2>Relatório de risco da carteira '+bal('Uma IA (Groq ou Gemini, com a sua chave) lê os números do app: suas maiores posições, a concentração por setor, os cenários de queda e as notícias. Ela explica os riscos e por que fazem ou não sentido, mas não inventa probabilidade nem dado. Pode errar. Não é recomendação.')+'</h2><div id="rp-b">'+b+'</div>'+bt+'</div>'}
 var RPRF=0;function rpTick(){if(RPRF)return;RPRF=requestAnimationFrame(function(){RPRF=0;var el=$('rp-b');if(el&&RP.t)setHtml(el,'<div class="rpt">'+asMd(RP.t)+'</div><p class="note" style="margin:10px 0 0">Escrevendo… É uma leitura com os dados do app, não uma previsão.</p>')})}
 function rpRedraw(){var el=$('rpbox');if(el){var d=document.createElement('div');setHtml(d,rpHtml());el.replaceWith(d.firstChild)}}
