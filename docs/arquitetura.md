@@ -531,3 +531,6 @@ Simulado com 10 anos de lançamentos (1.381): `evoData` era calculado 2 vezes po
 
 ### 1.125.2 — Extrato monta só os meses abertos; faixa mais leve
 `renderTrades`: mês fechado sai só com o título e um `.trlz` vazio; o `toggle` (que já guardava GOPEN) refaz o Extrato quando um mês com `.trlz` abre. Com 10 anos de lançamentos: 57 ms → 5 ms. `tpLoop` (faixa): guarda o elemento e a largura (`TPA.el/half/n`) e mede de novo a cada 2 s ou se a faixa for trocada, em vez de `querySelector`+`scrollWidth` em todo quadro.
+
+### 1.125.3 — Evolução guardada entre atualizações
+`evoData()` guarda o resultado com uma chave do que entra na conta (lançamentos, câmbio, fechamentos manuais, histórico HI/AH/MD, CDI, dólar histórico e de hoje, valor total de hoje e dia); só refaz quando algo muda. Com 10 anos de lançamentos o Início caiu de ~80 ms para ~28 ms por atualização.

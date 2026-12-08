@@ -37,8 +37,12 @@ function loadHist(force){
 function evMd(k,e){var h=(typeof MD!=='undefined'&&MD.d&&MD.d.hist&&MD.d.hist[k])||(typeof AH!=='undefined'&&AH.d&&AH.d[k]);if(!h)return null;var t=Math.floor(Date.parse(e)/864e5),best=null;
   [h.d||[],h.w||[]].forEach(function(a){for(var i=a.length-1;i>=0;i--)if(a[i][0]<=t){if(t-a[i][0]<10&&(!best||a[i][0]>best[0]))best=a[i];break}});return best&&best[1]>0?best[1]:null}
 /* evoData é pesado (um compute por mês) e várias partes da tela pedem na mesma atualização: guarda o resultado enquanto dura o compute() memorizado (CMEMO) */
-var EVOC={r:null,v:null};
-function evoData(){var R0=CMEMO;if(R0&&EVOC.r===R0)return EVOC.v;var v=evoData0();if(R0){EVOC.r=R0;EVOC.v=v}return v}
+var EVOC={r:null,v:null,k:''};
+function evoData(){var R0=CMEMO;if(R0&&EVOC.r===R0)return EVOC.v;
+  /* entre atualizações: só refaz se mudou algo que entra na conta (lançamentos, histórico, CDI, robô, valor de hoje, dia) */
+  var k;try{var T=compute().tot;k=[JSON.stringify(S.trades).length,S.trades.length,HI.at,CDI.at,CDI.dates.length,AH.at,MD.at,T.value,T.cash,T.fxNow,today(),JSON.stringify(S.cambio||[]).length,MK.fxDates.length,MK.fxLatestDate,JSON.stringify(S.mclose||{}).length].join('|')}catch(e){k=''}
+  if(k&&EVOC.k===k){if(R0)EVOC.r=R0;return EVOC.v}
+  var v=evoData0();EVOC.k=k;EVOC.v=v;if(R0)EVOC.r=R0;return v}
 function evoData0(){
   var ms=evoMonths(),cur=today().slice(0,7),R=compute(),rows=[];
   var ts=S.trades.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)});
