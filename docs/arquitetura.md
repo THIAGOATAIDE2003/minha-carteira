@@ -528,3 +528,6 @@ O minigráfico do Patrimônio (1.124.0) saiu a pedido. Bug: ao deslizar os cart�
 
 ### 1.125.1 — rápido com anos de lançamentos
 Simulado com 10 anos de lançamentos (1.381): `evoData` era calculado 2 vezes por atualização (Metas e Evolução, ~30 ms cada); agora guarda o resultado enquanto vale o mesmo `compute()` (`EVOC`, js/evolucao.js). Também só se refazem visíveis: Evolução, Ativos, Câmbio e Imposto (`lzVe` aceita sub-aba do Mais via MAISV). Desempenho continua sempre (é leve e vários testes leem). Com 10 anos: 80–110 ms → ~40 ms por atualização nas telas mais pesadas.
+
+### 1.125.2 — Extrato monta só os meses abertos; faixa mais leve
+`renderTrades`: mês fechado sai só com o título e um `.trlz` vazio; o `toggle` (que já guardava GOPEN) refaz o Extrato quando um mês com `.trlz` abre. Com 10 anos de lançamentos: 57 ms → 5 ms. `tpLoop` (faixa): guarda o elemento e a largura (`TPA.el/half/n`) e mede de novo a cada 2 s ou se a faixa for trocada, em vez de `querySelector`+`scrollWidth` em todo quadro.

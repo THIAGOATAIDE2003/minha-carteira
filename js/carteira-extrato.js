@@ -1,6 +1,6 @@
 /* Aporte · js/carteira-extrato.js — continuação de carteira.js (mesmo escopo global): Extrato (lançamentos), aviso do topo, Câmbio, acertar renda fixa pelo saldo do banco e atalhos da carteira vazia. Separado em 12/2026 para cada arquivo ficar pequeno. */
 var TRF='all',GOPEN={};
-document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.g)GOPEN[d.dataset.g]=d.open},true);
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.g){GOPEN[d.dataset.g]=d.open;if(d.open&&d.querySelector('.trlz'))renderTrades()}},true);/* mês do Extrato aberto pela 1ª vez: monta as linhas agora */
 function trKind(t){return t.side==='div'?'div':(t.side==='rf'||t.side==='rfout')?'rf':t.side==='buy'?'buy':t.side==='sell'?'sell':'out'}
 function renderTrades(){
   var el=$('trades');
@@ -12,11 +12,12 @@ function renderTrades(){
   if(!ts.length)h+='<p class="muted" style="margin-top:14px">'+(q?'Nada encontrado para "'+esc(q)+'".':'Nenhum lançamento desse tipo.')+'</p>';
   else if(q){var sb=0,ss=0,sd=0;ts.forEach(function(t){var v=t.qty*ePx(t)*(t.market==='US'?t.fx:1);if(t.side==='buy'||t.side==='rf')sb+=v;else if(t.side==='sell'||t.side==='rfout')ss+=v;else if(t.side==='div')sd+=v});
     h+='<p class="det" style="margin:12px 0 0">'+ts.length+(ts.length>1?' lançamentos':' lançamento')+(sb?' · comprou '+brl.format(sb):'')+(ss?' · vendeu '+brl.format(ss):'')+(sd?' · proventos '+brl.format(sd):'')+'</p>'}
-  var cm='',nowm=today().slice(0,7),mcnt={};ts.forEach(function(t){var m=t.date.slice(0,7);mcnt[m]=(mcnt[m]||0)+1});
+  var cm='',CMO=true,nowm=today().slice(0,7),mcnt={};ts.forEach(function(t){var m=t.date.slice(0,7);mcnt[m]=(mcnt[m]||0)+1});
   var first=ts.length?ts[0].date.slice(0,7):'';
   ts.forEach(function(t){
     var m=t.date.slice(0,7);if(m!==cm){if(cm)h+='</details>';cm=m;var mn=MESL[+m.slice(5)-1],gk='m'+m,op=q||(GOPEN[gk]!=null?GOPEN[gk]:(m===nowm||m===first));
-      h+='<details class="mbox" data-g="'+gk+'"'+(op?' open':'')+'><summary>'+mn.charAt(0).toUpperCase()+mn.slice(1)+' de '+m.slice(0,4)+'<span class="mc">'+mcnt[m]+(mcnt[m]>1?' lançamentos':' lançamento')+'</span></summary>'}
+      h+='<details class="mbox" data-g="'+gk+'"'+(op?' open':'')+'><summary>'+mn.charAt(0).toUpperCase()+mn.slice(1)+' de '+m.slice(0,4)+'<span class="mc">'+mcnt[m]+(mcnt[m]>1?' lançamentos':' lançamento')+'</span></summary>'+(op?'':'<div class="trlz"></div>');CMO=op}
+    if(!CMO)return;/* eficiência: mês fechado não monta as linhas (com anos de lançamentos eram milhares); monta ao abrir */
     var us=t.market==='US',cur=us?usd:brl,tot=t.qty*ePx(t)*(us?t.fx:1),k=t.side;
     var lab=k==='buy'?'Compra':k==='sell'?'Venda':k==='out'?'Retirada':k==='rf'?'Aplicação':k==='rfout'?'Resgate':'Provento';
     var sc=k==='sell'||k==='out'||k==='rfout'?' s':k==='div'?' p':'';

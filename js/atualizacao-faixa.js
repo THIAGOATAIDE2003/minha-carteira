@@ -41,9 +41,10 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   tpSave();TPK='';renderTape();tpSheet()});
 /* movimento da faixa: roda sozinha como antes; segurar/arrastar para (arrasta mais rápido, com embalo) e ela só volta a correr uns segundos depois de soltar */
 var TPA={x:0,v:22,drag:0,last:0,resume:0,sx:0,x0:0,lx:0,lt:0,fv:0,moved:0};
-function tpLoop(ts){var el=document.querySelector('#tape .tptr');
-  if(el){var half=el.scrollWidth/2,dt=Math.min(100,ts-(TPA.last||ts));
-    if(half>0){TPA.v=half/Math.max(30,el.children.length/2*5);
+function tpLoop(ts){/* eficiência: o elemento e a largura ficam guardados e só são medidos de novo a cada 2 s ou quando a faixa é refeita (antes: busca e medida em todo quadro, 60 vezes por segundo) */
+  var el=TPA.el;if(!el||!el.isConnected||ts-(TPA.mt||0)>2000){el=TPA.el=document.querySelector('#tape .tptr');TPA.mt=ts;TPA.half=el?el.scrollWidth/2:0;TPA.n=el?el.children.length:0}
+  if(el){var half=TPA.half,dt=Math.min(100,ts-(TPA.last||ts));
+    if(half>0){TPA.v=half/Math.max(30,TPA.n/2*5);
       if(!TPA.drag){if(Math.abs(TPA.fv)>8){TPA.x+=TPA.fv*dt/1000;TPA.fv*=Math.pow(0.04,dt/1000);TPA.resume=ts+3500}else{TPA.fv=0;if(ts>=TPA.resume)TPA.x-=TPA.v*dt/1000}}
       TPA.x=((TPA.x%half)-half)%half;el.style.transform='translate3d('+TPA.x+'px,0,0)'}}
   TPA.last=ts;requestAnimationFrame(tpLoop)}
