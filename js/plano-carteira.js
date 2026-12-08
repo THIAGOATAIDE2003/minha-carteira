@@ -1,4 +1,4 @@
-/* Aporte · js/plano-carteira.js — Carteira › Ativos › "Meu plano" (1.128.0): quanto você quer de cada tipo (Ações, ETFs, Renda fixa)
+/* Aporte · js/plano-carteira.js — Carteira › Ativos › botão "Alocação" ao lado do título (1.129.0; era o quadro "Meu plano" da 1.128.0), que abre a janela #alocsh: quanto você quer de cada tipo (Ações, ETFs, Renda fixa)
    e, dentro de cada tipo, de cada ativo; mostra o peso de hoje contra a meta, com folga de 5 pontos, e quanto vender ou aportar para voltar.
    S.plano = {t:{BR,US,RF: % da carteira}, a:{ticker: % da carteira}}; vai para a nuvem como cfg 'plano'. Mesmo escopo global dos outros js/*.js. */
 var PLF=5,PLED=false,PLAP=1000,PLAB={},PLR=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),PLP=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
@@ -36,12 +36,12 @@ function plEditor(F,P){/* sem plano: começa pela divisão de hoje, arredondada 
     if(F.t[q].it.length>1){h+='<div class="pleda">';F.t[q].it.forEach(function(x){var va=P&&P.a[x.k]!=null?P.a[x.k]:'';
       h+='<label><span>'+esc(x.k)+'</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-pla="'+esc(x.k)+'" data-plq="'+q+'" value="'+va+'" placeholder="'+pf.format(F.T?x.v/F.T*100:0)+'" aria-label="Meta de '+esc(x.k)+' em %"><em>%</em></label>'});h+='</div>'}
     h+='</div>'});
-  return h+'<p class="plsum" id="plsum"></p><div class="pledb"><button type="button" class="btn" data-plsave="1">Salvar plano</button><button type="button" class="btn ghost" data-pled="0">Cancelar</button>'+(P?'<button type="button" class="btn ghost" data-plapaga="1">Apagar plano</button>':'')+'</div><p class="msg" id="plmsg" hidden></p></div>'}
+  return h+'<p class="plsum" id="plsum"></p><div class="pledb"><button type="button" class="btn" data-plsave="1">Salvar metas</button>'+(P?'<button type="button" class="btn ghost" data-pled="0">Cancelar</button>':'')+''+(P?'<button type="button" class="btn ghost" data-plapaga="1">Apagar metas</button>':'')+'</div><p class="msg" id="plmsg" hidden></p></div>'}
 function planoHtml(R){var F=plFoto(R),P=S.plano&&S.plano.t?S.plano:null;if(!F.T)return '';
-  var h='<div class="panel plano" id="plano"><div class="grp"><h2>Meu plano '+bal('Você diz quanto quer de cada tipo (e, se quiser, de cada ativo), em % da carteira. A barra é o peso de hoje, o risquinho é a sua meta e a faixa cinza é a folga de '+PLF+' pontos: dentro dela conta como na meta. Quando sai, o app mostra quanto vender ou quanto aportar nos outros para voltar. Dinheiro parado fica de fora, como na Distribuição do Início. Não é recomendação.')+'</h2>'+
-    (P&&!PLED?'<button type="button" class="link" data-pled="1">Metas</button>':'')+'</div>';
+  var h='<div class="plano" id="plano"><div class="plhd"><span class="muted small">Tudo em % da carteira '+bal('Você diz quanto quer de cada tipo (e, se quiser, de cada ativo), em % da carteira. A barra é o peso de hoje, o risquinho é a sua meta e a faixa cinza é a folga de '+PLF+' pontos: dentro dela conta como na meta. Quando sai, o app mostra quanto vender ou quanto aportar nos outros para voltar. Dinheiro parado fica de fora, como na Distribuição do Início. Não é recomendação.')+'</span>'+
+    (P&&!PLED?'<button type="button" class="btn small" data-pled="1">Editar metas</button>':'')+'</div>';
   if(PLED)return h+plEditor(F,P)+'</div>';
-  if(!P)return h+'<p class="muted" style="margin:4px 0 12px">Diga quanto você quer de Ações, ETFs e Renda fixa, e o app mostra o que está fora do plano.</p><button type="button" class="btn" data-pled="1">Montar meu plano</button></div>';
+  if(!P)return h+'<p class="muted" style="margin:4px 0 12px">Diga quanto você quer de Ações, ETFs e Renda fixa, e o app mostra o que está fora da meta.</p><button type="button" class="btn" data-pled="1">Montar alocação</button></div>';
   var n={ok:0,acima:0,abaixo:0},rows='';
   ['BR','US','RF'].forEach(function(q){var tq=+(P.t[q]||0),tv=F.t[q].v;if(!tq&&!tv)return;var c=plConta(tv,tq,F.T);n[c.st]++;
     var its=F.t[q].it,temA=its.some(function(x){return P.a[x.k]!=null}),sub='';
@@ -60,15 +60,27 @@ function plSoma(){var b=$('plsum');if(!b)return;var st=0,ok=true,m=[];document.q
     if(tem&&it){var tq=+it.value||0;m.push(PLN[q]+': '+pf.format(sa)+'% de '+pf.format(tq)+'%');if(Math.abs(sa-tq)>0.6)ok=false}});
   b.textContent=m.join(' · ');b.className='plsum '+(ok?'gain':'loss')}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pled],[data-plsave],[data-plapaga]');if(!b)return;
-  if(b.hasAttribute('data-pled')){PLED=b.getAttribute('data-pled')==='1';renderPositions(compute());if(PLED){plSoma();var p=$('plano');if(p)p.scrollIntoView({block:'start',behavior:'smooth'})}return}
+  if(b.hasAttribute('data-pled')){PLED=b.getAttribute('data-pled')==='1';alocRender();return}
   var msg=$('plmsg');
-  if(b.hasAttribute('data-plapaga')){S.plano=null;S.pend.push({t:'cfg',k:'plano',v:null});save();ghSync();PLED=false;renderPositions(compute());return}
+  if(b.hasAttribute('data-plapaga')){S.plano=null;S.pend.push({t:'cfg',k:'plano',v:null});save();ghSync();PLED=true;alocRender();try{renderPositions(compute())}catch(x){}return}
   var t={},a={},st=0,erro='';document.querySelectorAll('#pled [data-plt]').forEach(function(i){var v=+i.value||0;if(v<0||v>100)erro='Use valores de 0 a 100.';t[i.getAttribute('data-plt')]=v;st+=v});
   if(!erro&&Math.abs(st-100)>0.5)erro='A soma dos tipos está em '+pf.format(st)+'%. Ajuste para 100%.';
   ['BR','US','RF'].forEach(function(q){var sa=0,tem=0;document.querySelectorAll('#pled [data-plq="'+q+'"]').forEach(function(i){if(i.value!==''){tem=1;var v=+i.value||0;sa+=v;a[i.getAttribute('data-pla')]=v}});
     if(!erro&&tem&&Math.abs(sa-(t[q]||0))>0.6)erro='Em '+PLN[q]+' os ativos somam '+pf.format(sa)+'%, mas o tipo está em '+pf.format(t[q]||0)+'%. Ajuste para bater (ou deixe os ativos em branco).'});
   if(erro){if(msg){msg.hidden=false;msg.className='msg loss';msg.textContent=erro}return}
-  S.plano={t:t,a:a};S.pend.push({t:'cfg',k:'plano',v:S.plano});save();ghSync();PLED=false;renderPositions(compute())});
+  S.plano={t:t,a:a};S.pend.push({t:'cfg',k:'plano',v:S.plano});save();ghSync();PLED=false;alocRender();try{renderPositions(compute())}catch(x){}});
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest)return;
   if(t.closest('#pled'))plSoma();
-  else if(t.id==='plapv'){PLAP=Math.max(0,+t.value||0);clearTimeout(PLAB.t);PLAB.t=setTimeout(function(){var ae=document.activeElement&&document.activeElement.id==='plapv',pos=ae?document.activeElement.selectionStart:null;renderPositions(compute());if(ae){var n=$('plapv');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},450)}});
+  else if(t.id==='plapv'){PLAP=Math.max(0,+t.value||0);clearTimeout(PLAB.t);PLAB.t=setTimeout(function(){var ae=document.activeElement&&document.activeElement.id==='plapv',pos=ae?document.activeElement.selectionStart:null;alocRender();if(ae){var n=$('plapv');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}},450)}});
+/* botão no cabeçalho de Ativos: a bolinha diz a situação sem abrir (amarelo = algo acima, azul = algo abaixo, verde = tudo na meta) */
+function alocSt(R){var P=S.plano&&S.plano.t?S.plano:null;if(!P)return '';var F=plFoto(R);if(!F.T)return '';var up=0,dn=0;
+  var ve=function(v,m){var c=plConta(v,m,F.T);if(c.st==='acima')up++;else if(c.st==='abaixo')dn++};
+  ['BR','US','RF'].forEach(function(q){var tq=+(P.t[q]||0);if(tq||F.t[q].v)ve(F.t[q].v,tq);F.t[q].it.forEach(function(x){if(P.a[x.k]!=null)ve(x.v,+P.a[x.k])})});
+  return up?'up':dn?'dn':'ok'}
+function alocBtn(R){var st='';try{st=alocSt(R)}catch(e){}var P=S.plano&&S.plano.t;
+  return '<button type="button" class="alocbtn" data-aloc="1" aria-label="'+(P?'Alocação: '+({up:'algo acima da meta',dn:'algo abaixo da meta',ok:'tudo na meta'}[st]||''):'Montar alocação')+'">'+(st?'<i class="aldot al'+st+'" aria-hidden="true"></i>':'')+(P?'Alocação':'Montar alocação')+'</button>'}
+function alocRender(){var b=$('alocbd');if(!b)return;try{setHtml(b,planoHtml(compute()))}catch(e){}if(PLED)plSoma()}
+function alocOpen(){var s=$('alocsh');if(!s)return;if(!(S.plano&&S.plano.t))PLED=true;alocRender();s.hidden=false;document.body.style.overflow='hidden'}
+function alocClose(){var s=$('alocsh');if(!s)return;s.hidden=true;document.body.style.overflow='';PLED=false}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-aloc]');if(b){b.getAttribute('data-aloc')==='1'?alocOpen():alocClose();return}
+  if(e.target&&e.target.id==='alocsh')alocClose()});

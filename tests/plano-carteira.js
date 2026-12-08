@@ -1,4 +1,4 @@
-/* Carteira › Ativos › Meu plano: contas (vender / aportar nos outros / comprar), folga de 5 pontos, próximo aporte e o editor. Uso: node tests/plano-carteira.js */
+/* Carteira › Ativos › Alocação (botão ao lado do título, abre a janela #alocsh): contas (vender / aportar nos outros / comprar), folga de 5 pontos, próximo aporte e o editor. Uso: node tests/plano-carteira.js */
 const { chromium } = require('playwright'); const path = require('path');
 (async () => { const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 390, height: 840 } })).newPage(); let f = 0; const ok = (c, m, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++; };
   const er = []; p.on('pageerror', e => er.push(e.message));
@@ -18,18 +18,22 @@ const { chromium } = require('playwright'); const path = require('path');
   /* editor: sem plano começa pela divisão de hoje somando 100; salvar com soma errada avisa; salvar certo grava e vai para a nuvem */
   const e = await p.evaluate(() => { S.trades = [{ id: 't1', side: 'buy', market: 'BR', ticker: 'ITUB4', qty: 100, price: 30, fees: 0, date: '2026-01-05' }, { id: 't2', side: 'buy', market: 'BR', ticker: 'B3SA3', qty: 100, price: 10, fees: 0, date: '2026-01-05' }];
     S.quotes = { ITUB4: { price: 33.333, at: Date.now(), src: 'manual' }, B3SA3: { price: 13.333, at: Date.now(), src: 'manual' } }; S.plano = null; S.pend = [];
-    showTab('ativos'); CARV = 'pos'; render(); const o = { vazio: !!document.querySelector('#plano [data-pled="1"]') };
-    document.querySelector('#plano [data-pled="1"]').click(); o.ini = [...document.querySelectorAll('#pled [data-plt]')].map(i => +i.value);
+    showTab('ativos'); CARV = 'pos'; render(); const bt = document.querySelector('#positions .atv [data-aloc="1"]'); const o = { vazio: !!bt && /Montar alocação/.test(bt.textContent) && !document.getElementById('plano') };
+    bt.click(); o.aberta = !document.getElementById('alocsh').hidden && !!document.getElementById('pled'); o.ini = [...document.querySelectorAll('#pled [data-plt]')].map(i => +i.value);
     const set = (q, v) => { const i = document.querySelector(q); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })) };
     set('[data-plt="BR"]', 90); document.querySelector('[data-plsave]').click(); o.erro = document.getElementById('plmsg').textContent;
     set('[data-plt="BR"]', 100); set('[data-pla="ITUB4"]', 60); set('[data-pla="B3SA3"]', 30); document.querySelector('[data-plsave]').click(); o.erro2 = (document.getElementById('plmsg') || {}).textContent;
     set('[data-pla="B3SA3"]', 40); GOPEN['pl-BR'] = true; document.querySelector('[data-plsave]').click();
-    o.plano = S.plano; o.nuvem = S.pend.filter(x => x.t === 'cfg' && x.k === 'plano').length; o.txt = document.getElementById('plano').innerText.replace(/\s+/g, ' '); return o });
-  ok(e.vazio, 'sem plano: botão Montar meu plano');
+    o.plano = S.plano; o.nuvem = S.pend.filter(x => x.t === 'cfg' && x.k === 'plano').length; o.txt = document.getElementById('plano').innerText.replace(/\s+/g, ' ');
+    o.btn = document.querySelector('#positions .atv [data-aloc="1"]').outerHTML; document.querySelector('#alocsh [data-aloc="0"]').click(); o.fechou = document.getElementById('alocsh').hidden; return o });
+  ok(e.vazio, 'sem metas: botão "Montar alocação" ao lado do título de Ativos, sem quadro na página', e);
+  ok(e.aberta, 'tocar no botão abre a janela já com as caixinhas das metas', e);
   ok(e.ini.reduce((a, x) => a + x, 0) === 100, 'editor começa pela divisão de hoje somando 100', e.ini);
   ok(/soma dos tipos está em 90/.test(e.erro), 'soma dos tipos ≠ 100: avisa e não salva', e.erro);
   ok(/ativos somam 90/.test(e.erro2 || ''), 'ativos do tipo não batem com o tipo: avisa', e.erro2);
   ok(e.plano && e.plano.t.BR === 100 && e.plano.a.ITUB4 === 60 && e.plano.a.B3SA3 === 40 && e.nuvem === 1, 'salva o plano e manda para a nuvem', e);
   ok(/ITUB4 71,43% · meta 60%/.test(e.txt) && /acima/.test(e.txt) && /B3SA3 28,57% · meta 40%/.test(e.txt) && /abaixo/.test(e.txt), 'quadro mostra peso de hoje, meta e situação de cada ativo', e.txt.slice(0, 400));
+  ok(/aldot alup/.test(e.btn) && />Alocação</.test(e.btn), 'botão vira "Alocação" com bolinha amarela (ITUB4 acima da meta)', e.btn);
+  ok(e.fechou, '✕ fecha a janela', e.fechou);
   ok(!er.length, 'sem erro de JavaScript', er);
   await b.close(); console.log(f ? '✗ Meu plano: ' + f + ' falha(s)' : '✓ Meu plano ok'); process.exit(f ? 1 : 0); })().catch(e => { console.log('ERRO', e.message); process.exit(1); });
