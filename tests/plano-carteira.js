@@ -1,0 +1,35 @@
+/* Carteira › Ativos › Meu plano: contas (vender / aportar nos outros / comprar), folga de 5 pontos, próximo aporte e o editor. Uso: node tests/plano-carteira.js */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 390, height: 840 } })).newPage(); let f = 0; const ok = (c, m, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++; };
+  const er = []; p.on('pageerror', e => er.push(e.message));
+  await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = 1; });
+  await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(300);
+  const c = await p.evaluate(() => { const r = {};
+    r.acima = plConta(60, 50, 100); r.abaixo = plConta(20, 30, 100); r.folga = plConta(54, 50, 100); r.zero = plConta(10, 0, 100);
+    r.ap = plAporte({ T: 100, t: { BR: { v: 20, it: [{ k: 'A', v: 15 }, { k: 'B', v: 5 }] }, US: { v: 60, it: [{ k: 'VT', v: 60 }] }, RF: { v: 20, it: [{ k: 'CDB', v: 20 }] } } }, { t: { BR: 20, US: 50, RF: 30 }, a: { A: 10, B: 10 } }, 10);
+    return r });
+  ok(c.acima.st === 'acima' && Math.abs(c.acima.vende - 10) < 1e-9 && Math.abs(c.acima.apo - 20) < 1e-9, '60% com meta 50%: vender 10 ou aportar 20 nos outros (fica 60/120 = 50%)', c.acima);
+  ok(c.abaixo.st === 'abaixo' && Math.abs(c.abaixo.compra - 100 / 7) < 1e-9, '20% com meta 30%: comprar 14,29 de dinheiro novo (34,29/114,29 = 30%)', c.abaixo);
+  ok(c.folga.st === 'ok', '54% com meta 50%: dentro da folga de 5 pontos', c.folga);
+  ok(c.zero.st === 'acima' && c.zero.vende === 10 && c.zero.apo === 0, 'meta 0%: só vender, sem conta de aportar', c.zero);
+  const s = {}; c.ap.forEach(x => s[x.n] = Math.round(x.v * 100) / 100);
+  ok(Math.abs(s['Renda fixa'] - 130 / 19) < 0.01 && Math.abs(s.B - 60 / 19) < 0.01 && !s.A && !s['ETFs Intern.'], 'próximo aporte de 10 (carteira vai a 110): só o que fica abaixo, proporcional ao que falta (Renda fixa 6,84, B 3,16)', s);
+  /* editor: sem plano começa pela divisão de hoje somando 100; salvar com soma errada avisa; salvar certo grava e vai para a nuvem */
+  const e = await p.evaluate(() => { S.trades = [{ id: 't1', side: 'buy', market: 'BR', ticker: 'ITUB4', qty: 100, price: 30, fees: 0, date: '2026-01-05' }, { id: 't2', side: 'buy', market: 'BR', ticker: 'B3SA3', qty: 100, price: 10, fees: 0, date: '2026-01-05' }];
+    S.quotes = { ITUB4: { price: 33.333, at: Date.now(), src: 'manual' }, B3SA3: { price: 13.333, at: Date.now(), src: 'manual' } }; S.plano = null; S.pend = [];
+    showTab('ativos'); CARV = 'pos'; render(); const o = { vazio: !!document.querySelector('#plano [data-pled="1"]') };
+    document.querySelector('#plano [data-pled="1"]').click(); o.ini = [...document.querySelectorAll('#pled [data-plt]')].map(i => +i.value);
+    const set = (q, v) => { const i = document.querySelector(q); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })) };
+    set('[data-plt="BR"]', 90); document.querySelector('[data-plsave]').click(); o.erro = document.getElementById('plmsg').textContent;
+    set('[data-plt="BR"]', 100); set('[data-pla="ITUB4"]', 60); set('[data-pla="B3SA3"]', 30); document.querySelector('[data-plsave]').click(); o.erro2 = (document.getElementById('plmsg') || {}).textContent;
+    set('[data-pla="B3SA3"]', 40); GOPEN['pl-BR'] = true; document.querySelector('[data-plsave]').click();
+    o.plano = S.plano; o.nuvem = S.pend.filter(x => x.t === 'cfg' && x.k === 'plano').length; o.txt = document.getElementById('plano').innerText.replace(/\s+/g, ' '); return o });
+  ok(e.vazio, 'sem plano: botão Montar meu plano');
+  ok(e.ini.reduce((a, x) => a + x, 0) === 100, 'editor começa pela divisão de hoje somando 100', e.ini);
+  ok(/soma dos tipos está em 90/.test(e.erro), 'soma dos tipos ≠ 100: avisa e não salva', e.erro);
+  ok(/ativos somam 90/.test(e.erro2 || ''), 'ativos do tipo não batem com o tipo: avisa', e.erro2);
+  ok(e.plano && e.plano.t.BR === 100 && e.plano.a.ITUB4 === 60 && e.plano.a.B3SA3 === 40 && e.nuvem === 1, 'salva o plano e manda para a nuvem', e);
+  ok(/ITUB4 71,43% · meta 60%/.test(e.txt) && /acima/.test(e.txt) && /B3SA3 28,57% · meta 40%/.test(e.txt) && /abaixo/.test(e.txt), 'quadro mostra peso de hoje, meta e situação de cada ativo', e.txt.slice(0, 400));
+  ok(!er.length, 'sem erro de JavaScript', er);
+  await b.close(); console.log(f ? '✗ Meu plano: ' + f + ' falha(s)' : '✓ Meu plano ok'); process.exit(f ? 1 : 0); })().catch(e => { console.log('ERRO', e.message); process.exit(1); });

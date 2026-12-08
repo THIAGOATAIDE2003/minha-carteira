@@ -68,4 +68,5 @@ jobs:
       - run: node tests/idx-robo.js
       - run: node tests/abertura-faixa.js
       - run: node tests/fx-historico.js
+      - run: node tests/plano-carteira.js
       - run: node tests/erros.js
