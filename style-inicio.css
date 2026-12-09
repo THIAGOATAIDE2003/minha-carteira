@@ -3,9 +3,10 @@
 .ipt{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}.ipt .bal{color:var(--hero-muted)}
 .ipt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ieye{margin-left:auto;width:44px;height:44px;border:0;background:none;color:var(--hero-muted);display:grid;place-items:center;border-radius:50%;cursor:pointer;margin-right:-10px}
-.ipv{cursor:pointer}.ipv b{font:700 clamp(28px,9vw,36px)/1.1 var(--disp);letter-spacing:-.02em}
+.ipv{cursor:pointer;min-width:0}.ipv b{font:700 clamp(24px,8.5vw,36px)/1.1 var(--disp);letter-spacing:-.02em;overflow-wrap:anywhere}
+.ipil .num,.ipil small{white-space:nowrap}.ipat{min-width:0;overflow-wrap:anywhere}
 .ipils{display:flex;flex-wrap:wrap;gap:6px}
-.ipil{display:inline-flex;align-items:center;gap:4px;min-height:30px;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;border:0;font-family:inherit;
+.ipil{display:inline-flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:0 4px;min-height:30px;text-align:left;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;border:0;font-family:inherit;
   background:rgba(255,255,255,.08);color:var(--hero-muted)}
 .ipil.gain{background:color-mix(in srgb,var(--hero-gain) 18%,transparent);color:var(--hero-gain)}.ipil.loss{background:color-mix(in srgb,var(--hero-loss) 18%,transparent);color:var(--hero-loss)}
 button.ipil{cursor:pointer}.ipil small{font-size:inherit;font-weight:600}.ipil .hcq{font-weight:600}.ipil.ig .num{color:var(--hero-fg)}
