@@ -44,7 +44,7 @@ function renderBody(){
     rows.push(row('CDI (Banco Central)',CDI.err&&!CDI.dates.length?'err':CDI.dates.length?(CDI.err?'warn':'ok'):'wait',CDI.dates.length?CDI.dates.length+' dias úteis, até '+fmtDate(CDI.dates[CDI.dates.length-1])+'.'+(CDI.err?' '+esc(CDI.err):''):(CDI.err?esc(CDI.err):'Busca ao abrir o app.')));
     rows.push(row('Nuvem (GitHub)',!S.keys.gh?'off':GH.err?'err':GH.last?'ok':'wait',!S.keys.gh?'Falta a chave do GitHub acima.':GH.err?esc(GH.err):GH.last?'Sincronizado às '+hhm(GH.last)+'.':'Conectando...'));
     var sp=saudeProblemas();setHtml(si,(sp.length?'<p class="note" style="color:var(--c2);font-weight:600">⚠ '+sp.map(esc).join(' · ')+'</p>':'')+'<ul class="calc stl">'+rows.join('')+'</ul><button type="button" class="btn ghost" data-retry="1" style="margin-top:10px">Tentar de novo agora</button>'+errBox()+'<p class="note exp">Preços e dólar se atualizam sozinhos ao abrir o app e a cada 15 minutos. Ações do Brasil só são consultadas com a bolsa aberta (10h às 18h15, dias úteis), para não gastar a cota grátis do brapi; proventos são conferidos 2 vezes por dia e o histórico 1 vez por dia. O app abre mesmo sem internet, com os últimos dados salvos.</p>')}
-  pfBox();$('k-asia').value=S.asia==='gem'?'gem':'groq';if(document.activeElement!==$('k-gq'))$('k-gq').value=S.keys.gq||'';if(document.activeElement!==$('k-gem'))$('k-gem').value=S.keys.gem||'';$('k-fh').value=S.keys.finnhub||'';$('k-br').value=S.keys.brapi||'';$('k-av').value=S.keys.av||'';if(document.activeElement!==$('k-px'))$('k-px').value=S.keys.proxy||'';if(document.activeElement!==$('k-gh'))$('k-gh').value=S.keys.gh||'';if(document.activeElement!==$('k-repo'))$('k-repo').value=S.keys.repo||'';renderSync();
+  pfBox();try{$('k-asfab').checked=!!S.asfab}catch(e){}document.body.classList.toggle('asoff',!S.asfab);$('k-asia').value=S.asia==='gem'?'gem':'groq';if(document.activeElement!==$('k-gq'))$('k-gq').value=S.keys.gq||'';if(document.activeElement!==$('k-gem'))$('k-gem').value=S.keys.gem||'';$('k-fh').value=S.keys.finnhub||'';$('k-br').value=S.keys.brapi||'';$('k-av').value=S.keys.av||'';if(document.activeElement!==$('k-px'))$('k-px').value=S.keys.proxy||'';if(document.activeElement!==$('k-gh'))$('k-gh').value=S.keys.gh||'';if(document.activeElement!==$('k-repo'))$('k-repo').value=S.keys.repo||'';renderSync();
   markTema();foldNotes();
   syncForm();
 }
@@ -235,6 +235,7 @@ document.addEventListener('change',function(e){
     var r=parseNum(t.value);
     if(r>0&&(r<3||r>10)){warnIn('O dólar digitado ('+num(r,2)+') parece errado. Confira a vírgula, por exemplo 5,58.');t.value=S.fx&&S.fx.rate?String(S.fx.rate).replace('.',','):'';return}
     S.fx=r>0?{rate:r,at:Date.now(),src:'manual'}:null;save();$('status').textContent='';render();
+  }else if(t.id==='k-asfab'){S.asfab=!!t.checked;save();document.body.classList.toggle('asoff',!S.asfab);
   }else if(t.id==='k-asia'){S.asia=t.value==='gem'?'gem':'groq';save();
   }else if(t.id==='k-gq'||t.id==='k-gem'){
     S.keys.gq=$('k-gq').value.trim();S.keys.gem=$('k-gem').value.trim();save();

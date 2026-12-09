@@ -20,12 +20,12 @@ function distHtml(R){
   var pages=[{t:'Por tipo',it:[{n:'Ações',v:sm(br)},{n:'ETFs Intern.',v:sm(us)},{n:'Renda fixa',v:sm(rf)}].filter(function(x){return x.v>0})},{t:'Todos os ativos',it:br.concat(us,rf)}];
   if(br.length)pages.push({t:'Ações',it:br});if(us.length)pages.push({t:'ETFs Intern.',it:us});if(rf.length)pages.push({t:'Renda fixa',it:rf});
   if(DCI>=pages.length)DCI=0;
-  var pg=pages.map(function(p){var it=p.it.slice().sort(function(a,b){return b.v-a.v}),tot=sm(it),top=it.slice(0,6),rest=sm(it.slice(6));if(rest>0)top.push({n:'Outros',v:rest});
+  var pg=[pages[DCI]].map(function(p){var it=p.it.slice().sort(function(a,b){return b.v-a.v}),tot=sm(it),top=it.slice(0,6),rest=sm(it.slice(6));if(rest>0)top.push({n:'Outros',v:rest});
     top.forEach(function(x,i){x.c=x.n==='Outros'?'var(--muted)':cs[i%cs.length]});
     var r=70,C=2*Math.PI*r,off=0,seg=top.map(function(i){var f=i.v/tot,l=Math.max(0,f*C-(top.length>1?2:0)),o='<circle class="dsl" data-n="'+esc(i.n)+'" data-p="'+pf.format(f*100)+'%" data-v="'+brl.format(i.v)+'" r="'+r+'" cx="100" cy="100" fill="none" stroke="'+i.c+'" stroke-width="44" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 100 100)"/>';off+=f*C;return o}).join('');
-    return '<div class="dpg"><div class="dttl">'+esc(p.t)+'<span>'+(BOOTW?'Atualizando…':brl.format(tot))+'</span></div><div class="dbody"><div class="dwr2"><svg viewBox="0 0 200 200" class="dnt2" role="img" aria-label="Distribuição '+esc(p.t)+'">'+seg+'</svg></div>'+
-      '<ul class="leg2 leg3">'+top.map(function(i){return '<li><i style="background:'+i.c+'"></i><span><b>'+esc(i.n)+'</b><small>'+(BOOTW?'…':brl.format(i.v))+'</small></span><em class="num">'+pf.format(i.v/tot*100)+'%</em></li>'}).join('')+'</ul></div></div>'}).join('');
-  return '<div class="panel dpanel"><div class="grp"><h2>Distribuição</h2></div><div class="dcar" id="dcar">'+pg+'</div><div class="hdots">'+pages.map(function(p,i){return '<i data-dci="'+i+'"'+(i===DCI?' class="on"':'')+'></i>'}).join('')+'</div></div>';
+    return '<div class="dpg"><div class="dttl">'+(pages.length>1?'Total':esc(p.t))+'<span class="pv">'+(BOOTW?'Atualizando…':brl.format(tot))+'</span></div><div class="dbody"><div class="dwr2"><svg viewBox="0 0 200 200" class="dnt2" role="img" aria-label="Distribuição '+esc(p.t)+'">'+seg+'</svg></div>'+
+      '<ul class="leg2 leg3">'+top.map(function(i){return '<li><i style="background:'+i.c+'"></i><span><b>'+esc(i.n)+'</b><small class="pv">'+(BOOTW?'…':brl.format(i.v))+'</small></span><em class="num">'+pf.format(i.v/tot*100)+'%</em><s class="lbar" style="width:'+Math.max(1,i.v/tot*100).toFixed(1)+'%;background:'+i.c+'"></s></li>'}).join('')+'</ul></div></div>'}).join('');
+  return '<div class="panel dpanel"><div class="grp"><h2 class="ih2 ip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4.5M19 15l-4-1.5"/></svg>Distribuição</h2></div>'+(pages.length>1?'<div class="dtabs" role="group" aria-label="O que mostrar">'+pages.map(function(p,i){return '<button type="button" data-dtab="'+i+'" aria-pressed="'+(i===DCI)+'">'+esc(p.t==='Todos os ativos'?'Ativos':p.t==='ETFs Intern.'?'ETFs':p.t)+'</button>'}).join('')+'</div>':'')+'<div class="dcar dtab1">'+pg+'</div></div>';
 }
 document.addEventListener('scroll',function(e){var c=e.target;if(!c||c.id!=='dcar')return;var i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(i!==DCI){DCI=i;var dp=c.parentNode;[].forEach.call(dp.querySelectorAll('.hdots i'),function(d){d.classList.toggle('on',+d.getAttribute('data-dci')===i)})}dtipHide()},true);
 function dtipHide(){var d=$('dtip');if(d)d.hidden=true;[].forEach.call(document.querySelectorAll('.dsl.dim'),function(c){c.classList.remove('dim')})}
@@ -48,41 +48,30 @@ function renderSummary(R){
   if(vRF>0&&dRF!==0){dn+=vRF;dp+=vRF-dRF;dok++}
   var VZ=valoriz(R),dl=dayLbl(),ctp=0,vtp=0;R.held.forEach(function(x){if(x.p.market==='US'){ctp+=x.p.cN*T.fxNow;vtp+=x.p.qty*x.P1*T.fxNow}else{ctp+=x.p.cB;vtp+=x.v}});ctp+=T.rfC;vtp+=T.rfV;
   var pv=vtp-ctp,arrow=function(v){return '<span class="arw '+cls(v)+'">'+(Math.abs(v)<0.005?'':v>0?'▲':'▼')+'</span>'};
-  var card=function(ic,tit,info,main,sub,hk){if(BOOTW){main='<div class="hcm"><b class="num muted" style="font-size:22px">Atualizando…</b></div>';if(hk!=='pat')sub=''}return '<div class="hc"><div class="hct"><span class="hci">'+ic+'</span><span>'+tit+'</span>'+bal(info)+'</div><div class="hcg" data-hero="'+hk+'" role="button" tabindex="0">'+main+'</div><div class="hcs">'+sub+'</div></div>'};
-  var IC={pat:'<svg viewBox="0 0 24 24"><path d="M4 11a7 6 0 0 1 13-2h2v4l-2 1-1 3h-3v-2H9v2H6l-1-3a5 5 0 0 1-1-3z"/><circle cx="15" cy="11" r="1"/></svg>',
-    val:'<svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg>',
-    cam:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M14.5 9.2c-.4-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.9 0 2.7 5 1.3 5 4 0 1.2-1.1 2-2.5 2-1.2 0-2.2-.5-2.6-1.4M12 6.5V8m0 8v1.5"/></svg>',
-    luc:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 12h6"/></svg>',
-    dia:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'};
-  var cards=[
-    card(IC.pat,'Patrimônio total','Quanto vale tudo o que você tem hoje: os ativos mais o saldo parado, que é o dinheiro de vendas e proventos que ainda não foi reaplicado. A porcentagem mede só os ativos, só pelo preço: compara o valor de hoje com o que você pagou por eles. Ela não conta o saldo parado, as vendas já feitas, os proventos, nem o que o dólar mexeu no VT desde a compra. Tudo isso entra no Lucro total. Para ver as vendas e o saldo parado: Carteira → Desempenho.',
-      ('<div class="hcm"><b class="num">'+brl.format(T.value+T.cash)+'</b>'+(ctp?'<span class="num '+cls(pv)+'">'+(T.cash>0.005?'<span class="hcq">ativos</span> ':'')+pct(pv/ctp)+' '+arrow(pv)+'</span>':'')+'</div>'),
-      (T.cash>0.005?'<div><small>Ativos</small><span class="num">'+brl.format(T.value)+'</span></div><div><small>Saldo parado</small><span class="num">'+brl.format(T.cash)+'</span></div>':'')+'<div class="hcl" data-hero="inv" role="button" tabindex="0"><small>Custo dos ativos ›</small><span class="num">'+brl.format(ctp)+'</span></div><button type="button" class="evolink" data-goto="evolucao">Ver evolução</button>','pat'),
-    card(IC.val,'Valorização','Quanto o preço de tudo que você tem subiu ou caiu desde a compra (ganho de capital), mais os proventos que você já recebeu. Sem câmbio e sem vendas: esses ficam em Carteira → Desempenho.',
-      '<div class="hcm"><b class="num '+cls(VZ.g)+'">'+sgn(VZ.g)+'</b><span class="num '+cls(VZ.g)+'">'+pct(VZ.p)+' '+arrow(VZ.g)+'</span></div>',
-      '<div class="hcl" data-hero="val" role="button" tabindex="0"><small>Ganho de capital ›</small><span class="num">'+sgn(VZ.pv)+'</span></div><div><small>Proventos recebidos</small><span class="num">'+brl.format(VZ.div)+'</span></div>','val'),
-    card(IC.dia,dl.t==='hoje'?'Variação de hoje':'Último pregão ('+dl.d+')',dl.t==='hoje'?'Quanto suas ações (Brasil e VT) subiram ou caíram hoje, só pelo preço, mais o rendimento da renda fixa que entrou hoje (já sem IOF e IR). O VT entra pelo dólar de hoje, sem a variação do dólar.':'A bolsa está fechada. Esse é quanto suas ações (Brasil e VT) subiram ou caíram no último dia de negociação ('+dl.d+'), só pelo preço, sem a variação do dólar, mais o rendimento da renda fixa que entrou hoje (já sem IOF e IR).',
-      (dok&&dp>0?'<div class="hcm"><b class="num '+cls(dn-dp)+'">'+sgn(dn-dp)+'</b><span class="num '+cls(dn-dp)+'">'+pct((dn-dp)/dp)+' '+arrow(dn-dp)+'</span></div>':'<div class="hcm"><b class="num muted">—</b></div>'),
-      (pB?'<div><small>Brasil</small><span class="num '+cls(dB)+'">'+pct(dB/pB)+'</span></div>':'')+(pU?'<div><small>VT</small><span class="num '+cls(dU)+'">'+pct(dU/pU)+'</span></div>':'')+(dRF?'<div><small>Renda fixa</small><span class="num '+cls(dRF)+'">'+sgn(dRF)+'</span></div>':'')+(times.length&&dl.t==='hoje'?'<div><small>Preços de</small><span'+(mktOpen()&&Date.now()-times[times.length-1]>30*60000?' class="loss" title="atrasados"':'')+'>'+hm(times[times.length-1])+(mktOpen()&&Date.now()-times[times.length-1]>30*60000?' (atrasados)':'')+'</span></div>':''),'dia')];
-  var nUSh=R.held.some(function(x){return x.p.market==='US'&&x.p.qty>0});
-  if(nUSh){var fxr=(fxToday()||{}).rate,cc=fxr&&cxVar('usd',fxr),fp=cc&&S.fx&&S.fx.src==='auto'?(cc.pct===0?fxr:cc.pct==null?0:cc.base):0,vUh=0;R.held.forEach(function(x){if(x.p.market==='US')vUh+=x.p.qty*x.P1});
-    var fxp2=T.uA+T.rfU+T.uF-VZ.pv,dc=fp&&fxr?vUh*(fxr-fp):null;
-    cards.push(card(IC.cam,'Câmbio','O dólar contra o real. O número grande é quanto o dólar de hoje mexeu no seu VT (em reais). Abaixo, o dólar agora e quanto o câmbio já deu de lucro (ou prejuízo) no que você tem em dólar desde as compras. Toque para ver o histórico.',
-      (dc!=null?'<div class="hcm"><b class="num '+cls(dc)+'">'+sgn(dc)+'</b><span class="num '+cls(dc)+'">'+pct(fxr/fp-1)+' '+arrow(dc)+'</span></div>':'<div class="hcm"><b class="num muted">—</b></div>'),
-      (fxr?'<div class="hcl" data-hero="cam" role="button" tabindex="0"><small>Dólar agora ›</small><span class="num">R$ '+num(fxr,4)+'</span></div>':'')+'<div class="hcl" data-hero="cam" role="button" tabindex="0"><small>Lucro do câmbio ›</small><span class="num '+cls(fxp2)+'">'+sgn(fxp2)+'</span></div>','cam'))}
-  var VL=null;try{VL=vendaCalc(R)}catch(e){}
-  var lucC=card(IC.luc,T.gain>=0?'Lucro total':'Prejuízo total','Quanto a carteira ganhou (ou perdeu): preço das ações, dólar, vendas já feitas e proventos, menos as taxas de corretagem. Ainda NÃO desconta o que você pagaria para vender (spread do dólar, IOF e imposto de renda): isso aparece na linha Líquido se vender hoje, igual a Carteira → Desempenho → Se vendesse tudo hoje. As vendas que você já fez entram nesta conta; o resultado de cada uma está em Carteira → Desempenho, em "Resultado das vendas". A porcentagem é sobre o que saiu do seu bolso.',
-    '<div class="hcm"><b class="num '+cls(T.gain)+'">'+sgn(T.gain)+'</b><span class="num '+cls(T.gain)+'">'+pct(T.simple)+' '+arrow(T.gain)+'</span></div>',
-    (VL?'<div><small>Líquido se vender hoje</small><span class="num '+cls(VL.lucro)+'">'+sgn(VL.lucro)+'</span></div>':'')+'<div><small>Anualizada</small><span class="num '+(T.xirr==null?'muted':cls(T.xirr))+'">'+(T.xirr==null?'—':pct(T.xirr))+'</span></div><button type="button" class="evolink" data-goto="desempenho">Ver detalhes</button>','luc').replace('data-hero="luc"','data-goto="desempenho"');
-  cards=[cards[0],cards[2],cards[1],lucC].concat(cards.slice(3));
-  var h='<div class="hcw"><div class="hcards" id="hcards">'+cards.join('')+'</div><div class="hdots">'+cards.map(function(c,i){return '<i data-hci="'+i+'"'+(i===HCI?' class="on"':'')+'></i>'}).join('')+'</div></div>';
+  var ICP='<svg viewBox="0 0 24 24"><path d="M4 11a7 6 0 0 1 13-2h2v4l-2 1-1 3h-3v-2H9v2H6l-1-3a5 5 0 0 1-1-3z"/><circle cx="15" cy="11" r="1"/></svg>';
+  /* Início novo (1.135.0, js/inicio-novo.js): Patrimônio com 👁 + 6 atalhos no lugar do carrossel; mesmos números de antes */
+  var nUSh=R.held.some(function(x){return x.p.market==='US'&&x.p.qty>0}),dcx=null,fxr=0,fp=0;
+  if(nUSh){fxr=(fxToday()||{}).rate;var cc=fxr&&cxVar('usd',fxr),vUh=0;R.held.forEach(function(x){if(x.p.market==='US')vUh+=x.p.qty*x.P1});fp=cc&&S.fx&&S.fx.src==='auto'?(cc.pct===0?fxr:cc.pct==null?0:cc.base):0;dcx=fp&&fxr?vUh*(fxr-fp):null}
+  var P=iniProv(),W=function(v){return BOOTW?'<span class="atv0">…</span>':v},AR=function(v){return Math.abs(v)<0.005?'':v>0?' ▲':' ▼'};
+  var h='<section class="ipat"><div class="ipt"><span class="hci">'+ICP+'</span><span>Patrimônio total</span>'+bal('Quanto vale tudo o que você tem hoje: os ativos mais o saldo parado, que é o dinheiro de vendas e proventos que ainda não foi reaplicado. A porcentagem mede só os ativos, só pelo preço: compara o valor de hoje com o que você pagou por eles. Ela não conta o saldo parado, as vendas já feitas, os proventos, nem o que o dólar mexeu no VT desde a compra. Tudo isso entra no Lucro total. Para ver as vendas e o saldo parado: Carteira → Desempenho.')+'<button type="button" class="ieye" data-hidev></button></div>'+
+    '<div class="ipv" data-hero="pat" role="button" tabindex="0"><b class="num pv">'+(BOOTW?'Atualizando…':brl.format(T.value+T.cash))+'</b></div>'+
+    '<div class="ipils">'+(ctp&&!BOOTW?iniPill(pv,(T.cash>0.005?'<span class="hcq">ativos</span> ':'')+pct(pv/ctp)+' sobre o custo'):'')+(T.cash>0.005?'<span class="ipil ig"><small>Ativos</small> <span class="num pv">'+brl.format(T.value)+'</span></span><span class="ipil ig"><small>Saldo parado</small> <span class="num pv">'+brl.format(T.cash)+'</span></span>':'')+'<button type="button" class="ipil ig" data-hero="inv"><small>Custo dos ativos ›</small> <span class="num pv">'+brl.format(ctp)+'</span></button></div></section>';
+  var tl=[iniTile('dia',dl.t==='hoje'?'Hoje':'Último pregão',W(dok&&dp>0?'<b class="'+cls(dn-dp)+'">'+pct((dn-dp)/dp)+AR(dn-dp)+'</b>':'<span class="atv0">—</span>'),'data-hero="dia"',dok&&dp>0&&!BOOTW?sgn(dn-dp):''),
+    iniTile('val','Valorização',W('<b class="'+cls(VZ.g)+'">'+pct(VZ.p)+AR(VZ.g)+'</b>'),'data-hero="val"',BOOTW?'':sgn(VZ.g)),
+    iniTile('luc',T.gain>=0?'Lucro total':'Prejuízo total',W('<b class="pv '+cls(T.gain)+'">'+iniK(T.gain)+'</b>'),'data-igo="desempenho"',BOOTW||T.simple==null?'':pct(T.simple))];
+  if(nUSh)tl.push(iniTile('cam','Câmbio',W(dcx!=null?'<b class="'+cls(dcx)+'">'+pct(fxr/fp-1)+AR(dcx)+'</b>':'<span class="atv0">—</span>'),'data-hero="cam"',dcx!=null&&!BOOTW?sgn(dcx):''));
+  tl.push(iniTile('prov','Proventos 12m',W('<b class="pv">'+iniK(P.s).replace(/^\+/,'')+'</b>'),'data-igo="proventos"'),iniTile('evo','Evolução',W('<b>ver gráfico</b>'),'data-igo="evolucao"'));
+  h+='<nav class="iat" aria-label="Resumo da carteira">'+tl.join('')+'</nav>';
   if(R.warns.length)h+=R.warns.map(function(w){return '<p class="warn">'+esc(w)+'</p>'}).join('');
   if(T.missing.length)h+='<p class="warn">Sem preço atual para '+esc(T.missing.join(', '))+'. Usei o preço médio até a cotação chegar.</p>';
 
 
+  /* divisão do dia (o que o cartão antigo mostrava): Brasil, VT, renda fixa e a hora dos preços */
+  var sl=times.length?times[times.length-1]:0,atr=mktOpen()&&sl&&Date.now()-sl>30*60000,sp=[(pB?'Brasil <b class="num '+cls(dB)+'">'+pct(dB/pB)+'</b>':''),(pU?'VT <b class="num '+cls(dU)+'">'+pct(dU/pU)+'</b>':''),(dRF?'Renda fixa <b class="num pv '+cls(dRF)+'">'+sgn(dRF)+'</b>':''),(sl&&dl.t==='hoje'?'<span'+(atr?' class="loss"':'')+'>Preços de '+hm(sl)+(atr?' (atrasados)':'')+'</span>':'')].filter(Boolean).join(' · ');
+  h+=iniHoje(R,dl,BOOTW?'':sp)+iniProxHtml(P);
   if(T.value>0)h+=distHtml(R);
   h+=metasHtml(R);
-  setHtml(el,h);
+  setHtml(el,h);iniEye();
   var hc=$('hcards');if(hc&&HCI){hc.scrollLeft=HCI*hc.clientWidth}mtCenter();var dc=$('dcar');if(dc&&DCI){dc.scrollLeft=DCI*dc.clientWidth}
 }
 var HCI=0;

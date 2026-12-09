@@ -1,0 +1,52 @@
+/* Início novo (1.135.0, js/inicio-novo.js): Patrimônio com 👁, 6 atalhos no lugar do carrossel (mesmos números), "Sua carteira hoje"
+   (maior alta/queda + divisão Brasil/VT/renda fixa), "Próximos proventos", Proventos 12m, Distribuição com abas, Metas por último,
+   botão ✦ do assistente só com a chave de Ajustes ligada. Uso: node tests/inicio-novo.js */
+const { chromium } = require('playwright'); const path = require('path');
+const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12-09T15:00:00-03:00';
+(async () => { const b = await chromium.launch(); let f = 0; const ok = (m, c, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++ };
+  const p = await b.newPage({ viewport: { width: 360, height: 692 } }), er = []; p.on('pageerror', e => er.push(e.message));
+  await p.clock.setFixedTime(new Date(NOW)); await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = true; if (sessionStorage.getItem('ok')) return; sessionStorage.setItem('ok', '1'); localStorage.clear();
+    const T = [{ id: 'a', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 100, price: 10, fees: 0, date: '2026-01-05' }, { id: 'b', side: 'buy', market: 'BR', ticker: 'BETA3', qty: 50, price: 20, fees: 0, date: '2026-02-05' },
+      { id: 'c', side: 'buy', market: 'BR', ticker: 'GAMA3', qty: 10, price: 30, fees: 0, date: '2026-03-05' },
+      { id: 'v', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fx: 5, fees: 0, date: '2026-03-01' },
+      { id: 'd1', side: 'div', market: 'BR', ticker: 'ALFA3', qty: 1, price: 40, date: '2026-06-10', tipo: 'JCP' }, { id: 'd2', side: 'div', market: 'BR', ticker: 'BETA3', qty: 1, price: 25, date: '2026-11-20', tipo: 'Dividendo' },
+      { id: 'd0', side: 'div', market: 'BR', ticker: 'BETA3', qty: 1, price: 99, date: '2025-06-01', tipo: 'Dividendo' },
+      { id: 'd3', side: 'div', market: 'BR', ticker: 'BETA3', qty: 1, price: 12.5, date: '2026-12-20', tipo: 'Dividendo' }, { id: 'd4', side: 'div', market: 'BR', ticker: 'ALFA3', qty: 1, price: 7, date: '2026-12-15', tipo: 'JCP' }];
+    const n = Date.parse('2026-12-09T14:55:00-03:00');
+    localStorage.setItem('minha-carteira-v1', JSON.stringify({ keys: {}, pend: [], trades: T, fx: { rate: 5.5, src: 'manual' },
+      quotes: { ALFA3: { price: 11, prev: 10.5, at: n, src: 'auto' }, BETA3: { price: 19, prev: 19.8, at: n, src: 'auto' }, GAMA3: { price: 30.3, prev: 30, at: n, src: 'auto' }, VT: { price: 110, prev: 110, at: n, src: 'auto' } } })) });
+  await p.goto(APP); await p.waitForFunction(() => window.__aporte, null, { timeout: 15000 }); await p.waitForTimeout(800);
+  await p.evaluate(() => { showTab('resumo'); render() }); await p.waitForTimeout(300);
+  const st = () => p.evaluate(() => { const s = document.getElementById('summary'), q = x => [...s.querySelectorAll(x)];
+    return { tiles: q('.iat .iti').map(t => t.querySelector('.atn').textContent + '=' + t.querySelector('.atvv').textContent + (t.querySelector('.atsb') ? '|' + t.querySelector('.atsb').textContent : '')),
+      hoje: q('.ibk')[0] ? q('.ibk')[0].innerText.replace(/\s+/g, ' ') : '', prox: q('.ibk')[1] ? q('.ibk')[1].innerText.replace(/\s+/g, ' ') : '', blocos: q(':scope > section, :scope > div.panel, :scope > nav').map(x => (x.querySelector('h2') || x).textContent.trim().slice(0, 22)),
+      tabs: q('.dtabs button').map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')), leg: q('.leg3 li b').map(x => x.textContent), txt: s.innerText, w: document.documentElement.scrollWidth,
+      hid: document.body.classList.contains('hidev'), blur: getComputedStyle(s.querySelector('.ipv .pv')).filter, fab: getComputedStyle(document.querySelector('.asfab')).display,
+      R: (function () { var R = compute(); return { v: R.tot.value + R.tot.cash, g: R.tot.gain } })() } });
+  let e = await st();
+  ok('I1 seis atalhos: Hoje, Valorização, Lucro total, Câmbio, Proventos 12m, Evolução', e.tiles.map(x => x.split('=')[0]).join() === 'Hoje,Valorização,Lucro total,Câmbio,Proventos 12m,Evolução', e.tiles);
+  const dia = await p.evaluate(() => { var R = compute(), T = R.tot, dn = 0, dp = 0; R.held.forEach(function (x) { var q = S.quotes[x.p.ticker], us = x.p.market === 'US', F = us ? T.fxNow : 1; dn += x.p.qty * q.price * F; dp += x.p.qty * q.prev * F }); return { pc: pct((dn - dp) / dp), rs: sgn(dn - dp) } });
+  ok('I2 Hoje mostra a % e os R$ do dia (mesma conta do cartão antigo)', e.tiles[0] === 'Hoje=' + dia.pc + (dia.pc.charAt(0) === '+' ? ' ▲' : dia.pc.charAt(0) === '−' ? ' ▼' : '') + '|' + dia.rs, [e.tiles[0], dia]);
+  ok('I3 Proventos 12m = só o que caiu na conta nos últimos 12 meses (40 + 25)', e.tiles[4] === 'Proventos 12m=R$ 65', e.tiles[4]);
+  ok('I4 Sua carteira hoje: maior alta ALFA3, maior queda BETA3 e a divisão Brasil/VT', /Sua carteira hoje/.test(e.hoje) && /ALFA3 maior alta \+4,76%/.test(e.hoje) && /BETA3 maior queda −4,04%/.test(e.hoje) && /Brasil [+−][\d,]+% · VT 0,00%/.test(e.hoje), e.hoje);
+  ok('I5 Próximos proventos em ordem de data (15/12 antes de 20/12), sem os já pagos', /^Próximos proventos 15\/12 ALFA3 JCP R\$ 7,00 20\/12 BETA3 Dividendo R\$ 12,50/.test(e.prox) && !/40,00|25,00/.test(e.prox), e.prox);
+  ok('I6 ordem: patrimônio, atalhos, carteira hoje, próximos proventos, distribuição, metas por último', /^Patrimônio/.test(e.blocos[0]) && e.blocos[2] === 'Sua carteira hoje' && e.blocos[3] === 'Próximos proventos' && e.blocos[4] === 'Distribuição' && /^Metas/.test(e.blocos[e.blocos.length - 1]), e.blocos);
+  ok('I7 patrimônio igual ao compute, sem NaN, nada mais largo que a tela', e.txt.indexOf(await p.evaluate(v => brl.format(v), e.R.v)) >= 0 && !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
+  ok('I8 Distribuição com abas (Por tipo marcada)', e.tabs.join() === 'Por tipo*,Ativos,Ações,ETFs', e.tabs);
+  await p.click('[data-dtab="1"]'); await p.waitForTimeout(200); let e2 = await st();
+  ok('I9 aba Ativos troca a rosca para cada ativo', e2.tabs[1] === 'Ativos*' && e2.leg.indexOf('ALFA3') >= 0 && e2.leg.indexOf('VT') >= 0, [e2.tabs, e2.leg]);
+  await p.click('[data-dtab="0"]');
+  await p.click('[data-hidev]'); await p.waitForTimeout(100); e = await st(); ok('I10 👁 esconde os valores', e.hid && /blur/.test(e.blur), [e.hid, e.blur]);
+  await p.reload(); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(600); e = await st(); ok('I11 continua escondido depois de reabrir', e.hid && /blur/.test(e.blur), [e.hid, e.blur]);
+  await p.click('[data-hidev]'); await p.waitForTimeout(100); e = await st(); ok('I12 👁 de novo mostra', !e.hid && !/blur/.test(e.blur), [e.hid, e.blur]);
+  await p.click('.iti[data-hero="dia"]'); await p.waitForTimeout(300); ok('I13 Hoje abre o gráfico do dia', await p.evaluate(() => !document.getElementById('stk').hidden && /Variação de hoje/.test(document.getElementById('stk-h').textContent)), 0);
+  await p.evaluate(() => stkClose());
+  for (const [k, aba] of [['desempenho', 'perf'], ['proventos', null], ['evolucao', 'evo']]) { await p.evaluate(() => showTab('resumo')); await p.click('.iti[data-igo="' + k + '"] .atvv'); await p.waitForTimeout(250);
+    const v = await p.evaluate(([k, aba]) => aba ? !document.querySelector('[data-tab="ativos"][data-sub2="' + aba + '"]').hidden : !document.querySelector('[data-tab="proventos"]').hidden, [k, aba]); ok('I14 atalho ' + k + ' abre a tela certa', v, k) }
+  await p.evaluate(() => showTab('resumo')); e = await st(); ok('I15 botão ✦ escondido por padrão', e.fab === 'none', e.fab);
+  await p.evaluate(() => { showTab('ajustes'); var c = document.getElementById('k-asfab'); c.click() }); await p.waitForTimeout(200); e = await st(); ok('I16 chave em Ajustes › Assistente mostra o ✦', e.fab !== 'none' && await p.evaluate(() => S.asfab === true), e.fab);
+  await p.reload(); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(600); e = await st(); ok('I17 o ✦ continua ligado depois de reabrir', e.fab !== 'none', e.fab);
+  await p.evaluate(() => { S.trades = S.trades.filter(t => t.market !== 'US'); render() }); e = await st(); ok('I18 sem ativo nos EUA: 5 atalhos (sem Câmbio)', e.tiles.length === 5 && e.tiles.every(x => !/^Câmbio/.test(x)), e.tiles);
+  ok('sem erro de JavaScript', er.length === 0, er);
+  await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Início novo: tudo certo') })();

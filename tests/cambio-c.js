@@ -16,7 +16,7 @@ const MUTANTES = {
   'cartao-parado-nao-zera': ['js/inicio.js', 'cc.pct===0?fxr:', 'cc.pct===0?cc.base:'],
   'cartao-aceita-dolar-manual': ['js/inicio.js', "cc&&S.fx&&S.fx.src==='auto'?", 'cc&&S.fx?'],
   'cartao-mexe-no-S.fx': ['js/inicio.js', "cc=fxr&&cxVar('usd',fxr),", "cc=fxr&&cxVar('usd',fxr),zz=(S.fx.prev=1),"],
-  'cartao-sinal-trocado': ['js/inicio.js', 'dc=fp&&fxr?vUh*(fxr-fp)', 'dc=fp&&fxr?vUh*(fp-fxr)'],
+  'cartao-sinal-trocado': ['js/inicio.js', 'dcx=fp&&fxr?vUh*(fxr-fp)', 'dcx=fp&&fxr?vUh*(fp-fxr)'],
   'cartao-pct-sobre-outra-base': ['js/inicio.js', 'pct(fxr/fp-1)', 'pct(fxr/S.fx.prev-1)'],
   'faixa-nao-se-refaz': ['js/cambio.js', 'then(function(){render()})', 'then(function(){})'],
   'feriado-longo-corta-a-busca': ['js/cambio.js', 'i<10&&', 'i<3&&'],
@@ -52,7 +52,7 @@ const PRE2 = () => {
   window.__vt = function (ts, dolar) { MD.d = { at: Date.now(), tape: { ts: ts / 1000, it: [['DÓLAR', dolar, 5.8219, 'BRL', 'i', 'usd'], ['EURO', 6.0675, 6.3816, 'BRL', 'i', 'eur'], ['LIBRA', 7.0, 7.1, 'BRL', 'i', 'gbp'], ['IBOV', 181443.75, 176800, 'BRL', 'i', 'ibov'], ['OURO', 4100, 4050, 'USD', 'c', '']] }, hist: {}, idx: {} };
     S.trades = [{ id: 'v', side: 'buy', market: 'US', ticker: 'VT', date: '2026-06-01', qty: 10, price: 100, fx: 5, taxa: 0 }]; S.watch = []; S.quotes = { VT: { price: 110, prev: 109, at: Date.now(), src: 'auto' } }; MKT.q = {}; MKT.idx = {}; TPTS = 0; if (typeof PXM !== 'undefined') PXM = {}; if (typeof PXI !== 'undefined') PXI = {}; STKC = {};
     S.fx = { rate: dolar, prev: 5.9, src: 'auto', at: Date.now() }; render(); };
-  window.__cartaoCam = function () { var e = document.querySelector('[data-hero="cam"]'), c = e && e.closest('.hc'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; };
+  window.__cartaoCam = function () { var e = document.querySelector('[data-hero="cam"]'), c = e && e.closest('.hc,.iti'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; };
 };
 async function principal(b) {
   const p = await novo(b, '2026-11-27', '11:33'); await p.evaluate(PRE2);
@@ -105,7 +105,7 @@ async function principal(b) {
   });
   await sec('C6', async () => {
     await p.evaluate(([ts]) => __vt(ts, 5.5445), [T('2026-11-27', '11:33')]); await arq();
-    const r = await p.evaluate(() => { render(); var h = document.querySelector('[data-tab="resumo"]').innerHTML.replace(/skg\d+/g, 'skg'), e = document.querySelector('[data-hero="cam"]'), c = e && e.closest('.hc'), ch = c ? c.innerHTML.replace(/skg\d+/g, 'skg') : ''; var sem = ch ? h.replace(ch, '') : h;
+    const r = await p.evaluate(() => { render(); var h = document.querySelector('[data-tab="resumo"]').innerHTML.replace(/skg\d+/g, 'skg'), e = document.querySelector('[data-hero="cam"]'), c = e && e.closest('.hc,.iti'), ch = c ? c.innerHTML.replace(/skg\d+/g, 'skg') : ''; var sem = ch ? h.replace(ch, '') : h;
       return { compute: JSON.stringify(compute()), fx: JSON.stringify(S.fx), quotes: JSON.stringify(S.quotes), semCam: sem, ls: Object.keys(localStorage).sort().join('|'), fora: JSON.stringify(tapeItems().map(function (x) { return [x.l, x.v, x.p]; })) }; });
     const res = { compute: sha(r.compute), fx: sha(r.fx), quotes: sha(r.quotes), inicioSemCartaoCambio: sha(r.semCam), ls: sha(r.ls), faixa: sha(r.fora) };
     if (GRAVAR) { fs.writeFileSync(ESP, JSON.stringify(res, null, 1) + '\n'); console.log('gravado', ESP); }
