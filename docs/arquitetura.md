@@ -600,3 +600,6 @@ Abaixo da pílula "% sobre o custo" do cartão `.ipat`, a linha `.ipr` mostra `s
 - `pvProx` (`#pvprox`): 4 próximos por data (sem data por último, amarelo), logo, tipo ou "provisionado", "Ver todos os meus proventos ›" rola até `#pvmeus`.
 - Títulos com ícone: Evolução de proventos (barras recebidas em verde `--gain`, a receber em amarelo `--c2`), Quem mais pagou (era Proventos por ativo), Meus proventos (`#pvmeus`), Quanto cada ativo rende (rendimento sobre o custo em pílula `.pvyc` ok ≥ 2% / lo, renda estimada no quadro `.pvest`).
 Teste: novo `tests/proventos-novo.js` (CI).
+
+### 1.137.1 — Proventos: os três blocos de baixo no estilo do esboço
+Evolução: barras "a receber" em `--c2` forte (não mais verde translúcido), totais em quadrinhos `.pvsum .pvk.ok/.up`. Meus proventos (`pvList`, linhas `.pvr5`): data em pílula `.idt` (cor do status; ano curto quando não é o atual; "sem data"), tipo · valor por cota × quantidade (só quando há), valor + status em pílula (`a receber` amarelo, `recebido ✓` verde, `provisionado` roxo). Quanto cada ativo rende (`divPorAtivo`): a tabela virou linhas `.pvyw` (logo, recebido · % sobre o valor · a receber, pílula do rendimento sobre o custo) e a linha "Carteira toda". (`.pvyr` é a navegação de ano do filtro; não reusar.)

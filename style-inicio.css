@@ -69,3 +69,16 @@ body.hidev #divtab .pv{filter:blur(9px);user-select:none}
 .pvlg .r::before{background:var(--gain)}.pvlg .p::before{background:var(--c2);opacity:.75}
 .pvyc{display:inline-block;border-radius:999px;padding:1px 8px;font-weight:700;font-size:12.5px}.pvyc.ok{background:color-mix(in srgb,var(--gain) 16%,transparent);color:var(--gain)}.pvyc.lo{background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--c2)}
 .pvest{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--gain) 12%,var(--surface));font-size:13.5px}.pvest svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--gain);stroke-width:2;stroke-linejoin:round;margin-top:1px}.pvest b{color:var(--gain)}
+/* Proventos 1.137.1: evolução, meus proventos e quanto cada ativo rende no estilo do esboço */
+.pvsum{gap:8px}.pvsum .pvk{border-radius:12px;padding:8px 11px;background:color-mix(in srgb,var(--k) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--k) 30%,transparent)}
+.pvk.ok{--k:var(--gain)}.pvk.up{--k:var(--c2)}.pvk .num{color:var(--k);font-weight:700}
+.pvr.pvr5{grid-template-columns:auto minmax(0,1fr) auto;gap:9px}
+.pvr5 .idt{min-width:52px;text-align:center}.idt.up{background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--c2)}.idt.ok{background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}.idt.df{background:color-mix(in srgb,var(--c4) 18%,transparent);color:var(--c4)}
+.pvr5 .pva small{white-space:normal;display:block;line-height:1.3}
+.pvv{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.pvv .pst{border-radius:999px;padding:2px 9px}
+.pst.up{background:color-mix(in srgb,var(--c2) 18%,transparent)!important;color:var(--c2)!important}.pst.df{background:color-mix(in srgb,var(--c4) 18%,transparent)!important;color:var(--c4)!important}
+.pvyl{display:flex;flex-direction:column}
+.pvyw{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}.pvyw .tlg{width:30px;height:30px;border-radius:50%;flex:none}
+.pvyw .ihn small{white-space:normal;line-height:1.35}
+.pvyw.tot{cursor:default;border:0;margin-top:6px;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,var(--muted) 10%,var(--surface))}.pvyw.tot>b{font-size:14px}
+.pvyc{flex:none}span.pvyc:not(.ok):not(.lo){color:var(--muted)}

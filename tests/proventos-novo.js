@@ -32,5 +32,10 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   await p.click('#divtab [data-hidev]'); e = await st(); ok('P10 👁 esconde os valores de Proventos', /blur/.test(e.blur), e.blur); await p.click('#divtab [data-hidev]');
   await p.click('[data-pvgo="lista"]'); await p.waitForTimeout(500); ok('P11 "Ver todos" leva até Meus proventos', await p.evaluate(() => { var r = document.getElementById('pvmeus').getBoundingClientRect(); return r.top >= -5 && r.top < 300 }), 0);
   await p.click('.pvi-meta'); await p.waitForTimeout(400); ok('P12 Meta de renda leva para as Metas do Início', await p.evaluate(() => CURT === 'resumo'), 0);
+  await p.evaluate(() => { showTab('proventos'); render() }); await p.waitForTimeout(200);
+  const b2 = await p.evaluate(() => { const d = document.getElementById('divtab'); return { pk: [...d.querySelectorAll('.pvsum .pvk')].map(x => x.className), rec: d.querySelectorAll('rect[fill="var(--c2)"]').length, li: [...d.querySelectorAll('.pvr5')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), yr: [...d.querySelectorAll('.pvyw')].map(x => x.innerText.replace(/\s+/g, ' ').trim()) } });
+  ok('P13 Evolução: a receber em amarelo e os dois totais em quadrinhos coloridos', b2.rec >= 1 && b2.pk.join() === 'pvk ok,pvk up', b2);
+  ok('P14 Meus proventos: data em pílula, tipo e conta, valor e status ("a receber")', b2.li.length >= 1 && /^\d\d\/\d\d(\/\d\d)? (AL )?ALFA3 (JCP|Dividendo)( · .*)? R\$ [\d,]+ a receber$/.test(b2.li[0]), b2.li);
+  ok('P15 Quanto cada ativo rende: linhas com pílula e "Carteira toda" no fim', b2.yr.length >= 2 && /^(AL )?ALFA3 recebeu R\$ [\d,]+ · /.test(b2.yr[0]) && /^Carteira toda/.test(b2.yr[b2.yr.length - 1]), b2.yr);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Proventos novo: tudo certo') })();
