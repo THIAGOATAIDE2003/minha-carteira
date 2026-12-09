@@ -42,7 +42,7 @@ function stkRender(){if(typeof THE!=='undefined'&&THE&&STK.tk===THE&&(STV==='tes
     var st1=finStat(ySym(tk));setHtml(b,'<div class="gcard">'+(lv1&&lv1.sus?'<p class="warn" style="margin:0 0 8px">Confira esse preço: '+esc(lv1.sus)+'. Pode estar errado ou atrasado.</p>':'')+
       skTopo(tk,d,{star:!(mine&&!inW),inW:inW,px:F.format(d.price),abs:perAbs,pct:perPct,rg:pdRg(perRg,fv,STK.rng),vd:vd,when:lv1&&lv1.at?pxLinha(lv1):gWhen(fat||d.at,tk),whenX:lv1&&lv1.at?bal(pxWhy(lv1),null,'De onde vem este preço'):''})+
       whyHtml(tk,lv1?lv1.pct:(zd?0:d.pct),tk)+(d.cur==='USD'?extHtml(tk):'')+skRng(STK.rng,d.fast?[]:['max'])+pdNota()+corpo+'</div>'+
-      skFaixa(st1?st1.l:d.l,st1?st1.h:d.h,K.hi,K.lo)+skAtal(tk,d,K,dyC)+(d.cur!=='USD'?emSobre(tk,d):'')+nota);return}
+      skFaixa(st1?st1.l:d.l,st1?st1.h:d.h,K.hi,K.lo)+skAtal(tk,d,K,dyC)+skSobre(tk,d,K,(function(){try{return stkAna(tk,d)}catch(x){return null}})())+nota);return}
   var st=finStat(ySym(tk)),h='<div class="gcard">'+(lv1&&lv1.sus?'<p class="warn" style="margin:0 0 8px">Confira esse preço: '+esc(lv1.sus)+'. Pode estar errado ou atrasado.</p>':'')+vdPon(vd,gHead(d.name,d.sector||(function(){try{return sobSetor(tk)}catch(e){return ''}})(),F.format(d.price),perAbs,perPct,pdRg(perRg,fv,STK.rng),'',(lv1&&lv1.at?pxLinha(lv1):gWhen(fat||d.at,tk)),lv1&&lv1.at?bal(pxWhy(lv1),null,'De onde vem este preço'):''))+whyHtml(tk,lv1?lv1.pct:(zd?0:d.pct),tk)+(d.cur==='USD'?extHtml(tk):'')+
     rngBar(STK.rng,d.fast?[]:['max'])+pdNota()+
     corpo;

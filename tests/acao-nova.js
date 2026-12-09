@@ -9,12 +9,12 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   await p.addInitScript(() => { window.__APORTE_TESTE__ = true; if (!sessionStorage.getItem('ok')) { localStorage.clear(); localStorage.setItem('minha-carteira-v1', JSON.stringify({ keys: {}, pend: [], fx: { rate: 5.7, src: 'manual' }, quotes: {}, trades: [] })); sessionStorage.setItem('ok', '1') } });
   await p.goto(APP); await p.waitForFunction(() => window.__aporte, null, { timeout: 15000 }); await p.waitForTimeout(400);
   await p.evaluate(() => { var d = [], t = Math.floor(Date.now() / 864e5) - 300, v = 30; for (var i = 0; i < 300; i++) { v += Math.sin(i / 9) * .6 + .12; d.push([t + i, +v.toFixed(2)]) }
-    var q = []; for (var y = 2024; y <= 2026; y++) for (var k = 1; k <= 4; k++) if (y < 2026 || k < 3) q.push([y, k, 100 + k, 10 + k + (y - 2024) * 2, 20, -5, -3]);
+    var q = []; for (var y = 2024; y <= 2026; y++) for (var k = 1; k <= 4; k++) if (y < 2026 || k < 3) { var L = 10 + k + (y - 2024) * 2; q.push([y, k, 100 + k, L, L + 10, -6, -4]); }/* lucro = EBIT + financeiro + IR (balanço coerente) */
     var h = function (n) { return { d: d, w: d, last: d[299][1], name: n, cur: 'BRL', div: [] } };
     MD.d = { hist: { ABCD3: h('Abcd SA'), ABCD4: h('Abcd SA'), ABCD11: h('Abcd SA'), ZZUS: { d: d, w: d, last: d[299][1], name: 'Zz Corp', cur: 'USD', div: [] } }, idx: {}, at: Date.now(),
       fund: { cols: ['cot', 'pl', 'pvp', 'dy', 'roe', 'liq2m'], d: { ABCD3: [30, 10, 1.2, 5, 15, 5e6], ABCD4: [29, 10, 1.2, 6, 15, 9e7], ABCD11: [88, 10, 1.2, 5.5, 15, 2e7] } },
       cvm: { nomes: { ABCD3: 'ABCD SA', ABCD4: 'ABCD SA', ABCD11: 'ABCD SA' }, q: { ABCD4: q } }, res: { at: 1, acoes: { ABCD4: { news: [{ t: 'Abcd lucra', s: 'Jornal', d: '2026-12-08', l: 'https://x.com' }, { t: 'Abcd 2', s: 'J', d: '2026-12-05', l: 'https://x.com' }] } } },
-      sobre: { v: 1, e: { 1: { a: 'Faz coisas.', f: 2000, c: 'privado', s: 'x', w: '' } }, t: { ABCD4: '1' } }, risk: { v: 1, at: new Date().toISOString(), ac: {}, fatos: {}, dir: {}, pol: {} } };
+      sobre: { v: 1, e: { 1: { a: 'Faz coisas.', f: 2000, c: 'privado', s: 'x', w: 'abcd.com.br', m: 'São Paulo', u: 'SP' } }, t: { ABCD4: '1' } }, risk: { v: 1, at: new Date().toISOString(), ac: {}, fatos: {}, dir: {}, pol: {} } };
     window.stkLoad = function () { STK.d = mdStk(STK.tk, STK.rng) || STK.d; if (STK.d) { STK.d.k = STK.d.k || {}; STK.d.k.hi = 40.5; STK.d.k.lo = 25.2; STK.d.mods = 1 } stkRender() } });
   const est = () => p.evaluate(() => { const b = document.getElementById('stk-b'), q = s => b.querySelectorAll(s).length; return { aberto: !document.getElementById('stk').hidden, det: !document.getElementById('stkvb').hidden, tit: document.getElementById('skvt').textContent, tk: document.getElementById('stk-h').textContent,
     skp: q('.skp'), pill: (b.querySelector('.skpl') || {}).textContent, at: [...b.querySelectorAll('.ski')].map(x => x.getAttribute('data-skv') + '=' + x.querySelector('.atvv').textContent), sib: [...b.querySelectorAll('.sksi')].map(x => x.className.replace('sksi ', '') + ':' + x.querySelector('b').textContent),
@@ -49,5 +49,13 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok('A18 ação dos EUA: 5 atalhos (sem Resultados), sem classes', e.at.length === 5 && e.at.every(x => !/^tri/.test(x)) && e.sib.length === 0 && !/NaN|undefined/.test(e.txt), e.at);
   await p.evaluate(() => { stkClose(); MD.d.idx.ibov = { d: [[20700, 120000], [20790, 125000]], w: [[20790, 125000]], name: 'IBOVESPA', cur: 'BRL', last: 125000, sym: '^BVSP' }; try { idxOpen('ibov') } catch (x) { } }); await p.waitForTimeout(500); e = await est();
   ok('A19 página de índice continua a antiga (sem atalhos da ação)', e.at.length === 0 && e.skp === 0, [e.at, e.skp]);
+  await p.evaluate(() => { stkClose(); stkOpen('ABCD4') }); await p.waitForTimeout(500);
+  const so = await p.evaluate(() => { const s = document.querySelector('#stk-b .sksob'); if (!s) return null; const h = [...s.querySelectorAll('.skh')].map(x => x.textContent.trim());
+    return { h: h, leg: [...s.querySelectorAll('.skleg li')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), ols: [...s.querySelectorAll('.skol')].map(o => o.children.length), bals: s.querySelectorAll('.skol .bal').length, links: [...s.querySelectorAll('.skln')].map(a => a.getAttribute('href')), txt: s.innerText } });
+  ok('A20 Sobre: O que faz, Para onde vai cada R$ 100, Onde atua, Para estudar e Ficha', so && /^O que faz/.test(so.h[0]) && so.h.some(x => /^Para onde vai cada R\$ 100/.test(x)) && so.h.indexOf('Onde atua') >= 0 && so.h.indexOf('Para estudar') >= 0 && so.h.indexOf('Ficha') >= 0, so && so.h);
+  const soma = so ? so.leg.reduce((t, x) => t + (+((x.match(/R\$ (\d+)/) || [])[1] || 0)), 0) : 0;
+  ok('A21 R$ 100: custos, juros, impostos e lucro somam 100 (balanço da CVM, 4 trimestres)', so && so.leg.length === 4 && soma >= 99 && soma <= 101 && /sobram de lucro/.test(so.leg[3]), so && so.leg);
+  ok('A22 listas com no máximo 5 itens, cada um com ⓘ; links de estudo só http(s)', so && so.ols.every(n => n >= 1 && n <= 5) && so.bals === so.ols.reduce((a, b) => a + b, 0) && so.links.length >= 2 && so.links.every(u => /^https:\/\//.test(u)), so && [so.ols, so.bals, so.links]);
+  ok('A23 Ficha com a constituição e o controle do cadastro; sem NaN', so && /Constituída em\s*2000/.test(so.txt) && /privado/.test(so.txt) && !/NaN|undefined|Infinity/.test(so.txt), so && so.txt.slice(-300));
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Página da ação nova: tudo certo') })();
