@@ -593,3 +593,10 @@ Testes: novo `tests/mercado-novo.js` (CI); `teste.js`, `avisos.js` (A7 nos atalh
 
 ### 1.136.1 — Patrimônio: os reais da % sobre o custo
 Abaixo da pílula "% sobre o custo" do cartão `.ipat`, a linha `.ipr` mostra `sgn(pv)` (vtp − ctp: só preço, sem proventos, mesmo número da %) + "acima/abaixo do que você pagou" (+ "nos ativos" com saldo parado); some com o 👁 (`.pv`).
+
+### 1.137.0 — Proventos novo (esboço aprovado em 09/12)
+`renderDivPanel` = `pvTopo` + `pvProx` (js/proventos-novo.js) + `pvEvo` + `pvAtivos` + `pvList` + `divPorAtivo`. O carrossel `pvCards`/`#pcards` saiu (mesmas contas em `pvNums`).
+- `pvTopo`: cartão `.ipat.pvtop` com o total recebido (VT pelo dólar do dia do pagamento, como antes), 👁 (`data-hidev`, borra `#divtab .pv`), pílulas Brasil (R$), VT (`data-pvusd`: US$ = soma de `t.price` dos proventos US já pagos; tocando, `PVUSD=1` = US$ × `tot.fxNow`, "no dólar de hoje") e nº de pagamentos; 6 atalhos `.iti.pvi-*` (`data-pvgo`): 12 meses (+média/mês), Este mês (+a receber no mês), A receber (+sem data), Próximo, Média (6/12 meses), Meta de renda (% da meta ou "definir"; leva às Metas do Início). evo/prox/lista rolam até o bloco.
+- `pvProx` (`#pvprox`): 4 próximos por data (sem data por último, amarelo), logo, tipo ou "provisionado", "Ver todos os meus proventos ›" rola até `#pvmeus`.
+- Títulos com ícone: Evolução de proventos (barras recebidas em verde `--gain`, a receber em amarelo `--c2`), Quem mais pagou (era Proventos por ativo), Meus proventos (`#pvmeus`), Quanto cada ativo rende (rendimento sobre o custo em pílula `.pvyc` ok ≥ 2% / lo, renda estimada no quadro `.pvest`).
+Teste: novo `tests/proventos-novo.js` (CI).

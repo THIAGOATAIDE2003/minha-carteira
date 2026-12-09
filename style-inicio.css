@@ -57,3 +57,15 @@ body.asoff .asfab{display:none!important}
 #metasbox .mts.cur i{border-color:var(--gain);color:var(--gain);background:color-mix(in srgb,var(--gain) 14%,var(--surface))}#metasbox .mts.cur b{color:var(--gain)}
 #metasbox .mth .v .det{white-space:nowrap}#metasbox .mth>div{min-width:0}
 #metasbox .bal.mtk{padding:9px 4px}#metasbox .mtk small{font-size:11px}
+/* Proventos novo (js/proventos-novo.js, 1.137.0): usa o cartão .ipat e os atalhos .iti do Início */
+.pvi-y12{--k:var(--gain)}.pvi-mes{--k:var(--c6,var(--gain))}.pvi-rec{--k:var(--c2)}.pvi-nx{--k:var(--c1)}.pvi-med{--k:var(--c4)}.pvi-meta{--k:var(--c5,var(--loss))}
+:root[data-theme="branco"] .pvi-nx{--k:var(--c3)}
+.pvat{margin:0 0 2px}.pvat .atsb .pv{filter:none}body.hidev .pvat .atsb .pv{filter:blur(9px)}
+.pvvt small{font-weight:500;opacity:.85}
+.idt.sd{background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--c2)}
+.pvpr{cursor:default}
+body.hidev #divtab .pv{filter:blur(9px);user-select:none}
+.pvh-ev svg{color:var(--gain)}.pvh-at svg{color:var(--c6,var(--gain))}.pvh-me svg{color:var(--c1)}.pvh-yc svg{color:var(--c2)}
+.pvlg .r::before{background:var(--gain)}.pvlg .p::before{background:var(--c2);opacity:.75}
+.pvyc{display:inline-block;border-radius:999px;padding:1px 8px;font-weight:700;font-size:12.5px}.pvyc.ok{background:color-mix(in srgb,var(--gain) 16%,transparent);color:var(--gain)}.pvyc.lo{background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--c2)}
+.pvest{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--gain) 12%,var(--surface));font-size:13.5px}.pvest svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--gain);stroke-width:2;stroke-linejoin:round;margin-top:1px}.pvest b{color:var(--gain)}

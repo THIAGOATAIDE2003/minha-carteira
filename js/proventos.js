@@ -34,26 +34,6 @@ var PVIC={tot:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><
   usd:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>',
   cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   clk:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
-function pvCards(items){
-  var td=today(),cm=td.slice(0,7),rec=items.filter(function(i){return i.st==='rec'}),fut=items.filter(function(i){return i.st!=='rec'});
-  var sm=function(a){return a.reduce(function(s,i){return s+i.liq},0)};
-  var d0=S.trades.map(function(t){return t.date}).sort()[0]||td,y1=new Date(Date.now()-365*864e5).toISOString().slice(0,10),from=d0>y1?d0:y1;
-  var r12=sm(rec.filter(function(i){return i.pay>=y1})),nM=Math.max(1,Math.min(12,Math.round(dayDiff(from,td)/30.44))),med=r12/nM;
-  var mes=sm(rec.filter(function(i){return i.pay.slice(0,7)===cm})),mesF=sm(fut.filter(function(i){return i.pay&&i.pay.slice(0,7)===cm}));
-  var nx=fut.filter(function(i){return i.pay}).sort(function(a,b){return a.pay<b.pay?-1:1})[0],nDef=fut.filter(function(i){return !i.pay}).length;
-  var tUS=sm(rec.filter(function(i){return i.us})),meta=S.metas&&S.metas.renda&&S.metas.renda.valor>0?S.metas.renda.valor:0;
-  var card=function(ic,tit,info,main,sub){return '<div class="hc"><div class="hct"><span class="hci">'+ic+'</span><span>'+tit+'</span>'+bal(info)+'</div>'+main+'<div class="hcs">'+sub+'</div></div>'};
-  var big=function(v,c){return '<div class="hcm"><b class="num'+(c?' '+c:'')+'">'+brl.format(v)+'</b></div>'};
-  var ring='';if(meta){var f=Math.min(1,med/meta),C=2*Math.PI*20;ring='<svg class="pvring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="f" cx="24" cy="24" r="20" stroke-dasharray="'+(f*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 24 24)"/><text x="24" y="28">'+Math.round(f*100)+'%</text></svg>'}
-  var cards=[
-    card(PVIC.tot,'Total de proventos recebidos','Tudo que já caiu na conta desde a primeira compra, líquido de IR. O VT entra em reais pelo dólar do dia em que pagou.',big(sum0(rec)),'<div><small>Brasil</small><span class="num">'+brl.format(sum0(rec)-tUS)+'</span></div>'+(tUS?'<div><small>VT</small><span class="num">'+brl.format(tUS)+'</span></div>':'')+'<div><small>Pagamentos</small><span class="num">'+rec.length+'</span></div>'),
-    card(PVIC.usd,'Recebidos (12 meses)','Proventos que caíram na conta nos últimos 12 meses.',big(r12),'<div><small>Média por mês</small><span class="num">'+brl.format(med)+'</span></div>'),
-    card(PVIC.cal,'Recebidos este mês','Proventos que já caíram em '+MESL[+cm.slice(5,7)-1]+'. A receber são os anunciados com pagamento ainda neste mês.',big(mes),'<div><small>A receber este mês</small><span class="num">'+brl.format(mesF)+'</span></div>'),
-    card(PVIC.clk,'Proventos provisionados','Já anunciados pelas empresas e garantidos para você, porque tinha a ação na data-com, mesmo que já tenha vendido depois. Ainda não caíram na conta.',big(sm(fut),'pvb'),(nx?'<div><small>Próximo</small><span class="num">'+esc(nx.tk)+' em '+fmtDate(nx.pay)+'</span></div>':'')+(nDef?'<div><small>Sem data</small><span class="num">'+nDef+'</span></div>':'')),
-    card(meta?'<b class="pvpct">'+Math.round(Math.min(1,med/meta)*100)+'%</b>':PVIC.usd,'Média mensal ('+(nM<12?nM+(nM>1?' meses':' mês'):'últ. 12 meses')+')','Quanto você recebe por mês em média'+(nM<12?', desde a primeira compra':' nos últimos 12 meses')+'.'+(meta?' A porcentagem é quanto isso já cobre da sua meta de renda.':' Defina uma meta de renda em Início → Metas para ver o progresso.'),
-      '<div class="hcm pvmm">'+ring+'<b class="num">'+brl.format(med)+'</b></div>',meta?'<div><small>Meta de renda</small><span class="num">'+brl.format(meta)+' por mês</span></div>':'<div><small>Meta de renda</small><span>não definida</span></div>')];
-  return '<div class="hcw"><div class="hcards" id="pcards">'+cards.join('')+'</div><div class="hdots">'+cards.map(function(c,i){return '<i data-pci="'+i+'"'+(i===PCI?' class="on"':'')+'></i>'}).join('')+'</div></div>';
-}
 function sum0(a){return a.reduce(function(s,i){return s+i.liq},0)}
 function pvEvo(items){
   var td=today(),cm=td.slice(0,7),its=items.filter(function(i){return i.pay&&pvTipoOk(i,PV.et,PV.ea)});
@@ -72,14 +52,14 @@ function pvEvo(items){
   for(var v=0;v<=top+1e-6;v+=stp){var yy=yv(v).toFixed(1);grid+='<line x1="0" x2="'+W+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/>';ax+='<text x="54" y="'+(+yy+4)+'" text-anchor="end">'+kfmt(v)+'</text>'}
   var ev=n<=8?1:Math.ceil(n/7);
   P.forEach(function(o,i){var w=Math.min(bw*.66,34),x=i*bw+(bw-w)/2;
-    bars+='<g data-slot="'+i+'"><rect x="'+x.toFixed(1)+'" y="'+PT+'" width="'+w.toFixed(1)+'" height="'+ph+'" fill="transparent"/>'+(o.r?'<rect x="'+x.toFixed(1)+'" y="'+yv(o.r).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,yv(0)-yv(o.r)).toFixed(1)+'" rx="3" fill="var(--c1)"/>':'')+
-      (o.p?'<rect x="'+x.toFixed(1)+'" y="'+yv(o.r+o.p).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,yv(o.r)-yv(o.r+o.p)).toFixed(1)+'" rx="3" fill="var(--c1)" fill-opacity=".38"/>':'')+'</g>';
+    bars+='<g data-slot="'+i+'"><rect x="'+x.toFixed(1)+'" y="'+PT+'" width="'+w.toFixed(1)+'" height="'+ph+'" fill="transparent"/>'+(o.r?'<rect x="'+x.toFixed(1)+'" y="'+yv(o.r).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,yv(0)-yv(o.r)).toFixed(1)+'" rx="3" fill="var(--gain)"/>':'')+
+      (o.p?'<rect x="'+x.toFixed(1)+'" y="'+yv(o.r+o.p).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,yv(o.r)-yv(o.r+o.p)).toFixed(1)+'" rx="3" fill="var(--gain)" fill-opacity=".38"/>':'')+'</g>';
     if(i%ev===0)xl+='<span style="left:'+((i*bw+bw/2)/W*100).toFixed(2)+'%;top:'+(H-PB+6)+'px">'+lbx(keys[i])+'</span>'});
-  var light='color-mix(in srgb,var(--c1) 40%,transparent)';
+  var light='color-mix(in srgb,var(--c2) 75%,transparent)'/* 1.137.0: a receber em amarelo, recebidos em verde */;
   var tip={n:n,pts:P.map(function(o,i){var rr=[[light,'A receber',brl.format(o.p)]];Object.keys(o.tp).sort(function(a,b){return o.tp[b]-o.tp[a]}).forEach(function(tk){rr.push(['','  '+tk,brl.format(o.tp[tk])])});
-    rr.push(['var(--c1)','Recebidos',brl.format(o.r)]);Object.keys(o.tr).sort(function(a,b){return o.tr[b]-o.tr[a]}).forEach(function(tk){rr.push(['','  '+tk,brl.format(o.tr[tk])])});return {i:i,t:lbl(keys[i]),r:rr}})};
+    rr.push(['var(--gain)','Recebidos',brl.format(o.r)]);Object.keys(o.tr).sort(function(a,b){return o.tr[b]-o.tr[a]}).forEach(function(tk){rr.push(['','  '+tk,brl.format(o.tr[tk])])});return {i:i,t:lbl(keys[i]),r:rr}})};
   var flt=(PV.et!=='all'?(PV.et==='US'?'ETFs Intern.':'Ações'):'')+(PV.ea!=='all'?(PV.et!=='all'?' · ':'')+PV.ea:'');
-  var h='<div class="panel evp"><h2>Evolução de proventos</h2><div class="pvbt"><button type="button" class="evfbtn" data-pvo="pvsheet">'+PVIC.cal+'<span>'+PVPN[PV.ep]+'</span><i>▾</i></button><button type="button" class="evfbtn" data-pvo="pvsheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>'+(flt?esc(flt):'Filtros')+'</span><i>▾</i></button></div>'+
+  var h='<div class="panel evp"><h2 class="ih2 pvh-ev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>Evolução de proventos</h2><div class="pvbt"><button type="button" class="evfbtn" data-pvo="pvsheet">'+PVIC.cal+'<span>'+PVPN[PV.ep]+'</span><i>▾</i></button><button type="button" class="evfbtn" data-pvo="pvsheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>'+(flt?esc(flt):'Filtros')+'</span><i>▾</i></button></div>'+
     '<div class="dvleg evlg pvlg"><span class="r">Recebidos</span><span class="p">A receber</span></div>';
   if(!tr&&!tp)h+='<p class="muted" style="margin:14px 0 4px">Nenhum provento nesse período.</p>';
   else h+='<div class="evch"><svg class="evax" viewBox="0 0 58 '+H+'" width="58" height="'+H+'" aria-hidden="true">'+ax+'</svg><div class="tipc evpl"'+tipAttr(tip)+'><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" width="100%" height="'+H+'" role="img" aria-label="Proventos por '+(an?'ano':'mês')+'">'+grid+'<line x1="0" x2="'+W+'" y1="'+yv(0).toFixed(1)+'" y2="'+yv(0).toFixed(1)+'" stroke="var(--muted)" stroke-width="1.2"/>'+bars+'</svg><div class="evxl" aria-hidden="true">'+xl+'</div></div></div>'+
@@ -106,7 +86,7 @@ function pvAtivos(items){
   var rows=Object.keys(g).map(function(k){return {n:k,v:g[k]}}).sort(function(a,b){return b.v-a.v}),tot=rows.reduce(function(s,x){return s+x.v},0);
   rows.forEach(function(x,i){x.c=cs[i%cs.length]});
   var sel=function(k,opts){return '<select class="pvsel" data-pvs="'+k+'" aria-label="'+(k==='ap'?'Período':'Agrupar')+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(PV[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
-  var h='<div class="panel"><h2>Proventos por ativo</h2><div class="pvbt">'+sel('ap',[['12','12 meses'],['ano','Ano atual'],['all','Desde o início']])+sel('ag',[['tk','Por ativo'],['cl','Por tipo de ativo'],['pv','Dividendo ou JCP']])+'</div>';
+  var h='<div class="panel"><h2 class="ih2 pvh-at"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4.5M19 15l-4-1.5"/></svg>Quem mais pagou</h2><div class="pvbt">'+sel('ap',[['12','12 meses'],['ano','Ano atual'],['all','Desde o início']])+sel('ag',[['tk','Por ativo'],['cl','Por tipo de ativo'],['pv','Dividendo ou JCP']])+'</div>';
   if(!tot)return h+'<p class="muted" style="margin:14px 0 4px">Nenhum provento recebido nesse período.</p></div>';
   var r=78,C=2*Math.PI*r,off=0,seg=rows.map(function(i){var f=i.v/tot,l=Math.max(0,f*C-(rows.length>1?2:0)),o='<circle class="dsl" data-n="'+esc(i.n)+'" data-p="'+pf.format(f*100)+'%" data-v="'+brl.format(i.v)+'" r="'+r+'" cx="100" cy="100" fill="none" stroke="'+i.c+'" stroke-width="28" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 100 100)"/>';off+=f*C;return o}).join('');
   var mx=rows[0].v,show=PV.more?rows:rows.slice(0,5);
@@ -123,7 +103,7 @@ function pvList(items){
   var its=pvSort(items.filter(function(i){return pvIn(i,LP)&&pvTipoOk(i,PV.lt,PV.la)}),LP),tot=sum0(its);
   var flt=(PV.lt!=='all'?(PV.lt==='US'?'ETFs Intern.':'Ações'):'')+(PV.la!=='all'?(PV.lt!=='all'?' · ':'')+PV.la:'');
   var vps=function(i){return i.r!=null?(i.us?usd.format(i.r):'R$ '+num(i.r,i.r<0.1?4:2)):'—'};
-  var h='<div class="panel"><h2>Meus proventos</h2><div class="pvbt"><button type="button" class="evfbtn" data-pvo="pvlsheet">'+PVIC.cal+'<span>'+esc(pvLblP(LP))+'</span><i>▾</i></button><button type="button" class="evfbtn" data-pvo="pvfsheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>'+(flt?esc(flt):'Filtros')+'</span><i>▾</i></button></div>'+
+  var h='<div class="panel"><h2 class="ih2 pvh-me" id="pvmeus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Meus proventos</h2><div class="pvbt"><button type="button" class="evfbtn" data-pvo="pvlsheet">'+PVIC.cal+'<span>'+esc(pvLblP(LP))+'</span><i>▾</i></button><button type="button" class="evfbtn" data-pvo="pvfsheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>'+(flt?esc(flt):'Filtros')+'</span><i>▾</i></button></div>'+
     '<div class="pvtl"><b>Total de proventos:</b><b class="num gain">'+brl.format(tot)+'</b></div>';
   if(!its.length)h+='<p class="muted" style="margin:10px 0 4px">Nenhum provento nesse período.</p>';
   else h+='<div class="pvl"><div class="pvr pvr3 pvh"><span>Ativo</span><span>Líquido</span><span>Status</span></div>'+its.slice(0,6).map(function(i){var s=PVST[i.st];
@@ -143,15 +123,13 @@ function pvList(items){
 }
 function renderDivPanel(){
   var items=pvItems();if(!items.length)return '';
-  var h=pvCards(items)+pvEvo(items)+pvAtivos(items)+pvList(items)+divPorAtivo();
+  var h=pvTopo(items)+pvProx(items)+pvEvo(items)+pvAtivos(items)+pvList(items)+divPorAtivo();/* 1.137.0: total + 6 atalhos (proventos-novo.js) no lugar do carrossel pvCards */
   h+='<p class="note exp" style="margin:0 4px"><b>Recebidos</b> são os proventos que já caíram na conta, do Brasil e do VT (em reais), já líquidos de IR. <b>A receber</b> e <b>provisionados</b> são os já anunciados das ações que você tinha na data-com, inclusive das que vendeu depois; provisionado é quando a empresa ainda não marcou a data de pagamento. Os anúncios do Brasil vêm do robô diário (Fundamentus) e do brapi, os do VT da Alpha Vantage. No dia do pagamento, o app lança sozinho no Extrato.</p>';
   return h;
 }
-document.addEventListener('scroll',function(e){var c=e.target;if(!c||c.id!=='pcards')return;var i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(i!==PCI){PCI=i;[].forEach.call(c.parentNode.querySelectorAll('.hdots i'),function(d){d.classList.toggle('on',+d.getAttribute('data-pci')===i)})}},true);
-function pvRedraw(){var el=$('divtab');if(!el)return;setHtml(el,renderDivPanel()||'<div class="panel"><p class="muted">Nenhum provento ainda. Quando cair o primeiro, ele aparece aqui.</p></div>');var pc=$('pcards');if(pc&&PCI)pc.scrollLeft=PCI*pc.clientWidth;if(PVS)document.body.style.overflow='hidden'}
+function pvRedraw(){var el=$('divtab');if(!el)return;setHtml(el,renderDivPanel()||'<div class="panel"><p class="muted">Nenhum provento ainda. Quando cair o primeiro, ele aparece aqui.</p></div>');try{iniEye()}catch(e){}var pc=$('pcards');if(pc&&PCI)pc.scrollLeft=PCI*pc.clientWidth;if(PVS)document.body.style.overflow='hidden'}
 function pvClose(){PVS=null;[].forEach.call(document.querySelectorAll('#divtab .sheet'),function(s){s.hidden=true});document.body.style.overflow=''}
 document.addEventListener('click',function(e){var t=e.target;if(!t.closest||!$('divtab').contains(t))return;var x;
-  if((x=t.closest('[data-pci]'))){var pc=$('pcards');if(pc)pc.scrollTo({left:+x.getAttribute('data-pci')*pc.clientWidth,behavior:'smooth'});return}
   if((x=t.closest('[data-pvo]'))){PVS=x.getAttribute('data-pvo');if(PVS==='pvlsheet')PVLY=(PV.lp||'').indexOf('m:')===0?PV.lp.slice(2,6):today().slice(0,4);var sh=$(PVS);if(PVS==='pvlsheet'){pvRedraw()}else if(sh){sh.hidden=false;document.body.style.overflow='hidden'}return}
   if(t.closest('[data-pvc]')||(t.classList.contains('sheet')&&t.closest('#divtab'))){pvClose();return}
   if((x=t.closest('[data-pvx]'))){[].forEach.call(x.parentNode.children,function(b){b.setAttribute('aria-pressed',String(b===x))});return}
@@ -179,10 +157,10 @@ function divPorAtivo(){
   if(!rows.length)return '';
   var tr=rows.reduce(function(a,x){return a+x.r},0),tc=R.held.reduce(function(a,x){return a+x.p.cB},0),tv=R.held.reduce(function(a,x){return a+x.v},0);
   var mesesH=Math.max(1,Math.round(dayDiff(full?from:d0,today())/30.44));
-  return '<div class="panel"><h2>Quanto cada ativo paga</h2><p class="note" style="margin:0 0 10px">Proventos '+(full?'dos últimos 12 meses':'desde '+fmtDate(d0)+' ('+mesesH+' meses)')+' comparados com o que você pagou (rendimento sobre o custo) e com o valor de hoje.</p>'+
+  return '<div class="panel"><h2 class="ih2 pvh-yc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Quanto cada ativo rende</h2><p class="note" style="margin:0 0 10px">Proventos '+(full?'dos últimos 12 meses':'desde '+fmtDate(d0)+' ('+mesesH+' meses)')+' comparados com o que você pagou (rendimento sobre o custo) e com o valor de hoje.</p>'+
     '<div style="overflow-x:auto"><table class="dvtab"><thead><tr><th>Ativo</th><th>Recebido</th><th>Sobre o custo</th><th>Sobre o valor</th></tr></thead><tbody>'+
-    rows.map(function(x){return '<tr><td><b>'+esc(x.tk)+'</b>'+(x.up?'<br><span class="small muted">+'+brl.format(x.up)+' a receber</span>':'')+'</td><td class="'+(x.r?'gain':'')+'">'+(x.r?brl.format(x.r):'—')+'</td><td>'+(x.r?pf.format(x.yc*100)+'%':'—')+'</td><td>'+(x.r?pf.format(x.dy*100)+'%':'—')+'</td></tr>'}).join('')+
+    rows.map(function(x){return '<tr><td><b>'+esc(x.tk)+'</b>'+(x.up?'<br><span class="small muted">+'+brl.format(x.up)+' a receber</span>':'')+'</td><td class="'+(x.r?'gain':'')+'">'+(x.r?brl.format(x.r):'—')+'</td><td>'+(x.r?'<span class="pvyc '+(x.yc>=0.02?'ok':'lo')+'">'+pf.format(x.yc*100)+'%</span>':'—')+'</td><td>'+(x.r?pf.format(x.dy*100)+'%':'—')+'</td></tr>'}).join('')+
     '<tr class="tot"><td>Carteira</td><td class="gain">'+brl.format(tr)+'</td><td>'+pf.format(tc?tr/tc*100:0)+'%</td><td>'+pf.format(tv?tr/tv*100:0)+'%</td></tr></tbody></table></div>'+
     (sold>0.005?'<p class="note">Mais '+brl.format(sold)+' de ações que você já vendeu, que não entram na tabela.</p>':'')+
-    '<p class="note">Renda estimada por ano, no ritmo atual: <b>'+brl.format(tr/mesesH*12)+'</b> ('+brl.format(tr/mesesH)+' por mês).'+(full?'':' '+bal('Com menos de 12 meses de carteira, os percentuais ainda estão abaixo do que seria um ano inteiro, e um mês de provento grande puxa a média para cima.'))+'</p></div>';
+    '<p class="pvest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg><span>No ritmo atual: <b>'+brl.format(tr/mesesH*12)+' por ano</b> ('+brl.format(tr/mesesH)+' por mês).'+(full?'':' '+bal('Com menos de 12 meses de carteira, os percentuais ainda estão abaixo do que seria um ano inteiro, e um mês de provento grande puxa a média para cima.'))+'</span></p></div>';
 }
