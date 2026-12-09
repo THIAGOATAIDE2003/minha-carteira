@@ -52,10 +52,17 @@ function skDep(tk,us,etf){var o=[],add=function(t,x){if(o.length<5&&!o.some(func
   var st=us?null:skSetT(tk);if(st)st[1].forEach(function(t){add(t,'O que mais pesa nesse tipo de empresa.')});
   var bx=us?B.SPY:B.ibov,bn=us?'a bolsa americana (S&P 500)':'o Ibovespa';
   if(bx&&bx.b>=1.2)add('Bolsa: balança mais que '+(us?'a bolsa':'o Ibovespa'),'Quando '+bn+' sobe ou cai 1%, a ação costuma mexer uns '+pf.format(bx.b)+'%.');else if(bx&&bx.b>0&&bx.b<=0.7)add('Bolsa: balança menos que '+(us?'a bolsa':'o Ibovespa'),'Quando '+bn+' sobe ou cai 1%, a ação costuma mexer só uns '+pf.format(bx.b)+'%.');
-  var e=us?null:sobOf(tk);if(e&&e.c&&/estatal|governo|p[uú]blic/i.test(e.c))add('Governo é o dono','Controle '+String(e.c).toLowerCase()+': decisões podem seguir a política, não só o lucro.');
+  var e=us?null:(sobOf(tk)||(function(){var x=null;try{sibList(tk).some(function(t){x=sobOf(t);return !!x})}catch(y){}return x})()),gc=e&&e.ac?e.ac.filter(function(a){return a[3]&&/Uni[aã]o|Governo|Estado d|BNDES|Tesouro|Munic[ií]pio/i.test(a[0])})[0]:null;
+  if(gc)add('Governo é o dono',gc[0]+' controla a empresa com '+(+gc[2]).toFixed(1).replace('.',',')+'% das ações com voto: decisões podem seguir a política, não só o lucro.');else if(e&&e.c&&/estatal|governo|p[uú]blic/i.test(e.c))add('Governo é o dono','Controle '+String(e.c).toLowerCase()+': decisões podem seguir a política, não só o lucro.');
   return o}
 function skLista(t,ic,cor,it){if(!it.length)return '';return '<h3 class="skh '+cor+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg>'+t+'</h3><ol class="skol '+cor+'">'+it.slice(0,5).map(function(x,i){return '<li><span class="skn1">'+(i+1)+'</span><span class="skit">'+esc(x[0])+'</span>'+(x[1]?bal(String(x[1]),null,x[0]):'')+'</li>'}).join('')+'</ol>'}
 function skOrd(a){return (a||[]).map(function(x,i){return [x[0],x[1],x[2]||1,i]}).sort(function(a,b){return b[2]-a[2]||a[3]-b[3]})}
+/* funcionários por região (FRE): {t: total, r: [[região, %]] só as com 1% ou mais} */
+function skFunc(e){var f=e&&e.fu;if(!f||f.length!==6)return null;var t=f.reduce(function(a,b){return a+(+b||0)},0);if(!(t>0))return null;
+  var n=['Norte','Nordeste','Centro-Oeste','Sudeste','Sul','Exterior'],r=f.map(function(v,i){return [n[i],Math.round(v/t*100)]}).filter(function(x){return x[1]>=1}).sort(function(a,b){return b[1]-a[1]});return {t:t,r:r}}
+/* segmento de listagem da B3: nome curto e se conta como ponto forte */
+function skGov(e){var g=e&&e.g;if(!g)return null;var t=/Novo Mercado/i.test(g)?'Novo Mercado':/N[ií]vel 2/i.test(g)?'Nível 2':/N[ií]vel 1/i.test(g)?'Nível 1':/Mais/i.test(g)?'Bovespa Mais':/B[aá]sico/i.test(g)?'Básico':g;
+  return {t:t,bom:t==='Novo Mercado'||t==='Nível 2',x:t==='Novo Mercado'?'O segmento mais exigente da B3: só ações com voto e regras mais fortes de proteção a quem tem poucas ações.':'Segundo nível mais exigente da B3: regras mais fortes de proteção a quem tem poucas ações.'}}
 function skSobre(tk,d,K,A){var us=d.cur==='USD',e=us?null:sobOf(tk),rs='',h='',gr='',sc='',tq=tk;
   if(!us&&!e)try{sibList(tk).some(function(t){var x=sobOf(t);if(x){e=x;tq=t}return !!x})}catch(x){}/* a unit pode não estar no cadastro: usa o da outra classe (mesma empresa) */
   try{rs=us?'':sobResumo(tq)}catch(x){}
@@ -67,8 +74,8 @@ function skSobre(tk,d,K,A){var us=d.cur==='USD',e=us?null:sobOf(tk),rs='',h='',g
   if(rs||e&&e.a)h+='<h3 class="skh"><svg viewBox="0 0 24 24" aria-hidden="true">'+I.faz+'</svg>O que faz</h3><p class="sktx">'+esc(rs||e.a)+'</p>'+(rs&&e&&e.a?'<details class="sobof"><summary>Texto oficial da CVM</summary><p class="sktx">'+esc(e.a)+'</p></details>':'');
   else if(!us)h+='<p class="muted small">A CVM não trouxe o cadastro dessa empresa (o que ela faz, sede e controle).</p>';
   if(!us)h+=skCemHtml(tk,fin);
-  var sd=e?sobSede(e):'';if(sd)h+='<h3 class="skh"><svg viewBox="0 0 24 24" aria-hidden="true">'+I.onde+'</svg>Onde atua</h3><div class="skchips"><span>Sede: '+esc(sd)+'</span></div>';
-  if(A&&!A.etf){h+=skLista('O forte dela',I.forte,'skg',skOrd(A.pos));h+=skLista('Pontos fracos',I.fraco,'skr',skOrd(A.neg))}
+  var sd=e?sobSede(e):'',fu=skFunc(e);if(sd||fu)h+='<h3 class="skh"><svg viewBox="0 0 24 24" aria-hidden="true">'+I.onde+'</svg>Onde atua'+(fu?' '+bal('Onde estão os '+num(fu.t,0)+' funcionários da empresa, por região, segundo o formulário de referência entregue à CVM.'):'')+'</h3><div class="skchips">'+(sd?'<span>Sede: '+esc(sd)+'</span>':'')+(fu?fu.r.map(function(x){return '<span class="skfu">'+esc(x[0])+' <b>'+x[1]+'%</b></span>'}).join(''):'')+'</div>'+(fu?'<p class="sksrc">Onde estão os funcionários · CVM</p>':'');
+  var gv=skGov(e);if(A&&!A.etf){h+=skLista('O forte dela',I.forte,'skg',skOrd(A.pos).concat(gv&&gv.bom?[[gv.t+' na B3',gv.x]]:[]));h+=skLista('Pontos fracos',I.fraco,'skr',skOrd(A.neg))}
   h+=skLista('Do que mais depende',I.dep,'ska',skDep(tk,us,A&&A.etf));
   /* para estudar: o que olhar nesse setor + onde achar */
   var st=us?null:skSetT(tk),es=A&&A.etf?['Quais países, setores e empresas tem dentro','Taxa de administração','Quanto ele acompanha o índice que copia']:st?st[2]:['Lucro e receita dos últimos trimestres','Dívida e caixa','Planos da empresa (relatório de resultados)'],ur=function(u,t){return '<a class="skln" href="'+esc(safeUrl(u))+'" target="_blank" rel="noopener noreferrer">'+t+'</a>'},q=encodeURIComponent;
@@ -77,8 +84,9 @@ function skSobre(tk,d,K,A){var us=d.cur==='USD',e=us?null:sobOf(tk),rs='',h='',g
   /* ficha */
   var nm='';try{nm=us?'':nomeEmp(tk)||''}catch(x){}
   var li=function(k,v){return v?'<div><span>'+k+'</span><b>'+esc(v)+'</b></div>':''},mc=K&&K.mc?(us?'US$ ':'R$ ')+(K.mc>=1e9?num(K.mc/1e9,1)+' bi':num(K.mc/1e6,0)+' mi'):'';
-  var fi=li('Setor',us?(d.sector||''):[gr,sc].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(' · '))+li('Constituída em',e&&e.f?e.f+(sobIdade(e)?' ('+sobIdade(e)+')':''):'')+li('Controle',e&&e.c)+li('Valor de mercado',mc)+li('Nome oficial',nm);
+  var fi=li('Setor',us?(d.sector||''):[gr,sc].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(' · '))+li('Constituída em',e&&e.f?e.f+(sobIdade(e)?' ('+sobIdade(e)+')':''):'')+li('Controle',e&&e.c)+li('Funcionários',fu?num(fu.t,0):'')+li('Governança na B3',gv?gv.t:'')+li('Valor de mercado',mc)+li('Nome oficial',nm);
   if(fi)h+='<h3 class="skh"><svg viewBox="0 0 24 24" aria-hidden="true">'+I.fic+'</svg>Ficha</h3><div class="anc">'+fi+'</div>';
+  var p1=function(v){return (+v).toFixed(1).replace('.',',')};if(e&&e.ac&&e.ac.length)h+='<h3 class="skh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></svg>Maiores donos '+bal('Quem tem as ações da empresa, segundo o formulário de referência entregue à CVM. O número é a parte de todas as ações; "manda" marca quem controla a empresa, com a parte das ações que votam.')+'</h3><ul class="skdon">'+e.ac.map(function(a){var w=Math.max(1,Math.min(100,a[1]));return '<li><span class="skdn">'+esc(a[0])+(a[3]?' <em>manda'+(a[2]>0?' · '+p1(a[2])+'% dos votos':'')+'</em>':'')+'</span><b class="num">'+p1(a[1])+'%</b><i style="width:'+w.toFixed(1)+'%"'+(a[3]?' class="ctl"':'')+'></i></li>'}).join('')+'</ul><p class="sksrc">CVM · formulário de referência</p>';
   var ts=MD.d&&(MD.d.ts||MD.d.at),dt=ts?new Date(typeof ts==='number'&&ts<1e12?ts*1000:ts):null;
   return '<section class="panel sksob"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01"/></svg>Sobre a empresa</h2>'+h+
     '<p class="sksrc">'+(dt&&isFinite(dt)?'Dados de '+dt.toLocaleDateString('pt-BR')+' · ':'')+'Fontes: '+(us?'Finnhub, Yahoo':'CVM, Fundamentus')+' e contas do próprio app. Para estudar, não é recomendação.</p></section>'}

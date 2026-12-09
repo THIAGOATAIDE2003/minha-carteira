@@ -10,9 +10,10 @@ var SKIC={res:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',val:'<cir
 var SKSTAR='<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>';
 function skTipo(t){var n=parseInt(t.slice(4))||0;return n===3?'on':n===11?'un':n>=4&&n<=8?'pn':''}
 /* texto do ⓘ das classes (texto simples: o balão escapa) */
-function skClsTxt(l){var f=function(t){return (fundOf(t)||{}).liq2m||0},top=l.slice().sort(function(a,b){return f(b)-f(a)})[0],o=[];
+function skClsTxt(l){var f=function(t){return (fundOf(t)||{}).liq2m||0},top=l.slice().sort(function(a,b){return f(b)-f(a)})[0],o=[],un='';
+  l.some(function(t){var e=null;try{e=sobOf(t)}catch(x){}if(e&&e.un)un=String(e.un).toLowerCase().replace(/\be\b/,'+').replace(/\bon\b/g,'ON').replace(/\bpn(a|b)?\b/g,function(m){return m.toUpperCase()});return !!un});
   l.forEach(function(t){var k=skTipo(t),ty=SIBT[parseInt(t.slice(4))]||'';
-    o.push(t+(ty?' ('+ty+')':'')+': '+(k==='on'?'vota nas decisões da empresa.':k==='pn'?'não vota, mas recebe os dividendos primeiro.':k==='un'?'um pacote com ações ON e PN juntas, por isso costuma custar mais.':'outra classe da mesma empresa.'))});
+    o.push(t+(ty?' ('+ty+')':'')+': '+(k==='on'?'vota nas decisões da empresa.':k==='pn'?'não vota, mas recebe os dividendos primeiro.':k==='un'?(un?'um pacote: '+un+', por isso custa mais que cada uma sozinha.':'um pacote com ações ON e PN juntas, por isso costuma custar mais.'):'outra classe da mesma empresa.'))});
   if(top&&f(top)>0)o.push('A mais negociada é a '+top+'.');return o.join(' ')}
 function skSibs(tk,l){if(l.length<2)return '';sibLoad(l,tk);var q=(SIBC[tk]&&SIBC[tk].d)||{};
   return '<div class="sksb" style="grid-template-columns:repeat('+Math.min(l.length,4)+',minmax(0,1fr))">'+l.map(function(t){var f=fundOf(t)||{},s=q[ySym(t)],lv=livePx(t),p=s&&s.p>0?s.p:lv?lv.p:f.cot,pc=null;
