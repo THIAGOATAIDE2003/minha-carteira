@@ -616,3 +616,6 @@ Evolução: barras "a receber" em `--c2` forte (não mais verde translúcido), t
 
 ### 1.138.2 — "Variação de hoje" igual ao atalho Hoje
 O gráfico "Variação de hoje" (`heroIntra`, k `dia`, 1D) não somava o rendimento do dia da renda fixa e calculava o % só sobre as ações; o atalho Hoje soma os dois (ex.: gráfico +R$ 90,71 / 0,29% e atalho +R$ 95,41 / 0,23%). Agora os dois usam `iniRF(R)` (rendimento creditado hoje + valor da renda fixa): o gráfico soma o rendimento do dia em todos os pontos e o % usa a mesma base (ações + renda fixa).
+
+### 1.139.0 — barra de abas colorida
+`style-mais.css`: cada aba com a sua cor (`--k`: Início `--c1`/`--c3` no tema branco, Carteira `--gain`, Proventos `--c2`, Mercado `--c4`, Mais `--muted`); ícones sempre coloridos; a aba aberta (`aria-current="page"`) ganha uma pílula da cor atrás do ícone e o nome na cor, sem o fundo antigo no botão inteiro.

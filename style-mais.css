@@ -32,3 +32,11 @@
 #ajcol[data-ajv=home] [data-aj]{display:none}#ajcol:not([data-ajv=home]) #ajseg{display:none}
 #ajcol:not([data-ajv=sobre]) [data-aj=sobre]{display:none}#ajcol[data-ajv=sobre] [data-aj]:not([data-aj=sobre]){display:none}
 @media (prefers-reduced-motion:no-preference){.ajr:active{transform:scale(.98)}}
+/* barra de abas colorida (1.139.0): cada aba com a sua cor (a mesma de dentro dela); a aba aberta ganha uma pílula da cor atrás do ícone */
+.tabs button[data-go]{--k:var(--muted)}
+.tabs button[data-go="resumo"]{--k:var(--c1)}:root[data-theme="branco"] .tabs button[data-go="resumo"]{--k:var(--c3)}
+.tabs button[data-go="ativos"]{--k:var(--gain)}.tabs button[data-go="proventos"]{--k:var(--c2)}.tabs button[data-go="mercado"]{--k:var(--c4)}
+.tabs button[data-go] svg{box-sizing:content-box;padding:3px 13px;border-radius:999px;color:var(--k)}
+.tabs button[data-go][aria-current="page"]{background:none;color:var(--k);font-weight:700}
+.tabs button[data-go][aria-current="page"] svg{background:color-mix(in srgb,var(--k) 20%,transparent)}
+@media (prefers-reduced-motion:no-preference){.tabs button[data-go] svg{transition:background-color .15s}}
