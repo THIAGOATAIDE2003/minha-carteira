@@ -13,9 +13,16 @@ var MKFL=[['all','Todos'],['acao','Ações'],['fii','Fundos e ETFs'],['eua','EUA
 function mkGrpIdx(x){return x.src==='cmd'?(x.k==='tnx'?'jur':'cmd'):x.src==='usd'||x.src==='fx'?(x.k==='btc'||x.k==='eth'?'cri':'moe'):x.src==='selic'||x.src==='cdi'||x.src==='ipca'?'jur':'idx'}
 function mkGrpTk(tk){return isBR(tk)?(fundOf(tk)?'acao':'fii'):'eua'}
 /* mini gráfico (30 pregões) de uma série [[dia, valor]]; cor pelo sentido do período */
-function mkSpk(d,w,h){if(!d||d.length<3)return '';var p=d.slice(-30).map(function(r){return +r[1]}).filter(isFinite);if(p.length<3)return '';var lo=Math.min.apply(null,p),hi=Math.max.apply(null,p),r=hi-lo||1,n=p.length;
-  var pts=p.map(function(v,i){return (i/(n-1)*w).toFixed(1)+' '+(h-2-(v-lo)/r*(h-4)).toFixed(1)}).join(' L'),c=p[n-1]>p[0]?'var(--gain)':p[n-1]<p[0]?'var(--loss)':'var(--muted)';
-  return '<svg class="mksp" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><path d="M'+pts+'" style="stroke:'+c+'"/></svg>'}
+function mkSpk(d,w,h){if(!d||d.length<3)return '';return mkSpkV(d.slice(-30).map(function(r){return +r[1]}).filter(isFinite),w,h)}
+/* desenha a linha com sombreamento embaixo; s = sentido (+1 verde, −1 vermelho; sem s, pelo começo × fim); base = fechamento anterior (linha pontilhada) */
+function mkSpkV(p,w,h,s,base){if(!p||p.length<3)return '';var a=p.concat(base>0?[base]:[]),lo=Math.min.apply(null,a),hi=Math.max.apply(null,a),r=hi-lo||1,n=p.length,Y=function(v){return (h-2-(v-lo)/r*(h-4)).toFixed(1)};
+  if(s==null)s=p[n-1]>p[0]?1:p[n-1]<p[0]?-1:0;var c=s>0?'var(--gain)':s<0?'var(--loss)':'var(--muted)',pts=p.map(function(v,i){return (i/(n-1)*w).toFixed(1)+' '+Y(v)}).join(' L');
+  return '<svg class="mksp" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><path class="mka" d="M0 '+h+' L'+pts+' L'+w+' '+h+' Z" style="fill:'+c+'"/>'+(base>0?'<path class="mkb" d="M0 '+Y(base)+' L'+w+' '+Y(base)+'"/>':'')+'<path d="M'+pts+'" style="stroke:'+c+'"/></svg>'}
+/* gráfico do dia (pontos de 5 min, como o 1D da tela do índice) para os destaques; se ainda não tiver, fica o de 30 dias. Ao chegar, redesenha o Mercado */
+var MKIR={};
+function mkIntra(k){var x=idxDef(k),D=MD.d&&MD.d.idx&&MD.d.idx[k],sym=D&&D.sym||(x&&x.s)||'';if(!x||!sym||/^(cdi|ipca|selic)$/.test(x.src))return null;
+  var c=FIN['intra/'+sym];if(!c||(!c.p&&Date.now()-c.at>(c.err?60000:pxBase()?60000:240000))){var pr=finGet('intra',sym);if(pr&&pr.then&&!MKIR[sym]){MKIR[sym]=1;pr.then(function(){MKIR[sym]=0;if(CURT==='mercado'&&MKV==='home')try{renderMkt()}catch(e){}})}}
+  var v=null;try{v=finView(sym,'1d')}catch(e){}return v&&v.st==='ok'&&v.hist.length>2?v:null}
 function mkSer(k){var I=MD.d&&MD.d.idx&&MD.d.idx[k];return I&&I.d}
 function mkSerTk(tk){var h=MD.d&&MD.d.hist&&MD.d.hist[tk];return h&&h.d}
 function mkPct(p){return p!=null&&isFinite(p)?'<span class="mkpc '+cls(p)+'">'+sg0(p)+pf.format(Math.abs(p))+'%</span>':'<span class="mkpc">—</span>'}
@@ -35,9 +42,9 @@ function mkDestaques(){var L=dstq(),st=mktState?mktState():[],b3=null;try{b3=st.
     return h+'<div class="panel mkdse"><p class="muted small" style="margin:0 0 6px">O 1º fica grande. Use as setas para mudar a ordem (até 8).</p>'+S0.map(function(k,i){var x=idxDef(k);return '<div class="mkdl on"><button type="button" class="mkck" data-dsq="'+esc(k)+'" aria-pressed="true" aria-label="Tirar '+esc(x.n)+'">✓</button><span>'+(MKEM[k]||'')+' '+esc(x.n)+'</span>'+(i?'<button type="button" class="mkup" data-dsup="'+esc(k)+'" aria-label="Subir '+esc(x.n)+'">↑</button>':'')+'</div>'}).join('')+
       rest.map(function(x){return '<div class="mkdl"><button type="button" class="mkck" data-dsq="'+esc(x.k)+'" aria-pressed="false" aria-label="Pôr '+esc(x.n)+'"></button><span>'+(MKEM[x.k]||'')+' '+esc(x.n)+'</span></div>'}).join('')+'</div></section>'}
   if(!L.length)return h+'<p class="muted small">Nenhum destaque. Toque em Editar para escolher.</p></section>';
-  var card=function(k,big){var x=idxDef(k),o=null;try{o=idxVal(x)}catch(e){}var p=o&&o.p!=null&&isFinite(o.p)?o.p:null,c=p==null?'':cls(p),d=mkSer(k),d30=d&&d.length>2?d.slice(-30):null,v30=d30&&d30[0][1]>0&&o&&isFinite(o.v)?(o.v/d30[0][1]-1)*100:null;
+  var card=function(k,big){var x=idxDef(k),o=null;try{o=idxVal(x)}catch(e){}var p=o&&o.p!=null&&isFinite(o.p)?o.p:null,c=p==null?'':cls(p),d=mkSer(k),d30=d&&d.length>2?d.slice(-30):null,v30=d30&&d30[0][1]>0&&o&&isFinite(o.v)?(o.v/d30[0][1]-1)*100:null,iv=mkIntra(k);
     return '<div class="mkc '+(big?'big ':'')+c+'" data-idxo="'+esc(k)+'" role="button" tabindex="0"><small>'+(MKEM[k]||'')+' '+esc(x.n)+(big?' · hoje':'')+'</small><b class="num">'+(o&&isFinite(o.v)?idxFmt(x,o.v):'—')+'</b>'+(p!=null?mkPct(p):'<span class="mkpc">'+esc(o&&o.sub||'sem dado')+'</span>')+
-      mkSpk(d,big?300:110,big?54:24)+(big&&v30!=null?'<span class="mk30">30 dias: <b class="'+cls(v30)+'">'+sg0(v30)+pf.format(Math.abs(v30))+'%</b></span>':'')+'</div>'};
+      (iv?mkSpkV(iv.hist.map(function(q){return q.c}),big?300:110,big?54:24,p==null?null:p>0?1:p<0?-1:0,iv.o&&iv.o.prev):mkSpk(d,big?300:110,big?54:24))+(big&&v30!=null?'<span class="mk30">30 dias: <b class="'+cls(v30)+'">'+sg0(v30)+pf.format(Math.abs(v30))+'%</b></span>':'')+'</div>'};
   h+=card(L[0],1)+(L.length>1?'<div class="mkcs">'+L.slice(1).map(function(k){return card(k,0)}).join('')+'</div>':'');
   /* o que mais se mexe na sua lista hoje */
   var w=wlist().filter(function(t){return typeof t==='string'&&t}).map(function(tk){var lv=livePx(tk);return lv&&lv.pct!=null&&isFinite(lv.pct)?{tk:tk,p:lv.pct}:null}).filter(Boolean).sort(function(a,b){return b.p-a.p});

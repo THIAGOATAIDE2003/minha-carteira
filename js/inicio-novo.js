@@ -16,13 +16,13 @@ function iniProv(){var it=[];try{it=pvItems()}catch(e){}var hj=today(),d0=new Da
 /* atalho colorido; v = html do valor (já escapado) */
 function iniTile(k,tit,v,attr,sub){return '<button type="button" class="iti iti-'+k+'" '+attr+'><svg class="atic" viewBox="0 0 24 24" aria-hidden="true">'+IIC[k]+'</svg><span class="atn">'+tit+'</span><span class="atvv">'+v+'</span>'+(sub?'<small class="atsb num pv">'+sub+'</small>':'')+'</button>'}
 function iniPill(v,txt){return '<span class="ipil '+cls(v)+'">'+(Math.abs(v)<0.005?'':v>0?'▲ ':'▼ ')+txt+'</span>'}
-/* sua carteira hoje: maior alta e maior queda (só preço, como o atalho Hoje; zerado fora do pregão) */
-function iniHoje(R,dl,sp){var l=[];sp=sp||'';R.held.forEach(function(x){var tk=x.p.ticker,q=S.quotes[tk];if(!q||!q.prev||q.src!=='auto'||!(x.p.qty>0))return;var us=x.p.market==='US',p=dzero(us,q.at)?0:q.price/q.prev-1;if(isFinite(p))l.push({tk:tk,us:us,p:p})});
+/* sua carteira hoje: todos os ativos (renda variável), da maior alta à maior queda, com quanto a posição ganhou ou perdeu em R$ (só preço, como o atalho Hoje; zerado fora do pregão). 1.138.1 */
+function iniHoje(R,dl,sp){var l=[];sp=sp||'';R.held.forEach(function(x){var tk=x.p.ticker,q=S.quotes[tk];if(!q||!q.prev||q.src!=='auto'||!(x.p.qty>0))return;var us=x.p.market==='US',z=dzero(us,q.at),p=z?0:q.price/q.prev-1,rs=z?0:x.p.qty*(q.price-q.prev)*(us?(R.tot.fxNow||x.F1||1):1);if(isFinite(p))l.push({tk:tk,us:us,p:p,rs:rs})});
   if(!l.length&&!sp)return '';l.sort(function(a,b){return b.p-a.p});var hi=l[0],lo=l[l.length-1],rows=[];
-  if(hi&&hi.p>0)rows.push([hi,'maior alta']);if(lo&&lo.p<0&&lo!==hi)rows.push([lo,'maior queda']);
-  var row=function(x){return '<button type="button" class="ihr" data-stk="'+esc(x[0].tk)+'">'+tkLogo(x[0].tk,x[0].us)+'<span class="ihn"><b>'+esc(x[0].tk)+'</b><small>'+x[1]+'</small></span><b class="num '+cls(x[0].p)+'">'+sg0(x[0].p)+pf.format(Math.abs(x[0].p*100))+'%</b></button>'};
+  l.forEach(function(x){rows.push([x,x===hi&&x.p>0?'maior alta':x===lo&&x.p<0?'maior queda':x.p>0?'subindo':x.p<0?'caindo':'parado'])});
+  var row=function(x){return '<button type="button" class="ihr" data-stk="'+esc(x[0].tk)+'">'+tkLogo(x[0].tk,x[0].us)+'<span class="ihn"><b>'+esc(x[0].tk)+'</b><small>'+x[1]+(Math.abs(x[0].rs)>=0.005?' · <span class="pv '+cls(x[0].rs)+'">'+sgn(x[0].rs)+'</span>':'')+'</small></span><b class="num '+cls(x[0].p)+'">'+sg0(x[0].p)+pf.format(Math.abs(x[0].p*100))+'%</b></button>'};
   return '<section class="panel ibk"><h2 class="ih2"><svg viewBox="0 0 24 24" aria-hidden="true">'+IIC.hoje+'</svg>'+(dl.t==='hoje'?'Sua carteira hoje':'Sua carteira no último pregão ('+esc(dl.d)+')')+'</h2>'+
-    (sp?'<p class="isplit">'+sp+'</p>':'')+(rows.length?rows.map(row).join(''):l.length?'<p class="muted small" style="margin:0">Nenhuma das suas ações se mexeu'+(dl.t==='hoje'?' hoje':'')+'.</p>':'')+
+    (sp?'<p class="isplit">'+sp+'</p>':'')+rows.slice(0,8).map(row).join('')+
     '<button type="button" class="ilink" data-igo="ativos">Ver todas ›</button></section>'}
 function iniProxHtml(P){if(!P.up.length&&!P.df)return '';var fd=function(d){return d.slice(8,10)+'/'+d.slice(5,7)};
   return '<section class="panel ibk"><h2 class="ih2 ig"><svg viewBox="0 0 24 24" aria-hidden="true">'+IIC.agenda+'</svg>Próximos proventos</h2>'+

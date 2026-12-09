@@ -59,9 +59,9 @@ function yahoo(sym, range) {
     stkOpen('ITUB4'); for (var j = 0; j < 40 && !document.querySelector('[data-rng="1d"]'); j++) await new Promise(r => setTimeout(r, 100)); var b1 = document.querySelector('[data-rng="1d"]'); if (!b1) return { dbg: document.getElementById('stk-b').textContent.slice(0, 300) + '|' + document.getElementById('stk').className }; b1.click();
     for (var i = 0; i < 40 && !document.querySelector('#stk-b .gch svg'); i++) await new Promise(r => setTimeout(r, 100));
     var t = document.getElementById('stk-b').textContent;
-    return { svg: document.querySelectorAll('#stk-b .gch svg').length, abre: /Abertura/.test(t), alta: /Alta/.test(t), fecha: /Fech\. ant\./.test(t), atras: /atrasado/.test(t), min: (t.match(/atualizado há (\d+|menos de 1) min/) || [])[0] || '' };
+    return { svg: document.querySelectorAll('#stk-b .gch svg').length, abre: /variou entre/.test(t), alta: /Topo do ano/.test(t), fecha: /Fundo do ano/.test(t), atras: /atrasado/.test(t), min: (t.match(/atualizado há (\d+|menos de 1) min/) || [])[0] || '' };
   });
-  conf('1D carrega pelo servidor, com Abertura/Alta/Baixa/Fech. ant.', [e.svg, e.abre, e.alta, e.fecha], [1, true, true, true]);
+  conf('1D carrega pelo servidor, com a faixa do dia e do ano (página nova da ação: "hoje variou entre", topo e fundo do ano)', [e.svg, e.abre, e.alta, e.fecha], [1, true, true, true]);
   conf('preço de 5 min atrás NÃO aparece como atrasado', e.atras, false);
   /* 40 min depois, sem preço novo: tem que marcar atrasado; preço 10x o fechamento: tem que avisar */
   await pg.clock.setFixedTime(new Date((NOW + 40 * 60) * 1000));

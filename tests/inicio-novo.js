@@ -6,7 +6,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
 (async () => { const b = await chromium.launch(); let f = 0; const ok = (m, c, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++ };
   const p = await b.newPage({ viewport: { width: 360, height: 692 } }), er = []; p.on('pageerror', e => er.push(e.message));
   await p.clock.setFixedTime(new Date(NOW)); await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
-  await p.addInitScript(() => { window.__APORTE_TESTE__ = true; if (sessionStorage.getItem('ok')) return; sessionStorage.setItem('ok', '1'); localStorage.clear();
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = true; if (localStorage.getItem('__t')) return;/* marca no localStorage: o sessionStorage do file:// às vezes some no reload e o teste apagava tudo */ localStorage.clear(); localStorage.setItem('__t', '1');
     const T = [{ id: 'a', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 100, price: 10, fees: 0, date: '2026-01-05' }, { id: 'b', side: 'buy', market: 'BR', ticker: 'BETA3', qty: 50, price: 20, fees: 0, date: '2026-02-05' },
       { id: 'c', side: 'buy', market: 'BR', ticker: 'GAMA3', qty: 10, price: 30, fees: 0, date: '2026-03-05' },
       { id: 'v', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fx: 5, fees: 0, date: '2026-03-01' },
@@ -29,7 +29,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   const dia = await p.evaluate(() => { var R = compute(), T = R.tot, dn = 0, dp = 0; R.held.forEach(function (x) { var q = S.quotes[x.p.ticker], us = x.p.market === 'US', F = us ? T.fxNow : 1; dn += x.p.qty * q.price * F; dp += x.p.qty * q.prev * F }); return { pc: pct((dn - dp) / dp), rs: sgn(dn - dp) } });
   ok('I2 Hoje mostra a % e os R$ do dia (mesma conta do cartão antigo)', e.tiles[0] === 'Hoje=' + dia.pc + (dia.pc.charAt(0) === '+' ? ' ▲' : dia.pc.charAt(0) === '−' ? ' ▼' : '') + '|' + dia.rs, [e.tiles[0], dia]);
   ok('I3 Proventos 12m = só o que caiu na conta nos últimos 12 meses (40 + 25)', e.tiles[4] === 'Proventos 12m=R$ 65', e.tiles[4]);
-  ok('I4 Sua carteira hoje: maior alta ALFA3, maior queda BETA3 e a divisão Brasil/VT', /Sua carteira hoje/.test(e.hoje) && /ALFA3 maior alta \+4,76%/.test(e.hoje) && /BETA3 maior queda −4,04%/.test(e.hoje) && /Brasil [+−][\d,]+% · VT 0,00%/.test(e.hoje), e.hoje);
+  ok('I4 Sua carteira hoje (1.138.1): todos os ativos da maior alta à maior queda, com o R$ do dia', /Sua carteira hoje/.test(e.hoje) && /ALFA3 maior alta · \+R\$ 50,00 \+4,76% GA GAMA3 subindo · \+R\$ 3,00 \+1,00% VT VT parado 0,00% BE BETA3 maior queda · −R\$ 40,00 −4,04%/.test(e.hoje) && /Brasil [+−][\d,]+% · VT 0,00%/.test(e.hoje), e.hoje);
   ok('I5 Próximos proventos em ordem de data (15/12 antes de 20/12), sem os já pagos', /^Próximos proventos 15\/12 ALFA3 JCP R\$ 7,00 20\/12 BETA3 Dividendo R\$ 12,50/.test(e.prox) && !/40,00|25,00/.test(e.prox), e.prox);
   ok('I6 ordem: patrimônio, atalhos, carteira hoje, próximos proventos, distribuição, metas por último', /^Patrimônio/.test(e.blocos[0]) && e.blocos[2] === 'Sua carteira hoje' && e.blocos[3] === 'Próximos proventos' && e.blocos[4] === 'Distribuição' && /^Metas/.test(e.blocos[e.blocos.length - 1]), e.blocos);
   ok('I7 patrimônio igual ao compute, sem NaN, nada mais largo que a tela', e.txt.indexOf(await p.evaluate(v => brl.format(v), e.R.v)) >= 0 && !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
@@ -38,6 +38,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok('I9 aba Ativos troca a rosca para cada ativo', e2.tabs[1] === 'Ativos*' && e2.leg.indexOf('ALFA3') >= 0 && e2.leg.indexOf('VT') >= 0, [e2.tabs, e2.leg]);
   await p.click('[data-dtab="0"]');
   await p.click('[data-hidev]'); await p.waitForTimeout(100); e = await st(); ok('I10 👁 esconde os valores', e.hid && /blur/.test(e.blur), [e.hid, e.blur]);
+  ok('I10b o clique grava a escolha no aparelho', await p.evaluate(() => localStorage.getItem('minha-carteira-v1-hidev') === '1'), null);
   await p.reload(); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(600); e = await st(); ok('I11 continua escondido depois de reabrir', e.hid && /blur/.test(e.blur), [e.hid, e.blur]);
   await p.click('[data-hidev]'); await p.waitForTimeout(100); e = await st(); ok('I12 👁 de novo mostra', !e.hid && !/blur/.test(e.blur), [e.hid, e.blur]);
   await p.click('.iti[data-hero="dia"]'); await p.waitForTimeout(300); ok('I13 Hoje abre o gráfico do dia', await p.evaluate(() => !document.getElementById('stk').hidden && /Variação de hoje/.test(document.getElementById('stk-h').textContent)), 0);
