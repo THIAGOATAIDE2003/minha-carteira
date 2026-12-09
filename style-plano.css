@@ -142,3 +142,8 @@ body.carmain .asfab{display:none!important}
 .atacts button{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
 .athd2 .chips.atf button{overflow:hidden;text-overflow:ellipsis}
 #positions,.atv{max-width:100%;min-width:0}
+.ati{min-height:52px!important;padding:4px 2px 3px!important}
+.atacts{padding-top:6px!important}
+.atacts button{min-height:38px!important}
+.athd2{margin-top:-4px}
+.atr{padding:2px 0!important}

@@ -16,7 +16,7 @@ async function abrir(b, nBR) { const pg = await b.newPage({ viewport: { width: 3
 const MEDE = () => { const nav = document.querySelector('.tabs'), at = document.querySelector('.atal'), atv = document.querySelector('#positions .atv'), sc = atv.querySelector('.atsc');
   const nt = nav ? nav.getBoundingClientRect().top : innerHeight, ab = at ? at.getBoundingClientRect().bottom : 1e9;
   const r1 = [...sc.querySelectorAll('.atr:not(.ahd):not(.agp)')][0], v = r1 && r1.children[3].getBoundingClientRect(), box = sc.getBoundingClientRect();
-  return { cabe: ab <= nt + 1, ab: Math.round(ab), nt: Math.round(nt), pagina: document.documentElement.scrollWidth, valorVisivel: v ? v.right <= box.right + 1 : false, carseg: getComputedStyle(document.getElementById('carseg')).display } };
+  return { cabe: ab <= nt + 1, folga: Math.round(nt - ab), ab: Math.round(ab), nt: Math.round(nt), pagina: document.documentElement.scrollWidth, valorVisivel: v ? v.right <= box.right + 1 : false, carseg: getComputedStyle(document.getElementById('carseg')).display } };
 (async () => { const b = await chromium.launch(); let f = 0; const ok = (c, m, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++ };
   /* 5 ações brasileiras (a meta do Thiago para 1 ano) */
   let p = await abrir(b, 5);
