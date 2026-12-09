@@ -128,7 +128,7 @@ async function segunda(b) {
   ok('B1 várias abas seguidas ocupam 1 entrada só; 1 Voltar = Início', m1.i === a0.i + 1 && m1.h === '#mais' && m2.vis === 'resumo' && m2.i === a0.i, [m1, m2]);
   await tab(p, 'mercado'); await esp(p, 200); const n0 = await est(p); await tab(p, 'mercado'); await tab(p, 'mercado'); await esp(p, 200); const n1 = await est(p);
   ok('B2 tocar na aba onde já está não cria entrada', n1.n === n0.n && n1.i === n0.i, [n0, n1]);
-  await p.evaluate(() => { document.querySelector('[data-mkv="idx"]').click(); }); await tab(p, 'ativos'); await esp(p, 200); const s0 = await est(p);
+  await p.evaluate(() => { mkVolta(); }); await tab(p, 'ativos');/* 1.136.0: o Mercado abre na tela principal */ await esp(p, 200); const s0 = await est(p);
   await p.evaluate(() => { document.querySelector('#carseg [data-cv="evo"]').click(); }); await esp(p, 200); const s1 = await est(p);
   await p.evaluate(() => { document.querySelector('#carseg [data-cv="perf"]').click(); }); await esp(p, 200); const s2 = await est(p);
   await tab(p, 'mais'); await esp(p, 150); await p.evaluate(() => { document.querySelector('#maisseg [data-mais="ajustes"]').click(); }); await esp(p, 200); const s3 = await est(p);

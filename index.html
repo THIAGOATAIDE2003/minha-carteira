@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style-cartao.css">
 <link rel="stylesheet" href="style-acao.css">
 <link rel="stylesheet" href="style-inicio.css">
+<link rel="stylesheet" href="style-mercado.css">
 </head><body>
 <div class="wrap">
   <header class="top">
@@ -36,7 +37,7 @@
   <section id="planotab" class="col" aria-label="Plano da carteira" data-tab="ativos" data-sub2="risk" hidden></section>
   <section id="evotab" class="col" aria-label="Evolução do patrimônio" data-tab="ativos" data-sub2="evo" hidden></section>
 
-  <section id="mkttab" class="col" aria-label="Mercado" data-tab="mercado" hidden></section>
+  <section id="mkttab" class="col" aria-label="Mercado" data-tab="mercado" hidden><div class="cvbar mkvb" id="mkvb" hidden><button type="button" class="cvbk" data-mkback="1" aria-label="Voltar para o Mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Mercado</span></button><b id="mkvt"></b></div><div class="cvbar mkvb" id="mkvb2" hidden><button type="button" class="cvbk" data-mkback="1" aria-label="Voltar para o Mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Mercado</span></button><b id="mkvt2"></b></div><div id="mkbody" class="col"></div></section>
   <section id="divtab" class="col" aria-label="Proventos" data-tab="proventos" hidden></section>
 
   <details class="panel" id="newbox" data-tab="ativos" data-sub2="ext" hidden>
@@ -198,6 +199,7 @@
 <script src="js/mercado-visao.js"></script>
 <script src="js/mercado-ranking.js"></script>
 <script src="js/mercado-setores.js"></script>
+<script src="js/mercado-novo.js"></script>
 <script src="js/ao-vivo.js"></script>
 <script src="js/acao.js"></script>
 <script src="js/acao-valor.js"></script>

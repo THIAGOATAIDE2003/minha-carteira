@@ -59,23 +59,17 @@ function renderMkt(){
 if(k){var n=document.getElementById(k.id);if(n&&n!==a&&document.activeElement!==n){try{n.focus();if(k.s!=null)n.setSelectionRange(k.s,k.e)}catch(e){}}}}
 }
 function renderMkt0(){
-  var el=$('mkttab');if(!el)return;var I=MKT.idx,f0=fxToday(),fxp=S.fx&&S.fx.prev&&S.fx.rate?(S.fx.rate/S.fx.prev-1)*100:null;
-  var q0=$('mk-q')?$('mk-q').value:'',sel=idxSel();
+  var el=$('mkbody')||$('mkttab');if(!el)return;if(MKV==='idx')MKV='home';/* 1.136.0: Índices virou a tela principal */
+  var q0=$('mk-q')?$('mk-q').value:'';
   try{opData()}catch(e){}/* o número vermelho saiu (E8); o cálculo e o registro diário das ideias continuam como antes */
-  var h='<div class="seg" id="mkseg">'+[['idx','Índices'],['bc','Banco Central'],['ana','Análise']].map(function(v){return '<button type="button" data-mkv="'+v[0]+'" aria-pressed="'+(MKV===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>';
-  if(MKV!=='bc')h+='<div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mk-q" type="search" placeholder="'+(MKV==='idx'?'Buscar índice, moeda ou ação':'Buscar ação (sigla ou nome)')+'" autocomplete="off" value="'+esc(q0)+'"></div><div id="mk-res" class="panel mkrp" hidden></div>';
-  if(MKV==='idx'){
-  h+='<div class="seg" id="ixseg">'+[['lista','Cotações'],['fg','Medo e Ganância']].map(function(v){return '<button type="button" data-ixv="'+v[0]+'" aria-pressed="'+(IXV===v[0])+'">'+v[1]+'</button>'}).join('')+'</div>';
-  if(IXV==='fg'){try{h+=fgHtml()||'<div class="panel"><p class="muted" style="margin:0">Carregando o índice Medo e Ganância...</p></div>'}catch(e){}}else{
-  h+='<div class="panel"><div class="grp"><h2>Cotações</h2><span style="display:flex;gap:10px;align-items:center"><span class="det">'+(MKT.busy?'atualizando...':MKT.at?'às '+new Date(MKT.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</span><button type="button" class="link" data-mked="1">'+(MKED?'Pronto':'Editar')+'</button></span></div>'+
-(sel.length||wlist().length?'<div class="idxg'+(MKED?' ed':'')+'">'+sel.map(function(k){var x=idxDef(k),o=idxVal(x);
-      return '<div class="idx"'+(MKED?'':' data-idxo="'+k+'" role="button" tabindex="0"')+'>'+(MKED?'<button type="button" class="idxx" data-idxt="'+k+'" aria-label="Remover '+esc(x.n)+'">✕</button>':'')+'<small>'+esc(x.n)+'</small><b>'+(o&&isFinite(o.v)?idxFmt(x,o.v):'—')+'</b>'+(o&&isFinite(o.p)?'<span class="num '+cls(o.p)+'">'+sg0(o.p)+pf.format(Math.abs(o.p))+'%</span>':'<span class="small muted">'+(o&&o.sub?esc(o.sub):'sem dado')+'</span>')+'</div>'}).join('')+wlist().map(wkCard).join('')+'</div>':'<p class="muted small">Nenhum índice escolhido. Use a busca acima para adicionar.</p>')+
-(MKED?'<p class="note">Toque no ✕ para tirar. Para colocar outro (índice, moeda ou ação), procure na busca acima.</p>':'')+'</div>';
-  h+='<p class="note exp" style="margin:0 4px">Ibovespa e IFIX vêm do brapi, S&P 500 e Nasdaq do Finnhub (pelos ETFs SPY e QQQ), dólar, euro e bitcoin da AwesomeAPI, CDI do Banco Central. Toque numa ação para ver gráfico e indicadores. A lista de acompanhamento fica salva na nuvem.</p>';
-  }
-  }else if(MKV==='bc'){h+=bcHtml()}else{h+=anaHtml()}
+  mkBar();var h='';
+  if(MKV!=='bc'&&MKV!=='fg')h+='<div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mk-q" type="search" placeholder="'+(MKV==='home'?'Buscar ação, ETF, índice ou moeda':'Buscar ação (sigla ou nome)')+'" autocomplete="off" value="'+esc(q0)+'"></div><div id="mk-res" class="panel mkrp" hidden></div>';
+  if(MKV==='home'){h+=mkHome();h+='<p class="note exp" style="margin:0 4px">Ibovespa e IFIX vêm do brapi, S&P 500 e Nasdaq do Finnhub (pelos ETFs SPY e QQQ), dólar, euro e bitcoin da AwesomeAPI, CDI do Banco Central. Os mini gráficos mostram os últimos 30 pregões. A lista de acompanhamento fica salva na nuvem.</p>'}
+  else if(MKV==='fg'){try{h+=fgHtml()||'<div class="panel"><p class="muted" style="margin:0">Carregando o índice Medo e Ganância...</p></div>'}catch(e){}}
+  else if(MKV==='bc'){h+=bcHtml()}else{h+=anaHtml()}
   setHtml(el,h);
   ['anseg','cchips'].forEach(function(id){var r=id==='anseg'?$(id):el.querySelector('.cchips'),a=r&&r.querySelector('[aria-pressed=true]');if(a)r.scrollLeft=Math.max(0,a.offsetLeft-(r.clientWidth-a.offsetWidth)/2)});
+  var mf=el.querySelector('.mkfl [aria-pressed=true]');if(mf){var mr=mf.parentNode;mr.scrollLeft=Math.max(0,mf.offsetLeft-(mr.clientWidth-mf.offsetWidth)/2)}
 }
 /* dados prontos do robô diário (mercado.json no repositório de dados): indicadores do Fundamentus e históricos do Yahoo */
 var MD={d:null,etag:'',at:0,busy:false,err:''};

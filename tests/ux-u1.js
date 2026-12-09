@@ -6,8 +6,8 @@ let falhas = 0, total = 0;
 const ok = (n, c, x) => { total++; if (!c) { falhas++; console.log('✗', n, x === undefined ? '' : JSON.stringify(x).slice(0, 500)); } };
 const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 const MUTANTES = {
-  'volta-BC': ['js/mercado-setores.js', "'Banco Central'", "'BC'"],
-  'volta-Ideias-e-analise': ['js/mercado-setores.js', "['ana','Análise']", "['ana','Ideias e análise']"],
+  'volta-BC': ['js/mercado-novo.js', "['bc','Banco Central'", "['bc','BC'"],/* 1.136.0: os nomes viraram atalhos de Mais do mercado */
+  'volta-Ideias-e-analise': ['js/mercado-novo.js', "['opp','Oportunidades'", "['opp','Ideias e análise'"],
   'seta-antiga': ['js/grafico.js', "(up?'▲':'▼')", "(up?'↑':'↓')"],
   'balt-sem-Cotacoes': ['js/ui.js', "'Cotações':", "'Cotacoes':"],
   'sem-44px': ['style-extras.css', '.rng button{min-height:44px}', '.rng button{min-height:30px}'],
@@ -27,19 +27,19 @@ async function principal(b) {
     var tx = function (s) { return [].map.call(document.querySelectorAll(s), function (e) { return e.textContent.trim(); }); };
     var fim = function () { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); };
     var o = {}; o.car = tx('#carseg button'); o.mais = document.querySelector('[data-go="mais"] svg').querySelectorAll('circle[r="1.9"]').length + '/' + document.querySelector('[data-go="mais"]').textContent.trim();
-    showTab('mercado'); await fim(); o.mk = tx('#mkseg button'); o.mkh = [].map.call(document.querySelectorAll('#mkseg button'), function (e) { return Math.round(e.getBoundingClientRect().height); });
-    var W = document.documentElement.clientWidth; o.estouro = [].some.call(document.querySelectorAll('#mkseg button'), function (e) { var q = e.getBoundingClientRect(); return q.right > W + 1 || q.left < -1; }) || document.documentElement.scrollWidth > W + 1;
-    var bi = document.querySelector('[data-mkv="idx"]'); bi && bi.click(); await fim(); o.ix = tx('#ixseg button'); o.h2 = tx('h2'); o.balt = [typeof BALT['Cotações'], typeof BALT['Minha lista'], typeof BALT['Acompanhando'], typeof BALT['Índices']];
+    showTab('mercado'); await fim(); o.mk = tx('.mkmais [data-mkgo] .atn'); o.mkh = [].map.call(document.querySelectorAll('.mkmais [data-mkgo]'), function (e) { return Math.round(e.getBoundingClientRect().height); });
+    var W = document.documentElement.clientWidth; o.estouro = [].some.call(document.querySelectorAll('.mkmais [data-mkgo]'), function (e) { var q = e.getBoundingClientRect(); return q.right > W + 1 || q.left < -1; }) || document.documentElement.scrollWidth > W + 1;
+    o.ix = tx('.mkfl button'); o.h2 = tx('#mkttab h2'); o.balt = [typeof BALT['Cotações'], typeof BALT['Minha lista'], typeof BALT['Acompanhando'], typeof BALT['Índices']];
     o.css = [].map.call(document.querySelectorAll('.rng button,.seg button'), function (e) { return e; }).length;
     var t = document.createElement('div'); t.className = 'rng'; t.innerHTML = '<button type="button">1D</button>'; document.body.appendChild(t); o.rng = Math.round(t.firstChild.getBoundingClientRect().height); t.remove();
     return o;
   });
   ok('U1 Carteira: sem "Próximo aporte" (1.106.7); Plano dentro do Risco e Câmbio na Carteira (1.126.0)', r.car.join() === 'Ativos,Evolução,Desempenho,Risco,Câmbio,Extrato', r.car);
   ok('U1 barra de baixo: ícone de 3 pontos e rótulo "Mais"', r.mais === '3/Mais', r.mais);
-  ok('U1 Mercado: Índices / Banco Central / Análise (nome curto desde a 1.126.0: não quebra em duas linhas)', JSON.stringify(r.mk) === JSON.stringify(['Índices', 'Banco Central', 'Análise']), r.mk);
+  ok('U1 Mercado (1.136.0): atalhos Oportunidades, Ideias novas, Comparar, Ações, Medo e ganância, Banco Central', JSON.stringify(r.mk) === JSON.stringify(['Oportunidades', 'Ideias novas', 'Comparar', 'Ações', 'Medo e ganância', 'Banco Central']), r.mk);
   ok('U1 botões do Mercado com pelo menos 44 px de altura', r.mkh.every(h => h >= 44), r.mkh);
   ok('U1 nada cortado nem estourando a largura a 360 px', r.estouro === false, r);
-  ok('U1 Mercado › Índices: botões "Cotações" e "Medo e Ganância"; título "Cotações"', r.ix[0] === 'Cotações' && r.ix[1] === 'Medo e Ganância' && r.h2.some(t => /^Cotações/.test(t)) && !r.h2.some(t => /^Índices/.test(t)), [r.ix, r.h2]);
+  ok('U1 Mercado (1.136.0): filtros Todos…Na carteira; títulos Destaques, O que acompanho, Mais do mercado', r.ix[0] === 'Todos' && r.ix[r.ix.length - 1] === 'Na carteira' && ['Destaques', 'O que acompanho', 'Mais do mercado'].every(x => r.h2.some(t => t.indexOf(x) === 0)), [r.ix, r.h2]);
   ok('U1 BALT: chaves novas existem, antigas saíram (o ⓘ acompanha o título)', r.balt[0] === 'string' && r.balt[1] === 'string' && r.balt[2] === 'undefined' && r.balt[3] === 'undefined', r.balt);
   ok('U1 botão de período com 44 px de altura', r.rng >= 44, r.rng);
   const aj = [];
