@@ -1,17 +1,16 @@
 /* Aporte · js/abas.js — navegação entre abas e arranque do app.
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
-var TABS=['resumo','ativos','proventos','mercado','mais'],MAISV='imposto',CARV='pos';
+var TABS=['resumo','ativos','proventos','mercado','mais'],MAISV='ajustes',CARV='pos';
 function showTab(n){
-  if(n==='ajustes'||n==='imposto'){MAISV=n;n='mais'}
-  if(n==='mais'&&MAISV==='cambio')MAISV='imposto';
-  if(n==='evolucao'){CARV='evo';n='ativos'}else if(n==='aporte'){CARV='pos';n='ativos'}/* a aba Próximo aporte saiu (1.106.7): link antigo cai em Ativos */else if(n==='desempenho'){CARV='perf';n='ativos'}else if(n==='risco'){CARV='risk';n='ativos'}else if(n==='plano'){CARV='risk';n='ativos'}else if(n==='cambio'){CARV='cx';n='ativos'}/* Câmbio saiu do Mais para a Carteira (1.126.0) *//* o Plano fica no fim do Risco (1.126.0) */else if(n==='lancamentos'||n==='extrato'){CARV='ext';n='ativos'}else if(n==='ativos')CARV='pos';
+  if(n==='ajustes'){n='mais'}MAISV='ajustes';
+
+  if(n==='evolucao'){CARV='evo';n='ativos'}else if(n==='aporte'){CARV='pos';n='ativos'}/* a aba Próximo aporte saiu (1.106.7): link antigo cai em Ativos */else if(n==='desempenho'){CARV='perf';n='ativos'}else if(n==='risco'){CARV='risk';n='ativos'}else if(n==='plano'){CARV='risk';n='ativos'}else if(n==='cambio'){CARV='cx';n='ativos'}/* Câmbio saiu do Mais para a Carteira (1.126.0) *//* o Plano fica no fim do Risco (1.126.0) */else if(n==='lancamentos'||n==='extrato'){CARV='ext';n='ativos'}else if(n==='imposto'){CARV='ir';n='ativos'}/* Imposto saiu do Mais para a Carteira (1.138.0) */else if(n==='ativos')CARV='pos';
   if(TABS.indexOf(n)<0)n='resumo';
   if(n!=='mercado'&&typeof MKV!=='undefined'&&MKV!=='home'){MKV='home';try{MKDL=0;$('mkvb').hidden=true;$('mkvb2').hidden=true}catch(e){}}/* sair do Mercado fecha a tela de detalhe (a barra ‹ Mercado é camada do Voltar) */
   CURT=n;
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(el){el.hidden=el.getAttribute('data-tab')!==n||(!!el.dataset.sub&&el.dataset.sub!==MAISV)||(!!el.dataset.sub2&&el.dataset.sub2!==CARV)});
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){if(b.dataset.go===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   mtCenter();
-  Array.prototype.forEach.call(document.querySelectorAll('#maisseg button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.mais===MAISV))});
   Array.prototype.forEach.call(document.querySelectorAll('#carseg button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.cv===CARV))});
   window.scrollTo(0,0);
   if(n==='ativos'&&CARV==='risk'){try{renderPlano()}catch(e){}}
@@ -20,7 +19,7 @@ function showTab(n){
   for(var lk in LZ)if(LZ[lk]){render();break}/* a aba que estava escondida chega atualizada */
 }
 BOOT=true;
-Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.addEventListener('click',function(){try{vlHash(b.dataset.go)}catch(e){}showTab(b.dataset.go)})});
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.addEventListener('click',function(){if(b.dataset.go==='mais'){AJV='home';try{ajApply()}catch(e){}}try{vlHash(b.dataset.go)}catch(e){}showTab(b.dataset.go)})});
 window.addEventListener('hashchange',function(){showTab((location.hash||'').replace('#',''))});
 showTab((location.hash||'').replace('#',''));
 var fixedMsg=sanitize();

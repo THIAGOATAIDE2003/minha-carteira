@@ -15,7 +15,7 @@ function renderBody(){
   try{tapeMerge()}catch(e){}
   CMEMO=null;var R=compute();CMEMO=R;
   try{renderTape()}catch(e){}
-  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement)))renderSummary(R);if(lzVe('ativos','pos','pos'))renderPositions(R);renderPerf(R);if(lzVe('ativos','risk','risk'))try{renderRisk(R)}catch(e){}try{if(CURT==='ativos'&&CARV==='risk'&&!PL.busy)renderPlano()}catch(e){}if(lzVe('mercado','','mkt'))renderMkt();else try{opData()}catch(e){}/* o registro diário das ideias continua mesmo sem abrir o Mercado */if(lzVe('ativos','ext','ext'))renderTrades();if(lzVe('ativos','cx','fx'))renderFx();if(lzVe('ativos','evo','evo'))renderEvo();if(lzVe('mais','imposto','ir'))renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
+  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement)))renderSummary(R);if(lzVe('ativos','pos','pos'))renderPositions(R);renderPerf(R);if(lzVe('ativos','risk','risk'))try{renderRisk(R)}catch(e){}try{if(CURT==='ativos'&&CARV==='risk'&&!PL.busy)renderPlano()}catch(e){}if(lzVe('mercado','','mkt'))renderMkt();else try{opData()}catch(e){}/* o registro diário das ideias continua mesmo sem abrir o Mercado */if(lzVe('ativos','ext','ext'))renderTrades();if(lzVe('ativos','cx','fx'))renderFx();if(lzVe('ativos','evo','evo'))renderEvo();if(lzVe('ativos','ir','ir'))renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
   if(lzVe('proventos','','pv'))pvRedraw();
   if(document.activeElement!==$('c-fx'))$('c-fx').value=S.fx&&S.fx.rate&&S.fx.src!=='auto'?String(S.fx.rate).replace('.',','):'';
   $('c-fx').placeholder=S.fx&&S.fx.src==='auto'?String(S.fx.rate).replace('.',','):(MK.fxLatest?String(MK.fxLatest).replace('.',','):'5,35');
@@ -44,7 +44,7 @@ function renderBody(){
     rows.push(row('CDI (Banco Central)',CDI.err&&!CDI.dates.length?'err':CDI.dates.length?(CDI.err?'warn':'ok'):'wait',CDI.dates.length?CDI.dates.length+' dias úteis, até '+fmtDate(CDI.dates[CDI.dates.length-1])+'.'+(CDI.err?' '+esc(CDI.err):''):(CDI.err?esc(CDI.err):'Busca ao abrir o app.')));
     rows.push(row('Nuvem (GitHub)',!S.keys.gh?'off':GH.err?'err':GH.last?'ok':'wait',!S.keys.gh?'Falta a chave do GitHub acima.':GH.err?esc(GH.err):GH.last?'Sincronizado às '+hhm(GH.last)+'.':'Conectando...'));
     var sp=saudeProblemas();setHtml(si,(sp.length?'<p class="note" style="color:var(--c2);font-weight:600">⚠ '+sp.map(esc).join(' · ')+'</p>':'')+'<ul class="calc stl">'+rows.join('')+'</ul><button type="button" class="btn ghost" data-retry="1" style="margin-top:10px">Tentar de novo agora</button>'+errBox()+'<p class="note exp">Preços e dólar se atualizam sozinhos ao abrir o app e a cada 15 minutos. Ações do Brasil só são consultadas com a bolsa aberta (10h às 18h15, dias úteis), para não gastar a cota grátis do brapi; proventos são conferidos 2 vezes por dia e o histórico 1 vez por dia. O app abre mesmo sem internet, com os últimos dados salvos.</p>')}
-  pfBox();try{$('k-asfab').checked=!!S.asfab}catch(e){}document.body.classList.toggle('asoff',!S.asfab);$('k-asia').value=S.asia==='gem'?'gem':'groq';if(document.activeElement!==$('k-gq'))$('k-gq').value=S.keys.gq||'';if(document.activeElement!==$('k-gem'))$('k-gem').value=S.keys.gem||'';$('k-fh').value=S.keys.finnhub||'';$('k-br').value=S.keys.brapi||'';$('k-av').value=S.keys.av||'';if(document.activeElement!==$('k-px'))$('k-px').value=S.keys.proxy||'';if(document.activeElement!==$('k-gh'))$('k-gh').value=S.keys.gh||'';if(document.activeElement!==$('k-repo'))$('k-repo').value=S.keys.repo||'';renderSync();
+  pfBox();try{ajLista()}catch(e){}try{$('k-asfab').checked=!!S.asfab}catch(e){}document.body.classList.toggle('asoff',!S.asfab);$('k-asia').value=S.asia==='gem'?'gem':'groq';if(document.activeElement!==$('k-gq'))$('k-gq').value=S.keys.gq||'';if(document.activeElement!==$('k-gem'))$('k-gem').value=S.keys.gem||'';$('k-fh').value=S.keys.finnhub||'';$('k-br').value=S.keys.brapi||'';$('k-av').value=S.keys.av||'';if(document.activeElement!==$('k-px'))$('k-px').value=S.keys.proxy||'';if(document.activeElement!==$('k-gh'))$('k-gh').value=S.keys.gh||'';if(document.activeElement!==$('k-repo'))$('k-repo').value=S.keys.repo||'';renderSync();
   markTema();foldNotes();
   syncForm();
 }
@@ -208,7 +208,6 @@ document.addEventListener('click',function(e){
   else if(t.id==='al-save'){alvSave()}
   else if(t.id==='al-pf'){var a=pfAlvo();if(a){['BR','US','RF'].forEach(function(k){var i=$('al-'+k);if(i)i.value=String(a[k])});var m=$('al-msg');if(m){m.className='msg';m.textContent='Preenchi com o seu perfil. Toque em Salvar divisão.'}}}
   else if(t.id==='mt-save'){metasSave()}else if(t.id==='mt-reset'){metasSave(true)}
-  else if(t.dataset&&t.dataset.mais){try{vlHash(t.dataset.mais)}catch(e){}showTab(t.dataset.mais)}
   else if(t.dataset&&t.dataset.goto){try{vlHash(t.dataset.goto)}catch(e){}showTab(t.dataset.goto)}
   else if(t.dataset&&t.dataset.rfok){
     var rid=t.dataset.rfok,ap=S.trades.filter(function(x){return x.id===rid})[0],dd=$('rfd-'+rid).value,vv=parseNum($('rfv-'+rid).value);
@@ -255,9 +254,9 @@ document.addEventListener('change',function(e){
 function ajCta(txt){return '<p class="note">'+esc(txt)+', cole a chave da Groq (grátis). <button type="button" class="link" data-ajgo="assistente">Abrir Ajustes › Assistente</button></p>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ajgo]');if(!b)return;try{vlAb().reverse().forEach(vlFecha)}catch(x){}AJV=b.getAttribute('data-ajgo');try{localStorage.setItem(LS+'-ajv',AJV)}catch(x){}
   try{vlHash('ajustes')}catch(x){}showTab('ajustes');ajApply();window.scrollTo(0,0)});
-var AJV='perfil';
-try{var aj0=localStorage.getItem(LS+'-ajv');if(/^(perfil|aparencia|dados|precos|assistente)$/.test(aj0))AJV=aj0}catch(e){}
-function ajApply(){var c=$('ajcol');if(!c)return;c.setAttribute('data-ajv',AJV);[].forEach.call(c.querySelectorAll('#ajseg button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ajv')===AJV))})}
+var AJV='home';
+try{var aj0=localStorage.getItem(LS+'-ajv');if(/^(perfil|aparencia|dados|precos|assistente|sobre)$/.test(aj0))AJV=aj0}catch(e){}
+function ajApply(){var c=$('ajcol');if(!c)return;c.setAttribute('data-ajv',AJV);try{ajBar();window.scrollTo(0,0)}catch(e){}[].forEach.call(c.querySelectorAll('#ajseg button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ajv')===AJV))})}
 ajApply();
 /* Anti-cópia (1.38.0): bloqueia selecionar/copiar/recortar/arrastar/menu de contexto e atalhos Ctrl+C/A/X/S/P/U e F12 fora dos campos de digitar. Dissuade, não é segurança (print de tela e código-fonte continuam possíveis). */
 (function(){

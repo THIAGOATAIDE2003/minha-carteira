@@ -169,21 +169,7 @@ function renderIR(){
   var el=$('irtab');if(!el)return;
   var D=irData(),cm=today().slice(0,7),cur=D.rows.filter(function(r){return r.m===cm})[0]||{acao:{v:0,g:0},fii:{v:0,g:0},isento:true};
   var mn=function(m){var x=MESL[+m.slice(5,7)-1];return x.charAt(0).toUpperCase()+x.slice(1)};
-  var h='',va=cur.acao.v,over=va>20000;
-  h+='<div class="panel"><h2>Vendas de ações em '+mn(cm).toLowerCase()+'</h2><div class="grp" style="margin:0"><span class="num gt">'+brl.format(va)+'</span><span class="det">de R$ 20.000,00 isentos</span></div>'+
-    '<div class="irbar'+(over?' over':'')+'"><i style="width:'+Math.min(100,va/200)+'%"></i></div>'+
-    '<p class="note" style="margin-top:6px">'+(over?'Passou de R$ 20 mil: o lucro das vendas deste mês paga 15% de IR (DARF código 6015 até '+fmtDate(cur.venc||today())+').':'Ainda pode vender '+brl.format(20000-va)+' em ações este mês sem pagar IR sobre o lucro.')+(cur.fii.v?' FIIs não têm isenção: o lucro paga 20%.':'')+'</p></div>';
-  var due=D.rows.filter(function(r){return r.imp>0.005});
-  h+='<div class="panel"><h2>DARF a pagar</h2>'+(due.length?'<ul class="calc">'+due.map(function(r){return '<li><span>'+mn(r.m)+' de '+r.m.slice(0,4)+'<br><span class="muted small">código 6015, vence em '+fmtDate(r.venc)+'</span></span><span class="num loss">'+brl.format(r.imp)+'</span></li>'}).join('')+'</ul>':'<p class="muted small">Nenhum. Em todos os meses, suas vendas de ações ficaram abaixo de R$ 20 mil ou não deram lucro.</p>')+
-    (D.pa>0.005||D.pf>0.005?'<ul class="calc" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">'+(D.pa>0.005?'<li><span>Prejuízo em ações para descontar de lucros futuros</span><span class="num">'+brl.format(D.pa)+'</span></li>':'')+(D.pf>0.005?'<li><span>Prejuízo em FIIs para descontar de lucros futuros</span><span class="num">'+brl.format(D.pf)+'</span></li>':'')+'</ul>':'')+
-    (D.warn.length?'<p class="warn" style="margin-top:10px">Compra e venda do mesmo ativo no mesmo dia ('+esc(D.warn.join(', '))+'). Isso pode ser day trade, que paga 20% sem isenção. Confira com a nota da corretora.</p>':'')+'</div>';
-  if(D.rows.length){
-    h+='<div class="panel"><h2>Mês a mês</h2><div style="overflow-x:auto"><table class="dvtab"><thead><tr><th>Mês</th><th>Vendas</th><th>Lucro</th><th>Situação</th></tr></thead><tbody>'+
-      D.rows.slice().reverse().map(function(r){var v=r.acao.v+r.fii.v,g=r.acao.g+r.fii.g;
-        var st=r.imp>0.005?'<span class="loss">DARF '+brl.format(r.imp)+'</span>':r.isento&&r.acao.g>0?'<span class="gain">Isento</span>':g<0?'Prejuízo':'Sem imposto';
-        return '<tr><td>'+mn(r.m).slice(0,3)+'/'+r.m.slice(2,4)+'</td><td>'+brl.format(v)+'</td><td class="'+cls(g)+'">'+sgn(g)+'</td><td>'+st+'</td></tr>'}).join('')+'</tbody></table></div>'+
-      '<details><summary>Ver cada venda</summary><ul class="calc small" style="margin-top:12px">'+D.rows.slice().reverse().map(function(r){return r.acao.it.concat(r.fii.it).map(function(x){return '<li><span><b>'+esc(x.tk)+'</b> <span class="muted">'+fmtDate(x.d)+', '+num(x.q)+' un., '+brl.format(x.v)+'</span></span><span class="num '+cls(x.g)+'">'+sgn(x.g)+'</span></li>'}).join('')}).join('')+'</ul></details></div>';
-  }
+  var h=irTopo(D,cur,cm,mn)+irMeses(D,mn);
   var ys={};S.trades.forEach(function(t){ys[t.date.slice(0,4)]=1});var years=Object.keys(ys).sort();if(!IRY||!ys[IRY])IRY=years[years.length-1]||today().slice(0,4);
   var pgIof=0,pgIofN=0,pgExt=0;(S.cambio||[]).forEach(function(c){if(String(c[0]).slice(0,4)===IRY&&c[4]>0){pgIof+=c[4];pgIofN++}});
   S.trades.forEach(function(t){if(t.side==='div'&&t.market==='US'&&t.date.slice(0,4)===IRY)pgExt+=(t.irExt||0)*(t.fx||0)});
@@ -197,7 +183,7 @@ function renderIR(){
   var lst=function(o,f){return Object.keys(o||{}).sort().map(function(k){return '<li><span><b>'+esc(k)+'</b></span><span class="num">'+f(o[k])+'</span></li>'}).join('')};
   var tot=function(o,f){return Object.keys(o||{}).reduce(function(a,k){return a+f(o[k])},0)};
   var cod=function(p){return p.rf?'Grupo 04, código 02 (CDB e outros títulos de renda fixa)':p.mk==='US'?'Grupo 07, código 99 (fundo/ETF no exterior, Lei 14.754/2023), localização 249 – Estados Unidos':isFII(p.tk)?'Grupo 07, código 03 (FII)':'Grupo 03, código 01 (ações)'};
-  h+='<div class="panel"><div class="grp"><h2>Declaração de IR</h2>'+(years.length>1?'<div class="yrs">'+years.map(function(y){return '<button type="button" data-iry="'+y+'" aria-pressed="'+(y===IRY)+'">'+y+'</button>'}).join('')+'</div>':'<span class="det">ano '+IRY+'</span>')+'</div>'+
+  h+='<details class="panel irdec" id="irdec"'+(IRDOP?' open':'')+'><summary class="irdsum"><span class="ajic iri-dec"><svg viewBox="0 0 24 24" aria-hidden="true">'+IRIC.dec+'</svg></span><span class="ihn"><b>Declaração anual</b><small>Bens e Direitos, dividendos e JCP de '+IRY+'</small></span><span class="ajch" aria-hidden="true">›</span></summary><div class="grp" style="margin-top:12px"><h2>Declaração de IR</h2>'+(years.length>1?'<div class="yrs">'+years.map(function(y){return '<button type="button" data-iry="'+y+'" aria-pressed="'+(y===IRY)+'">'+y+'</button>'}).join('')+'</div>':'<span class="det">ano '+IRY+'</span>')+'</div>'+
     '<p class="note" style="margin:0 0 10px">O que vai na declaração entregue em '+(Y+1)+', referente a '+IRY+'.'+(IRY===today().slice(0,4)?' O ano ainda não acabou: os valores mudam até 31/12.':'')+'</p>'+
     '<h3 style="margin:12px 0 6px">Bens e Direitos</h3><p class="note exp" style="margin:0 0 8px">Cada ativo pelo custo (preço médio × quantidade), não pelo valor de mercado. Ativos dos EUA em reais, pelo dólar de cada compra.</p>'+
     (b1.length||b0.length?'<div style="overflow-x:auto"><table class="dvtab"><thead><tr><th>Ativo</th>'+(b0.length?'<th>31/12/'+(Y-1)+'</th>':'')+'<th>31/12/'+Y+'</th></tr></thead><tbody>'+
@@ -206,7 +192,7 @@ function renderIR(){
     '<h3 style="margin:16px 0 6px">Rendimentos isentos (dividendos)</h3>'+(byT.div?'<ul class="calc">'+lst(byT.div,function(r){return brl.format(r.v)})+'<li class="tot"><span>Total</span><span class="num">'+brl.format(tot(byT.div,function(r){return r.v}))+'</span></li></ul>':'<p class="muted small">Nenhum.</p>')+
     '<h3 style="margin:16px 0 6px">Tributação exclusiva (JCP)</h3>'+(byT.jcp?'<ul class="calc">'+lst(byT.jcp,function(r){return brl.format(r.v)})+'<li class="tot"><span>Total líquido</span><span class="num">'+brl.format(tot(byT.jcp,function(r){return r.v}))+'</span></li></ul><p class="note">Valor líquido, como caiu na conta. O informe de rendimentos da corretora traz o valor bruto, que é o que vai na declaração.</p>':'<p class="muted small">Nenhum.</p>')+
     (byT.ext?'<h3 style="margin:16px 0 6px">Dividendos do exterior</h3><ul class="calc">'+lst(byT.ext,function(r){return brl.format(r.b)+' bruto<br><small class="muted">'+brl.format(r.ir)+' retido nos EUA</small>'})+'</ul><p class="note">Declarados na ficha de aplicações no exterior. O imposto retido nos EUA (30%) é maior que os 15% do Brasil, então normalmente não sobra nada a pagar aqui.</p>':'')+
-    '</div>';
+    '</details>';
   h+='<p class="note exp" style="margin:0 4px">Regras usadas: ações à vista com isenção para vendas de até R$ 20 mil no mês e 15% acima disso; FIIs sem isenção, 20%; prejuízo descontado de lucros futuros do mesmo tipo. O custo inclui as taxas da B3 das notas (somadas na compra e descontadas na venda), como pede a Receita. Os informes da Nubank e do Inter valem como fonte oficial. Isto é um apoio, não substitui um contador.</p>';
   setHtml(el,h);
 }

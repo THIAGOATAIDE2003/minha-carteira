@@ -1,0 +1,34 @@
+/* Aporte · style-mais.css — Carteira › Imposto e Mais (lista dos ajustes), js/mais-novo.js (1.138.0). Usa .ipat, .iti, .idt e .ihn do Início */
+.irtop{--k:var(--hero-gain)}.irtop.ir-m{--k:var(--c2)}.irtop.ir-l{--k:var(--hero-loss)}
+.irtop .hci{color:var(--k)}
+.irbar2{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.irbar2 i{display:block;height:100%;border-radius:99px;background:var(--k)}
+.irtop .irst{background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--k)}
+.irtx{margin:0;font-size:13.5px;line-height:1.45;color:var(--hero-muted)}
+.ir4{grid-template-columns:repeat(2,minmax(0,1fr))}.ir4 .iti{cursor:default;min-height:84px}
+.iri-darf{--k:var(--gain)}.iri-nx{--k:var(--c1)}.iri-luc{--k:var(--c6,var(--gain))}.iri-pa{--k:var(--c2)}.iri-pf{--k:var(--c4)}
+:root[data-theme="branco"] .iri-nx{--k:var(--c3)}
+.irm{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}.ibk .irm:last-child{border-bottom:0}
+.irm .idt{min-width:58px;text-align:center}.idt.irl{background:color-mix(in srgb,var(--loss) 16%,transparent);color:var(--loss)}
+.irm>b{font-size:15px;white-space:nowrap}.irm .ihn b{font-weight:600}
+.irp{flex:none;font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
+.irp-g{background:color-mix(in srgb,var(--gain) 16%,transparent);color:var(--gain)}.irp-l{background:color-mix(in srgb,var(--loss) 16%,transparent);color:var(--loss)}
+.irp-m{background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--c2)}
+/* declaração: fechada numa linha */
+.irdec>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}.irdec>summary::-webkit-details-marker{display:none}
+.irdec[open] .ajch{transform:rotate(90deg)}
+/* Mais: lista dos ajustes */
+.ajl{display:flex;flex-direction:column;gap:12px}
+.ajcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:2px 14px}
+.ajr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.ajcard .ajr:last-child{border-bottom:0}.ajr[aria-pressed]{box-shadow:none}
+.ajr .ihn b{font-size:15px;font-weight:600}
+.ajic{--k:var(--accent);flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 16%,var(--surface));color:var(--k)}
+.ajic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ajk-perfil .ajic{--k:var(--gain);width:46px;height:46px;border-radius:50%}.ajk-aparencia .ajic{--k:var(--c4)}.ajk-dados .ajic{--k:var(--c1)}.ajk-precos .ajic{--k:var(--gain)}.ajk-assistente .ajic{--k:var(--c2)}.ajk-sobre .ajic{--k:var(--muted)}
+:root[data-theme="branco"] .ajk-dados .ajic{--k:var(--c3)}
+.iri-dec{--k:var(--c1)}:root[data-theme="branco"] .iri-dec{--k:var(--c3)}
+.ajch{flex:none;color:var(--muted);font-size:22px;line-height:1;transition:transform .15s}
+.ajbar{display:flex;align-items:center;gap:10px;min-height:44px}.ajbar .link{font-weight:600;font-size:15px;min-height:44px}.ajbar b{font-size:17px}
+#ajcol[data-ajv=home] [data-aj]{display:none}#ajcol:not([data-ajv=home]) #ajseg{display:none}
+#ajcol:not([data-ajv=sobre]) [data-aj=sobre]{display:none}#ajcol[data-ajv=sobre] [data-aj]:not([data-aj=sobre]){display:none}
+@media (prefers-reduced-motion:no-preference){.ajr:active{transform:scale(.98)}}

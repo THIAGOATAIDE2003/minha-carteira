@@ -131,11 +131,14 @@ async function segunda(b) {
   await p.evaluate(() => { mkVolta(); }); await tab(p, 'ativos');/* 1.136.0: o Mercado abre na tela principal */ await esp(p, 200); const s0 = await est(p);
   await p.evaluate(() => { document.querySelector('#carseg [data-cv="evo"]').click(); }); await esp(p, 200); const s1 = await est(p);
   await p.evaluate(() => { document.querySelector('#carseg [data-cv="perf"]').click(); }); await esp(p, 200); const s2 = await est(p);
-  await tab(p, 'mais'); await esp(p, 150); await p.evaluate(() => { document.querySelector('#maisseg [data-mais="ajustes"]').click(); }); await esp(p, 200); const s3 = await est(p);
+  await tab(p, 'mais'); await esp(p, 200); const s3 = await est(p);
   await p.evaluate(() => { avIdeias(); }); await esp(p, 300); const s4 = await est(p);
-  ok('B3 telas de detalhe da Carteira (1.131.0) criam 1 entrada (Voltar volta para Ativos); trocar entre elas não cria outra; Mais e Ideias não criam', s1.i === s0.i + 1 && s2.i === s1.i && s1.h === '#evolucao' && s3.i === s0.i && s3.h === '#ajustes' && s4.i === s0.i && s4.h === '#mercado', [s0, s1, s2, s3, s4]);
+  ok('B3 telas de detalhe da Carteira (1.131.0) criam 1 entrada (Voltar volta para Ativos); trocar entre elas não cria outra; Mais e Ideias não criam', s1.i === s0.i + 1 && s2.i === s1.i && s1.h === '#evolucao' && s3.i === s0.i && s3.h === '#mais' && s4.i === s0.i && s4.h === '#mercado', [s0, s1, s2, s3, s4]);
   await volta(p); const s5 = await est(p);
   ok('B3 depois de várias sub-abas, 1 Voltar = Início', s5.vis === 'resumo' && s5.TD === 0, s5);
+  await tab(p, 'mais'); await esp(p, 200); const aj0 = await est(p); await p.evaluate(() => { document.querySelector('#ajseg [data-ajv="aparencia"]').click(); }); await esp(p, 300); const aj1 = await est(p);
+  await volta(p); await esp(p, 300); const aj2 = await p.evaluate(() => [AJV, document.getElementById('ajbar').hidden, CURT].join());
+  ok('B3c Mais (1.138.0): abrir um ajuste cria 1 entrada; Voltar volta para a lista dos ajustes', aj1.i === aj0.i + 1 && aj2 === 'home,true,mais', [aj0, aj1, aj2]);
   /* camada + aba */
   await tab(p, 'ativos'); await esp(p, 200); const c0 = await est(p); await camadas.stk(p); await esp(p, 300); await volta(p); const c1 = await est(p); await volta(p); const c2 = await est(p);
   ok('B6 camada + aba: Voltar fecha a ação (continua na Carteira) e o 2º vai ao Início', c1.ab.length === 0 && c1.vis === 'ativos' && c1.i === c0.i && c2.vis === 'resumo' && c2.i === c0.i - 1, [c0, c1, c2]);

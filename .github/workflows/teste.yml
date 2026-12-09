@@ -61,6 +61,7 @@ jobs:
       - run: node tests/inicio-novo.js
       - run: node tests/mercado-novo.js
       - run: node tests/proventos-novo.js
+      - run: node tests/mais-novo.js
       - run: node tests/macro.js
       - run: node tests/parecer.js
       - run: node tests/banco.js

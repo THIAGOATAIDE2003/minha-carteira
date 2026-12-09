@@ -43,10 +43,10 @@ async function principal(b) {
   ok('U1 BALT: chaves novas existem, antigas saíram (o ⓘ acompanha o título)', r.balt[0] === 'string' && r.balt[1] === 'string' && r.balt[2] === 'undefined' && r.balt[3] === 'undefined', r.balt);
   ok('U1 botão de período com 44 px de altura', r.rng >= 44, r.rng);
   const aj = [];
-  for (const fs_ of ['100%', '130%']) aj.push(await p.evaluate(async f => { document.documentElement.style.fontSize = f; showTab('ajustes'); await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+  for (const fs_ of ['100%', '130%']) aj.push(await p.evaluate(async f => { document.documentElement.style.fontSize = f; showTab('ajustes'); AJV = 'home'; ajApply(); await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
     var W = document.documentElement.clientWidth, bs = [].slice.call(document.querySelectorAll('#ajseg button')); document.documentElement.style.fontSize = '';
     return { f: f, n: bs.length, fora: bs.filter(function (e) { var q = e.getBoundingClientRect(); return q.right > W + 1 || q.left < -1 || e.scrollWidth > e.clientWidth + 1 || q.height < 44; }).map(function (e) { return e.textContent.trim(); }), sobra: document.documentElement.scrollWidth > W + 1 }; }, fs_));
-  aj.forEach(a => ok('U1.1 Ajustes (' + a.f + ', 360 px): 5 chips inteiros, 44 px, sem rolar nem estourar', a.n === 5 && a.fora.length === 0 && !a.sobra, a));
+  aj.forEach(a => ok('U1.1 Ajustes (' + a.f + ', 360 px): 6 linhas inteiras (1.138.0), 44 px, sem rolar nem estourar', a.n === 6 && a.fora.length === 0 && !a.sobra, a));
   ok('U1.1 Organizar abas: barra #anseg chamada "Mercado → Análise"; Mercado → Índices e Ideias ficam', /'#anseg','Mercado → Análise'/.test(ler('js/organizar.js')) && /'#ixseg','Mercado → Índices'/.test(ler('js/organizar.js')) && !/Ideias e análise/.test(ler('js/organizar.js')), 0);
   ok('U1.1 foto das ideias manda abrir "Mercado → Análise"', /abra Mercado → Análise\)/.test(ler('js/foto.js')), 0);
   const bcs = ler('js/bc.js').split('\n').filter(l => !/^\s*\/\*/.test(l)).join('\n').replace(/\/\*[^]*?\*\//g, '');

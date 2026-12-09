@@ -28,11 +28,11 @@ function atAtalhos(R){if(!S.trades.length)return '';var o=atNums(R),it=[];
   return '<nav class="atal" aria-label="Mais da carteira">'+it.map(function(x){return '<button type="button" class="ati '+x[4]+'" data-atl="'+x[0]+'">'+(x[5]?'<i class="atdot '+x[5]+'" aria-hidden="true"></i>':'')+
     '<svg class="atic" viewBox="0 0 24 24" aria-hidden="true">'+ATIC[x[1]]+'</svg><span class="atn">'+x[2]+'</span><span class="atvv">'+x[3]+'</span></button>'}).join('')+'</nav>'}
 /* barra das telas de detalhe: "‹ Ativos" + o nome da tela; some na tela principal. Para o Voltar do Android ela conta como camada (voltar.js) */
-var CVT={evo:'Evolução',perf:'Lucro',risk:'Risco',cx:'Câmbio',ext:'Extrato'};
+var CVT={evo:'Evolução',perf:'Lucro',risk:'Risco',cx:'Câmbio',ext:'Extrato',ir:'Imposto'};
 function cvBar(){var b=$('cvbar');if(!b)return;var on=CURT==='ativos'&&CARV!=='pos'&&!!CVT[CARV];
   if(on){var t=$('cvtit');if(t)t.textContent=CVT[CARV]}if(b.hidden===on)b.hidden=!on;
   /* na tela principal da Carteira o botão do assistente (flutuante) cobriria o atalho Imposto: some só aqui; nas outras telas continua */
-  document.body.classList.toggle('carmain',CURT==='ativos'&&CARV==='pos')}
+  document.body.classList.toggle('carmain',CURT==='ativos'&&CARV==='pos');try{ajBar()}catch(e){}}
 /* resultado das vendas: agora mora no Lucro */
 function vendasPanel(R){var rfc=(R.rfs||[]).filter(function(c){return c.rs}),VR=null;try{VR=vendasRes(R,rfc)}catch(e){}if(!VR)return '';
   return '<details class="panel gbox" data-g="enc"'+(GOPEN.enc?' open':'')+'><summary><div class="grp"><div><h2>Resultado das vendas</h2>'+(VR.sub?'<span class="det">'+VR.sub+'</span>':'')+'</div><div class="gr"><span class="num '+cls(VR.tot)+'" style="font-weight:700">'+sgn(VR.tot)+'</span></div></div></summary>'+VR.body+'</details>'}

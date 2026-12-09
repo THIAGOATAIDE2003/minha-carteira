@@ -184,8 +184,6 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .bal,.shx,.bell,.pill[data-goto]{position:relative}
 .bal::after,.shx::after,.bell::after,.pill[data-goto]::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 /* U1.1: Ajustes como as outras barras de seção (grade de 3 colunas, nada fora da tela) */
-#ajseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:2px 0 10px}
-#ajseg button{flex:none;white-space:normal;padding:9px 4px;font-size:14.5px;line-height:1.2;border-radius:10px}
 .hcq{font-weight:500;font-size:13px;color:var(--hero-muted);margin-right:2px}
 .vrrec{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.vrrec summary{min-height:44px;align-items:center;justify-content:space-between;gap:6px}.vrrec[open] summary{margin-bottom:6px}
 .ndt{margin:0 0 12px;flex-wrap:wrap}.ndt button i{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;padding:1px 6px;border-radius:9px;background:var(--accent);color:var(--bg)}

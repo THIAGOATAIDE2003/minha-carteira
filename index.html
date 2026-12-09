@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style-acao.css">
 <link rel="stylesheet" href="style-inicio.css">
 <link rel="stylesheet" href="style-mercado.css">
+<link rel="stylesheet" href="style-mais.css">
 </head><body>
 <div class="wrap">
   <header class="top">
@@ -36,6 +37,7 @@
   <section id="risktab" class="col" aria-label="Risco da carteira" data-tab="ativos" data-sub2="risk" hidden></section>
   <section id="planotab" class="col" aria-label="Plano da carteira" data-tab="ativos" data-sub2="risk" hidden></section>
   <section id="evotab" class="col" aria-label="Evolução do patrimônio" data-tab="ativos" data-sub2="evo" hidden></section>
+  <section id="irtab" class="col" aria-label="Imposto de renda" data-tab="ativos" data-sub2="ir" hidden></section>
 
   <section id="mkttab" class="col" aria-label="Mercado" data-tab="mercado" hidden><div class="cvbar mkvb" id="mkvb" hidden><button type="button" class="cvbk" data-mkback="1" aria-label="Voltar para o Mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Mercado</span></button><b id="mkvt"></b></div><div class="cvbar mkvb" id="mkvb2" hidden><button type="button" class="cvbk" data-mkback="1" aria-label="Voltar para o Mercado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Mercado</span></button><b id="mkvt2"></b></div><div id="mkbody" class="col"></div></section>
   <section id="divtab" class="col" aria-label="Proventos" data-tab="proventos" hidden></section>
@@ -85,8 +87,6 @@
         <div class="full stack"><button class="btn small" type="submit">Trocar nos lançamentos</button><p class="small muted">Passa todas as compras, vendas e proventos do código antigo para o novo. Preço médio e histórico continuam iguais. Desdobramentos e grupamentos o app avisa sozinho.</p><p class="msg" id="ev-msg" role="status"></p></div></form></details>
   </section>
 
-  <div class="seg" id="maisseg" data-tab="mais" hidden><button type="button" data-mais="imposto">Imposto</button><button type="button" data-mais="ajustes">Ajustes</button></div>
-  <section id="irtab" class="col" aria-label="Imposto de renda" data-tab="mais" data-sub="imposto" hidden></section>
 
   <div class="col" data-tab="ativos" data-sub2="cx" hidden>
     <div class="panel fxbar"><div class="fxl"><label for="c-fx">Dólar de hoje</label><span class="fxsrc" id="fx-src"></span></div><input id="c-fx" inputmode="decimal" placeholder="online" aria-describedby="fx-src"></div>
@@ -109,7 +109,8 @@
   </div>
 
   <div class="col" data-tab="mais" data-sub="ajustes" id="ajcol" hidden>
-    <div class="cchips" id="ajseg" role="group" aria-label="Seções dos ajustes"><button type="button" data-ajv="perfil">Perfil</button><button type="button" data-ajv="aparencia">Aparência</button><button type="button" data-ajv="dados">Dados</button><button type="button" data-ajv="precos">Preços</button><button type="button" data-ajv="assistente">Assistente</button></div>
+    <div class="ajbar" id="ajbar" hidden><button type="button" class="link" data-ajv="home">‹ Ajustes</button><b id="ajtit"></b></div>
+    <nav class="ajl" id="ajseg" aria-label="Ajustes"></nav>
     <section class="panel" id="perfbox" data-aj="perfil"></section>
     <section class="panel" data-aj="aparencia"><h2>Aparência</h2><div class="seg" id="temas" role="group" aria-label="Tema do app">
       <button type="button" data-tema="atual"><i style="background:#16293b;border:1px solid #63b7e2"></i>Azul</button>
@@ -164,9 +165,12 @@
         <p class="note" style="margin:0">As chaves ficam só neste aparelho. A pergunta e um resumo da carteira (números, sem seu nome ou documentos) vão para a IA escolhida.</p>
       </div>
     </section>
-    <p class="meta" style="text-align:center">Aporte <span id="ver"></span> · seus dados ficam só com você</p>
-    <p class="meta" id="fotost" style="text-align:center"></p>
-    <p class="meta" id="metst" style="text-align:center"></p>
+    <section class="panel" data-aj="sobre"><h2>Sobre o app</h2>
+      <p style="margin:0 0 10px">Aporte, versão <b id="ver"></b>. Seus dados ficam só com você.</p>
+      <button class="btn small" id="ajupd" type="button">Procurar atualização</button><p class="note" id="ajupm" aria-live="polite" style="margin:8px 0 0"></p>
+      <p class="meta" id="fotost"></p>
+      <p class="meta" id="metst"></p>
+    </section>
   </div>
 </div>
 
@@ -260,6 +264,7 @@
 <script src="js/tese.js"></script>
 <script src="js/organizar.js"></script>
 <script src="js/tempos.js"></script>
+<script src="js/mais-novo.js"></script>
 <script src="js/voltar.js"></script>
 <script src="js/abas.js"></script>
 
