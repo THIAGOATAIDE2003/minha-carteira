@@ -37,45 +37,57 @@ function renderPositions(R){
   var grp=function(title,sub,total,body,res,key){return '<details class="panel gbox" data-g="'+key+'"'+(GOPEN[key]?' open':'')+'><summary><div class="grp"><div><h2>'+title+'</h2>'+(sub?'<span class="det">'+sub+'</span>':'')+'</div><div class="gr">'+(total!=null?'<span class="num gt">'+brl.format(total)+'</span>':'')+(res?'<span class="num small '+cls(res[0])+'">'+sgn(res[0])+(res[1]!=null?' ('+pct(res[1])+')':'')+'</span>':'')+'</div></div></summary><div class="gbody">'+body+'</div></details>'};
   var gsum=function(a){var g=sum(a,function(x){return x.gain}),c=sum(a,function(x){return x.p.cB});return [g,c?g/c:null]};
   var sum=function(a,f){return a.reduce(function(s,x){return s+f(x)},0)};
-  var br=R.held.filter(function(x){return x.p.market!=='US'}),us=R.held.filter(function(x){return x.p.market==='US'}),h='';
-  if(br.length||us.length)h+=atvTable(R);
-  h+='<button type="button" class="btn ghost atnovo" data-novo="1"><span aria-hidden="true">+</span> Novo lançamento</button>';/* atalho: compra, venda, provento ou renda fixa sem precisar ir ao Extrato */
-  if(rfo.length)h+=grp('Renda fixa',rfo.length+(rfo.length>1?' aplicações':' aplicação')+' · valor líquido',T.rfV,rfo.map(rfCard).join('')+(typeof thRF==='function'?thRF():'')+
+  var h='';
+  if(R.held.length||rfo.length)h+=atvTable(R);
+  try{h+=atAtalhos(R)}catch(e){}/* 1.131.0: atalhos no lugar das sub-abas (Evolução, Lucro, Risco, Câmbio, Extrato, Imposto) */
+  RFSH=rfo.length?rfo.map(rfCard).join('')+(typeof thRF==='function'?thRF():'')+
     '<details><summary>Como a renda fixa é calculada</summary><div class="small" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+
     '<p><b>Rendimento:</b> todo dia útil o CDI do dia (taxa do Banco Central) é aplicado sobre o seu saldo, multiplicado pelo seu % do CDI. Por exemplo, CDI de 0,055% ao dia × 110% dá 0,0605% naquele dia. O banco credita de madrugada o rendimento do dia anterior, e o app também: logo depois da meia-noite ele credita pela última taxa oficial (estimado) e troca pelo CDI oficial quando o Banco Central publica, de manhã.</p>'+
     '<p><b>IOF:</b> só se resgatar antes de 30 dias. Começa em 96% do rendimento no 1º dia e cai até zerar no 30º. Se o banco não cobra IOF, marque "Sem IOF" ao lançar (ou editar) a aplicação.</p>'+
     '<p><b>IR:</b> sobre o rendimento, pela tabela regressiva: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% depois. LCI e LCA são isentas.</p>'+
     '<p><b>Líquido:</b> aplicado + rendimento − IOF − IR. É o que cai na conta se resgatar hoje. Pode diferir alguns centavos do banco por arredondamento do CDI.</p>'+
-    (CDI.err?'<p class="msg err">'+esc(CDI.err)+'</p>':'')+'</div></details>',[T.rfU,T.rfC?T.rfU/T.rfC:null],'rf');
-  var VR=vendasRes(R,rfc);
-  if(VR)h+=grp('Resultado das vendas',VR.sub,null,VR.body,[VR.tot,null],'enc');
+    (CDI.err?'<p class="msg err">'+esc(CDI.err)+'</p>':'')+'</div></details>':'';/* a renda fixa detalhada (editar, acertar pelo saldo, resgatar) abre na janela #rfsh ao tocar no nome */
+  try{var rb=$('rfbd'),ae=document.activeElement;if(rb&&!$('rfsh').hidden&&!(ae&&rb.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))setHtml(rb,RFSH)}catch(e){}
   setHtml(el,h);
 }
 
 /* tabela de ativos (estilo Investidor10): logo, quantidade, variação total e do dia; toque no % mostra o valor, toque na linha abre a análise */
-var ATF='all',ASRT={k:'v',d:-1},CXALL=false;
-function tkLogo(tk,us){var ini=esc(tk.slice(0,2));return '<span class="tlg"><span>'+ini+'</span><img alt="" loading="lazy" src="'+(us?'https://financialmodelingprep.com/image-stock/'+encodeURIComponent(tk)+'.png':'https://icons.brapi.dev/icons/'+encodeURIComponent(tk)+'.svg')+'"></span>'}
+var RFSH='';function rfHoje(c){return c&&c.n?c.lastGain:null}
+var ATF='all',ASRT={k:'v',d:-1},CXALL=false,ATBRL=false,ATG={};try{ATG=JSON.parse(localStorage.getItem(LS+'-atg')||'{}')||{}}catch(e){}
+var ATN={BR:'Ações',US:'Exterior',RF:'Renda fixa'},ATI={BR:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10m14 11V10M9 21v-7m6 7v-7M3 10l9-6 9 6z"/></svg>',US:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',RF:'<svg viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 13-2l2-1v4l-1 1v3h-3v2h-3v-2H9v2H6v-3a6 6 0 0 1-1-4z"/><circle cx="15" cy="10" r=".6"/></svg>'};
+var ATSV={mais:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',alvo:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg>'};
+/* valor da tabela sem centavos a partir de mil, para caber na coluna (o valor exato aparece no Ganho/preço) */
+function atVal(v,F){return Math.abs(v)>=1000?F.format(v).replace(/,\d\d$/,''):F.format(v)}
+function pf0(v){return (Math.round(v)).toLocaleString('pt-BR')}
+function tkLogo(tk,us,rf){var ini=esc(tk.slice(0,2));if(rf)return '<span class="tlg tlrf">'+ATI.RF+'</span>';return '<span class="tlg"><span>'+ini+'</span><img alt="" loading="lazy" src="'+(us?'https://financialmodelingprep.com/image-stock/'+encodeURIComponent(tk)+'.png':'https://icons.brapi.dev/icons/'+encodeURIComponent(tk)+'.svg')+'"></span>'}
 function vpill(p,txt){if(p==null||!isFinite(p))return '<span class="vpl n">—</span>';var z=Math.abs(p*100)<0.005;return bal(txt,'<span class="vpl '+(z?'n':p>0?'g':'l')+'">'+(z?'':p>0?'+':'−')+pf.format(Math.abs(p*100))+'%'+(z?'':' <i>'+(p>0?'▲':'▼')+'</i>')+'</span>')}
 function sgU(n){return (n>0.005?'+':n<-0.005?'−':'')+usd.format(Math.abs(n))}
 function atvTable(R){
+  /* 1.131.0 (nova Carteira): uma tabela com os grupos Ações · Exterior · Renda fixa (faixa de cada grupo abre/fecha com um toque),
+     filtros Todos/Ações/Exterior/Renda fixa, colunas Ativo | Total | Hoje | Valor visíveis e, arrastando, Quant. | Ganho R$ | Preço médio | Preço atual */
   var T=R.tot,fx=T.fxNow||1,dl=dayLbl(),rows=R.held.map(function(x){var us=x.p.market==='US',F=us?fx:1,pm=x.p.cN/x.p.qty,q=S.quotes[x.p.ticker];
     var tg=(x.P1-pm)*x.p.qty*F,dd=q&&q.prev&&q.src==='auto'?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty*F):null;
-    return {x:x,tk:x.p.ticker,us:us,q:x.p.qty,v:x.p.qty*x.P1*F,vU:us?x.p.qty*x.P1:null,pm:pm,px:x.P1,t:pm?x.P1/pm-1:null,tg:tg,tgU:us?(x.P1-pm)*x.p.qty:null,dgU:us&&dd!=null?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty):null,d:dd!=null?(dzero(us,q.at)?0:q.price/q.prev-1):null,dg:dd,prev:q&&q.prev}});
-  var has={BR:rows.some(function(r){return !r.us}),US:rows.some(function(r){return r.us})};if(ATF!=='all'&&!has[ATF])ATF='all';
-  var vis=rows.filter(function(r){return ATF==='all'||(ATF==='US')===r.us});
-  vis.sort(function(a,b){var k=ASRT.k,A=k==='n'?a.tk:a[k],B=k==='n'?b.tk:b[k];if(A==null)return 1;if(B==null)return -1;return (A<B?-1:A>B?1:0)*ASRT.d});
-  var tv=vis.reduce(function(s,r){return s+r.v},0),tc=vis.reduce(function(s,r){return s+r.v-r.tg},0),tgt=tv-tc,tdd=vis.reduce(function(s,r){return s+(r.dg||0)},0),tdp=vis.reduce(function(s,r){return s+(r.dg!=null?r.v-r.dg:0)},0);
-  var vU=vis.reduce(function(s,r){return s+(r.us&&isFinite(r.vU)?r.vU:0)},0),F2=function(r){return r.us?usd:brl},hd=function(k,l,cl){return '<button type="button" class="ath'+(cl?' '+cl:'')+'" data-asrt="'+k+'">'+l+' <i>'+(ASRT.k===k?(ASRT.d<0?'↓':'↑'):'⇅')+'</i></button>'};
-  var h='<div class="panel atv">'+(typeof alocBtn==='function'?alocBtn(R):'')+'<div class="grp"><div><h2>Ativos '+bal('Arraste a tabela para o lado para ver quantidade, preço médio, preço atual e valor. Toque no % para ver em reais; toque no nome do ativo para abrir a análise.')+'</h2><span class="det">'+brl.format(tv)+' em '+vis.length+(vis.length>1?' ativos':' ativo')+'</span>'+(vU>0&&isFinite(vU)?'<span class="det" style="display:block">Nos EUA: '+usd.format(vU)+'</span>':'')+'</div><div class="gr">'+
-      vpill(tc?tgt/tc:null,'Desde a compra, só pelo preço: '+sgn(tgt)+'. O VT entra pelo dólar de hoje, sem o câmbio.')+(tdp?vpill(tdd/tdp,(dl.t==='hoje'?'Hoje':'No último pregão ('+dl.d+')')+': '+sgn(tdd)+'.'):'')+'</div></div>'+
-    (has.BR&&has.US?'<div class="chips atf">'+[['all','Todos'],['BR','Ações'],['US','ETFs Intern.']].map(function(f){return '<button type="button" data-atf="'+f[0]+'" aria-pressed="'+(ATF===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>':'')+
-    '<div class="atsc"><div class="atr ahd">'+hd('n','Ativo','a1')+hd('t','Total')+hd('d',dl.t==='hoje'?'Hoje':'Dia')+hd('q','Quant.')+hd('tg','Total R$')+hd('pm','Preço médio')+hd('px','Preço atual')+hd('v','Valor')+'</div>'+
-    vis.map(function(r){var F=F2(r),qt=num(r.q,r.us?4:0),qs=num(r.q,r.us?2:0),vk=r.v>=1e3?'R$ '+num(r.v/1e3,1)+' mil':brl.format(r.v);
-      return '<div class="atr"><button type="button" class="a1" data-stk="'+esc(r.tk)+'" aria-label="Abrir análise de '+esc(r.tk)+'">'+tkLogo(r.tk,r.us)+'<span class="an"><b>'+esc(r.tk)+'</b><small>'+vk+'</small>'+(r.us&&isFinite(r.vU)?'<small class="du">'+usdK(r.vU)+'</small>':'')+'</span></button>'+
-        vpill(r.t,r.tk+': '+sgn(r.tg)+' desde a compra ('+qt+(r.us?' cotas':' ações')+', preço médio '+F.format(r.pm)+', agora '+F.format(r.x.P1)+(r.us?'; em reais pelo dólar de hoje, sem câmbio. Em dólar: '+sgU(r.tgU):'')+').')+
-        vpill(r.d,r.tk+(dl.t==='hoje'?' hoje':' no último pregão ('+dl.d+')')+': '+(r.dg!=null?sgn(r.dg)+(r.us&&r.dgU!=null?' · em dólar '+sgU(r.dgU):'')+' (de '+F.format(r.prev)+' para '+F.format(r.x.P1)+')':'sem dado')+'.')+
-        '<span class="aq">'+qs+'</span>'+
-        '<span class="av '+cls(r.tg)+'">'+sgn(r.tg)+(r.us?'<small class="avu">'+sgU(r.tgU)+'</small>':'')+'</span><span class="av">'+F.format(r.pm)+'</span><span class="av">'+F.format(r.x.P1)+'</span><span class="av">'+brl.format(r.v)+'</span></div>'}).join('')+
-    '</div></div>';
+    return {x:x,c:us?'US':'BR',tk:x.p.ticker,us:us,q:x.p.qty,v:x.p.qty*x.P1*F,vU:us?x.p.qty*x.P1:null,pm:pm,px:x.P1,t:pm?x.P1/pm-1:null,tg:tg,tgU:us?(x.P1-pm)*x.p.qty:null,dgU:us&&dd!=null?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty):null,d:dd!=null?(dzero(us,q.at)?0:q.price/q.prev-1):null,dg:dd,prev:q&&q.prev}});
+  (R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){var liq=CDI.dates.length?c.liq:c.t.price,ap=c.t.price,dg=null;try{dg=rfHoje(c)}catch(e){}
+    rows.push({rf:c,c:'RF',tk:c.t.ticker,q:null,v:liq,pm:ap,px:null,t:ap?liq/ap-1:null,tg:liq-ap,d:dg!=null&&liq?dg/(liq-dg):null,dg:dg})});
+  var has={BR:0,US:0,RF:0};rows.forEach(function(r){has[r.c]++});if(ATF!=='all'&&!has[ATF])ATF='all';
+  var tot=rows.reduce(function(s,r){return s+r.v},0),nc=(has.BR?1:0)+(has.US?1:0)+(has.RF?1:0);
+  var hd=function(k,l,cl){return '<button type="button" class="ath'+(cl?' '+cl:'')+'" data-asrt="'+k+'">'+l+' <i>'+(ASRT.k===k?(ASRT.d<0?'↓':'↑'):'⇅')+'</i></button>'};
+  var srt=function(a,b){var k=ASRT.k,A=k==='n'?a.tk:a[k],B=k==='n'?b.tk:b[k];if(A==null)return 1;if(B==null)return -1;return (A<B?-1:A>B?1:0)*ASRT.d};
+  var ib=bal('Arraste a tabela para o lado para ver quantidade, ganho em reais, preço médio e preço atual. Toque no % para ver em reais, no nome para abrir a análise e na faixa de cada grupo para abrir ou fechar. O VT aparece em dólar: toque no valor para ver em reais.');
+  var h='<div class="panel atv"><div class="athd2">'+(nc>1?'<div class="chips atf">'+[['all','Todos'],['BR','Ações'],['US','Exterior'],['RF','Renda fixa']].filter(function(f){return f[0]==='all'||has[f[0]]}).map(function(f){return '<button type="button" data-atf="'+f[0]+'" aria-pressed="'+(ATF===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>':'<h2 class="atti">Ativos</h2>')+ib+'</div>'+
+    '<div class="atsc"><div class="atr ahd">'+hd('n','Ativo','a1')+hd('t','Total')+hd('d',dl.t==='hoje'?'Hoje':'Dia')+hd('v','Valor')+hd('q','Quant.')+hd('tg','Ganho R$')+hd('pm','Preço médio')+hd('px','Preço atual')+'</div>';
+  ['BR','US','RF'].forEach(function(c){if(!has[c]||(ATF!=='all'&&ATF!==c))return;var g=rows.filter(function(r){return r.c===c}).sort(srt),gv=g.reduce(function(s,r){return s+r.v},0),gu=g.reduce(function(s,r){return s+(r.vU||0)},0),fe=!!ATG[c];
+    h+='<div class="atr agp ag'+c+'"><button type="button" class="agl" data-atg="'+c+'" aria-expanded="'+!fe+'"><i class="agi" aria-hidden="true">'+ATI[c]+'</i><b>'+ATN[c]+'</b> · '+pf0(tot?gv/tot*100:0)+'% · <b class="num">'+(c==='US'&&!ATBRL?usd.format(gu).replace(/,\d\d$/,''):brl.format(gv).replace(/,\d\d$/,''))+'</b><i class="agc" aria-hidden="true"></i></button></div>';
+    if(fe)return;
+    g.forEach(function(r){var F=r.us?usd:brl,qt=r.rf?'1 aplicação':num(r.q,r.us?4:0),qs=r.rf?'1 aplic.':num(r.q,r.us?2:0);
+      var nm=r.rf?'<button type="button" class="a1" data-rfsh="1" aria-label="Ver a aplicação '+esc(r.tk)+'"><span class="an"><b>'+esc(r.tk)+'</b></span></button>':'<button type="button" class="a1" data-stk="'+esc(r.tk)+'" aria-label="Abrir análise de '+esc(r.tk)+'">'+tkLogo(r.tk,r.us)+'<span class="an"><b>'+esc(r.tk)+'</b></span></button>';
+      var val=r.us&&!ATBRL&&isFinite(r.vU)?'<button type="button" class="av avb" data-atbrl="1" aria-label="Ver em reais">'+atVal(r.vU,usd)+'</button>':r.us?'<button type="button" class="av avb" data-atbrl="1" aria-label="Ver em dólar">'+atVal(r.v,brl)+'</button>':'<span class="av">'+atVal(r.v,brl)+'</span>';
+      h+='<div class="atr'+(r.rf?' arf':'')+'">'+nm+
+        vpill(r.t,r.tk+': '+sgn(r.tg)+(r.rf?' de rendimento líquido desde a aplicação (aplicado '+brl.format(r.pm)+')':' desde a compra ('+qt+(r.us?' cotas':' ações')+', preço médio '+F.format(r.pm)+', agora '+F.format(r.px)+(r.us?'; em reais pelo dólar de hoje, sem câmbio. Em dólar: '+sgU(r.tgU):'')+')')+'.')+
+        vpill(r.d,r.tk+(r.rf?' rendeu no último dia útil':dl.t==='hoje'?' hoje':' no último pregão ('+dl.d+')')+': '+(r.dg!=null?sgn(r.dg)+(r.us&&r.dgU!=null?' · em dólar '+sgU(r.dgU):'')+(r.rf?'':' (de '+F.format(r.prev)+' para '+F.format(r.px)+')'):'sem dado')+'.')+
+        val+'<span class="aq">'+qs+'</span>'+
+        '<span class="av '+cls(r.tg)+'">'+sgn(r.tg)+(r.us?'<small class="avu">'+sgU(r.tgU)+'</small>':'')+'</span><span class="av">'+F.format(r.pm)+'</span><span class="av">'+(r.rf?'—':F.format(r.px))+'</span></div>'})});
+  h+='</div><div class="atacts"><button type="button" class="ata1" data-novo="1">'+ATSV.mais+'Novo lançamento</button>'+(typeof alocBtn==='function'?alocBtn(R,1):'')+'</div></div>';
   return h;
 }

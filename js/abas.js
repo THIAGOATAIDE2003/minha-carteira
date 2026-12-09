@@ -14,6 +14,7 @@ function showTab(n){
   Array.prototype.forEach.call(document.querySelectorAll('#carseg button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.cv===CARV))});
   window.scrollTo(0,0);
   if(n==='ativos'&&CARV==='risk'){try{renderPlano()}catch(e){}}
+  try{cvBar()}catch(e){}
   if(n==='mercado'){loadMkt();loadMD()}
   for(var lk in LZ)if(LZ[lk]){render();break}/* a aba que estava escondida chega atualizada */
 }

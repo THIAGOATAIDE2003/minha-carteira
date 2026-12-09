@@ -25,6 +25,7 @@
 
   <section id="summary" class="col" aria-label="Início" data-tab="resumo"></section>
 
+  <div class="cvbar" id="cvbar" hidden><button type="button" class="cvbk" data-cvback="1" aria-label="Voltar para Ativos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ativos</button><b id="cvtit"></b></div>
   <div class="seg" id="carseg" data-tab="ativos" hidden><button type="button" data-cv="pos">Ativos</button><button type="button" data-cv="evo">Evolução</button><button type="button" data-cv="perf">Desempenho</button><button type="button" data-cv="risk">Risco</button><button type="button" data-cv="cx">Câmbio</button><button type="button" data-cv="ext">Extrato</button></div>
   <section id="apotab" class="col" aria-label="Próximo aporte" data-tab="ativos" data-sub2="apo" hidden></section>
   <section id="positions" class="col" aria-label="Ativos" data-tab="ativos" data-sub2="pos" hidden></section>
@@ -179,6 +180,7 @@
 </nav>
 <button type="button" class="asfab" data-as="open" aria-label="Abrir o assistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="asfl">Assistente</span></button>
 <div class="sheet" id="assist" hidden><div class="sbox big asbox" role="dialog" aria-label="Assistente"><div class="shd"><b>Assistente <span class="small muted" style="font-weight:400"><button type="button" class="bal" data-bal="Uma IA que conversa com você usando os números do próprio app (carteira, risco, proventos, preço justo, notícias). Usa a Groq, que é rápida, e o Gemini de reserva. Pode errar e não é recomendação de compra ou venda."><span class="bi">i</span></button></span></b><button type="button" class="asic" data-as="voz" id="as-v" hidden aria-pressed="false" aria-label="Ler as respostas em voz alta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button type="button" class="asic" data-as="hist" id="as-h" aria-pressed="false" aria-label="Conversas guardadas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button type="button" class="asic" data-as="new" id="as-n" aria-label="Novo chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="shx" data-as="close" aria-label="Fechar">✕</button></div><div class="sbd" id="as-b"></div><form class="asft" id="as-f" autocomplete="off"><textarea id="as-q" rows="1" placeholder="Pergunte sobre sua carteira" aria-label="Sua pergunta"></textarea><button type="button" class="asmic" id="as-mic" data-as="mic" hidden aria-label="Falar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" id="as-s">Enviar</button></form></div></div>
+<div class="sheet" id="rfsh" hidden><div class="sbox big" role="dialog" aria-label="Renda fixa"><div class="shd"><b>Renda fixa</b><button type="button" class="shx" data-rfsh="0" aria-label="Fechar">✕</button></div><div class="sbd" id="rfbd"></div></div></div>
 <div class="sheet" id="alocsh" hidden><div class="sbox big" role="dialog" aria-label="Alocação"><div class="shd"><b>Alocação</b><button type="button" class="shx" data-aloc="0" aria-label="Fechar">✕</button></div><div class="sbd" id="alocbd"></div></div></div>
 <script src="js/nucleo.js"></script>
 <script src="js/proventos.js"></script>
@@ -203,6 +205,7 @@
 <script src="js/vendas-resultado.js"></script>
 <script src="js/eventos.js"></script>
 <script src="js/plano-carteira.js"></script>
+<script src="js/carteira-atalhos.js"></script>
 <script src="js/valor-dolar.js"></script>
 <script src="js/tela.js"></script>
 <script src="js/metas-aporte-imposto.js"></script>

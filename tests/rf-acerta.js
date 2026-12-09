@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.clock.setFixedTime(new Date('2026-12-04T11:00:00Z'));
   await p.addInitScript(() => { window.__APORTE_TESTE__ = 1; });
   await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort()); await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(400);
-  await p.evaluate(() => { ingestCdi({ s: { '2026-12-01': 0.0508, '2026-12-02': 0.0508 }, at: 1 }); S.trades.push({ id: 'rfx', side: 'rf', market: 'RF', ticker: 'Mercado Pago', qty: 1, price: 10000, fees: 0, date: '2026-12-02', pct: 120, venc: '', isento: false, semIof: true }); save(); showTab('ativos'); render(); });
+  await p.evaluate(() => { ingestCdi({ s: { '2026-12-01': 0.0508, '2026-12-02': 0.0508 }, at: 1 }); S.trades.push({ id: 'rfx', side: 'rf', market: 'RF', ticker: 'Mercado Pago', qty: 1, price: 10000, fees: 0, date: '2026-12-02', pct: 120, venc: '', isento: false, semIof: true }); save(); showTab('ativos'); render(); rfOpen(); });
   const antes = await p.evaluate(() => rfCalc(S.trades.filter(t => t.ticker === 'Mercado Pago')[0], null).liq);
   ok(Math.abs(antes - 10009.45) < 0.02, 'antes: líquido de R$ ' + antes.toFixed(2) + ' com 120%');
   await p.evaluate(() => { const i = document.getElementById('rfa-rfx'); let d = i; while (d) { if (d.tagName === 'DETAILS') d.open = true; d = d.parentElement } });

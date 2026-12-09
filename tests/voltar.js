@@ -82,7 +82,7 @@ async function principal(b) {
   ok('U6 Perfil, Assistente, Notícias, Faixa, Organizar abas e Sino: abrem e fecham com Voltar', Object.values(r6).every(v => v[0] && v[1]), r6);
   const pe = await (async () => { await p.evaluate(() => { showTab('ativos'); document.querySelector('[data-cv="evo"]') && document.querySelector('[data-cv="evo"]').click(); }); await esp(p, 400); const a = await est(p);
     const abre = await p.evaluate(() => { var b = document.querySelector('[data-evf="open"]'); if (!b) return false; b.click(); return true; }); await esp(p, 350); const m = await est(p); await volta(p, 600); const d = await est(p); return [abre, m.ab.join(), d.ab.length, d.i === a.i]; })();
-  ok('U6 filtro de Evolução: abre e Voltar fecha', pe[0] && pe[1] === 'evsheet' && pe[2] === 0 && pe[3], pe);
+  ok('U6 filtro de Evolução: abre e Voltar fecha (a tela de detalhe da Carteira segue como camada "cvbar")', pe[0] && pe[1] === 'evsheet,cvbar' && pe[2] === 1 && pe[3], pe);
   const pv = await (async () => { await p.evaluate(() => showTab('proventos')); await esp(p, 400); const a = await est(p);
     const abre = await p.evaluate(() => { var b = document.querySelector('[data-pvo]'); if (!b) return false; b.click(); return true; }); await esp(p, 350); const m = await est(p); await volta(p, 600); const d = await est(p); return [abre, m.ab.join(), d.ab.length, d.i === a.i]; })();
   ok('U6 Proventos (painel redesenhado): abre e Voltar fecha', pv[0] && pv[1] === 'pv' && pv[2] === 0 && pv[3], pv);
@@ -133,7 +133,7 @@ async function segunda(b) {
   await p.evaluate(() => { document.querySelector('#carseg [data-cv="perf"]').click(); }); await esp(p, 200); const s2 = await est(p);
   await tab(p, 'mais'); await esp(p, 150); await p.evaluate(() => { document.querySelector('#maisseg [data-mais="ajustes"]').click(); }); await esp(p, 200); const s3 = await est(p);
   await p.evaluate(() => { avIdeias(); }); await esp(p, 300); const s4 = await est(p);
-  ok('B3 sub-abas (Carteira, Mais, Ideias) não criam entradas e continuam funcionando', s1.i === s0.i && s2.i === s0.i && s1.h === '#evolucao' && s2.h === '#desempenho' && s3.i === s0.i && s3.h === '#ajustes' && s4.i === s0.i && s4.h === '#mercado', [s0, s1, s2, s3, s4]);
+  ok('B3 telas de detalhe da Carteira (1.131.0) criam 1 entrada (Voltar volta para Ativos); trocar entre elas não cria outra; Mais e Ideias não criam', s1.i === s0.i + 1 && s2.i === s1.i && s1.h === '#evolucao' && s3.i === s0.i && s3.h === '#ajustes' && s4.i === s0.i && s4.h === '#mercado', [s0, s1, s2, s3, s4]);
   await volta(p); const s5 = await est(p);
   ok('B3 depois de várias sub-abas, 1 Voltar = Início', s5.vis === 'resumo' && s5.TD === 0, s5);
   /* camada + aba */
@@ -186,10 +186,13 @@ async function segunda(b) {
   await p.evaluate(() => { var b = document.querySelector('[data-pvo]'); b.click(); }); await esp(p, 350); const o1 = await est(p);
   await p.evaluate(() => { setHtml(document.getElementById('divtab'), '<div class="panel">novo</div>'); }); await esp(p, 700); const o2 = await est(p);
   ok('R5 painel de Proventos aberto e a tela trocada por baixo: a camada some e a entrada é devolvida (observador do #divtab)', o1.ab.join() === 'pv' && o2.ab.length === 0 && o2.i === o0.i && o2.D === 0, [o0, o1, o2]);
+  { await tab(p, 'ativos'); await esp(p, 200); const c0 = await est(p); await p.evaluate(() => document.querySelector('[data-atl="desempenho"]').click()); await esp(p, 300); const c1 = await est(p);
+    await volta(p, 600); const c2 = await est(p); const v2 = await p.evaluate(() => [CURT, CARV, document.getElementById('cvbar').hidden]);
+    ok('B3b atalho Lucro abre a tela com "‹ Ativos"; o Voltar do celular volta para Ativos (não sai da Carteira)', c1.ab.join() === 'cvbar' && c2.ab.length === 0 && c2.i === c0.i && v2[0] === 'ativos' && v2[1] === 'pos' && v2[2] === true, [c0, c1, c2, v2]); }
   await p.__ctx.close(); p = await novo(b, { antes: 1 });
   await p.evaluate(() => { showTab('ativos'); document.querySelector('[data-cv="evo"]').click(); }); await esp(p, 400); const e0 = await est(p);
   await p.evaluate(() => document.querySelector('[data-evf="open"]').click()); await esp(p, 350); const e1 = await est(p); await p.evaluate(() => { setHtml(document.getElementById('evotab'), '<div class="panel">novo</div>'); }); await esp(p, 700); const e2 = await est(p);
-  ok('R5 filtro de Evolução aberto e a tela trocada por baixo: idem (observador do #evotab)', e1.ab.join() === 'evsheet' && e2.ab.length === 0 && e2.i === e0.i && e2.D === 0, [e0, e1, e2]);
+  ok('R5 filtro de Evolução aberto e a tela trocada por baixo: idem (observador do #evotab)', e1.ab.join() === 'evsheet,cvbar' && e2.ab.join() === 'cvbar' && e2.i === e0.i && e2.D === e0.D, [e0, e1, e2]);
   await p.__ctx.close();
   p = await novo(b, { antes: 1 }); await p.evaluate(() => { window.__mkc = 0; document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-mk="close"]')) window.__mkc++; }, true); });
   await camadas.mercados(p); await esp(p, 300); await volta(p); const q = await p.evaluate(() => window.__mkc);

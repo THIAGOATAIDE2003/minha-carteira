@@ -123,4 +123,4 @@ function perfHtml(R){
   h+=hojeHtml(R)+investHtml(R);
   return h;
 }
-function renderPerf(R){var el=$('perftab');if(!el)return;var h=S.trades.length?perfHtml(R):'';setHtml(el,h||'<div class="panel"><p class="muted">Lance suas compras para comparar a carteira com o mercado e com o CDI.</p></div>')}
+function renderPerf(R){var el=$('perftab');if(!el)return;var h=S.trades.length?perfHtml(R)+(typeof vendasPanel==='function'?vendasPanel(R):''):'';/* resultado das vendas mora no Lucro desde a 1.131.0 */setHtml(el,h||'<div class="panel"><p class="muted">Lance suas compras para comparar a carteira com o mercado e com o CDI.</p></div>')}

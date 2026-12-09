@@ -2,7 +2,7 @@
 const num = s => { const m = String(s).replace(/\s/g, ' ').match(/([+−-])?\s*(?:R\$|US\$)\s*([\d.]+,\d\d)/); return m ? (m[1] && m[1] !== '+' ? -1 : 1) * parseFloat(m[2].replace(/\./g, '').replace(',', '.')) : null; };
 const igual = (a, b, e) => Math.abs(a - b) <= (e == null ? 0.005 : e);
 /* roda dentro da página: abre o grupo e devolve linhas, fechamento, reconciliação e a cascata */
-const LER = () => { showTab('ativos'); render(); balAuto(); const d = document.querySelector('details[data-g="enc"]'); if (!d) return null; d.open = true;
+const LER = () => { showTab('desempenho'); render(); balAuto(); const d = document.querySelector('details[data-g="enc"]'); if (!d) return null; d.open = true;
   const uls = d.querySelectorAll('ul.calc'), lis = [...uls[0].children].map(li => ({ t: li.innerText.replace(/\s+/g, ' ').trim(), v: li.querySelector(':scope > .num, :scope > .vrh > .num') ? li.querySelector(':scope > .num, :scope > .vrh > .num').textContent : '', tot: li.classList.contains('tot') }));
   const rec = [...uls[1].children].map(li => ({ t: li.firstElementChild.textContent.trim(), v: li.lastElementChild.textContent }));
   return { txt: d.textContent.replace(/\s+/g, ' '), tit: d.querySelector('h2').firstChild.textContent.trim(), sub: d.querySelector('.det').textContent, tot: d.querySelector('.gr .num').textContent, lis: lis, rec: rec,
@@ -69,7 +69,7 @@ module.exports = async function (b, ok, X, ARQUIVO) {
     ok('V10 real: sem erros de JS', pr.__erros.length === 0, pr.__erros);
   }
   /* 12. ajustes de produto: imposto, reconciliação recolhida, aviso à vista */
-  const P = await pg.evaluate(async () => { const esp = () => new Promise(r => setTimeout(r, 80)); showTab('ativos'); render(); balAuto(); const d = document.querySelector('details[data-g="enc"]'); d.open = true; const v = d.querySelector('details[data-vr]'), fora = d.textContent.replace(v.textContent, '');
+  const P = await pg.evaluate(async () => { const esp = () => new Promise(r => setTimeout(r, 80)); showTab('desempenho'); render(); balAuto(); const d = document.querySelector('details[data-g="enc"]'); d.open = true; const v = d.querySelector('details[data-vr]'), fora = d.textContent.replace(v.textContent, '');
     const h0 = Math.round(v.querySelector('summary').getBoundingClientRect().height), ini = v.hasAttribute('open'), lsA = Object.keys(localStorage).sort().join('|'); v.querySelector('summary').click(); const aberto = v.open; await esp(); render(); const v2 = document.querySelector('details[data-g="enc"] details[data-vr]'), manteve = v2.open; v2.querySelector('summary').click(); await esp(); render();
     const fechou = !document.querySelector('details[data-g="enc"] details[data-vr]').open, lsB = Object.keys(localStorage).sort().join('|'); void lsA;
     return { h: h0, tag: (d.querySelector('.tag:not(:empty)') ? [...d.querySelectorAll('.tag')].filter(x => /parte/.test(x.textContent))[0].textContent : ''), inicial: ini, sum: v.querySelector('summary').textContent.trim(), fora: fora.replace(/\s+/g, ' '), dentro: v.textContent.replace(/\s+/g, ' '), aberto: aberto, manteve: manteve, fechou: fechou, ls: !Object.keys(localStorage).some(k => /enc|vr|venda|resultado/i.test(k.replace(/^minha-carteira-v1/, ''))), bal: BALT['Resultado das vendas'], filho: !!d.querySelector('details[data-vr] .note'), warnFora: !!d.querySelector('.warn') }; });

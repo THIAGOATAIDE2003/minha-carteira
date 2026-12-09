@@ -83,7 +83,8 @@ function alocSt(R){var P=S.plano&&S.plano.t?S.plano:null;if(!P)return '';var F=p
   var fg=plFg(),ve=function(v,m,fl){var c=plConta(v,m,F.T,fl);if(c.st==='acima')up++;else if(c.st==='abaixo')dn++};
   ['BR','US','RF'].forEach(function(q){var tq=+(P.t[q]||0);if(tq||F.t[q].v)ve(F.t[q].v,tq,fg.t);F.t[q].it.forEach(function(x){if(P.a[x.k]!=null)ve(x.v,+P.a[x.k],fg.a)})});
   return up?'up':dn?'dn':'ok'}
-function alocBtn(R){var st='';try{st=alocSt(R)}catch(e){}var P=S.plano&&S.plano.t;
+function alocBtn(R,faixa){var st='';try{st=alocSt(R)}catch(e){}var P=S.plano&&S.plano.t;
+  if(faixa)return '<button type="button" class="ata2 al'+(st||'no')+'" data-aloc="1" aria-label="'+(P?'Alocação: '+({up:'algo acima da meta',dn:'algo abaixo da meta',ok:'tudo na meta'}[st]||''):'Montar alocação')+'">'+ATSV.alvo+(P?'Alocação':'Montar alocação')+(st?'<i class="aldot al'+st+'" aria-hidden="true"></i>':'')+'</button>';
   return '<button type="button" class="alocbtn" data-aloc="1" aria-label="'+(P?'Alocação: '+({up:'algo acima da meta',dn:'algo abaixo da meta',ok:'tudo na meta'}[st]||''):'Montar alocação')+'">'+(st?'<i class="aldot al'+st+'" aria-hidden="true"></i>':'')+(P?'Alocação':'Montar alocação')+'</button>'}
 function alocRender(){var b=$('alocbd');if(!b)return;try{setHtml(b,planoHtml(compute()))}catch(e){}if(PLED)plSoma()}
 function alocOpen(){var s=$('alocsh');if(!s)return;if(!(S.plano&&S.plano.t))PLED=true;alocRender();s.hidden=false;document.body.style.overflow='hidden'}
