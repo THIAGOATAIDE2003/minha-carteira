@@ -2,11 +2,12 @@
    (maior alta/queda + divisão Brasil/VT/renda fixa), "Próximos proventos", Proventos 12m, Distribuição com abas, Metas por último,
    botão ✦ do assistente só com a chave de Ajustes ligada. Uso: node tests/inicio-novo.js */
 const { chromium } = require('playwright'); const path = require('path');
-const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12-09T15:00:00-03:00';
+const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aporte.test/index.html',/* servido por http (rota falsa): no file:// o Chromium às vezes perdia o localStorage no reload */ NOW = '2026-12-09T15:00:00-03:00';
 (async () => { const b = await chromium.launch(); let f = 0; const ok = (m, c, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++ };
   const p = await b.newPage({ viewport: { width: 360, height: 692 } }), er = []; p.on('pageerror', e => er.push(e.message));
-  await p.clock.setFixedTime(new Date(NOW)); await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
-  await p.addInitScript(() => { window.__APORTE_TESTE__ = true; if (localStorage.getItem('__t')) return;/* marca no localStorage: o sessionStorage do file:// às vezes some no reload e o teste apagava tudo */ localStorage.clear(); localStorage.setItem('__t', '1');
+  await p.clock.setFixedTime(new Date(NOW)); await p.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'aporte.test') return r.abort(); const f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
+    const ct = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' }[path.extname(f)] || 'application/octet-stream'; return r.fulfill({ status: 200, contentType: ct + '; charset=utf-8', body: fs.readFileSync(f) }); });
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = true; if (localStorage.getItem('__t')) return; localStorage.clear(); localStorage.setItem('__t', '1');
     const T = [{ id: 'a', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 100, price: 10, fees: 0, date: '2026-01-05' }, { id: 'b', side: 'buy', market: 'BR', ticker: 'BETA3', qty: 50, price: 20, fees: 0, date: '2026-02-05' },
       { id: 'c', side: 'buy', market: 'BR', ticker: 'GAMA3', qty: 10, price: 30, fees: 0, date: '2026-03-05' },
       { id: 'v', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fx: 5, fees: 0, date: '2026-03-01' },

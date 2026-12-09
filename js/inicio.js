@@ -43,8 +43,7 @@ function renderSummary(R){
   var times=Object.keys(S.quotes).map(function(k){return S.quotes[k].at}).filter(Boolean);times.sort();
   var dn=0,dp=0,dok=0,dB=0,dU=0,pB=0,pU=0;R.held.forEach(function(x){var q=S.quotes[x.p.ticker];if(!q||!q.prev||q.src!=='auto')return;var us=x.p.market==='US',F=us?T.fxNow:1,a=x.p.qty*q.price*F,c=dzero(us,q.at)?a:x.p.qty*q.prev*F;dn+=a;dp+=c;if(us){dU+=a-c;pU+=c}else{dB+=a-c;pB+=c}dok++});
   /* renda fixa: o rendimento creditado hoje (o do último dia útil, que entra depois da meia-noite) também conta na variação de hoje */
-  var dRF=0,vRF=0,ud=(function(){var t=Date.parse(today())-864e5;for(var k=0;k<10;k++,t-=864e5){var d=new Date(t).toISOString().slice(0,10),w=new Date(t).getUTCDay();if(w>0&&w<6&&!b3Hol(d))return d}return ''})();
-  (R.rfs||[]).forEach(function(c){if(c.rs)return;vRF+=c.liq;if(c.n&&c.last===ud){var r=c.gain>0?(c.liq-c.t.price)/c.gain:1;dRF+=c.lastGain*r}});
+  var RFD=iniRF(R),dRF=RFD.d,vRF=RFD.v;
   if(vRF>0&&dRF!==0){dn+=vRF;dp+=vRF-dRF;dok++}
   var VZ=valoriz(R),dl=dayLbl(),ctp=0,vtp=0;R.held.forEach(function(x){if(x.p.market==='US'){ctp+=x.p.cN*T.fxNow;vtp+=x.p.qty*x.P1*T.fxNow}else{ctp+=x.p.cB;vtp+=x.v}});ctp+=T.rfC;vtp+=T.rfV;
   var pv=vtp-ctp,arrow=function(v){return '<span class="arw '+cls(v)+'">'+(Math.abs(v)<0.005?'':v>0?'▲':'▼')+'</span>'};
@@ -106,6 +105,9 @@ function heroInv(b){
   setHtml(b,gHead(HERON.inv,'',brl.format(last),ch,prev>0?ch/prev*100:null,pdRg(rg,v,rg),(ch>=0?'+':'−')+brl.format(Math.abs(ch)),gWhen(Date.now()))+rngBar(rg,['yr'])+
     lineChart(hist,'BRL',null,null,{intra:1,d1:rg==='1d',prev:rg==='1d'?prev:null})+
     '<p class="note">Custo dos ativos: quanto você pagou pelo que ainda tem. No dia, só o custo do VT se mexe, porque ele é contado pelo dólar. O que você pagou em reais nas ações do Brasil e na renda fixa fica parado. Pontos de 5 minutos do dólar.</p>')}
+/* renda fixa no dia: o rendimento creditado hoje (do último dia útil) e o valor aplicado; o mesmo no atalho Hoje e no gráfico "Variação de hoje" (1.138.2) */
+function iniRF(R){var dRF=0,vRF=0,ud=(function(){var t=Date.parse(today())-864e5;for(var k=0;k<10;k++,t-=864e5){var d=new Date(t).toISOString().slice(0,10),w=new Date(t).getUTCDay();if(w>0&&w<6&&!b3Hol(d))return d}return ''})();
+  (R.rfs||[]).forEach(function(c){if(c.rs)return;vRF+=c.liq;if(c.n&&c.last===ud){var r=c.gain>0?(c.liq-c.t.price)/c.gain:1;dRF+=c.lastGain*r}});return {d:dRF,v:vRF}}
 function heroIntra(b,k){
   var R=compute(),T=R.tot,rg=STK.rng,hs=R.held.filter(function(x){return x.p.qty>0}),lista=[],falta=0,sem=0,nb=0,C=rg==='1d'?vdCart(hs,T.fxNow):null,vr=null;
   hs.forEach(function(x){var tk=x.p.ticker,c=FIN['intra/'+ySym(tk)],v=finView(ySym(tk),rg==='5d'?'5d':'1d'),ci=C&&C[tk],f=x.p.market==='US'?T.fxNow:1;if(v&&v.st==='load')falta++;else if(!v||v.st!=='ok')sem++;else if(C&&!ci)nb++;
@@ -119,9 +121,11 @@ function heroIntra(b,k){
   if(C){var te=tt[tt.length-1],v2=0;lista.forEach(function(a){if(a.at>te)te=a.at;v2+=a.q*a.f*a.pz});if(te===tt[tt.length-1])pts[pts.length-1].c=v2;else pts.push({t:te,c:v2})}
   var ref=rg==='1d'?base:pts[0].c,vl=pts[pts.length-1].c,d=vl-ref,lv=k==='pat'?T.value+T.cash:k==='val'?valoriz(R).g:k==='luc'?T.gain:null,out=pts;
   if(lv!=null)out=pts.map(function(p){return {t:p.t,c:lv+(p.c-vl)}});
-  setHtml(b,gHead(HERON[k],'',brl.format(k==='dia'?d:out[out.length-1].c),d,ref>0?d/ref*100:null,pdRg(rg,vr,rg),(d>=0?'+':'−')+brl.format(Math.abs(d)),gWhen(Date.now()))+head()+
-    lineChart(k==='dia'?out.map(function(p,i){return {t:p.t,c:pts[i].c-ref}}):out,'BRL',null,null,{intra:1,d1:rg==='1d',prev:k==='dia'&&rg==='1d'?0:null})+
-    '<p class="note">Soma, ponto a ponto, quantidade × preço de cada ação (pontos de 5 minutos do robô). Renda fixa e caixa ficam parados; o VT entra pelo dólar de hoje.'+(rg==='1d'?' A variação de hoje é a mesma do cartão "Variação de hoje" do Início.':'')+(falta||sem?' Ações sem pontos hoje: '+(falta+sem)+'.':'')+(nb?' Ações sem fechamento de ontem: '+nb+'.':'')+'</p>');
+  /* "Variação de hoje": soma o rendimento do dia da renda fixa e usa a mesma base do atalho Hoje (ações + renda fixa), para os dois números baterem */
+  var rf=k==='dia'&&rg==='1d'?iniRF(R):{d:0,v:0},rb=ref;if(rf.v>0&&rf.d!==0){d+=rf.d;rb=ref+rf.v-rf.d}else rf.d=0;
+  setHtml(b,gHead(HERON[k],'',brl.format(k==='dia'?d:out[out.length-1].c),d,rb>0?d/rb*100:null,pdRg(rg,vr,rg),(d>=0?'+':'−')+brl.format(Math.abs(d)),gWhen(Date.now()))+head()+
+    lineChart(k==='dia'?out.map(function(p,i){return {t:p.t,c:pts[i].c-ref+rf.d}}):out,'BRL',null,null,{intra:1,d1:rg==='1d',prev:k==='dia'&&rg==='1d'?0:null})+
+    '<p class="note">Soma, ponto a ponto, quantidade × preço de cada ação (pontos de 5 minutos do robô). '+(rf.d?'A renda fixa entra com o rendimento do dia ('+sgn(rf.d)+'); o caixa fica parado':'Renda fixa e caixa ficam parados')+'; o VT entra pelo dólar de hoje.'+(rg==='1d'?' A variação de hoje é a mesma do cartão "Variação de hoje" do Início.':'')+(falta||sem?' Ações sem pontos hoje: '+(falta+sem)+'.':'')+(nb?' Ações sem fechamento de ontem: '+nb+'.':'')+'</p>');
 }
 
 /* Câmbio: seu lucro (custo em dólar × dólar do dia − reais que você pagou) dia a dia e, no 1D/5D, ponto a ponto com o dólar de 5 minutos */
