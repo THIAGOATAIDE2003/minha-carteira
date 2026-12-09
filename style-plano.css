@@ -139,3 +139,6 @@ body.carmain .asfab{display:none!important}
 #positions .panel.atv{margin-bottom:0;padding-bottom:12px}
 .atr>.a1{padding-top:0!important;padding-bottom:0!important;min-height:24px}
 .atal{margin-top:-8px!important}
+.atacts button{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.athd2 .chips.atf button{overflow:hidden;text-overflow:ellipsis}
+#positions,.atv{max-width:100%;min-width:0}
