@@ -43,3 +43,16 @@ body.hidev #summary .pv{filter:blur(9px);user-select:none}
 /* botão ✦ do assistente só com a chave ligada em Ajustes › Assistente */
 body.asoff .asfab{display:none!important}
 .ajsw{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 10px;cursor:pointer}.ajsw input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+/* Metas no estilo do Início novo (1.135.1) */
+#metasbox .mth .k{letter-spacing:0;text-transform:none;font-size:13px}
+#metasbox .mth .v{font-size:23px}#metasbox .mth .v .det{color:var(--muted);font-size:14px}
+#metasbox .mth .p{color:var(--gain)}
+#metasbox .meta-bar{height:12px;background:color-mix(in srgb,var(--gain) 12%,var(--surface))}#metasbox .meta-bar i{background:var(--gain)}#metasbox .meta-bar.r i{background:var(--c2)}
+.mtp{display:inline-flex;align-items:center;gap:5px}.mtp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mtp.ok{color:var(--gain);background:color-mix(in srgb,var(--gain) 14%,transparent);border-color:transparent}.mtp.bad{color:var(--loss);background:color-mix(in srgb,var(--loss) 14%,transparent);border-color:transparent}
+#metasbox .bal.mtk{--k:var(--c2);text-align:center;background:color-mix(in srgb,var(--k) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--k) 30%,transparent)}
+#metasbox .bal.mtk:nth-child(2){--k:var(--c1)}#metasbox .bal.mtk:nth-child(3){--k:var(--c4)}
+:root[data-theme="branco"] #metasbox .bal.mtk:nth-child(2){--k:var(--c3)}
+#metasbox .mts.cur i{border-color:var(--gain);color:var(--gain);background:color-mix(in srgb,var(--gain) 14%,var(--surface))}#metasbox .mts.cur b{color:var(--gain)}
+#metasbox .mth .v .det{white-space:nowrap}#metasbox .mth>div{min-width:0}
+#metasbox .bal.mtk{padding:9px 4px}#metasbox .mtk small{font-size:11px}
