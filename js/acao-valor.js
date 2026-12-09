@@ -89,7 +89,7 @@ function anVal(tk,d){var A=stkAna(tk,d);if(A.etf)return '<div class="panel"><p c
   return h}
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.getAttribute||!t.getAttribute('data-valp')||!STK.tk)return;var v=parseFloat(String(t.value).replace(',','.'));if(!isFinite(v))return;(VALP[STK.tk]=VALP[STK.tk]||{})[t.getAttribute('data-valp')]=v;stkRender()});
 
-function stkClose(){$('stk').hidden=true;document.body.style.overflow=''}
+function stkClose(){$('stk').hidden=true;STKD=0;try{$('stkvb').hidden=true}catch(e){}document.body.style.overflow=''}
 function pickNum(o,ks){if(!o)return null;for(var i=0;i<ks.length;i++){var v=o[ks[i]];if(v&&typeof v==='object'&&'raw' in v)v=v.raw;if(typeof v==='number'&&isFinite(v))return v}return null}
 function stkLoad(){
   if(STK.hero){heroRender();return}

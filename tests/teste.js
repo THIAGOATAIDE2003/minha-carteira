@@ -255,10 +255,10 @@ function contasAMao(F, P) {
     /* gráfico estilo Google: página da ação com histórico de mentira e os três números do Início */
     const g = await pg.evaluate(() => { var d = [], t = Math.floor(Date.now() / 864e5) - 300, p = 30; for (var i = 0; i < 300; i++) { p += Math.sin(i / 9) * .6 + .12; d.push([t + i, +p.toFixed(2)]); }
       MD.d = { hist: { TESTE3: { d: d, w: d, last: d[299][1], name: 'Teste SA', cur: 'BRL' }, TEST3: { d: d, w: d, last: d[299][1], name: 'Teste 3', cur: 'BRL' } }, idx: {}, at: Date.now() }; stkOpen('TESTE3');
-      var q = function (s) { return document.querySelectorAll('#stk-b ' + s).length; }, r = { gh: q('.gh'), svg: q('.gch svg'), dim: q('.rb.dim'), stats: q('.gst') };
-      r.mais = q('.rng button'); r.nomais = q('[data-rmore]'); document.querySelector('[data-rng="ytd"]').click(); r.ytd = q('.gch svg');
+      var q = function (s) { return document.querySelectorAll('#stk-b ' + s).length; }, r = { gh: q('.skp'), svg: q('.gch svg'), dim: q('.rb.dim'), stats: q('.skfx .skfr') };
+      r.mais = q('.rng button'); r.nomais = q('[data-rmore]'); document.querySelector('[data-skm]').click(); document.querySelector('[data-rng="ytd"]').click(); r.ytd = q('.gch svg');
       stkClose(); heroOpen('pat'); r.hero = q('.gch svg'); stkClose(); return r; });
-    confere('página da ação: cabeçalho, gráfico, 1D/5D em breve, números e botões fixos sem Mais', [g.gh, g.svg, g.dim, g.stats > 0, g.mais, g.nomais, g.ytd], [1, 1, 0, true, 9, 0, 1]);
+    confere('página da ação (1.132.0): preço, gráfico, faixa topo/fundo, 1D 5D 1M 6M 1A + Mais (abre No ano/5A/Máx/Anual)', [g.gh, g.svg, g.dim, g.stats > 0, g.mais, g.nomais, g.ytd], [1, 1, 0, true, 6, 0, 1]);
     confere('gráfico do patrimônio ao tocar no número do Início', g.hero, 1);
     /* página da ação: percorre TODAS as abas com dados completos de mentira, sem erro; aba Tese: escrever, salvar e não perder o texto digitado */
     const ab = await pg.evaluate(function () { var d = [], t = Math.floor(Date.now() / 864e5) - 300, p = 30; for (var i = 0; i < 300; i++) { p += Math.sin(i / 9) * .6 + .12; d.push([t + i, +p.toFixed(2)]); }
@@ -267,9 +267,10 @@ function contasAMao(F, P) {
       MD.d = { hist: { ABCD3: { d: d, w: d, last: d[299][1], name: 'Abcd SA', cur: 'BRL', div: [] } }, idx: {}, at: Date.now(), fund: { cols: ['cot', 'pl', 'pvp', 'dy', 'roe', 'liq2m'], d: { ABCD3: [30, 10, 1.2, 5, 15, 5e7] } },
         cvm: { nomes: { ABCD3: 'ABCD SA' }, q: { ABCD3: q } }, cons: { v: 1, at: '2026-11-21', d: { ABCD3: { n: 5, alvo: [40, 50, 30], rec: [2, 2, 1, 0, 0], rk: 2, ph: [['2025-03-31', 1, 1.1, null]], est: { '0y': [3, 0.1, 1e9, 0.05, 4, null] } } } },
         anual: { v: 1, ok: [2024], d: { ABCD3: { 2024: [1e9, 1e8] } } }, sobre: { v: 1, e: { 1: { a: 'Faz coisas.', f: 2000, c: 'privado', s: 'x', w: '' } }, t: { ABCD3: '1' } }, risk: { v: 1, at: new Date().toISOString(), ac: {}, fatos: {}, dir: {}, pol: {} } };
-      stkOpen('ABCD3'); var tabs = ['res', 'val', 'ind', 'tri', 'tese', 'div', 'sob', 'rec', 'news'];
-      tabs.forEach(function (v) { try { STV = v; stkRender(); if (document.getElementById('stk-b').textContent.length < 200) out.vazias.push(v); } catch (e) { out.erros.push(v + ': ' + e.message); } });
-      STV = 'tese'; stkRender(); out.convida = document.getElementById('stk-b').innerHTML.indexOf('Escrever minha tese') >= 0;
+      stkOpen('ABCD3'); var tabs = ['res', 'val', 'ind', 'tri', 'div', 'news'];/* 1.132.0: telas de detalhe dos atalhos (Tese dentro de Nota, Receita dentro de Resultados, Sobre na página principal) */
+      try { STKD = 0; stkRender(); var tx0 = document.getElementById('stk-b').textContent; if (tx0.indexOf('Sobre a empresa') < 0 || document.querySelectorAll('#stk-b .ski').length !== 6) out.vazias.push('principal'); } catch (e) { out.erros.push('principal: ' + e.message); }
+      tabs.forEach(function (v) { try { STV = v; STKD = 1; stkRender(); if (document.getElementById('stk-b').textContent.length < 40) out.vazias.push(v);/* a tela de detalhe tem só o conteúdo (sem o gráfico em cima) */ } catch (e) { out.erros.push(v + ': ' + e.message); } });
+      STV = 'res'; STKD = 1; stkRender(); out.convida = document.getElementById('stk-b').innerHTML.indexOf('Escrever minha tese') >= 0;
       document.querySelector('#stk-b [data-th="edit"]').click(); var ta = document.getElementById('th-res'); out.form = !!ta; ta.value = 'Minha tese X'; document.getElementById('th-acomp').value = '• lucro\n\n- roe'; ta.focus();
       stkRender(); out.manteve = document.getElementById('th-res') && document.getElementById('th-res').value === 'Minha tese X';
       document.querySelector('#stk-b [data-th="save"]').click(); var T = S.teses && S.teses.ABCD3; out.salvou = !!T && T.res === 'Minha tese X' && T.acomp.join('|') === 'lucro|roe' && S.pend.length === oldP + 1 && S.pend[S.pend.length - 1].k === 'teses';

@@ -57,6 +57,7 @@ jobs:
       - run: node tests/ux-valor.js
       - run: node tests/vendas-resultado.js
       - run: node tests/carteira-nova.js
+      - run: node tests/acao-nova.js
       - run: node tests/macro.js
       - run: node tests/parecer.js
       - run: node tests/banco.js

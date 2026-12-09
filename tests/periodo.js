@@ -22,7 +22,7 @@ const PRE = () => {
   window.__stkOpen = function (tk, price) { window.stkLoad = function () { }; FIN['dia/' + (tk === 'USAX' ? tk : tk + '.SA')] = { d: { d: [[20780, 16.3, 16.8, 16.2, 16.54, 1], [20783, 16.3, 16.8, 16.2, 16.54, 1]] }, at: Date.now() }; stkOpen(tk); STK.d = __dacao(tk, price); stkRender(); };
   window.__idxOpen = function (k, rows, sym) { window.loadMD = function () { }; window.futLoad = function () { }; MD.d.idx[k] = { d: rows, w: rows, name: k, cur: 'BRL', last: rows[rows.length - 1][1], sym: sym }; idxOpen(k); };
   window.__lsKeys = function () { return Object.keys(localStorage).sort().join('|'); };
-  window.__gdl = function () { var g = document.querySelector('#stk-b .gdl'); return g ? g.textContent.replace(/\s+/g, ' ').trim() : null; };
+  window.__gdl = function () { var g = document.querySelector('#stk-b .gdl'), k = document.querySelector('#stk-b .skpl'); if (!g && k) return k.textContent.replace(/\s+/g, ' ').trim().replace(/ · ([\d.,]+%)/, ' ($1)'); /* página da ação nova (1.132.0): pílula "+1,28 · 7,74% hoje" lida como "+1,28 (7,74%) hoje" */ return g ? g.textContent.replace(/\s+/g, ' ').trim() : null; };
   window.__txt = function () { var b = $('stk-b'); return b ? b.textContent.replace(/\s+/g, ' ') : ''; };
   window.__on = function () { var o = []; document.querySelectorAll('#stk-b .rng [data-rng]').forEach(function (b) { if (b.getAttribute('aria-pressed') === 'true') o.push(b.getAttribute('data-rng')); }); return o.join(','); };
   window.__btns = function () { var o = []; document.querySelectorAll('#stk-b .rng [data-rng]').forEach(function (b) { o.push(b.getAttribute('data-rng')); }); return o.join(','); };

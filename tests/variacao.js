@@ -28,7 +28,7 @@ const MUTANTES = {
   'sinal-do-absoluto-trocado': ['js/variacao.js', 'abs:lv.pr!=null?0:lv.p-b', 'abs:lv.pr!=null?0:b-lv.p'],
   'preco-como-base': ['js/variacao.js', 'b=lv.p/(1+r/100);', 'b=lv.p;'],
   'ignora-o-same': ['js/variacao.js', 'var v=same?vdIdx(', 'var v=true?vdIdx('],
-  'acao-fech-ant-do-arquivo': ['js/acao-pagina.js', "['Fech. ant.',vd?f0(vd.ant):f0(st&&st.prev!=null?st.prev:prv)]", "['Fech. ant.',f0(st&&st.prev!=null?st.prev:prv)]"],
+  'acao-fech-ant-do-arquivo': ['js/acao-pagina.js', "if(vd){perPct=vd.pct;perAbs=vd.abs;fo=vd.fo;perRg='1d'}", "if(vd){perPct=vd.pct;perAbs=vd.abs;perRg='1d'}"],/* 1.132.0: na página nova o fechamento anterior fica na legenda do gráfico */
   'acao-sem-ligacao': ['js/acao-pagina.js', 'var vd=vdPagAcao(tk,STK.rng,fv,fo,d.price);if(vd){', 'var vd=null;if(vd){'],
   'indice-sem-ligacao': ['js/mercado-setores.js', 'var vd=vdPagIdx(rg,rate,same,sym,fv,fo,x,last,D,dp)||cxPagIdx(rg,rate,x,fv,fo,last);if(', 'var vd=null;if('],
   'sem-aviso-de-indisponivel': ['js/variacao.js', "var n=vd&&vd.pct==null?'<p", "var n=''&&vd&&vd.pct==null?'<p"],
@@ -52,8 +52,8 @@ const PRE = () => {
   window.__abrirAcao = function (tk, price, pct, rg) { STK = { tk: tk, rng: rg || '1d', d: { cur: tk === 'USAX' ? 'USD' : 'BRL', name: 'Empresa ' + tk, price: price, pct: pct, hist: [{ t: Date.parse('2026-11-20T15:00:00Z'), c: price * 0.95 }, { t: Date.parse('2026-11-26T15:00:00Z'), c: price }], k: {}, at: Date.now() }, busy: false, err: '' }; $('stk').hidden = false; stkRender(); };
   window.__idxf = function () { MD.d.idx.ibov = { d: [[20781, 164090], [20782, 166685], [20783, 176800], [20784, 181000]], w: [[20783, 176800]], name: 'IBOVESPA', cur: 'BRL', last: 176800, sym: '^BVSP' }; };
   window.__txt = function () { var b = $('stk-b'); return b ? b.textContent.replace(/\s+/g, ' ') : ''; };
-  window.__gdl = function () { var g = document.querySelector('#stk-b .gdl'); return g ? g.textContent.replace(/\s+/g, ' ').trim() : null; };
-  window.__st = function (rot) { var r = null; document.querySelectorAll('#stk-b .gst div').forEach(function (d) { var s = d.querySelector('span'); if (s && s.textContent === rot) r = d.querySelector('b').textContent; }); return r; };
+  window.__gdl = function () { var g = document.querySelector('#stk-b .gdl'), k = document.querySelector('#stk-b .skpl'); if (!g && k) return k.textContent.replace(/\s+/g, ' ').trim().replace(/ · ([\d.,]+%)/, ' ($1)'); /* página da ação nova (1.132.0): pílula "+1,28 · 7,74% hoje" lida como "+1,28 (7,74%) hoje" */ return g ? g.textContent.replace(/\s+/g, ' ').trim() : null; };
+  window.__st = function (rot) { var r = null; document.querySelectorAll('#stk-b .gst div').forEach(function (d) { var s = d.querySelector('span'); if (s && s.textContent === rot) r = d.querySelector('b').textContent; }); if (r == null && rot === 'Fech. ant.' && document.querySelector('#stk-b .skpl')) { var m = document.getElementById('stk-b').textContent.match(/fechamento anterior: (?:R\$|US\$)\s?([\d.,]+)/); r = m ? m[1] : null; } /* página nova: o fechamento anterior fica na legenda do gráfico */ return r; };
 };
 async function novo(b, quando, dia) {
   const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' }), p = await ctx.newPage(), erros = [];
@@ -157,7 +157,7 @@ async function principal(b, snap) {
       return { ok1: ok1, ok1t: ok1t, sem: sem, gx: gx && gx.textContent, gxBal: !!(gx && gx.querySelector('.bal')), balNaLinha: !!(wh && wh.querySelector('.bal')), semX: (function () { var z = document.createElement('div'); setHtml(z, gHead('E', '', 'R$ 1', null, null, '1d', '', 'só texto', '')); return !!z.querySelector('.gwx') })() };
     }, [T1425, pts.map(q => [q[0], 17.82 * (q[1] / 181443.75)])]);
     const pos = (h, a, b) => h.indexOf(a) >= 0 && h.indexOf(b) > h.indexOf(a);
-    ok('V17 aviso "Variação de hoje indisponível" vem logo abaixo do preço e antes da linha de hora', pos(r.sem, 'class="gh"', 'Variação de hoje indisponível') && pos(r.sem, 'Variação de hoje indisponível', 'gwh'), r.sem.slice(0, 600));
+    ok('V17 aviso "Variação de hoje indisponível" vem logo abaixo do preço e antes da linha de hora', pos(r.sem, r.sem.indexOf('class="gh"') >= 0 ? 'class="gh"' : 'class="skp"'/* página da ação nova */, 'Variação de hoje indisponível') && pos(r.sem, 'Variação de hoje indisponível', 'gwh'), r.sem.slice(0, 600));
     ok('V17 com base válida a página mostra "fechamento anterior: 16,54" na legenda e nenhum aviso', /fechamento anterior: (R\$\s*)?16,54/.test(r.ok1t) && !/indisponível/.test(r.ok1) && !/antes do fechamento/.test(r.ok1), r.ok1t.slice(0, 300));
     ok('V17 ⓘ colado à última palavra da linha de hora (mesmo bloco sem quebra)', /^Finnhub/.test(r.gx || '') && r.gxBal && r.balNaLinha, r);
     ok('V17 linha de hora sem ⓘ continua como antes (sem bloco extra)', r.semX === false, r);

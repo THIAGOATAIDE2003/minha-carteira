@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style-extras.css">
 <link rel="stylesheet" href="style-plano.css">
 <link rel="stylesheet" href="style-cartao.css">
+<link rel="stylesheet" href="style-acao.css">
 </head><body>
 <div class="wrap">
   <header class="top">
@@ -170,7 +171,7 @@
 <div class="sheet" id="tp" hidden><div class="sbox big" role="dialog" aria-label="Faixa de cotações"><div class="shd"><b>Faixa de cotações</b><button type="button" class="shx" data-tpe="close" aria-label="Fechar">✕</button></div><div class="sbd"><input id="tp-q" type="search" inputmode="search" autocomplete="off" placeholder="Buscar ação (ex.: PETR4, Apple)" aria-label="Buscar ação para a faixa"><div id="tp-res"></div><div id="tp-b"></div></div></div></div>
 <div class="sheet" id="nt" hidden><div class="sbox big" role="dialog" aria-label="Notícias"><div class="shd"><b>Notícias</b><button type="button" class="shx" data-nt="close" aria-label="Fechar">✕</button></div><div class="sbd" id="nt-b"></div></div></div>
 <div class="ndr" id="nd" hidden><div class="ndb" role="dialog" aria-label="Notificações"><div class="shd"><b>Notificações</b><button type="button" class="shx" data-nd="close" aria-label="Fechar">✕</button></div><div class="sbd" id="nd-b"></div></div><div class="ndo" data-nd="close"></div></div>
-<div class="sheet" id="stk" hidden><div class="sbox big" role="dialog" aria-label="Ação"><div class="shd"><b id="stk-h">Ação</b><button type="button" class="shx" data-stk="close" aria-label="Fechar">✕</button></div><div class="sbd" id="stk-b"></div></div></div>
+<div class="sheet" id="stk" hidden><div class="sbox big" role="dialog" aria-label="Ação"><div class="shd"><b id="stk-h">Ação</b><button type="button" class="shx" data-stk="close" aria-label="Fechar">✕</button></div><div class="cvbar skvb" id="stkvb" hidden><button type="button" class="cvbk" data-skv="0" aria-label="Voltar para a página da ação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="skvtk"></span></button><b id="skvt"></b></div><div class="sbd" id="stk-b"></div></div></div>
 <nav class="tabs" aria-label="Seções">
 <button type="button" data-go="resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Início</button>
 <button type="button" data-go="ativos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/></svg>Carteira</button>
@@ -198,6 +199,7 @@
 <script src="js/acao.js"></script>
 <script src="js/acao-valor.js"></script>
 <script src="js/acao-pagina.js"></script>
+<script src="js/acao-nova.js"></script>
 <script src="js/risco.js"></script>
 <script src="js/carteira.js"></script>
 <script src="js/carteira-ativos.js"></script>

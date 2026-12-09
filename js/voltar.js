@@ -2,8 +2,8 @@
    Camada aberta = 1 entrada extra {ap:1,d:n}; fechar por ✕/fundo = history.back() 1× (fila VL.Q + trava VL.busy); Voltar = fecha só a de cima com a função que já existe.
    Abas: sair do Início = pushState {tb:1}; entre outras abas/sub-abas = replaceState; voltar ao Início desfaz a entrada. App instalado (standalone): entrada sentinela {sn:1} e
    aviso "Toque em voltar de novo para sair" (2 s). Sem localStorage, sem cálculo; tudo em try/catch (se falhar, o app age como antes). */
-var VL={P:[],CV:{},Q:[],D:0,busy:0,tm:0,sc:0,TD:0,cur:'resumo',PH:null,AT:0,SA:0},VLI=['mk','tp','nt','stk','assist','evsheet','orgsh','nd','alocsh','cvbar','rfsh'];
-var VLC={stk:function(){stkClose()},nt:function(){ntClose()},nd:function(){ndClose()},assist:function(){asClose()},pf:function(){pfClose()},pv:function(){pvClose()},
+var VL={P:[],CV:{},Q:[],D:0,busy:0,tm:0,sc:0,TD:0,cur:'resumo',PH:null,AT:0,SA:0},VLI=['mk','tp','nt','stk','stkvb','assist','evsheet','orgsh','nd','alocsh','cvbar','rfsh'];
+var VLC={stk:function(){stkClose()},stkvb:function(){skVolta()},nt:function(){ntClose()},nd:function(){ndClose()},assist:function(){asClose()},pf:function(){pfClose()},pv:function(){pvClose()},
   mk:'#mk [data-mk="close"]',tp:'#tp [data-tpe="close"]',evsheet:'#evsheet [data-evf="close"]',orgsh:'#orgsh [data-orgx="close"]',alocsh:'#alocsh [data-aloc="0"]',rfsh:'#rfsh [data-rfsh="0"]',cvbar:function(){showTab('ativos')}};
 function vlTab(h){h=String(h||'').replace('#','');if(/^(cambio|ajustes|imposto|mais)$/.test(h))return 'mais';
   if(/^(evolucao|aporte|desempenho|risco|plano|lancamentos|extrato|ativos)$/.test(h))return 'ativos';return /^(proventos|mercado)$/.test(h)?h:'resumo'}
