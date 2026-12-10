@@ -48,16 +48,11 @@ function renderApo(){
   var R=compute(),T=R.tot,br=R.held.filter(function(x){return x.p.market==='BR'}),us=R.held.filter(function(x){return x.p.market==='US'});
   var cur={BR:0,US:0,RF:T.rfV||0};br.forEach(function(x){cur.BR+=x.v});us.forEach(function(x){cur.US+=x.v});
   var tot=cur.BR+cur.US+cur.RF;if(!tot){setHtml(el,'<div class="panel"><p class="muted">Lance suas compras para montar a divisão.</p></div>');return}
-  var A={classes:alvoCls(),br:S.alvos&&S.alvos.br};var cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
+  var A={classes:alvoCls(),br:alvoBr()};var cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
   var adj=100-(cl.BR+cl.US+cl.RF);if(adj&&!A.classes)cl.US+=adj;
   var inB=A.br||{};br.forEach(function(x){if(inB[x.p.ticker]==null)inB[x.p.ticker]=+(100/br.length).toFixed(1)});
   var nm={BR:'Brasil (ações)',US:'EUA (VT)',RF:'Renda fixa'},h='';
   var row=function(k,lab,c,tg,id){return '<span>'+lab+'<br><span class="muted small">hoje '+pf.format(c)+'%</span></span><input id="'+id+'" inputmode="decimal" value="'+String(tg).replace('.',',')+'" aria-label="'+lab+' alvo em %"><div class="alvbar"><i style="width:'+Math.min(100,c)+'%"></i><b style="left:calc('+Math.min(100,tg)+'% - 1px)"></b></div>'};
-  h+='<div class="panel"><h2>Sua divisão ideal</h2><p class="note exp" style="margin:0 0 12px">Quanto de cada parte você quer ter, em %. A barra azul é como está hoje; o traço dourado é o seu alvo.'+(S.alvos?'':' Preenchi com a divisão de hoje, ajuste e salve.')+'</p>'+(function(){var a=pfAlvo();if(!a||(cl.BR===a.BR&&cl.US===a.US&&cl.RF===a.RF))return '';return '<div class="pfsug"><span>Pelo seu perfil: <b>Brasil '+a.BR+'%</b>, <b>exterior '+a.US+'%</b>, <b>renda fixa '+a.RF+'%</b></span><button type="button" class="link" id="al-pf">Usar</button></div>'})()+'<div class="alv">'+
-    ['BR','US','RF'].map(function(k){return row(k,nm[k],cur[k]/tot*100,cl[k],'al-'+k)}).join('')+'</div>'+
-    (br.length>1?'<details><summary>Divisão dentro do Brasil</summary><p class="note" style="margin:8px 0 10px">Quanto cada ação representa dentro da parte do Brasil. Começa igual para todas.</p><div class="alv">'+
-      br.map(function(x){return row('',esc(x.p.ticker),cur.BR?x.v/cur.BR*100:0,inB[x.p.ticker],'ab-'+x.p.ticker)}).join('')+'</div></details>':'')+
-    '<div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="btn small" type="button" id="al-save">Salvar divisão</button><span class="msg" id="al-msg"></span></div></div>';
   h+='<div class="panel"><h2>Quanto vai aportar?</h2><div style="display:flex;gap:8px;margin-top:4px"><input id="apo-v" inputmode="decimal" placeholder="1.000,00" value="'+esc(APV)+'" aria-label="Valor do aporte em reais"><button class="btn" type="button" id="apo-go">Calcular</button></div><div id="apo-res"></div></div>';
   h+='<p class="note exp" style="margin:0 4px">O cálculo só sugere compras: coloca o dinheiro primeiro onde está mais abaixo do alvo, sem vender nada. Não é recomendação de investimento, é a conta da divisão que você escolheu.</p>';
   setHtml(el,h);if(APV)apoCalc();
@@ -67,7 +62,7 @@ function apoCalc(){
   if(!(v>0)){setHtml(out,'<p class="msg err" style="margin-top:10px">Digite um valor, por exemplo 1.000.</p>');return}
   var R=compute(),T=R.tot,br=R.held.filter(function(x){return x.p.market==='BR'}),us=R.held.filter(function(x){return x.p.market==='US'});
   var cur={BR:0,US:0,RF:T.rfV||0};br.forEach(function(x){cur.BR+=x.v});us.forEach(function(x){cur.US+=x.v});
-  var A={classes:alvoCls(),br:S.alvos&&S.alvos.br},tot=cur.BR+cur.US+cur.RF,cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
+  var A={classes:alvoCls(),br:alvoBr()},tot=cur.BR+cur.US+cur.RF,cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
   var sc=cl.BR+cl.US+cl.RF;cl={BR:cl.BR/sc*100,US:cl.US/sc*100,RF:cl.RF/sc*100};
   var dist=splitNeed(cur,cl,v),fx=(fxToday()||{}).rate,li=[];
   if(dist.BR>0.5&&br.length){
@@ -84,16 +79,6 @@ function apoCalc(){
   var after={BR:cur.BR+dist.BR,US:cur.US+dist.US,RF:cur.RF+dist.RF},ta=tot+v;
   setHtml(out,'<ul class="calc" style="margin-top:14px">'+li.join('')+'<li class="tot"><span>Total</span><span class="num">'+brl.format(v)+'</span></li></ul>'+
     '<p class="note">Depois do aporte: Brasil '+pf.format(after.BR/ta*100)+'%, EUA '+pf.format(after.US/ta*100)+'%, Renda fixa '+pf.format(after.RF/ta*100)+'% (alvo '+pf.format(cl.BR)+'% / '+pf.format(cl.US)+'% / '+pf.format(cl.RF)+'%).</p>');
-}
-function alvSave(){
-  var g=function(id){var v=parseNum(($(id)||{}).value);return isFinite(v)?v:0};
-  var c={BR:g('al-BR'),US:g('al-US'),RF:g('al-RF')},sm=c.BR+c.US+c.RF,m=$('al-msg');
-  if(Math.abs(sm-100)>0.05){m.className='msg err';m.textContent='A soma está em '+pf.format(sm)+'%. Ajuste para dar 100%.';return}
-  var b={};Array.prototype.forEach.call(document.querySelectorAll('[id^="ab-"]'),function(i){var v=parseNum(i.value);b[i.id.slice(3)]=isFinite(v)?v:0});
-  var bs=Object.keys(b).reduce(function(a,k){return a+b[k]},0);
-  if(Object.keys(b).length&&Math.abs(bs-100)>0.5){m.className='msg err';m.textContent='Dentro do Brasil a soma está em '+pf.format(bs)+'%. Ajuste para 100%.';return}
-  S.alvos={classes:c,br:b};S.pend.push({t:'cfg',k:'alvos',v:S.alvos});if(S.plano&&S.plano.t){S.plano.t={BR:c.BR,US:c.US,RF:c.RF};S.pend.push({t:'cfg',k:'plano',v:S.plano})}/* mantém a Alocação da Carteira igual (1.140.1) */save();ghSync();m.className='msg gain';m.textContent='Salvo.';
-  if(APV)apoCalc();
 }
 
 /* metas: UMA META POR ANO (S.metas.anos {'2026':valor}), o usuário escreve/ajusta/apaga em Ajustar; sem metas padrão. Prazo = dezembro do ano. Renda passiva opcional. */

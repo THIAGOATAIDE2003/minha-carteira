@@ -4,8 +4,11 @@
 var PLF=5,PLED=false,PLAP=1000,PLAB={},PLR=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),PLP=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
 var PLN={BR:'Ações',US:'ETFs Intern.',RF:'Renda fixa'},PLC={BR:'var(--c2)',US:'var(--c1)',RF:'var(--c6)'};
 /* fotografia de hoje: os mesmos números da Distribuição do Início (dinheiro parado fica de fora) */
-/* divisão por tipo valendo em todo o app (1.140.1): a do botão Alocação (S.plano.t); sem ela, a antiga das Metas (S.alvos.classes). Antes o Aporte e o assistente liam só S.alvos, que podia estar desatualizada */
-function alvoCls(){return S.plano&&S.plano.t?S.plano.t:S.alvos&&S.alvos.classes?S.alvos.classes:null}
+/* a divisão ideal do app é só a do botão Alocação (S.plano). A antiga "Sua divisão ideal" das Metas (S.alvos) saiu na 1.140.2 e é apagada do aparelho e da nuvem */
+function alvoCls(){return S.plano&&S.plano.t?S.plano.t:null}
+/* dentro do Brasil: o peso de cada ação na Alocação (S.plano.a, % da carteira), em % da parte do Brasil */
+function alvoBr(){var a=S.plano&&S.plano.a||{},o={},s=0;Object.keys(a).forEach(function(k){var x=compute().held.filter(function(h){return h.p.ticker===k})[0];if((x&&x.p.market==='BR')||(!x&&!/^[A-Z]{1,5}$/.test(k))){o[k]=+a[k]||0;s+=o[k]}});if(!s)return null;Object.keys(o).forEach(function(k){o[k]=o[k]/s*100});return o}
+if(S.alvos){S.alvos=null;try{save()}catch(e){}}
 function plFoto(R){var g={BR:[],US:[],RF:[]};
   R.held.forEach(function(x){g[x.p.market==='US'?'US':'BR'].push({k:x.p.ticker,v:x.v})});
   (R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){g.RF.push({k:c.t.ticker,v:CDI.dates.length?c.liq:c.t.price})});

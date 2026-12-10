@@ -531,12 +531,12 @@ function contasAMao(F, P) {
     const ap = await pg.evaluate(() => {
       var o = {};
       try {
-        var oa = S.alvos; S.alvos = { classes: { BR: 50, US: 30, RF: 20 } };
+        var oa = S.plano; S.plano = { t: { BR: 50, US: 30, RF: 20 }, a: {} };
         var t = asAporte('Onde alocar R$ 1.000?');
         o.t = [/MOTOR DE APORTE DO APP/.test(t), /NÃO é recomendação de investimento/.test(t), /origem: /.test(t), /R\$ 1\.000/.test(t), /Divisão atual/.test(t)];
         o.vazio = asAporte('Como está o dólar?') === '';
         o.ctx = /MOTOR DE APORTE DO APP/.test(asCtx('Onde alocar R$ 1.000?', { base: 1, apo: 1 })) && !/MOTOR DE APORTE DO APP/.test(asCtx('Como está o dólar?', { base: 1, apo: 1 }));
-        S.alvos = oa;
+        S.plano = oa;
       } catch (e) { o.erro = e.message; } return o; });
     confere('Motor de aporte (PR 2): só entra em pergunta de aporte, com origem do alvo e aviso de que não é recomendação', [ap.erro || 'ok', ap.t, ap.vazio, ap.ctx], ['ok', [true, true, true, true, true], true, true]);
 
