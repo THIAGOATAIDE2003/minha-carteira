@@ -27,7 +27,7 @@ const MEDE = () => { const nav = document.querySelector('.tabs'), at = document.
   ok(e.chips.join() === 'Todos,Ações,Exterior,Renda fixa', 'filtros numa linha: Todos · Ações · Exterior · Renda fixa', e.chips);
   ok(e.vtVal === e.vtEsp && !e.sub, 'VT: valor em US$ na coluna Valor (qty × preço, sem centavos a partir de mil); nada embaixo dos nomes', [e.vtVal, e.vtEsp]);
   ok(e.rf && e.rf[0] === 'Mercado Pago' && e.rf[4] === '1 aplic.' && e.rf[7] === '—' && /^R\$\s10\.000,00$/.test(e.rf[6]), 'renda fixa como linha da tabela: preço médio = aplicado, preço atual "—"', e.rf);
-  ok(e.at.join() === 'Evolução,Lucro,Risco,Câmbio,Extrato,Imposto', 'atalhos: Evolução, Lucro, Risco, Câmbio, Extrato, Imposto', e.at);
+  ok(e.at.join() === 'Evolução,Lucro,Saúde,Câmbio,Extrato,Imposto', 'atalhos: Evolução, Lucro, Saúde (1.140.0), Câmbio, Extrato, Imposto', e.at);
   const txt = await p.evaluate(() => document.querySelector('.atal').textContent + document.getElementById('positions').textContent);
   ok(!/NaN|undefined|Infinity/.test(txt), 'sem NaN/undefined na tabela e nos atalhos', txt.slice(0, 200));
   ok(/Novo lançamento/.test(e.btn[0]) && /locação/i.test(e.btn[1]), 'faixa com Novo lançamento e Alocação no pé da tabela', e.btn);

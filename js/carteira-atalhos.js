@@ -6,7 +6,7 @@ function atNums(R){var T=R.tot,k=[S.trades.length,JSON.stringify(S.trades).lengt
   if(ATLC.k===k)return ATLC.v;var o={};
   try{var ev=evoData()||[],pts=ev.map(function(r){var v=0,c=0;['BR','US','RF'].forEach(function(q){var g=r.seg&&r.seg[q];if(g){v+=g.v;c+=g.c}});return [v,c]});o.ev=pts.length>1?pts:null}catch(e){o.ev=null}
   o.luc=T.gain;
-  try{var rd=riskData(R),vol=rd&&rd.P?rd.P.vol:null;o.rk=vol==null?null:vol<0.1?'Baixo':vol<0.18?'Moderado':'Alto'}catch(e){o.rk=null}
+  try{var rd=riskData(R),vol=rd&&rd.P?rd.P.vol:null;o.rk=vol==null?null:ckData(rd,rd.P,R).nota}catch(e){o.rk=null}/* 1.140.0: o atalho mostra a nota da Saúde da carteira */
   try{var cs=0,rf=0;(S.cambio||[]).forEach(function(c){var f=fxOn(c[0]);if(f&&f.rate){var ref=c[1]*f.rate;rf+=ref;cs+=(c[3]-ref)+c[4]}});o.cx=rf>0?cs/rf:null}catch(e){o.cx=null}
   var ud='';S.trades.forEach(function(t){if(t.date>ud)ud=t.date});o.ex=ud;
   try{var D=irData(),hj=today(),due=0;D.rows.forEach(function(r){if(r.imp>0.005&&(!r.venc||r.venc>=hj))due+=r.imp});o.ir=due}catch(e){o.ir=null}
@@ -21,14 +21,14 @@ var ATIC={evo:'<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',perf:'<path d
 function atAtalhos(R){if(!S.trades.length)return '';var o=atNums(R),it=[];
   it.push(['evolucao','evo','Evolução',atSpark(o.ev),'ate','']);
   var okL=o.luc!=null&&isFinite(o.luc);it.push(['desempenho','perf','Lucro',okL?'<b class="'+cls(o.luc)+'">'+atK(o.luc).replace('+','')+'</b>':'<span class="atv0">—</span>',okL&&o.luc<-0.005?'atl':'atg','']);
-  it.push(['risco','risk','Risco',o.rk?'<b class="atrk'+(o.rk==='Alto'?' l':o.rk==='Moderado'?' m':' g')+'">'+(o.rk==='Moderado'?'Médio':o.rk)+'</b>':'<span class="atv0">—</span>',o.rk==='Alto'?'atl':o.rk==='Moderado'?'atm':'atg',o.rk==='Alto'?'l':o.rk==='Moderado'?'m':'']);
+  var sdc=o.rk==null?'':o.rk<5?'l':o.rk<7?'m':'g';it.push(['risco','risk','Saúde',o.rk!=null?'<b class="atrk '+sdc+'">'+num(o.rk,1)+'<small> /10</small></b>':'<span class="atv0">—</span>',sdc==='l'?'atl':sdc==='m'?'atm':'atg',sdc==='g'?'':sdc]);
   it.push(['cambio','cx','Câmbio',o.cx!=null?'<b>'+pf.format(o.cx*100).replace(/,(\d)0$/,',$1')+'%</b>':'<span class="atv0">—</span>','atb','']);
   it.push(['extrato','ext','Extrato',o.ex?'<b>'+o.ex.slice(8,10)+'/'+o.ex.slice(5,7)+'</b>':'<span class="atv0">—</span>','atp','']);
   it.push(['imposto','ir','Imposto',o.ir!=null?'<b class="'+(o.ir>0.005?'loss':'gain')+'">'+(o.ir>0.005?atK(o.ir).replace('+',''):'R$ 0')+'</b>':'<span class="atv0">—</span>',o.ir>0.005?'atl':'atg',o.ir>0.005?'l':'']);
   return '<nav class="atal" aria-label="Mais da carteira">'+it.map(function(x){return '<button type="button" class="ati '+x[4]+'" data-atl="'+x[0]+'">'+(x[5]?'<i class="atdot '+x[5]+'" aria-hidden="true"></i>':'')+
     '<svg class="atic" viewBox="0 0 24 24" aria-hidden="true">'+ATIC[x[1]]+'</svg><span class="atn">'+x[2]+'</span><span class="atvv">'+x[3]+'</span></button>'}).join('')+'</nav>'}
 /* barra das telas de detalhe: "‹ Ativos" + o nome da tela; some na tela principal. Para o Voltar do Android ela conta como camada (voltar.js) */
-var CVT={evo:'Evolução',perf:'Lucro',risk:'Risco',cx:'Câmbio',ext:'Extrato',ir:'Imposto'};
+var CVT={evo:'Evolução',perf:'Lucro',risk:'Saúde da carteira',cx:'Câmbio',ext:'Extrato',ir:'Imposto'};
 function cvBar(){var b=$('cvbar');if(!b)return;var on=CURT==='ativos'&&CARV!=='pos'&&!!CVT[CARV];
   if(on){var t=$('cvtit');if(t)t.textContent=CVT[CARV]}if(b.hidden===on)b.hidden=!on;
   /* na tela principal da Carteira o botão do assistente (flutuante) cobriria o atalho Imposto: some só aqui; nas outras telas continua */

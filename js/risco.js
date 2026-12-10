@@ -70,38 +70,10 @@ function riskHtml(R,rel){
   if(!(MD.d&&MD.d.hist))return '<div class="panel"><p class="muted">O risco é calculado com o histórico que o robô diário traz. '+(MD.busy?'Buscando...':'Abra de novo em alguns minutos.')+'</p></div>';
   var P=r.P,T=r.tot,sg=function(v){return (v>=0?'+':'−')+pf.format(Math.abs(v*100))+'%'},rs=function(v){return (v>=0?'+':'−')+brl.format(Math.abs(v))};
   var fmtW=function(k){var d=new Date(k*7*864e5);return d.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})};
-  var D=[];
-  /* 1. dólar */
-  var uS=r.usdV/T;if(uS>0.5)D.push(['at','Muito do seu patrimônio depende do dólar','<b>'+pf.format(uS*100)+'%</b> está em dólar (VT). Se o dólar cair 10%, você perde uns <b>'+brl.format(r.usdV*0.1)+'</b> só pelo câmbio. O lado bom: isso protege a carteira quando o Brasil passa por crise e o dólar dispara.']);
-  else if(uS>=0.2)D.push(['ok','Boa proteção em dólar',pf.format(uS*100)+'% do patrimônio está no exterior, em dólar. Ajuda a proteger a carteira se o real se desvalorizar.']);
-  else D.push(['at','Pouca proteção em dólar','Só '+pf.format(uS*100)+'% está no exterior. Se o Brasil passar por crise, quase tudo sente junto.']);
-  /* 2. maior ação */
-  var st=r.as.filter(function(a){return !a.us}).sort(function(a,b){return b.v-a.v}),top=st[0];
-  if(top){var tw=top.v/T;D.push([tw>0.25?'al':tw>0.15?'at':'ok',tw>0.15?'Uma ação pesa muito':'Nenhuma ação pesa demais','A maior ação é <b>'+esc(top.tk)+'</b>, com <b>'+pf.format(tw*100)+'%</b> do patrimônio'+(tw>0.15?'. Se ela cair 30%, a carteira inteira cai uns '+pf.format(tw*30)+'% (−'+brl.format(top.v*0.3)+').':'. Bem distribuído.')])}
-  /* 3. setor (só ações do Brasil) */
-  var bsec={},bv=0;st.forEach(function(a){var s=(a.sect||rkSect(a.tk))[0];bsec[s]=bsec[s]||{v:0,t:[]};bsec[s].v+=a.v;bsec[s].t.push(a.tk);bv+=a.v});
-  var bs=Object.keys(bsec).sort(function(a,b){return bsec[b].v-bsec[a].v})[0];
-  if(bs&&bv){var bw=bsec[bs].v/bv;D.push([bw>0.6?'al':bw>0.45?'at':'ok',bw>0.45?'Concentração em um setor':'Setores bem divididos','<b>'+pf.format(bw*100)+'%</b> das suas ações do Brasil estão no setor <b>'+esc(bs.toLowerCase())+'</b> ('+bsec[bs].t.map(function(t){var q=rkSect(t);return esc(t)+(q[1]&&q[1]!==bs?', '+esc(q[1].toLowerCase()):'')}).join('; ')+')'+(bw>0.45?'. Uma notícia ruim para esse setor (juros, regras do governo) atinge várias ações de uma vez.':'.')])}
-  /* 4. correlação */
-  var hc=r.cor.filter(function(c){return c.c>=0.55}).sort(function(a,b){return b.c-a.c});
-  if(hc.length)D.push(['at','Ações que costumam cair juntas',hc.slice(0,3).map(function(c){return '<b>'+esc(c.a)+'</b> e <b>'+esc(c.b)+'</b> ('+num(c.c,2)+')'}).join(', ')+'. Quando uma cai, a outra costuma cair também, então elas diversificam pouco entre si.']);
-  else if(r.cor.length)D.push(['ok','Ativos que se compensam','Nenhum par de ativos anda muito junto (todas as correlações abaixo de 0,55). Isso é boa diversificação.']);
-  /* 5. volatilidade e beta */
-  if(P.vol!=null){var lv=P.vol<0.1?'Baixo':P.vol<0.18?'Moderado':'Alto';
-    D.push([P.vol<0.18?'ok':'at','Oscilação da carteira: '+lv.toLowerCase(),'Sua carteira oscila uns <b>'+pf.format(P.vol*100)+'% ao ano</b>'+(P.ibVol?', contra '+pf.format(P.ibVol*100)+'% do Ibovespa. Ela é '+(P.vol<P.ibVol?'mais calma':'mais agitada')+' que a bolsa brasileira':'')+'.'+(P.beta.ibov?' Se o Ibovespa cair 10%, ela tende a cair uns <b>'+pf.format(Math.abs(P.beta.ibov.b*10))+'%</b>.':'')]);
-    D.push([P.dd<-0.25?'al':P.dd<-0.15?'at':'ok','Pior queda em '+num(P.yrs,1)+' anos','Com a carteira de hoje, a maior queda teria sido de <b>'+sg(P.dd)+'</b> (de '+fmtW(P.ddA)+' a '+fmtW(P.ddB)+')'+(P.rec?', e ela se recuperou em '+fmtW(P.rec)+'.':', e ainda não tinha voltado ao topo.')+' Em reais de hoje, seria uns <b>'+brl.format(Math.abs(P.dd)*T)+'</b>.']);
-    if(P.var95!=null)D.push(['ok','Perda normal num mês ruim','Em 95% dos meses, a carteira não perdeu mais que <b>'+pf.format(Math.abs(Math.min(0,P.var95))*100)+'%</b> (uns '+brl.format(Math.abs(Math.min(0,P.var95))*T)+'). Um mês pior que isso acontece mais ou menos 1 vez a cada 20.'])}
-  /* 6. diversificação */
-  D.push([r.effN<3&&!r.as.some(function(a){return a.us})?'at':'ok','Diversificação','Pelo peso de cada ativo, sua carteira equivale a uns <b>'+num(r.effN,1)+' ativos de mesmo tamanho</b>'+(r.as.some(function(a){return a.us})?' (e o VT sozinho já tem milhares de empresas do mundo)':'')+'.']);
-  D=pfRisco(P,T,r.usdV/T).concat(D);
-  var nAl=D.filter(function(d){return d[0]==='al'}).length,nAt=D.filter(function(d){return d[0]==='at'}).length;
-  var grau=P.vol==null?'—':P.vol<0.1?'Baixo':P.vol<0.18?'Moderado':'Alto';
-  var main=D.filter(function(d){return d[0]==='al'})[0]||D.filter(function(d){return d[0]==='at'})[0];
-  var h='<div class="panel rkhero"><div class="rkg"><div><span class="lbl">Risco da carteira '+bal('Nota geral de risco, calculada sozinha pelo app com 5 anos de preços: baixo, moderado ou alto, pelo quanto a carteira sobe e desce. Serve para você saber se está correndo mais risco do que gostaria.')+'</span><b class="rkgr '+(grau==='Alto'?'l':grau==='Moderado'?'m':'g')+'">'+grau+'</b></div>'+
-    '<div class="rkct"><span>'+rkLvl('ok')+(D.length-nAl-nAt)+' ok</span><span>'+rkLvl('at')+nAt+' atenção</span><span>'+rkLvl('al')+nAl+' alerta</span></div></div>'+
-    (main?'<p class="rkmain">Ponto principal: <b>'+main[1].toLowerCase()+'</b>.</p>':'<p class="rkmain">Nenhum ponto de atenção agora.</p>')+'</div>';
-  h+='<nav class="rkjump" aria-label="Ir para">'+[['rk-diag','Diagnóstico'],['rk-rel','Relatório'],['rk-cen','Cenários'],['rk-sim','Simulador'],['rk-pas','No passado'],['rk-din','Onde está'],['rk-at','Cada ativo'],['rk-cor','Quem anda junto']].map(function(v){return '<button type="button" data-rkj="'+v[0]+'">'+v[1]+'</button>'}).join('')+'</nav>';
-  h+='<div class="panel" id="rk-diag"><h2>Diagnóstico '+bal('O app olha sua carteira sozinho e aponta o que está bom (verde), o que merece atenção (amarelo) e o que é alerta (vermelho): dólar, concentração, setor, ações que caem juntas, oscilação e pior queda.')+'</h2><ul class="rkl">'+D.map(function(d){return '<li>'+rkLvl(d[0])+'<div><b>'+d[1]+'</b><p>'+d[2]+'</p></div></li>'}).join('')+'</ul></div>';
+  var uS=r.usdV/T;
+  /* 1.140.0: topo = Saúde da carteira (js/checkup.js): nota, plano de ação, pilares e o que está bom; as partes técnicas ficam em "Ver detalhes" */
+  var h=ckHtml(r,P,R);
+  h+='<nav class="rkjump" aria-label="Ver detalhes"><span class="rkjl">Ver detalhes:</span>'+[['rk-rel','Relatório'],['rk-cen','Cenários'],['rk-sim','Simulador'],['rk-pas','No passado'],['rk-din','Onde está'],['rk-at','Cada ativo'],['rk-cor','Quem anda junto']].map(function(v){return '<button type="button" data-rkj="'+v[0]+'">'+v[1]+'</button>'}).join('')+'</nav>';
   /* cenários */
   var sc=[['Ibovespa cai 20%','ibov',-0.2],['Bolsa americana (S&P 500) cai 20%','SPY',-0.2],['Dólar cai 10%','usd',-0.1],['Dólar sobe 15%','usd',0.15],['Petróleo cai 25%','brent',-0.25],['Crise no Brasil (Ibovespa −25% e dólar +20%)','two',0,[-0.25,0.2]]];
   h+=rel||'';try{h+=riPanel()}catch(e){}
