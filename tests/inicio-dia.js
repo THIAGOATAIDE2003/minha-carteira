@@ -22,8 +22,11 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   await p.evaluate(() => document.querySelector('#stk-b [data-pdm="1"]').click()); await p.waitForTimeout(300);
   const u2 = await p.evaluate(() => ({ rng: STK.rng, bars: document.querySelectorAll('#stk-b .pdb').length, d1: !!document.querySelector('#stk-b [data-rng="1d"]'), cap: document.getElementById('pdcap').textContent, mes: [...document.querySelectorAll('.pdmr')].map(x => x.innerText.replace(/\s+/g, ' ')), pdbar: document.querySelectorAll('#stk-b .pdbar').length, w: document.documentElement.scrollWidth }));
   ok('D5 Por dia: vai para 1M (sem 1D), barras por dia e fechamento por mês', u2.rng === '1mo' && u2.bars >= 15 && !u2.d1 && u2.mes.length >= 2 && /^dez\/26 \(até hoje\)/.test(u2.mes[0]) && u2.pdbar === 1 && u2.w <= 360, u2);
-  const u3 = await p.evaluate(() => { var r = document.querySelectorAll('#stk-b .pdb')[0]; r.dispatchEvent(new MouseEvent('click', { bubbles: true })); return [document.getElementById('pdcap').textContent, r.classList.contains('on')] });
-  ok('D6 tocar numa barra mostra o dia e o valor', /^(seg|ter|qua|qui|sex), \d\d\/\d\d · [+−]R\$/.test(u3[0]) && u3[1], u3);
+  const u3 = await p.evaluate(() => { var sv = document.querySelector('#stk-b .pdch'), r = sv.getBoundingClientRect(), bs = sv.querySelectorAll('.pdb'), n = bs.length, o = [];
+    sv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + 1, clientY: r.top + 2 })); o.push(document.getElementById('pdcap').textContent, bs[0].classList.contains('on'));
+    document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, buttons: 1, clientX: r.left + r.width * (n - 2.5) / n, clientY: r.top + 2 })); o.push(bs[n - 3].classList.contains('on'), sv.querySelectorAll('.pdb.on').length);
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, buttons: 0, pointerType: 'mouse', clientX: r.left + 1 })); o.push(bs[n - 3].classList.contains('on')); return o });
+  ok('D6 (1.141.1) tocar em qualquer altura da coluna escolhe o dia; arrastar de lado troca o dia; soltar para', /^(seg|ter|qua|qui|sex), \d\d\/\d\d · [+−]R\$/.test(u3[0]) && u3[1] && u3[2] && u3[3] === 1 && u3[4], u3);
   await p.evaluate(() => { STK.rng = '6mo'; heroRender() }); await p.waitForTimeout(200);
   const u4 = await p.evaluate(() => [document.querySelectorAll('#stk-b .pdb').length, document.getElementById('pdcap').textContent]);
   ok('D7 6M: barras por mês', u4[0] === 2 && /^dez\/26 · /.test(u4[1]), u4);

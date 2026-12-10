@@ -59,10 +59,10 @@
 .rkjl{align-self:center;font-size:13px;color:var(--muted);margin-right:2px}
 /* Início: chave Acumulado | Por dia e barras por dia/mês (1.141.0, js/inicio-dia.js) */
 .pdbar{margin:0 0 8px}
-.pdch{display:block;width:100%;height:150px;margin:8px 0 4px;touch-action:manipulation}
+.pdch{display:block;width:100%;height:150px;margin:8px 0 4px;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
 .pdz{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.pdb{cursor:pointer}.pdb.g{fill:var(--gain)}.pdb.l{fill:var(--loss)}.pdb.n{fill:var(--muted)}
-.pdb.on{stroke:var(--fg);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.pdb{pointer-events:none}.pdb.g{fill:var(--gain)}.pdb.l{fill:var(--loss)}.pdb.n{fill:var(--muted)}
+.pdband{fill:color-mix(in srgb,var(--fg) 8%,transparent)}.pdch.sel .pdb{opacity:.45}.pdch.sel .pdb.on{opacity:1}
 .pdcap{margin:4px 0 2px;font-weight:700;font-size:15px}
 .pdml{margin:12px 0 6px;border-top:1px solid var(--line);padding-top:10px}.pdml h3{margin:0 0 6px;font-size:16px}
 .pdmr{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:14.5px}.pdmr:last-child{border-bottom:0}.pdmr small{color:var(--muted)}

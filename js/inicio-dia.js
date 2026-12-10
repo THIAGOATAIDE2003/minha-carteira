@@ -66,11 +66,20 @@ function pdRender(b,k){var rg=STK.rng,t0=pdIni(rg),hj=today(),y1=pdDia(Date.pars
     return '<rect class="pdb '+(p.v>0?'g':p.v<0?'l':'n')+(i===n-1?' on':'')+'" data-pdi="'+i+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2"><title>'+esc(PDS[i])+'</title></rect>'}).join('');
   var up=pts.filter(function(p){return p.v>0.005}).length,dn=pts.filter(function(p){return p.v<-0.005}).length,best=pts.reduce(function(a,p){return !a||p.v>a.v?p:a},null),worst=pts.reduce(function(a,p){return !a||p.v<a.v?p:a},null),u=mes?['mês','meses']:['dia','dias'];
   var head=gHead((HERON[k]||'')+(inv?' · por '+(mes?'mês':'dia'):' · por '+(mes?'mês':'dia')),'',(tot>=0?'+':'−')+brl.format(Math.abs(tot)),tot,!inv&&b0>0?tot/b0*100:null,rg,(tot>=0?'+':'−')+brl.format(Math.abs(tot)),'');
-  setHtml(b,head+rgb+'<svg class="pdch" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+(inv?'Aportes':'Rendimento')+' por '+u[0]+'"><line x1="0" y1="'+z+'" x2="'+W+'" y2="'+z+'" class="pdz"/>'+bars+'</svg>'+
+  setHtml(b,head+rgb+'<svg class="pdch sel" data-pdn="'+n+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+(inv?'Aportes':'Rendimento')+' por '+u[0]+'. Toque ou arraste o dedo para ver cada '+u[0]+'"><rect class="pdband" x="'+((n-1)*W/n).toFixed(1)+'" y="0" width="'+(W/n).toFixed(1)+'" height="'+H+'"/><line x1="0" y1="'+z+'" x2="'+W+'" y2="'+z+'" class="pdz"/>'+bars+'</svg>'+
     '<p class="pdcap" id="pdcap" aria-live="polite">'+esc(PDS[n-1])+'</p>'+
     (inv?'':'<p class="muted small" style="margin:2px 0 10px">'+up+' '+(up===1?u[0]:u[1])+' de alta · '+dn+' de queda'+(best&&best.v>0?' · melhor '+esc(nm(best))+' '+sgn(best.v):'')+(worst&&worst.v<0?' · pior '+esc(nm(worst))+' '+sgn(worst.v):'')+'</p>')+
     (mL.length?'<div class="pdml"><h3>'+(inv?'Aportes por mês':'Fechamento por mês')+'</h3>'+mL.map(function(p){return '<div class="pdmr"><span>'+nm(p)+(p.l===hj.slice(0,7)?' <small>(até hoje)</small>':'')+'</span><b class="num '+cls(p.v)+'">'+(p.v>=0?'+':'−')+brl.format(Math.abs(p.v))+(!inv&&p.b>0?' · '+(p.v>=0?'+':'−')+pf.format(Math.abs(p.v/p.b*100))+'%':'')+'</b></div>'}).join('')+'</div>':'')+
     '<p class="note">'+PDT[k]+(R.sem?' '+R.sem+(R.sem===1?' ativo sem histórico diário de preço entra só pelos dias das operações e por hoje.':' ativos sem histórico diário de preço entram só pelos dias das operações e por hoje.'):'')+'</p>')}
 document.addEventListener('click',function(e){var t=e.target;
   var m=t.closest&&t.closest('[data-pdm]');if(m){PDM=m.getAttribute('data-pdm')==='1'?1:0;STK.auto=0;heroRender();return}
-  var r=t.closest&&t.closest('[data-pdi]');if(r&&PDS){var i=+r.getAttribute('data-pdi'),c=$('pdcap');if(c)c.textContent=PDS[i]||'';Array.prototype.forEach.call(document.querySelectorAll('.pdb.on'),function(x){x.classList.remove('on')});r.classList.add('on')}});
+});
+/* 1.141.1: escolher o dia pela coluna inteira (não só pela barra): toque em qualquer altura ou arraste o dedo de lado pelo gráfico */
+function pdSel(sv,x){var n=+sv.getAttribute('data-pdn')||0;if(!n||!PDS)return;var r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor((x-r.left)/r.width*n)));
+  var bs=sv.querySelectorAll('.pdb'),bd=sv.querySelector('.pdband'),c=$('pdcap');if(!bs[i]||bs[i].classList.contains('on'))return;
+  Array.prototype.forEach.call(sv.querySelectorAll('.pdb.on'),function(q){q.classList.remove('on')});bs[i].classList.add('on');
+  if(bd)bd.setAttribute('x',(i*320/n).toFixed(1));if(c)c.textContent=PDS[i]||''}
+var PDDR=null;
+document.addEventListener('pointerdown',function(e){var sv=e.target.closest&&e.target.closest('.pdch');if(!sv)return;PDDR=sv;pdSel(sv,e.clientX)});
+document.addEventListener('pointermove',function(e){if(PDDR&&(e.buttons||e.pointerType==='touch'))pdSel(PDDR,e.clientX)});
+['pointerup','pointercancel'].forEach(function(v){document.addEventListener(v,function(){PDDR=null})});
