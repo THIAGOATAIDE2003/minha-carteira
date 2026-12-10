@@ -79,7 +79,8 @@ document.addEventListener('scroll',function(e){var hc=e.target;if(!hc||hc.id!=='
 /* toque nos números do Início: gráfico com períodos (evolução mensal) */
 var HERON={luc:'Lucro total',inv:'Custo dos ativos',cam:'Câmbio',pat:'Patrimônio total',val:'Valorização (ganho de capital)',dia:'Variação de hoje'};
 function heroOpen(k){STK={tk:'',hero:k,rng:'1d',d:null,cv:'luc'};$('stk').hidden=false;document.body.style.overflow='hidden';$('stk-h').textContent=HERON[k]||'';heroRender()}
-function heroRender(){
+/* o acumulado (o modo Por dia e a chave ficam em inicio-dia.js, que define heroRender) */
+function heroRender0(){
   var b=$('stk-b'),k=STK.hero;if(!b)return;
   if(k==='cam'){heroCam(b);return}
   if(k==='inv'&&(STK.rng==='1d'||STK.rng==='5d')){heroInv(b);return}
