@@ -35,7 +35,7 @@ var ASAPO_RE=/aport|alocar|alocac|rebalanc|onde (invest|coloc|aplic)|investir r\
 function asAporte(q){var n=asNorm(q);if(!ASAPO_RE.test(n)||typeof splitNeed!=='function')return '';
   var R=compute(),T=R.tot,cur={BR:0,US:0,RF:T.rfV||0};R.held.forEach(function(x){if(x.p.market==='US')cur.US+=x.v;else cur.BR+=x.v});
   var tot=cur.BR+cur.US+cur.RF;if(!tot)return '';
-  var A=S.alvos&&S.alvos.classes,pa=null;try{pa=pfAlvo()}catch(e){}
+  var A=alvoCls(),pa=null;try{pa=pfAlvo()}catch(e){}
   var tg=A||pa,org=A?'alvo salvo na aba Próximo aporte':'perfil do investidor (não há alvo salvo na aba Próximo aporte)';
   if(!tg)return 'MOTOR DE APORTE: o app não tem divisão ideal (preencha o perfil ou salve o alvo na aba Próximo aporte); não calcule a divisão por conta própria.';
   var sc=(tg.BR||0)+(tg.US||0)+(tg.RF||0);if(!(sc>0))return '';tg={BR:(tg.BR||0)/sc*100,US:(tg.US||0)/sc*100,RF:(tg.RF||0)/sc*100};

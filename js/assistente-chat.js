@@ -50,7 +50,7 @@ function asCtx(q,only){var R=compute(),T=R.tot,L=[],fx=T.fxNow||0,dl=dayLbl(),SE
   seg('lista');var wl=wlist();if(wl.length)L.push('LISTA DE ACOMPANHAMENTO: '+wl.join(', ')+'.');
   seg('metas');var M=S.metas||{},mG=mtG(),mi=mtAtual(mG);if(mi>=0){var mV=mG[mi].v;L.push('META DE PATRIMÔNIO DO ANO (o usuário define uma por ano e pode mudar): '+asR(mV)+' até dezembro de '+mG[mi].a+(pat>=mV?' (já batida)':' (falta '+asR(mV-pat)+')')+'.')}
   if(M.renda&&M.renda.valor)L.push('META DE RENDA MENSAL COM PROVENTOS: '+asR(M.renda.valor)+'.');
-  if(S.alvos&&S.alvos.classes){var A=S.alvos.classes;L.push('ALVOS DE APORTE: Brasil '+(A.BR||0)+'%, exterior '+(A.US||0)+'%, renda fixa '+(A.RF||0)+'%.')}
+  if(alvoCls()){var A=alvoCls();L.push('ALVOS DE APORTE: Brasil '+(A.BR||0)+'%, exterior '+(A.US||0)+'%, renda fixa '+(A.RF||0)+'%.')}
   seg('cen');try{var cn=asCenario(q);if(cn)L.push(cn)}catch(e){}
   seg('apo');try{var ap=asAporte(q);if(ap)L.push(ap)}catch(e){}
   if(only){var o2=[];SEG.forEach(function(g,i){var e=i+1<SEG.length?SEG[i+1][1]:L.length;if(only[g[0]])o2=o2.concat(L.slice(g[1],e))});return o2.join('\n')}

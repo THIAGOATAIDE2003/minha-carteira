@@ -45,10 +45,12 @@ function ckData(r,P,R){var T=r.tot,I=[],pat=T,add=function(pl,lv,t,x,a){I.push({
   /* — Plano — */
   var cash=R.tot.cash||0,cw=cash/(pat+cash);
   if(cash>0.5)add('pla',cw>0.05?'at':'ok',cw>0.05?'Dinheiro parado':'Quase tudo aplicado',cw>0.05?'<b>'+brl.format(cash)+'</b> ('+ckP(cw)+') está parado na carteira, de vendas e proventos, sem render.':'Só '+brl.format(cash)+' parado.',cw>0.05?{t:'Ver onde aplicar',go:'metas'}:null);
-  if(S.alvos&&S.alvos.classes){var A=S.alvos.classes,cur={BR:0,US:r.usdV,RF:r.rfv};emp.concat(r.as.filter(function(a){return ckEtf(a.tk)})).forEach(function(a){if(!a.us)cur.BR+=a.v});
-    var tt=cur.BR+cur.US+cur.RF,nm={BR:'ações do Brasil',US:'exterior',RF:'renda fixa'},dv=Object.keys(nm).map(function(k){return {k:k,d:(tt?cur[k]/tt*100:0)-(+A[k]||0)}}).sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)})[0];
-    if(dv&&Math.abs(dv.d)>10){var lo=Object.keys(nm).map(function(k){return {k:k,d:(tt?cur[k]/tt*100:0)-(+A[k]||0)}}).sort(function(a,b){return a.d-b.d})[0];add('pla','at','Longe da sua divisão ideal','<b>'+esc(nm[dv.k])+'</b> está '+pf.format(Math.abs(dv.d))+' pontos '+(dv.d>0?'acima':'abaixo')+' do que você definiu.',{t:'Próximo aporte em '+nm[lo.k],go:'metas'})}
-    else add('pla','ok','Perto da sua divisão ideal','Nenhuma parte está mais de 10 pontos longe do que você definiu.')}
+  /* divisão ideal: a mesma do botão Alocação da Carteira (S.plano.t, js/plano-carteira.js), com a folga dela + 5 pontos; sem plano, a antiga das Metas (S.alvos) */
+  var A=alvoCls();
+  if(A){var F=plFoto(R),tt=F.T,fg=S.plano&&S.plano.t?plFg().t:5,nm={BR:'ações do Brasil',US:'exterior (ETFs)',RF:'renda fixa'},ds=Object.keys(nm).map(function(k){return {k:k,d:(tt?F.t[k].v/tt*100:0)-(+A[k]||0)}});
+    var dv=ds.slice().sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d)})[0],lo=ds.slice().sort(function(a,b){return a.d-b.d})[0];
+    if(dv&&Math.abs(dv.d)>fg+5)add('pla','at','Longe da sua alocação','<b>'+esc(nm[dv.k])+'</b> está '+pf.format(Math.abs(dv.d))+' pontos '+(dv.d>0?'acima':'abaixo')+' do que você definiu ('+(+A[dv.k]||0)+'%).',{t:'Próximo aporte em '+nm[lo.k],go:'aloc'});
+    else add('pla','ok','Perto da sua alocação','Nenhum tipo está mais de '+(fg+5)+' pontos longe do que você definiu.')}
   /* — Renda — */
   try{var d0=new Date(Date.now()-365*864e5).toISOString().slice(0,10),hj=today(),pv={},ps=0;var hd={};r.as.forEach(function(a){hd[a.tk]=1});pvItems().forEach(function(x){if(hd[x.tk]&&x.st==='rec'&&x.pay&&x.pay>=d0&&x.pay<=hj&&isFinite(x.liq)){pv[x.tk]=(pv[x.tk]||0)+x.liq;ps+=x.liq}});
     var pk=Object.keys(pv).sort(function(a,b){return pv[b]-pv[a]});
@@ -74,4 +76,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(g==='perfil'){try{pfOpen()}catch(x){var q=document.querySelector('[data-pf="open"]');if(q)q.click()}return}
   if(g==='cor'){var c=$('rk-cor');if(c){c.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(g.indexOf('stk:')===0){stkOpen(g.slice(4));return}
+  if(g==='aloc'){try{vlHash('ativos')}catch(x){}CARV='pos';showTab('ativos');setTimeout(function(){var q=document.querySelector('[data-aloc]');if(q)q.click()},80);return}
   if(g==='metas'){try{vlHash('resumo')}catch(x){}showTab('resumo');setTimeout(function(){var m=$('metasbox');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},60)}});

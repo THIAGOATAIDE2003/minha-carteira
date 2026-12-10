@@ -4,6 +4,8 @@
 var PLF=5,PLED=false,PLAP=1000,PLAB={},PLR=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),PLP=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
 var PLN={BR:'Ações',US:'ETFs Intern.',RF:'Renda fixa'},PLC={BR:'var(--c2)',US:'var(--c1)',RF:'var(--c6)'};
 /* fotografia de hoje: os mesmos números da Distribuição do Início (dinheiro parado fica de fora) */
+/* divisão por tipo valendo em todo o app (1.140.1): a do botão Alocação (S.plano.t); sem ela, a antiga das Metas (S.alvos.classes). Antes o Aporte e o assistente liam só S.alvos, que podia estar desatualizada */
+function alvoCls(){return S.plano&&S.plano.t?S.plano.t:S.alvos&&S.alvos.classes?S.alvos.classes:null}
 function plFoto(R){var g={BR:[],US:[],RF:[]};
   R.held.forEach(function(x){g[x.p.market==='US'?'US':'BR'].push({k:x.p.ticker,v:x.v})});
   (R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){g.RF.push({k:c.t.ticker,v:CDI.dates.length?c.liq:c.t.price})});

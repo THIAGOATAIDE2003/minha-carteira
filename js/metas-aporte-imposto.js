@@ -48,8 +48,8 @@ function renderApo(){
   var R=compute(),T=R.tot,br=R.held.filter(function(x){return x.p.market==='BR'}),us=R.held.filter(function(x){return x.p.market==='US'});
   var cur={BR:0,US:0,RF:T.rfV||0};br.forEach(function(x){cur.BR+=x.v});us.forEach(function(x){cur.US+=x.v});
   var tot=cur.BR+cur.US+cur.RF;if(!tot){setHtml(el,'<div class="panel"><p class="muted">Lance suas compras para montar a divisão.</p></div>');return}
-  var A=S.alvos||{};var cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
-  var adj=100-(cl.BR+cl.US+cl.RF);if(adj&&!S.alvos)cl.US+=adj;
+  var A={classes:alvoCls(),br:S.alvos&&S.alvos.br};var cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
+  var adj=100-(cl.BR+cl.US+cl.RF);if(adj&&!A.classes)cl.US+=adj;
   var inB=A.br||{};br.forEach(function(x){if(inB[x.p.ticker]==null)inB[x.p.ticker]=+(100/br.length).toFixed(1)});
   var nm={BR:'Brasil (ações)',US:'EUA (VT)',RF:'Renda fixa'},h='';
   var row=function(k,lab,c,tg,id){return '<span>'+lab+'<br><span class="muted small">hoje '+pf.format(c)+'%</span></span><input id="'+id+'" inputmode="decimal" value="'+String(tg).replace('.',',')+'" aria-label="'+lab+' alvo em %"><div class="alvbar"><i style="width:'+Math.min(100,c)+'%"></i><b style="left:calc('+Math.min(100,tg)+'% - 1px)"></b></div>'};
@@ -67,7 +67,7 @@ function apoCalc(){
   if(!(v>0)){setHtml(out,'<p class="msg err" style="margin-top:10px">Digite um valor, por exemplo 1.000.</p>');return}
   var R=compute(),T=R.tot,br=R.held.filter(function(x){return x.p.market==='BR'}),us=R.held.filter(function(x){return x.p.market==='US'});
   var cur={BR:0,US:0,RF:T.rfV||0};br.forEach(function(x){cur.BR+=x.v});us.forEach(function(x){cur.US+=x.v});
-  var A=S.alvos||{},tot=cur.BR+cur.US+cur.RF,cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
+  var A={classes:alvoCls(),br:S.alvos&&S.alvos.br},tot=cur.BR+cur.US+cur.RF,cl=A.classes||{BR:Math.round(cur.BR/tot*100),US:Math.round(cur.US/tot*100),RF:0};
   var sc=cl.BR+cl.US+cl.RF;cl={BR:cl.BR/sc*100,US:cl.US/sc*100,RF:cl.RF/sc*100};
   var dist=splitNeed(cur,cl,v),fx=(fxToday()||{}).rate,li=[];
   if(dist.BR>0.5&&br.length){
@@ -92,7 +92,7 @@ function alvSave(){
   var b={};Array.prototype.forEach.call(document.querySelectorAll('[id^="ab-"]'),function(i){var v=parseNum(i.value);b[i.id.slice(3)]=isFinite(v)?v:0});
   var bs=Object.keys(b).reduce(function(a,k){return a+b[k]},0);
   if(Object.keys(b).length&&Math.abs(bs-100)>0.5){m.className='msg err';m.textContent='Dentro do Brasil a soma está em '+pf.format(bs)+'%. Ajuste para 100%.';return}
-  S.alvos={classes:c,br:b};S.pend.push({t:'cfg',k:'alvos',v:S.alvos});save();ghSync();m.className='msg gain';m.textContent='Salvo.';
+  S.alvos={classes:c,br:b};S.pend.push({t:'cfg',k:'alvos',v:S.alvos});if(S.plano&&S.plano.t){S.plano.t={BR:c.BR,US:c.US,RF:c.RF};S.pend.push({t:'cfg',k:'plano',v:S.plano})}/* mantém a Alocação da Carteira igual (1.140.1) */save();ghSync();m.className='msg gain';m.textContent='Salvo.';
   if(APV)apoCalc();
 }
 
