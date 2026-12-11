@@ -27,5 +27,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   ok('N5 Notícias no sininho: das suas ações (Itaú) e grandes (3 jornais, ou Fed com juros); a comum fica só no ícone de jornal', /Itaú anuncia/.test(r.hn) && /Petróleo despenca/.test(r.hn) && /Fed corta juros/.test(r.hn) && !/Varejo tem semana/.test(r.hn), r.hn.slice(0, 300));
   ok('N6 Mercado vem logo depois de Tudo nas abas', r.first === 'data-ndt="mov"', r.first);
   ok('N7 (1.148.0) notícia sua tem a etiqueta do código (ITUB4); grande mostra quantos jornais', r.tk.indexOf('ITUB4') >= 0 && r.big.indexOf('3 jornais') >= 0, [r.tk, r.big]);
+  const al = await p.evaluate(() => { DV.up = [{ tk: 'ITUB4', tipo: 'JCP', dc: '2026-11-30', pay: '2027-01-04', val: 2.28, q: 100, r: 0.0228 }]; localStorage.setItem(LS + '-dvseen', JSON.stringify({})); ND.tab = 'all'; ndRender(); var it = document.querySelector('#nd-b .ndal'), d = document.querySelector('#nd .ndb'); return it ? [getComputedStyle(it).position, Math.round(it.getBoundingClientRect().height), Math.round(d.getBoundingClientRect().height)] : null });
+  ok('N8 (1.148.1) aviso de dividendo é um item normal da lista, não ocupa a tela inteira', al && al[0] !== 'fixed' && al[1] < 140, al);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Notificações: tudo certo') })();

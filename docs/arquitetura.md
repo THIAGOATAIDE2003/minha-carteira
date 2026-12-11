@@ -694,3 +694,6 @@ O quadro de Metas do fim do Início saiu. "Ajustar" na meta de cima (`MTOPEN`) d
 ### 1.148.0 — gaveta de Notificações organizada
 js/sininho.js (novo, depois de noticias.js) tem o `ndRender`: abas numa linha que rola (Tudo, Mercado, Suas ações, Grandes notícias, Dividendos, Ideias; o antigo `ND.tab='not'` cai em Suas ações) com o número de novas; linha "Hoje, HH:MM · N novas" + "Marcar como lidas" (`data-ndlido`, grava `NT.seen`); no Tudo, seções com título e ícone (`ndSec`): Mexeu forte hoje (`mvAlerts`, logo/emoji + pílula da variação + motivo em 2 linhas), Suas ações (riscos da CVM + manchetes com a etiqueta do código, `ntWho`), Grandes notícias (3+ jornais ou `sc>=13`, etiqueta "N jornais"), Dividendos e Ideias. No Tudo, Suas ações e Grandes notícias mostram 3 e 2 e "Ver mais". Textos de explicação viraram um ⓘ no fim. Itens seguem com `.ndi`/`.nw` (`ndN` conta as novas).
 `ntTermMap()` (noticias.js) liga termo → código: código, nome popular (`NTAL`) e as 2 primeiras palavras do nome só para ações do Brasil; saiu a 1ª palavra solta (o "Vanguard" do VT puxava "American Vanguard").
+
+### 1.148.1
+O item de aviso (dividendo, risco, ideia) usava a classe `.ndr`, que já é a da gaveta inteira (position:fixed): virava uma tela cheia. Agora é `.ndal`. Teste N8.

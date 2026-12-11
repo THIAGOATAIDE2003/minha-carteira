@@ -12,7 +12,7 @@ function ndRender(){
   var b=$('nd-b');if(!b)return;var M=ntTermMap(),now=Date.now(),mine=[],big=[];
   ntItems().filter(function(x){return x.d*1000>now-36*3600000}).sort(function(a,c){return c.d-a.d}).forEach(function(x){var tk=ntWho(x,M);if(tk)mine.push([x,tk]);else if(x.n>=3||x.sc>=13)big.push(x)});
   var wm=[],dv=[],en=[],rk=[],ah='';try{wm=mvAlerts()}catch(e){}try{dv=dvAlerts()}catch(e){}try{en=entAlerts()}catch(e){}try{rk=riAlerts()}catch(e){}try{ah=avHtml()}catch(e){}
-  var alerta=function(a){return '<div class="ndi ndw ndr'+(a.ts>NT.seen?' nw':'')+'" data-ndw="'+esc(a.tk)+'">'+ndLogo(a.tk)+'<div><b>'+esc(a.tx)+' · '+esc(a.tk)+'</b><span>'+esc(a.sub)+'</span></div></div>'};
+  var alerta=function(a){return '<div class="ndi ndw ndal'+(a.ts>NT.seen?' nw':'')+'" data-ndw="'+esc(a.tk)+'">'+ndLogo(a.tk)+'<div><b>'+esc(a.tx)+' · '+esc(a.tk)+'</b><span>'+esc(a.sub)+'</span></div></div>'};
   var H={
     mov:wm.map(function(m){var p=m.p;return '<div class="ndi ndw ndmv'+(m.ts>NT.seen?' nw':'')+'" data-ndw="'+esc(m.k)+'">'+ndLogo(m.k)+'<b>'+esc(m.n)+'</b><span class="ndpc '+(p>0?'gain':'loss')+'">'+(p>0?'▲ ':'▼ ')+pf.format(Math.abs(p))+'%</span><p>'+(m.e?esc(m.e.t):(p>0?'Alta forte hoje.':'Queda forte hoje.')+' Toque para ver o gráfico.')+'</p></div>'}).join(''),
     mine:rk.map(alerta).join('')+mine.map(function(a){return ndNews(a[0],a[1])}).join(''),
