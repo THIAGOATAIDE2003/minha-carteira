@@ -25,6 +25,8 @@ function cenHtml(){var M=MD.d&&MD.d.macro,h='',mais='';
     h+='<div class="cenhd"><span>Próximos 3 meses · tendência, não certeza</span><span>'+(at?'atualizado '+esc(at):'')+'</span></div>';
     h+='<h2 class="ih2 cenh">🌡️ Termômetro</h2>'+cenTermo(M.cen);
     var R=[],pc=cenProxCopom();
+    var CR={'R8/2026':'2026-12-09','R1/2027':'2027-01-27','R2/2027':'2027-03-17','R3/2027':'2027-04-28','R4/2027':'2027-06-16','R5/2027':'2027-08-04','R6/2027':'2027-09-22','R7/2027':'2027-10-27','R8/2027':'2027-12-08'},td0=today();
+    px=px.filter(function(r){var d=CR[r[0]];return !d||d>=td0});/* 1.152.3: o Focus de antes da reunião ainda traz a que já aconteceu (R8/2026 em 09/12): só as próximas */
     if(s.meta!=null){var n1=px[0],ex=n1?(Math.abs(n1[1]-s.meta)<0.125?'Focus espera manter':'Focus espera '+cenNum(n1[1])+'%'):'';
       R.push(cenRow('🇧🇷','Selic',cenNum(s.meta)+'%','',esc([pc?'Próximo Copom: '+pc:'',ex].filter(Boolean).join(' · ')),'É o juro básico do Brasil, decidido pelo Copom a cada 45 dias. Selic alta = renda fixa rende mais e empréstimo fica caro, o que costuma segurar a bolsa. Quando o mercado espera corte, as ações tendem a subir antes.'))}
     var fed=us.fed;if(fed&&fed.v!=null){var d=fed.v-(fed.v3m==null?fed.v:fed.v3m);
