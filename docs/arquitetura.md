@@ -717,3 +717,7 @@ Rankings ganhou "Maiores do mundo" (`RKS='mundo'`, `data-rkt="mundo"`; `rankHtml
 
 ### 1.152.2
 Mercado: saiu o título "Analisar"; os 5 botões (`.mka5`) ficaram maiores (ícone 44px, emoji 23px, nome 11,5px sem quebrar no meio da palavra).
+
+### 1.152.3 — Cenário e Maiores do mundo iguais ao esboço
+- Cenário: ordem do esboço (termômetro, 6 linhas do "O que move o mercado": Selic com o próximo Copom, Fed, inflação, dólar, Brent, China; **Agenda** com as próximas 3 datas oficiais em `CENAG` (Copom 2027 do BC, Fed 2027 revisado em 12/11/2026, IPCA de dezembro em 12/01/2027; atualizar todo ano); resumo da IA). Juro de 10 anos, inflação dos EUA, PIB, Banco Central/Copom e Medo e ganância foram para "Mais detalhes" (fechado). O cartão do termômetro usa a frase curta `c` do robô (o porquê completo fica no ⓘ). Robô: o macro roda na rodada de faixa enquanto ainda não tem o termômetro.
+- Maiores do mundo: nome curto (`mdNome`/`MDNM`: Microsoft, Nvidia, Saudi Aramco, TSMC...), linha "EUA · Tecnologia · +1,2%" com o valor e a seta à direita, Rankings e regiões numa linha só que rola de lado (`#anseg.anseg` em flex).

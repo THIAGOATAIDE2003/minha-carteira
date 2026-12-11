@@ -24,6 +24,6 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   ok('W3 seta desde ontem: Aramco 3º → 2º (▲1), Tencent 2º → 3º (▼1), SAP novo', r.m2 === '▲1' && r.m3 === '▼1' && r.m4 === 'novo', [r.m2, r.m3, r.m4]);
   ok('W4 acompanhar só para quem negocia nos EUA (Apple sim; Aramco mostra os números e explica)', r.us && r.sa, [r.us, r.sa]);
   ok('W5 histórico de quem entrou e saiu', /entrou.*SAP SE entrou em 4º/.test(r.hist) && /saiu.*Velha SA saiu do top 100/.test(r.hist), r.hist);
-  ok('W6 filtro Europa: só a SAP', r.eu === 'SAP SE', r.eu);
+  ok('W6 filtro Europa: só a SAP (nome curto, sem o "SE")', r.eu === 'SAP', r.eu);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Maiores do mundo: tudo certo') })();
