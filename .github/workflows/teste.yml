@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npm install --no-save playwright@1.63.0 eslint@9 && npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && npm install --no-save playwright@1.63.0 eslint@9 && npx playwright install --with-deps chromium
       - run: node tests/lint.js
       - run: node tests/teste.js
       - run: node tests/ideias.js
