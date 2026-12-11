@@ -273,3 +273,4 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .ndmore{display:block;width:100%;background:none;border:0;color:var(--accent);font:inherit;font-weight:600;font-size:13px;padding:4px 0 2px;cursor:pointer}
 #nd .ndi .ndm{display:flex}#nd .ndi .ndm>span{display:inline-block;margin:0}#nd .ndi .ndm>span:last-child{color:var(--muted)}#nd .ndmv>b{display:block}#nd .ndmv .ndpc{display:inline-block;justify-self:end}
 #nd .ndi .ndm .ndtk{color:var(--accent)}#nd .ndi .ndm .ndhot{color:var(--c2)}#nd .ndlg{display:grid;place-items:center;line-height:1}
+#syncbar:empty{display:none}

@@ -6,10 +6,11 @@ var FUTL=[['ES=F','S&P 500'],['NQ=F','Nasdaq'],['YM=F','Dow Jones'],['RTY=F','Ru
 function fgZ(v){return v<25?['Medo extremo','var(--loss)']:v<45?['Medo','#e8a05a']:v<56?['Neutro','var(--muted)']:v<76?['Ganância','#8fd08a']:['Ganância extrema','var(--gain)']}
 function fgArc(a,b,col){var R=100,r=70,c=function(t,q){var x=Math.PI*(1-t/100);return [120+q*Math.cos(x),115-q*Math.sin(x)]},p1=c(a,R),p2=c(b,R),p3=c(b,r),p4=c(a,r),f=function(n){return n.toFixed(1)};
   return '<path d="M'+f(p1[0])+' '+f(p1[1])+' A'+R+' '+R+' 0 0 1 '+f(p2[0])+' '+f(p2[1])+' L'+f(p3[0])+' '+f(p3[1])+' A'+r+' '+r+' 0 0 0 '+f(p4[0])+' '+f(p4[1])+' Z" fill="'+col+'" opacity=".85"/>'}
-/* preço de entrada na Minha lista: preço justo do app menos 20% de margem; cache curto por ação */
+/* preço de entrada na Minha lista: preço justo da faixa (o mesmo do cartão) menos 20% de margem; cache curto por ação */
 var ENTR={};
 function entradaTxt(tk){var c=ENTR[tk],lv=livePx(tk),P=lv&&lv.p;if(!(P>0)||!isBR(tk))return '';
-  if(!c||Date.now()-c.at>10*60000){var al=null;try{var o=opEval(tk);if(o&&o.V&&o.V.med>0)al=Math.round(o.V.med*0.8*100)/100}catch(e){}c=ENTR[tk]={al:al,at:Date.now()}}
+  var ck=(typeof OPC!=='undefined'&&OPC&&OPC.k)||'';/* 1.152.1: o cache segue a chave das ideias (muda quando chegam o robô e os balanços da CVM); antes guardava 10 min o preço justo calculado sem os balanços (VALE3: entrada R$ 11,55 com a faixa em R$ 63–140) */
+  if(!c||c.k!==ck||Date.now()-c.at>10*60000){var al=null;try{var o=opEval(tk),fx=null;try{fx=fxFor(o)}catch(x){}var j=fx&&fx.ok&&fx.esp>0?fx.esp:(o&&o.V&&o.V.med>0?o.V.med:0);/* 1.152.1: mesmo preço justo da faixa do cartão (cenários conservador/central/otimista); antes usava os múltiplos do último ano e dava o contrário da faixa (VALE3) */if(j>0)al=Math.round(j*0.8*100)/100}catch(e){}c=ENTR[tk]={al:al,at:Date.now(),k:ck}}
   if(!(c.al>0))return '';var f=P/c.al-1;
   return '<small class="ent" style="display:block;margin-top:2px;color:'+(f<=0?'var(--gain)':'var(--muted)')+'">Entrada '+brl.format(c.al)+' · '+(f<=0?'chegou no ponto':f<=1?'falta cair '+pf.format(f*100)+'%':'bem acima do preço justo')+'</small>'}
 var FGT=0,IXV='lista';try{IXV=localStorage.getItem(LS+'-ixv')==='fg'?'fg':'lista'}catch(e){}

@@ -710,3 +710,7 @@ Robô (macro.py): blocos `focus2` (Focus anual de IPCA, câmbio e PIB + IPCA 12 
 
 ### 1.152.0 — Maiores do mundo
 Rankings ganhou "Maiores do mundo" (`RKS='mundo'`, `data-rkt="mundo"`; `rankHtml` chama `mundoHtml(seg)` em js/mundo.js). Lê `MD.d.mundo` do robô (scripts/mundo.py, 1 vez por dia, também na 1ª rodada de faixa depois de 20 h): as 150 maiores de todas as bolsas do mundo em dólar pela busca pública do TradingView (com `price_conversion` para US$ e conferência de que veio em dólar), reserva Nasdaq (só o que negocia nos EUA, o app avisa); `ant` = posição do dia anterior, `hist` = quem entrou e saiu do top 100 (1 ano). O app mostra as 100 primeiras, filtro por região (`MDR`: Todos, EUA, Europa, Ásia, Brasil, Outros; países em `MDPA`), seta ▲▼ desde ontem (sem seta no 1º dia), logo do TradingView, e ao tocar os números (preço, 12 meses, P/L, dividendos, margem, receita, bolsa). Quem negocia nos EUA tem "Ver gráfico" e "Acompanhar" (`data-stk`/`data-wtog`); as outras só os números. Teste tests/mundo.js (W1–W6) no CI.
+
+### 1.152.1 — correção geral
+- Comprar agora: o "Entrada R$ X" usa o mesmo preço justo da faixa do cartão (`fxFor(o).esp`, cenários 25/50/25) menos 20%; antes usava os múltiplos do último ano (`opEval().V.med`) e podia contradizer a faixa (VALE3: "Abaixo da faixa" e "bem acima do preço justo"). O cache de 10 min (`ENTR`) agora segue a chave das ideias (`OPC.k`, que muda quando chegam os balanços da CVM).
+- Cabeçalho: a pílula de sincronização vazia (`#syncbar:empty`) fica escondida.
