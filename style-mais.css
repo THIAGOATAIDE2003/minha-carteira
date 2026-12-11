@@ -94,3 +94,5 @@
 .lub{position:relative;flex:1;min-width:0}.lub small{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted)}
 .lubv{position:absolute;left:15%;width:70%;border-radius:4px}.lubv.g{background:var(--gain)}.lubv.l{background:var(--loss)}
 .lumr .pdmr:first-child{border-top:0}
+/* 1.153.2: ⓘ no canto de cada quadrinho do Lucro, sem empurrar o título */
+.lut{position:relative}.lut-t{padding-right:0}.lut-t .bal{position:absolute;top:4px;right:4px;margin:0;transform:scale(.85)}

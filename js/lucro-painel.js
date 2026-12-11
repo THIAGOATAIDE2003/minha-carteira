@@ -12,7 +12,16 @@ var LUIC={luc:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 
   hoj:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',bol:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   pre:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',dol:'<path d="M12 3v18M16 7c-1-1.5-2.5-2-4-2-2.2 0-4 1.2-4 3s1.8 2.6 4 3 4 1.2 4 3-1.8 3-4 3c-1.8 0-3.3-.7-4.2-2"/>',rf:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
   ven:'<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',pro:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.5 6 4.3 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.6M12 6v2m0 8v2"/>',tax:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'};
-function luTile(k,cor,tit,v,sub,go){return '<div class="lut" style="--k:'+cor+'"'+(go?' data-hero="'+go+'" role="button" tabindex="0"':'')+'><span class="lut-t"><svg viewBox="0 0 24 24" aria-hidden="true">'+LUIC[k]+'</svg>'+tit+'</span><b class="num pv">'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+/* 1.153.2: ⓘ em cada quadrinho do Resumo do Lucro (toque no ⓘ não abre o gráfico: o balão para o clique) */
+var LUEX={luc:'Tudo o que a carteira ganhou desde a 1ª compra: o que ela vale hoje mais o que já entrou no seu bolso (vendas e proventos), menos o que você colocou. É a soma de "O que você tem hoje rendeu" com "Já no seu bolso". A % é sobre o que você colocou. Toque no quadrinho para ver o gráfico.',
+  rit:'Quanto a carteira renderia em 1 ano inteiro no ritmo atual, levando em conta a data de cada compra e venda (XIRR). Com menos de 1 ano de carteira, esse número exagera: olhe mais o lucro sobre o que você colocou.',
+  col:'Dinheiro que saiu do seu bolso para a carteira: compras e aplicações, menos o que você tirou. Compra feita com saldo parado (dinheiro de vendas e proventos) não conta de novo.',
+  val:'Quanto vale tudo agora: ações, exterior em reais (dólar de hoje) e renda fixa já sem IR, mais o saldo parado, se houver. Toque no quadrinho para ver o gráfico do patrimônio.',
+  mes:'Quanto a carteira ganhou ou perdeu neste mês: preço, dólar, proventos e renda fixa. Aportes não contam como lucro. A % é sobre o valor médio da carteira no mês.',
+  ano:'Quanto a carteira ganhou ou perdeu neste ano, somando os meses: preço, dólar, proventos e renda fixa, sem aportes. Se a 1ª compra foi neste ano, fica igual ao lucro total.',
+  hoj:'Lucro que ainda não virou dinheiro: o valor de hoje do que você ainda tem menos o que pagou (no exterior, com o dólar da compra). Só fica no seu bolso se vender. A % é sobre o que você pagou.',
+  bol:'Lucro que já virou dinheiro: resultado das vendas (preço de venda menos o preço médio), proventos recebidos e rendimento resgatado da renda fixa, menos as taxas.'};
+function luTile(k,cor,tit,v,sub,go,ex){return '<div class="lut" style="--k:'+cor+'"'+(go?' data-hero="'+go+'" role="button" tabindex="0"':'')+'><span class="lut-t"><svg viewBox="0 0 24 24" aria-hidden="true">'+LUIC[k]+'</svg>'+tit+(ex||LUEX[k]?bal(ex||LUEX[k],null,'Explicação de '+tit):'')+'</span><b class="num pv">'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
 /* mês a mês, de inicio-dia.js (sem aportes) */
 function luMeses(){try{var R=pdDias(pdIni('max')),m={},o=[];R.dias.forEach(function(x){var k=x.d.slice(0,7),v=x.pr+x.fx+x.dv+x.rf,e=m[k];if(!e){e=m[k]={k:k,v:0,b:0,n:0};o.push(e)}e.v+=v;if(x.base>0){e.b+=x.base;e.n++}});return o}catch(e){return []}}
 /* por ativo: quanto cada um já deu, em reais (o VT com o dólar de cada operação) */
@@ -28,7 +37,7 @@ function lucroHtml(R){var T=R.tot,base=perfHtml(R),P=PERFP||{};if(!P.A)return ba
   var h='';
   if(LUV==='res'){var det=(P.A.match(/<details>[\s\S]*<\/details>/)||[''])[0];
     h='<div class="panel luhero"><div class="lugrid">'+luTile('luc',T.gain>=0?'var(--gain)':'var(--loss)','Lucro total',sgn(T.gain),pct(T.simple)+' sobre o que você colocou','luc')+
-      luTile('rit','var(--c1)','Ritmo ao ano',T.xirr==null?'—':pct(T.xirr),'considera as datas '+bal('Quanto a carteira renderia em 1 ano inteiro no ritmo atual, levando em conta a data de cada compra e venda (XIRR). Com menos de 1 ano de carteira, esse número exagera: olhe mais o lucro sobre o que você colocou.'))+
+      luTile('rit','var(--c1)','Ritmo ao ano',T.xirr==null?'—':pct(T.xirr),'considera as datas')+
       luTile('col','var(--c4)','Você colocou',brl.format(T.contrib),'do seu bolso')+luTile('val','var(--c6,var(--gain))','Vale hoje',brl.format(T.value+T.cash),T.cash>0.5?'com '+brl.format(T.cash)+' parado':'tudo aplicado','pat')+
       luTile('mes','var(--c2)','Este mês',mes?sgn(mes.v):'—',mes&&mes.n?pct(mes.v/(mes.b/mes.n))+' em '+PDMN[+hj.slice(5,7)-1]:'')+luTile('ano','var(--c5,var(--loss))','Este ano',M.length?sgn(ano):'—',hj.slice(0,4)+(M.length&&M[0].k.slice(0,4)===hj.slice(0,4)?' · desde a 1ª compra':''))+
       luTile('hoj','var(--gain)','O que você tem hoje rendeu',sgn(pz),T.cost>0?pct(pz/T.cost)+' sobre o que pagou':'')+luTile('bol','var(--c4)','Já no seu bolso',sgn(bol),'vendas e proventos, menos taxas')+'</div>'+(det?det.replace('<details>','<details class="ludet">'):'')+'</div>'+

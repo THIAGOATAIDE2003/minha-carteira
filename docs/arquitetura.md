@@ -733,3 +733,6 @@ Botão "🧪 Simular ações" logo abaixo de Ações no editor (`plEditor` chama
 
 ### 1.153.1 — Ideias para estudar: o selo "N avisos" conta só os ⚠ novos da aba aberta (`js/cartao.js`)
 Antes o selo somava `o.al` de Sua lista + Sua carteira juntas (e contava "Paga bons dividendos"), sem bater com o ⚠ dos cartões. Agora `opBadgeHtml()` = soma de `opNovos(o)` (itens de `opAvisos` ainda não vistos) da lista da aba (`opLista`: W/M/D por `OPV`). Abrir o cartão (`data-opx`) chama `opVisto(tk)`, e atualiza o selo (o `opCartao` é protegido pelo A11 e não mudou) (`opBadge`); some quando chega a zero. Tocar no selo abre a primeira ação com novidade. Chave do visto = título|texto com números trocados por # (queda de 33% → 35% não vira novo). Só no aparelho: `localStorage minha-carteira-v1-opvisto`. `r.n` continua calculado, mas não é mais mostrado. Teste: T-novos em `tests/cartao.js`.
+
+### 1.153.2 — ⓘ nos quadrinhos do Resumo do Lucro (`js/lucro-painel.js`)
+`luTile(k,…,ex)` põe `bal(ex||LUEX[k])` no canto do quadrinho (absoluto, `.lut-t .bal` em style-mais.css, não empurra o título). `LUEX` tem a explicação de luc, rit, col, val, mes, ano, hoj, bol (e qualquer quadrinho novo com a mesma chave). O balão para o clique (captura em ui.js), então tocar no ⓘ não abre o gráfico do quadrinho. Teste: L-i em `tests/lucro-painel.js`.
