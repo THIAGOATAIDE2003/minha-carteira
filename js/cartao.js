@@ -76,6 +76,21 @@ function opCartoes(D,add){var L=opFiltra(D,OPF);OPSTAT='Mostrando '+L.length+' d
 function opAnuncia(){var s=$('opstat');if(!s){s=document.createElement('div');s.id='opstat';s.className='sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');document.body.appendChild(s)}s.textContent=OPSTAT}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-opx]'),b=e.target.closest&&e.target.closest('[data-opf]');
   if(t){var tk=t.getAttribute('data-opx'),k=t.closest('.opk'),d=k&&k.querySelector('.opd'),ab=t.getAttribute('aria-expanded')!=='true';if(!d)return;
-    if(ab){OPOPEN[tk]=1;d.hidden=false}else{delete OPOPEN[tk];d.hidden=true;if(k.getBoundingClientRect().top<0&&k.scrollIntoView)k.scrollIntoView({block:'nearest'})}
+    if(ab){OPOPEN[tk]=1;d.hidden=false;opVisto(tk);opBadge()}else{delete OPOPEN[tk];d.hidden=true;if(k.getBoundingClientRect().top<0&&k.scrollIntoView)k.scrollIntoView({block:'nearest'})}
     t.setAttribute('aria-expanded',String(ab));t.setAttribute('aria-label',t.getAttribute('aria-label').replace(/Toque duas vezes para (abrir|fechar)/,'Toque duas vezes para '+(ab?'fechar':'abrir')));return}
   if(b){var v=b.getAttribute('data-opf');if(!OPFN[v])return;OPF=v;try{localStorage.setItem(LS+'-opf',OPF)}catch(x){}renderMkt();opAnuncia()}});
+
+/* 1.153.1: o selo do topo de "Ideias para estudar" conta os pontos de atenção (o ⚠ de cada ação) da aba aberta que você ainda não viu.
+   Abrir a ação (a setinha) marca como visto; um ponto novo (outro título) volta a contar. Números no título e no texto não contam ("Caiu 33%" = "Caiu 35%").
+   Fica só neste aparelho: localStorage minha-carteira-v1-opvisto = {ticker:{título:1}}. */
+var OPVI=null,OPVK='minha-carteira-v1-opvisto';
+function opVLoad(){if(!OPVI){try{OPVI=JSON.parse(localStorage.getItem(OPVK)||'{}')||{}}catch(e){OPVI={}}}return OPVI}
+function opVKey(a){return (String(a&&a[0]||'')+'|'+String(a&&a[1]||'')).replace(/[\d.,]+/g,'#')}
+function opNovos(o){var v=opVLoad()[o.tk]||{};return opAvisos(o).filter(function(a){return !v[opVKey(a)]})}
+function opLista(){var r=OPC&&OPC.r;if(!r)return [];return OPV==='car'?r.M:OPV==='gar'?r.D:r.W}
+function opNNovos(){return opLista().reduce(function(s,o){try{return s+opNovos(o).length}catch(e){return s}},0)}
+function opVisto(tk){var o=opLista().filter(function(x){return x.tk===tk})[0];if(!o)return;var V=opVLoad(),m={};opAvisos(o).forEach(function(a){m[opVKey(a)]=1});V[tk]=m;try{localStorage.setItem(OPVK,JSON.stringify(V))}catch(e){}}
+function opBadgeHtml(){var n=opNNovos();return n?'<button type="button" class="opb" data-opnovo="1" aria-label="'+n+(n>1?' pontos de atenção novos. Toque para abrir a primeira ação':' ponto de atenção novo. Toque para abrir a ação')+'">'+n+' aviso'+(n>1?'s':'')+'</button>':''}
+function opBadge(){var b=document.querySelector('.opp .opb');if(!b)return;var n=opNNovos();if(!n){b.remove();return}var w=document.createElement('div');setHtml(w,opBadgeHtml());if(w.firstChild)b.replaceWith(w.firstChild)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-opnovo]');if(!b)return;var o=opLista().filter(function(x){return opNovos(x).length})[0];if(!o)return;
+  var t=document.querySelector('.opp [data-opx="'+o.tk+'"]');if(!t)return;if(t.getAttribute('aria-expanded')!=='true')t.click();var k=t.closest('.opk');if(k&&k.scrollIntoView)k.scrollIntoView({block:'start',behavior:'smooth'})});

@@ -237,6 +237,18 @@ const TEMAS = ['atual', 'branco', 'preto'];
       const A = await pg.evaluate(() => { showTab('mercado'); MKV = 'ana'; ANV = 'opp'; OPV = 'gar'; OPC = { k: '' }; window.opTipoPerfil = () => 'Conservador'; renderMkt(); const clica = v => { document.querySelector('[data-opf="' + v + '"]').click(); const s = document.getElementById('opstat'); return { txt: s && s.textContent, role: s && s.getAttribute('role'), live: s && s.getAttribute('aria-live'), n: document.querySelectorAll('.opp .opk:not(.ver)').length }; }; const R = {}; R.r = clica('risco'); R.d = clica('div'); R.t = clica('todas'); R.un = document.querySelectorAll('#opstat').length; return R; });
       const fx = x => /^Mostrando \d+ de \d+ ideias$/.test(x.txt); ok('REAL trocar o filtro atualiza o aviso de leitor de tela no DOM (role=status, aria-live) e o número bate com as linhas', fx(A.r) && fx(A.d) && fx(A.t) && A.r.n <= A.t.n && A.d.n <= A.t.n && +A.t.txt.split(' ')[1] === A.t.n && A.r.role === 'status' && A.r.live === 'polite' && A.un === 1, A); await pg.context().close(); }
   } else console.log('(pasta de dados reais não encontrada: parte REAL pulada)');
+  /* T-novos (1.153.1): o selo do topo conta os ⚠ ainda não vistos da aba aberta; abrir a ação marca como visto; número no título não conta como novo */
+  const TN = await p.evaluate(() => { localStorage.removeItem('minha-carteira-v1-opvisto'); OPVI = null; const ant = window.riscosFor, R = {};
+    try { window.riscosFor = () => ['o lucro recente tem um trimestre acima do normal (3T26), que pode não se repetir'];
+      const a = __mk('NA3', { A: { N: {}, alr: [['Preço em queda', 'x']] } }), b2 = __mk('NB3', {}), c = __mk('NC3', {}); const ov = OPV, oc = OPC; OPV = 'lst'; OPC = { k: 'x', r: { W: [a, b2], M: [c], D: [] } };
+      R.na = opAvisos(a).length; R.nb = opAvisos(b2).length; R.ini = opNNovos(); R.html = opBadgeHtml();
+      opVisto('NA3'); R.dep = opNNovos();
+      OPV = 'car'; R.car = opNNovos(); OPV = 'lst';
+      opVisto('NB3'); R.zero = opNNovos(); R.vazio = opBadgeHtml();
+      window.riscosFor = () => ['o lucro recente tem um trimestre acima do normal (4T26), que pode não se repetir', 'dívida alta'];
+      R.novo = opNNovos(); OPV = ov; OPC = oc; } finally { window.riscosFor = ant; localStorage.removeItem('minha-carteira-v1-opvisto'); OPVI = null; } return R });
+  ok('T-novos selo = soma dos ⚠ não vistos da aba; abrir zera os da ação; outra aba conta à parte; some no zero', TN.ini === TN.na + TN.nb && new RegExp('>' + TN.ini + ' avisos<').test(TN.html) && TN.dep === TN.nb && TN.car === TN.nb && TN.zero === 0 && TN.vazio === '', TN);
+  ok('T-novos só aviso de título novo volta a contar (4T26 no lugar de 3T26 não conta)', TN.novo === 2, TN);
   ok('sem erros de JS', erros.length === 0, erros);
   await b.close();
   console.log(falhas ? '✗ Cartão: ' + falhas + ' falha(s) de ' + total : '✓ Cartão: ' + total + ' conferências ok');

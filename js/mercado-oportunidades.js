@@ -52,7 +52,7 @@ function opData(){var f=MD.d&&MD.d.fund;if(!f||!f.d)return null;var R=compute(),
   var n=W.concat(M).reduce(function(s,o){return s+o.al.filter(function(a){return a[0]!=='at'||!mine[o.tk]}).length},0);
   OPC={k:key,r:{W:W,M:M,D:D,X:X,n:n,cand:cand.length,skipC:skipC,skipV:skipV,skipF:skipF,skipS:skipS}};try{fotoSalvar(OPC.r)}catch(e){}return OPC.r}
 function oppHtml(){var r=opData();if(!r)return '';
-  var h='<div class="panel opp"><div class="grp"><h2>Ideias para estudar '+bal('O app avisa sozinho quando uma ação da sua lista ou da carteira fica abaixo do preço justo, cai muito ou melhora a nota. As ideias novas são ações que passaram em filtros automáticos. Passar nos filtros não quer dizer que seja boa compra: é um ponto de partida para você estudar.')+'</h2>'+(r.n?'<span class="opb">'+r.n+' aviso'+(r.n>1?'s':'')+'</span>':'')+'</div>'+
+  var h='<div class="panel opp"><div class="grp"><h2>Ideias para estudar '+bal('O app avisa sozinho quando uma ação da sua lista ou da carteira fica abaixo do preço justo, cai muito ou melhora a nota. As ideias novas são ações que passaram em filtros automáticos. Passar nos filtros não quer dizer que seja boa compra: é um ponto de partida para você estudar.')+'</h2>'+opBadgeHtml()+'</div>'+
     '';/* Sua lista / Sua carteira / Ideias novas: na barra de cima (anSeg, 1.127.0) */
   var mcp=(OPV==='gar'?macroPanel()+macroConcHtml(r.D):'');
   if(OPV==='car')h+=r.M.length?r.M.map(function(o){return opCartao(o,0)}).join('')+'<p class="note">Suas ações do Brasil com nota, preço justo e avisos. Abaixo do preço justo pode ser hora de aportar; acima, de esperar.</p>':'<p class="muted">Sem ações do Brasil na carteira.</p>';
