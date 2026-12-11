@@ -23,12 +23,12 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   await p.evaluate(() => stkOpen('ABCD4')); await p.waitForTimeout(700); let e = await est();
   ok('A1 topo: nome, "3 classes ⓘ" com ON, PN e Unit explicados e a mais negociada', e.skp === 1 && /ABCD3 \(ON\): vota/.test(e.cls) && /ABCD4 \(PN\): não vota/.test(e.cls) && /ABCD11 \(Unit\): um pacote/.test(e.cls) && /mais negociada é a ABCD4/.test(e.cls) && /Abcd/.test(e.txt), e.cls);
   ok('A2 classes coloridas por tipo, a aberta marcada', e.sib.join() === 'skon:ABCD3,skpn on:ABCD4,skun:ABCD11', e.sib);
-  ok('A3 períodos: 1D 5D 1M 6M 1A + Mais', e.rng.join() === '1D,5D,1M,6M,1A,Mais', e.rng);
+  ok('A3 períodos: 1D 5D 1M 6M YTD + Mais', e.rng.join() === '1D,5D,1M,6M,YTD,Mais', e.rng);
   ok('A4 faixa: Topo do ano e Fundo do ano', e.fx.some(x => x === 'Topo do ano 40,50') && e.fx.some(x => x === 'Fundo do ano 25,20'), e.fx);
   ok('A5 seis atalhos com números (nota, preço justo, DY, P/L, resultados, notícias)', e.at.length === 6 && /^res=\d+,\d$/.test(e.at[0]) && /^div=DY 6%$/.test(e.at[2]) && /^ind=P\/L 10/.test(e.at[3]) && /^tri=[+−]\d+%$/.test(e.at[4]) && e.at[5] === 'news=1 hoje', e.at);
   ok('A6 sem NaN/undefined, Sobre a empresa na página, nada mais largo que a tela', !/NaN|undefined|Infinity/.test(e.txt) && e.sob && e.larg <= 360, [e.larg]);
   ok('A7 estrela para acompanhar (ação fora da carteira)', e.star === 1, e.star);
-  await p.click('[data-skm]'); e = await est(); ok('A8 "Mais" abre No ano, 5A, Máx, Anual', e.rng.join() === '1D,5D,1M,6M,1A,Mais,No ano,5A,Máx,Anual', e.rng);
+  await p.click('[data-skm]'); e = await est(); ok('A8 períodos igual ao Google: 1D 5D 1M 6M YTD + "Mais" com 1A, 5A, Máx (sem Anual)', e.rng.join() === '1D,5D,1M,6M,YTD,Mais,1A,5A,Máx', e.rng);
   await p.click('[data-rng="5y"]'); await p.waitForTimeout(400); e = await est(); ok('A9 escolher 5A mantém a linha aberta', e.rng.indexOf('5A') > 0, e.rng);
   for (const k of ['res', 'val', 'div', 'ind', 'tri', 'news']) {
     await p.click('[data-skv="' + k + '"]'); await p.waitForTimeout(300); e = await est();
@@ -62,5 +62,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok('A25 Maiores donos com quem manda e % dos votos; governo dono aparece em Do que depende', s3.don.length === 3 && /^União Federal manda · 50,3% dos votos ?29,0%$/.test(s3.don[0]) && /Governo é o dono/.test(s3.tx), s3.don);
   ok('A26 Governança: Novo Mercado na Ficha e no forte', /Governança na B3\s*Novo Mercado/.test(s3.tx) && /Novo Mercado na B3/.test(s3.tx), s3.tx.slice(0, 600));
   ok('A27 ⓘ das classes diz a composição da unit', /ABCD11 \(Unit\): um pacote: 1 ON \+ 2 PN/.test(s3.cls), s3.cls);
+  const sv = await p.evaluate(() => { var ag = Math.floor(Date.now() / 1000), q = {}; q[ySym('BPAC5')] = { p: 30, t: ag - 40 * 86400 }; q[ySym('BPAC3')] = { p: 20, t: ag - 3600 }; return [sibVivas(['VALE3', 'VALE5'], 'VALE3', {}).join(), sibVivas(['BPAC3', 'BPAC5', 'BPAC11'], 'BPAC11', q).join()] });
+  ok('A20 classes que não existem mais somem: VALE5 (virou VALE3) e classe sem cotação há mais de 30 dias', sv.join('|') === 'VALE3|BPAC3,BPAC11', sv);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Página da ação nova: tudo certo') })();

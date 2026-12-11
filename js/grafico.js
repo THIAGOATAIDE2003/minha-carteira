@@ -18,12 +18,8 @@ function gHead(name,sub,priceTxt,abs,pct,rg,absTxt,when,whenX){
     (when?'<p class="small gwh '+(/atrasado/i.test(when)?'stale':'muted')+'">'+gwTxt(when,whenX)+'</p>':'');
 }
 /* botões fixos (sem "Mais"): 1D 5D 1M 6M YTD na 1ª linha; 1A 5A Máx Anual na 2ª */
-function rngBar(cur,skip){
-  var row1=[['1d','1D'],['5d','5D'],['1mo','1M'],['6mo','6M'],['ytd','YTD']].filter(function(r){return !(skip.indexOf('nointra')>=0&&(r[0]==='1d'||r[0]==='5d'))}).filter(function(r){return skip.indexOf(r[0])<0||r[0]==='1d'||r[0]==='5d'}),
-      row2=[['1y','1A'],['5y','5A'],['max','Máx'],['yr','Anual']].filter(function(r){return skip.indexOf(r[0])<0}),
-      bt=function(r){return '<button type="button" data-rng="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'};
-  return '<div class="rng">'+row1.map(bt).join('')+'</div>'+(row2.length?'<div class="rng rng2">'+row2.map(bt).join('')+'</div>':'');
-}
+/* 1.141.2: todos os gráficos usam a mesma barra da página da ação, igual ao Google (skRng, acao-nova.js) */
+function rngBar(cur,skip){return skRng(cur,(skip||[]).concat(['yr']))}
 /* grade de números do dia / 52 semanas (duas colunas, como no Google); ignora o que não veio */
 function gStats(rows){rows=rows.filter(function(r){return r[1]!=null&&r[1]!=='—'});if(!rows.length)return '';
   return '<div class="gst">'+rows.map(function(r){return '<div><span>'+r[0]+'</span><b class="num">'+r[1]+'</b></div>'}).join('')+'</div>'}

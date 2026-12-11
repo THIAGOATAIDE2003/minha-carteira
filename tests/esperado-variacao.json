@@ -19,28 +19,28 @@
   "gStats": "52491a4aca8957fb"
  },
  "pag": {
-  "usd": "3f026d045ea8b95d",
-  "eur": "1e151be68e2f620d",
-  "btc": "cec9af830e109911",
-  "tnx": "27f6db4bd173be6d"
+  "usd": "f0919d60d440bcb6",
+  "eur": "8f6f0eeed5147526",
+  "btc": "660eb2e79b8b1c01",
+  "tnx": "c90d13320af9a3cc"
  },
  "per": {
-  "ibov 5d": "f5009ff64d39b70d",
-  "alfa 5d": "700bd7f00353d9ba",
-  "ibov 1mo": "8f191017a1341764",
-  "alfa 1mo": "4e18ea1935b9e0e3",
-  "ibov 6mo": "afe440c5d214c106",
-  "alfa 6mo": "ebd7e87f0fdc9059",
-  "ibov ytd": "66ded98103e87044",
-  "alfa ytd": "e273a0f7698a6462",
-  "ibov 1y": "a5ab43add8a636b7",
-  "alfa 1y": "b6b9743827024a67",
-  "ibov 5y": "f910f5eab6c1c149",
-  "alfa 5y": "e9fc1c3ca1abaf63",
-  "ibov max": "4e3c1fc1fc35823a",
-  "alfa max": "9135d24e44018855",
-  "ibov yr": "5c49d9b063afa527",
-  "alfa yr": "e695fffdfb4d287a"
+  "ibov 5d": "91ce8291046d5629",
+  "alfa 5d": "92a6cb895f605c92",
+  "ibov 1mo": "957fc14b06275f12",
+  "alfa 1mo": "89055f27f4003195",
+  "ibov 6mo": "08bd258cac3a38e1",
+  "alfa 6mo": "c7332186fdc36c9a",
+  "ibov ytd": "417312b81dbcc03f",
+  "alfa ytd": "c374ed15eaef09f3",
+  "ibov 1y": "0d8425cd5a38325c",
+  "alfa 1y": "ffa0be599426a85d",
+  "ibov 5y": "447e8800600881e1",
+  "alfa 5y": "68bdc5dc5769fd84",
+  "ibov max": "00a9c1e0c1f0762a",
+  "alfa max": "1cfc9804a1544ec8",
+  "ibov yr": "900df4bb188c0490",
+  "alfa yr": "3741e71f3097bf27"
  },
  "compute": "ea440b64d7d4f5ae",
  "inicio": "5caba786ac3d5076"

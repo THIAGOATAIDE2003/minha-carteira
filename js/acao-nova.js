@@ -1,5 +1,5 @@
 /* Aporte · js/acao-nova.js — página da ação nova (1.132.0, etapa 1 do redesenho). Topo com logo, nome, setor, "N classes ⓘ" e estrela;
-   classes coloridas (ON roxo, PN amarelo, Unit azul); preço com pílula; períodos 1D 5D 1M 6M 1A + "Mais" (YTD 5A Máx Anual);
+   classes coloridas (ON roxo, PN amarelo, Unit azul); preço com pílula; períodos 1D 5D 1M 6M YTD + "Mais" (1A 5A Máx), como no Google (1.141.2);
    faixa "Hoje variou entre / Topo do ano / Fundo do ano"; 6 atalhos que abrem a tela de detalhe com a barra "‹ TICKER" (#stkvb, conta como camada no Voltar).
    Índices (^...) continuam na página antiga (stkRender decide). */
 var STKD=0,STKM=0,STKT='';/* STKD 1 = tela de detalhe aberta (qual = STV); STKM = linha "Mais" aberta; STKT = ticker da última vez (troca de ação volta à principal) */
@@ -15,14 +15,14 @@ function skClsTxt(l){var f=function(t){return (fundOf(t)||{}).liq2m||0},top=l.sl
   l.forEach(function(t){var k=skTipo(t),ty=SIBT[parseInt(t.slice(4))]||'';
     o.push(t+(ty?' ('+ty+')':'')+': '+(k==='on'?'vota nas decisões da empresa.':k==='pn'?'não vota, mas recebe os dividendos primeiro.':k==='un'?(un?'um pacote: '+un+', por isso custa mais que cada uma sozinha.':'um pacote com ações ON e PN juntas, por isso costuma custar mais.'):'outra classe da mesma empresa.'))});
   if(top&&f(top)>0)o.push('A mais negociada é a '+top+'.');return o.join(' ')}
-function skSibs(tk,l){if(l.length<2)return '';sibLoad(l,tk);var q=(SIBC[tk]&&SIBC[tk].d)||{};
+function skSibs(tk,l){if(l.length<2)return '';sibLoad(l,tk);var q=(SIBC[tk]&&SIBC[tk].d)||{};l=sibVivas(l,tk,q);if(l.length<2)return '';
   return '<div class="sksb" style="grid-template-columns:repeat('+Math.min(l.length,4)+',minmax(0,1fr))">'+l.map(function(t){var f=fundOf(t)||{},s=q[ySym(t)],lv=livePx(t),p=s&&s.p>0?s.p:lv?lv.p:f.cot,pc=null;
     if(t===tk&&lv&&lv.pct!=null)pc=lv.pct;else if(s&&s.p>0&&s.prev>0)pc=dzero(false,(s.t||0)*1000)?0:(s.p/s.prev-1)*100;
     var ty=SIBT[parseInt(t.slice(4))]||'';
     return '<button type="button" class="sksi sk'+(skTipo(t)||'x')+(t===tk?' on':'')+'" data-stk="'+esc(t)+'"'+(t===tk?' aria-current="true"':'')+'><b>'+esc(t)+'</b><small>'+(ty?ty+' · ':'')+(p>0?pf.format(p):'—')+'</small>'+
       (pc!=null?'<em class="num '+cls(pc)+'">'+sg0(pc)+pf.format(Math.abs(pc))+'%</em>':'<em>&nbsp;</em>')+'</button>'}).join('')+'</div>'}
 /* topo: logo, nome, setor · classes ⓘ, estrela; depois as classes e o preço com a pílula */
-function skTopo(tk,d,o){var us=d.cur==='USD',l=us?[]:sibList(tk),nm='';try{nm=nomeEmp(tk)}catch(e){}nm=nm||d.name||tk;
+function skTopo(tk,d,o){var us=d.cur==='USD',l=us?[]:sibList(tk),nm='';if(l.length>1){sibLoad(l,tk);l=sibVivas(l,tk,(SIBC[tk]&&SIBC[tk].d)||{})}try{nm=nomeEmp(tk)}catch(e){}nm=nm||d.name||tk;
   var sec=d.sector||'';if(!sec)try{sec=sobSetor(tk)}catch(e){}
   var cl=l.length>1?bal(skClsTxt(l),'<span class="skcl">'+l.length+' classes <span class="bi">i</span></span>','O que são as classes'):'';
   var star=o.star?'<button type="button" class="skst'+(o.inW?' on':'')+'" data-wtog="'+esc(tk)+'" aria-pressed="'+o.inW+'" aria-label="'+(o.inW?'Parar de acompanhar':'Acompanhar')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+SKSTAR+'</svg></button>':'';
@@ -30,9 +30,9 @@ function skTopo(tk,d,o){var us=d.cur==='USD',l=us?[]:sibList(tk),nm='';try{nm=no
     pil=pc==null&&ab==null?'':'<span class="skpl '+c+'">'+(ab!=null?sg(ab)+pf.format(Math.abs(ab)):'')+(ab!=null&&pc!=null?' · ':'')+(pc!=null?(ab==null?sg(pc):'')+pf.format(Math.abs(pc))+'%':'')+(gRg(o.rg)?' '+esc(gRg(o.rg)):'')+'</span>';
   return '<div class="skt">'+tkLogo(tk,us)+'<div class="skn"><b>'+esc(nm)+'</b><small>'+esc(sec||(us?'Exterior':''))+(sec&&cl?' · ':'')+cl+'</small></div>'+star+'</div>'+skSibs(tk,l)+
     vdPon(o.vd,'<div class="skp"><b class="num">'+o.px+'</b>'+pil+'</div>')+(o.when?'<p class="small gwh '+(/atrasado/i.test(o.when)?'stale':'muted')+'">'+gwTxt(o.when,o.whenX)+'</p>':'')}
-/* períodos: 5 à mostra + "Mais" com o resto (abre sozinho quando o período escolhido está lá) */
+/* períodos igual ao Google (1.141.2): 1D 5D 1M 6M YTD à mostra + "Mais" com 1A 5A Máx (abre sozinho quando o período escolhido está lá). Vale em todos os gráficos (rngBar chama esta). "Anual" saiu */
 function skRng(cur,skip){var ni=skip.indexOf('nointra')>=0,ok=function(r){return !(ni&&(r[0]==='1d'||r[0]==='5d'))&&(skip.indexOf(r[0])<0||r[0]==='1d'||r[0]==='5d')};
-  var a=[['1d','1D'],['5d','5D'],['1mo','1M'],['6mo','6M'],['1y','1A']].filter(ok),m=[['ytd','No ano'],['5y','5A'],['max','Máx'],['yr','Anual']].filter(ok),
+  var a=[['1d','1D'],['5d','5D'],['1mo','1M'],['6mo','6M'],['ytd','YTD']].filter(ok),m=[['1y','1A'],['5y','5A'],['max','Máx']].filter(ok),
     inM=m.some(function(r){return r[0]===cur}),op=STKM||inM,bt=function(r){return '<button type="button" data-rng="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'};
   return '<div class="rng skrg">'+a.map(bt).join('')+(m.length?'<button type="button" class="skmb'+(inM?' on':'')+'" data-skm="1" aria-expanded="'+op+'">Mais <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M'+(op?'6 15l6-6 6 6':'6 9l6 6 6-6')+'"/></svg></button>':'')+'</div>'+
     (m.length&&op?'<div class="rng skrg2">'+m.map(bt).join('')+'</div>':'')}
@@ -77,4 +77,4 @@ function skBar(tk){var b=$('stkvb');if(!b)return;var on=!!STKD&&!$('stk').hidden
 function skVolta(){if(!STKD)return;STKD=0;stkRender();try{$('stk-b').scrollTop=0}catch(e){}}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   var v=t.closest('[data-skv]');if(v){var k=v.getAttribute('data-skv');if(k==='0'){skVolta();return}if(!SKV[k])return;STV=k;STKD=1;stkRender();try{$('stk-b').scrollTop=0}catch(x){}return}
-  if(t.closest('[data-skm]')){STKM=STKM?0:1;stkRender()}});
+  if(t.closest('[data-skm]')){STKM=STKM?0:1;if(STK.hero)heroRender();else if(STK.idx)idxRender();else stkRender()}});

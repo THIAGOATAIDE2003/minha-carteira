@@ -10,6 +10,9 @@ function avHist(tk,rg){var fn=rg==='1mo'||rg==='3mo'?'TIME_SERIES_DAILY':'TIME_S
     var h=Object.keys(ser).sort().map(function(dt){return {t:Date.parse(dt),c:parseFloat(ser[dt]['4. close'])}});try{localStorage.setItem(ck,JSON.stringify({at:Date.now(),h:h}))}catch(e){}return cut(h)})}
 /* Classes da empresa (ON, PN, Unit): as outras ações da mesma empresa lado a lado, com preço de cada uma */
 var SIBC={},SIBT={3:'ON',4:'PN',5:'PNA',6:'PNB',7:'PNC',8:'PND',11:'Unit'};
+/* classes que não existem mais (1.141.2): VALE5/VALE6 viraram VALE3 em 2017; e qualquer classe cuja última cotação tem mais de 30 dias (o Yahoo ainda devolve o preço antigo) */
+var SIBDEAD={VALE5:1,VALE6:1};
+function sibVivas(l,tk,q){var ag=Date.now()/1000;return l.filter(function(t){if(t===tk)return true;if(SIBDEAD[t])return false;var s=q&&q[ySym(t)];return !(s&&s.t>0&&ag-s.t>30*86400)})}
 function sibList(tk){var nm=MD.d&&MD.d.cvm&&MD.d.cvm.nomes,f=MD.d&&MD.d.fund&&MD.d.fund.d;if(!f||!f[tk])return [];
   var o=function(a,b){return (parseInt(a.slice(4))||0)-(parseInt(b.slice(4))||0)},l=nm&&nm[tk]?Object.keys(nm).filter(function(t){return nm[t]===nm[tk]&&f[t]&&isBR(t)}):[];
   /* o nome da CVM pode faltar nas outras classes: então mesmas 4 letras = mesma empresa (BPAC3/BPAC5/BPAC11) */
@@ -17,7 +20,7 @@ function sibList(tk){var nm=MD.d&&MD.d.cvm&&MD.d.cvm.nomes,f=MD.d&&MD.d.fund&&MD
   return l.sort(o)}
 function sibLoad(l,tk){var u=pxBase(),c=SIBC[tk];if(!u||(c&&(c.busy||Date.now()-c.at<60000)))return;
   SIBC[tk]={d:c&&c.d,at:Date.now(),busy:1};getJSON(u+'/q?s='+encodeURIComponent(l.map(ySym).join(','))).then(function(j){SIBC[tk]={d:j||{},at:Date.now()};try{if(STK.tk===tk)stkRender()}catch(e){}}).catch(function(){SIBC[tk]={d:c&&c.d,at:Date.now()}})}
-function sibHtml(tk){var l=sibList(tk);if(l.length<2)return '';sibLoad(l,tk);var q=(SIBC[tk]&&SIBC[tk].d)||{};
+function sibHtml(tk){var l=sibList(tk);if(l.length<2)return '';sibLoad(l,tk);var q=(SIBC[tk]&&SIBC[tk].d)||{};l=sibVivas(l,tk,q);if(l.length<2)return '';
   return '<div class="panel sibp"><h2>Classes da empresa</h2><div class="sibs">'+l.map(function(t){var f=fundOf(t)||{},s=q[ySym(t)],lv=livePx(t),p=s&&s.p>0?s.p:lv?lv.p:f.cot,pc=null;
       if(t===tk&&lv&&lv.pct!=null)pc=lv.pct;else if(s&&s.p>0&&s.prev>0)pc=dzero(false,(s.t||0)*1000)?0:(s.p/s.prev-1)*100;
       var sx=parseInt(t.slice(4)),ty=SIBT[sx]||('final '+sx);
