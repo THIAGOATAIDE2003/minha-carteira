@@ -27,7 +27,7 @@ async function principal(b) {
     var tx = function (s) { return [].map.call(document.querySelectorAll(s), function (e) { return e.textContent.trim(); }); };
     var fim = function () { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); };
     var o = {}; o.car = tx('#carseg button'); o.mais = document.querySelector('[data-go="mais"] svg').querySelectorAll('circle[r="1.9"]').length + '/' + document.querySelector('[data-go="mais"]').textContent.trim();
-    showTab('mercado'); await fim(); o.ix = tx('.mkfl button'); o.h2 = tx('#mkttab h2'); MKAN = 1; renderMkt(); await fim(); o.mk = tx('.mkal[data-mkgo] .ihn b'); o.mkh = [].map.call(document.querySelectorAll('.mkal[data-mkgo]'), function (e) { return Math.round(e.getBoundingClientRect().height); });
+    showTab('mercado'); await fim(); o.ix = tx('.mkfl button'); o.h2 = tx('#mkttab h2'); MKAN = 1; renderMkt(); await fim(); o.mk = tx('.mkal[data-mkgo] b'); o.mkh = [].map.call(document.querySelectorAll('.mkal[data-mkgo]'), function (e) { return Math.round(e.getBoundingClientRect().height); });
     var W = document.documentElement.clientWidth; o.estouro = [].some.call(document.querySelectorAll('.mkal[data-mkgo]'), function (e) { var q = e.getBoundingClientRect(); return q.right > W + 1 || q.left < -1; }) || document.documentElement.scrollWidth > W + 1;
     MKAN = 0; renderMkt(); o.balt = [typeof BALT['Cotações'], typeof BALT['Minha lista'], typeof BALT['Acompanhando'], typeof BALT['Índices']];
     o.css = [].map.call(document.querySelectorAll('.rng button,.seg button'), function (e) { return e; }).length;
@@ -36,7 +36,7 @@ async function principal(b) {
   });
   ok('U1 Carteira: sem "Próximo aporte" (1.106.7); Plano dentro do Risco e Câmbio na Carteira (1.126.0)', r.car.join() === 'Ativos,Evolução,Desempenho,Risco,Câmbio,Extrato', r.car);
   ok('U1 barra de baixo: ícone de 3 pontos e rótulo "Mais"', r.mais === '3/Mais', r.mais);
-  ok('U1 Mercado (1.142.1): atalhos no Analisar: Oportunidades, Ideias novas, Comparar, Ações por setor, Medo e ganância, Banco Central', JSON.stringify(r.mk) === JSON.stringify(['Oportunidades', 'Ideias novas', 'Comparar', 'Ações por setor', 'Medo e ganância', 'Banco Central']), r.mk);
+  ok('U1 Mercado (1.150.0): 5 áreas no Analisar: Comprar agora, Descobrir, Rankings, Comparar, Cenário', JSON.stringify(r.mk) === JSON.stringify(['Comprar agora', 'Descobrir', 'Rankings', 'Comparar', 'Cenário']), r.mk);
   ok('U1 botões do Mercado com pelo menos 44 px de altura', r.mkh.every(h => h >= 44), r.mkh);
   ok('U1 nada cortado nem estourando a largura a 360 px', r.estouro === false, r);
   ok('U1 Mercado (1.149.0): filtros Todos…Na carteira; títulos Analisar e Minha lista (Destaques saiu)', r.ix[0] === 'Todos' && r.ix[r.ix.length - 1] === 'Na carteira' && ['Analisar', 'Minha lista'].every(x => r.h2.some(t => t.indexOf(x) === 0)), [r.ix, r.h2]);

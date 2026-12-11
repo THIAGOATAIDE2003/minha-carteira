@@ -24,7 +24,7 @@ function bcLoad(force){if(BC.busy)return;if(!force&&((BC.d&&Date.now()-BC.at<3*3
   Promise.all(ks.map(function(k){return q('ExpectativasMercadoAnuais',k)}).concat([q('ExpectativasMercadoSelic','Selic')])).then(function(r){var A={};ks.forEach(function(k,i){A[k]=r[i]});
     var d=bcIngest(A,r[ks.length]);if(!Object.keys(d.ind).length)throw new Error('vazio');BC.d=d;BC.at=Date.now();try{localStorage.setItem(LS+'-bcfocus',JSON.stringify({d:d,at:BC.at}))}catch(e){}})
    .catch(function(){BC.err=BC.d?'Não consegui atualizar agora. Mostrando o último Focus salvo.':'Não consegui buscar o Focus agora (sem internet ou o site do Banco Central fora do ar).'})
-   .then(function(){BC.busy=false;if(typeof renderMkt==='function'&&(MKV==='bc'||MKV==='idx'))try{renderMkt()}catch(e){}})}
+   .then(function(){BC.busy=false;if(typeof renderMkt==='function'&&(MKV==='bc'||MKV==='idx'||MKV==='cen'))try{renderMkt()}catch(e){}})}
 function bcYears(k){var o=BC.d&&BC.d.ind[k];if(!o)return [];var cy=new Date().getFullYear();return Object.keys(o.y).filter(function(y){return +y>=cy&&o.y[y].now}).sort().slice(0,4)}
 function bcSelicNow(){try{var v=idxVal(idxDef('selic'));return v&&v.v!=null&&isFinite(v.v)?v.v:null}catch(e){return null}}
 function bcFmtR(r){var x=r.split('/');return x[0].slice(1)+'ª reunião de '+x[1]}

@@ -21,16 +21,16 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
       grp: q('.pnl .pnh').map(x => x.textContent.replace(/[\s›⌃]+/g, ' ').trim()), rows: q('.pni').map(x => x.querySelector('b').textContent.trim() + (x.querySelector('.pncar') ? ' na carteira' : '')), fl: q('.mkfl button').map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')),
       mv: q('.mkm').map(x => x.innerText.replace(/\s+/g, ' ').trim()), mais: q('.mkmais [data-mkgo] .atn').map(x => x.textContent), ph: (document.getElementById('mk-q') || {}).placeholder,
       bar: !document.getElementById('mkvb').hidden, bar2: !document.getElementById('mkvb2').hidden, tit: document.getElementById('mkvt').textContent, mkv: MKV, tab: CURT, txt: m.innerText, w: document.documentElement.scrollWidth,
-      ord: (function () { var an = m.querySelector('.mkang'), bx = m.querySelector('.mkbox'), p3 = bx && bx.querySelector('.pn3'), ml = bx && bx.querySelector('.mkl'), sr = bx && bx.querySelector('.srch'), F = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & 4));
-        return { ok: F(an, bx) && F(p3, ml) && F(ml, sr) && an.querySelectorAll('.mkal').length === 6, semChave: !m.querySelector('.mktg,[data-mkan]'), cols: p3 ? p3.children.length : 0, meio: p3 && p3.querySelector('.pncol') ? [...p3.querySelector('.pncol').querySelectorAll('.pnh b')].map(x => x.textContent).join('|') : '' } })() } });
+      ord: (function () { var an = m.querySelector('.mka5'), bx = m.querySelector('.mkbox'), p3 = bx && bx.querySelector('.pn3'), ml = bx && bx.querySelector('.mkl'), sr = bx && bx.querySelector('.srch'), F = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & 4));
+        return { ok: F(an, bx) && F(p3, ml) && F(ml, sr) && an.querySelectorAll('.mkal').length === 5, semChave: !m.querySelector('.mktg,[data-mkan]'), cols: p3 ? p3.children.length : 0, meio: p3 && p3.querySelector('.pncol') ? [...p3.querySelector('.pncol').querySelectorAll('.pnh b')].map(x => x.textContent).join('|') : '' } })() } });
   let e = await st();
   ok('M1 (1.149.0) tela principal: Analisar em cima e Minha lista; sem Destaques e sem a chave Acompanhar | Analisar', /ação, ETF, índice ou moeda/.test(e.ph) && e.h2.join() === 'Analisar,Minha lista' && e.cards.length === 0 && e.ord.semChave, [e.ph, e.h2, e.cards, e.ord]);
-  ok('M2 (1.149.0) ordem: Analisar (6 quadrinhos) → bloco com colunas → Minha lista e filtros → busca, tudo no mesmo bloco', e.ord.ok, e.ord);
+  ok('M2 (1.150.0) ordem: Analisar (5 áreas) → bloco com colunas → Minha lista e filtros → busca, tudo no mesmo bloco', e.ord.ok, e.ord);
   ok('M3 (1.144.0) painéis na ordem: Brasil, Exterior, Índices, Moedas', e.grp[0] === '🇧🇷Brasil' && e.grp[1] === '🌎Exterior' && e.grp.some(g => /Índices/.test(g)) && e.grp.some(g => /Moedas/.test(g)), e.grp);
   ok('M4 "na carteira" só na que você tem', e.rows[0] === 'ALFA3 na carteira' && e.rows[1] === 'IVVB11' && e.rows[2] === 'AAPL', e.rows.slice(0, 3));
   ok('M5 (1.149.0) coluna do meio: Exterior e Moedas empilhados, cada um no seu espaço; Brasil e Índices nas pontas', e.ord.meio === 'Exterior|Moedas' && e.ord.cols === 3, e.ord);
-  const m6 = await p.evaluate(() => [...document.querySelectorAll('#mkbody .mkang .mkal[data-mkgo] .ihn b')].map(x => x.textContent));
-  ok('M6 seis atalhos (no Analisar)', m6.join() === 'Oportunidades,Ideias novas,Comparar,Ações por setor,Medo e ganância,Banco Central', m6);
+  const m6 = await p.evaluate(() => [...document.querySelectorAll('#mkbody .mka5 .mkal[data-mkgo] b')].map(x => x.textContent));
+  ok('M6 (1.150.0) cinco áreas no Analisar', m6.join() === 'Comprar agora,Descobrir,Rankings,Comparar,Cenário', m6);
   ok('M7 sem NaN, nada mais largo que a tela', !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
   await p.click('[data-mkf="acao"]'); e = await st(); ok('M8 filtro Ações: só o painel Brasil, só com a ação', e.grp.length === 1 && /Brasil/.test(e.grp[0]) && e.rows.join() === 'ALFA3 na carteira' && e.fl[1] === 'Ações*', [e.grp, e.rows, e.fl]);
   await p.click('[data-mkf="ixm"]'); e = await st(); ok('M9 filtro Índices e moedas: sem ações, ETFs e EUA', e.grp.length >= 2 && e.grp.every(g => !/Brasil|Exterior/.test(g)), e.grp);
@@ -38,24 +38,24 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   await p.click('[data-mkf="all"]'); await p.click('[data-mked]'); const m11 = await p.evaluate(() => [document.querySelectorAll('#mkttab .mkr .mkx').length, document.querySelectorAll('#mkttab .pnl').length]); await p.click('[data-mked]'); e = await st();
   ok('M11 Editar mostra a lista com ✕ para tirar; Pronto volta aos painéis', m11[0] >= 2 && m11[1] === 0 && e.grp.length >= 3, [m11, e.grp]);
   ok('M12 (1.149.0) sem Destaques: sem cartões e sem o Editar dos destaques', e.cards.length === 0 && !(await p.evaluate(() => !!document.querySelector('#mkbody [data-dsed]'))), e.cards);
-  const T = { opp: 'Oportunidades', gar: 'Ideias novas', cmp: 'Comparar', rank: 'Ações', fg: 'Medo e ganância', bc: 'Banco Central' };
+  const T = { comp: 'Comprar agora', desc: 'Descobrir', rank: 'Rankings', cmp: 'Comparar', cen: 'Cenário econômico' };/* 1.150.0: 5 áreas, cada uma com tela própria */
   await p.evaluate(() => { MKAN = 1; renderMkt() });/* 1.142.1: os atalhos ficam no Analisar */
   for (const k of Object.keys(T)) { await p.click('[data-mkgo="' + k + '"]'); await p.waitForTimeout(200); e = await st();
     ok('M15 atalho ' + T[k] + ': abre com "‹ Mercado ' + T[k] + '"', e.bar && e.tit === T[k] && e.mkv !== 'home' && e.h2.indexOf('Destaques') < 0, [e.bar, e.tit, e.mkv]);
     await p.click('#mkvb [data-mkback]'); await p.waitForTimeout(150); e = await st(); if (!(e.mkv === 'home' && !e.bar)) ok('M16 ‹ Mercado volta', false, e) }
-  ok('M16 "‹ Mercado" volta para a tela principal (6 vezes)', e.mkv === 'home' && !e.bar, e);
-  await p.click('[data-mkgo="bc"]'); await p.waitForTimeout(300); await p.goBack(); await p.waitForTimeout(600); e = await st();
+  ok('M16 "‹ Mercado" volta para a tela principal (5 vezes)', e.mkv === 'home' && !e.bar, e);
+  await p.click('[data-mkgo="cen"]'); await p.waitForTimeout(300); await p.goBack(); await p.waitForTimeout(600); e = await st();
   ok('M17 Voltar do Android na tela de detalhe: volta para a tela principal do Mercado', e.mkv === 'home' && !e.bar && e.tab === 'mercado', [e.mkv, e.bar, e.tab]);
   await p.click('[data-mkgo="cmp"]'); await p.evaluate(() => showTab('resumo')); await p.waitForTimeout(150); await p.evaluate(() => { showTab('mercado'); renderMkt() }); e = await st();
   ok('M18 sair do Mercado e voltar abre a tela principal', e.mkv === 'home' && !e.bar, [e.mkv, e.bar]);
   await p.evaluate(() => { showTab('resumo'); avIdeias() }); await p.waitForTimeout(300); e = await st();
-  ok('M19 pelo sino (Ideias): barra ‹ Mercado aparece, sem virar camada do Voltar', e.mkv === 'ana' && !e.bar && e.bar2 && /Ideias novas/.test(await p.evaluate(() => document.getElementById('mkvt2').textContent)), [e.mkv, e.bar, e.bar2]);
+  ok('M19 pelo sino (Ideias): barra ‹ Mercado aparece, sem virar camada do Voltar', e.mkv === 'ana' && !e.bar && e.bar2 && /Descobrir/.test(await p.evaluate(() => document.getElementById('mkvt2').textContent)), [e.mkv, e.bar, e.bar2]);
   await p.click('#mkvb2 [data-mkback]'); e = await st(); ok('M20 e o ‹ Mercado dela volta para a tela principal', e.mkv === 'home' && !e.bar2, [e.mkv, e.bar2]);
   await p.fill('#mk-q', 'euro'); await p.waitForTimeout(200); ok('M21 busca na tela principal acha índices e moedas', await p.evaluate(() => /Euro/.test(document.getElementById('mk-res').textContent) && !!document.querySelector('#mk-res [data-idxt="eur"]')), 0);
-  const an = await p.evaluate(() => { showTab('mercado'); MKV = 'home'; renderMkt(); var o = { chave: document.querySelectorAll('#mkttab [data-mkan], #mkttab .mktg').length, n: document.querySelectorAll('#mkttab .mkang .mkal').length, busca: !!document.getElementById('mk-q') };
+  const an = await p.evaluate(() => { showTab('mercado'); MKV = 'home'; renderMkt(); var o = { chave: document.querySelectorAll('#mkttab [data-mkan], #mkttab .mktg').length, n: document.querySelectorAll('#mkttab .mka5 .mkal').length, busca: !!document.getElementById('mk-q') };
     mkAnSet(1); o.depois = [MKAN, document.querySelectorAll('#mkttab .mkbox').length].join();
-    document.querySelector('.mkal[data-mkgo="cmp"]').click(); o.det = MKV; document.querySelector('[data-mkback]').click(); o.volta = [MKV, document.querySelectorAll('#mkttab .mkang .mkal').length, document.querySelectorAll('#mkttab .mkbox').length].join();
+    document.querySelector('.mkal[data-mkgo="cmp"]').click(); o.det = MKV; document.querySelector('[data-mkback]').click(); o.volta = [MKV, document.querySelectorAll('#mkttab .mka5 .mkal').length, document.querySelectorAll('#mkttab .mkbox').length].join();
     showTab('resumo'); showTab('mercado'); o.reabre = MKV; return o });
-  ok('M30 (1.149.0) uma tela só: sem chave, 6 atalhos e a busca na mesma tela; nada troca de tela; voltar de um atalho volta para a tela principal', an.chave === 0 && an.n === 6 && an.busca && an.depois === '0,1' && an.det === 'ana' && an.volta === 'home,6,1' && an.reabre === 'home', an);
+  ok('M30 (1.149.0) uma tela só: sem chave, 5 áreas e a busca na mesma tela; nada troca de tela; voltar de um atalho volta para a tela principal', an.chave === 0 && an.n === 5 && an.busca && an.depois === '0,1' && an.det === 'ana' && an.volta === 'home,5,1' && an.reabre === 'home', an);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Mercado novo: tudo certo') })();

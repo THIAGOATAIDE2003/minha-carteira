@@ -111,3 +111,9 @@
 .mkbox.mked{background:var(--surface);border:1px solid var(--line);padding:12px}
 .pncol{display:flex;flex-direction:column;gap:8px;min-width:0}.pncol>.pnl{flex:none}
 .pncol .pnh{padding-left:5px;padding-right:2px;gap:3px}.pncol .pnh .fl{font-size:11px}.pncol .pnh b{font-size:13px;letter-spacing:-.01em;overflow:visible;text-overflow:clip;white-space:nowrap}
+/* 1.150.0: Analisar em 5 botões (Comprar agora, Descobrir, Rankings, Comparar, Cenário) */
+.mka5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mka5 .mkal{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;margin:0;min-height:0;border-radius:14px;border:1px solid color-mix(in srgb,var(--k) 35%,transparent);background:color-mix(in srgb,var(--k) 10%,var(--surface));color:var(--fg);font-family:inherit;text-align:center;min-width:0;cursor:pointer}
+.mka5 .mkal i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:18px;background:color-mix(in srgb,var(--k) 20%,transparent)}
+.mka5 .mkal b{font-size:10.5px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.rkol{font-size:12px;color:var(--muted);align-self:center;margin-right:2px;white-space:nowrap}

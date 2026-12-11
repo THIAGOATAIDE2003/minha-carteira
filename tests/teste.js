@@ -101,8 +101,8 @@ async function abas(pg) {
     const subs = await pg.$$eval('[data-cv],[data-mkv],[data-mais]', els => els.filter(e => e.offsetParent).map(e => { for (const a of ['data-cv', 'data-mkv', 'data-mais']) if (e.hasAttribute(a)) return '[' + a + '="' + e.getAttribute(a) + '"]'; }));
     for (const s of subs) { const l = pg.locator(s).filter({ visible: true }).first(); if (await l.count()) { await l.click(); await pg.waitForTimeout(120); vistos.push(t + ' ' + s); } }
   }
-  await pg.click('[data-go=mercado]'); await pg.click('[data-mkgo=opp]');/* 1.142.1: os atalhos ficam no Analisar *//* 1.136.0: as abas do Mercado viraram atalhos */
-  for (const v of ['opp:lst', 'opp:car', 'opp:gar', 'cmp', 'rank']) { await pg.click('[data-anv="' + v + '"]'); await pg.waitForTimeout(120); vistos.push('análise ' + v); }
+  await pg.click('[data-go=mercado]');/* 1.150.0: 5 áreas no Analisar, cada uma com tela própria */
+  for (const v of ['comp', 'desc', 'rank', 'cmp', 'cen']) { await pg.click('[data-mkgo="' + v + '"]'); await pg.waitForTimeout(120); vistos.push('análise ' + v); if (v === 'comp') { await pg.click('[data-anv="opp:car"]'); await pg.waitForTimeout(80); } if (v === 'rank') { await pg.click('[data-rkt="dia"]'); await pg.waitForTimeout(80); } await pg.click('#mkvb [data-mkback]'); await pg.waitForTimeout(80); }
   await pg.click('[data-go=resumo]'); await pg.waitForTimeout(100);
   await pg.evaluate(() => document.querySelector('[data-as=open]').click()); await pg.waitForTimeout(100); await pg.click('[data-as=close]');
   await pg.click('[data-go=mais]'); await pg.click('#ajseg [data-ajv=perfil]'); await pg.click('#perfbox [data-pf=open]'); await pg.click('[data-pf="obj:renda"]'); await pg.click('#pfsheet [data-pf=close]'); await pg.click('#ajbar [data-ajv=home]'); await pg.waitForTimeout(500); vistos.push('perfil');

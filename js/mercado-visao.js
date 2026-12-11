@@ -57,9 +57,12 @@ function qHtml(tk){var q=cvmQ(tk);if(!q||q.length<2)return '';var l=q[q.length-1
     qChart(q,2,'Receita')+qChart(q,3,'Lucro')+'<p class="note">Balanços entregues à CVM (consolidado). O 4º trimestre é o ano inteiro menos os 9 primeiros meses. Toque nas barras para ver cada trimestre.</p></div>'}
 
 var ANV='opp';try{var av0=localStorage.getItem(LS+'-anv');if(av0==='cmp'||av0==='rank')ANV=av0}catch(e){}
-function anSeg(){var r=null;try{r=opData()}catch(e){}/* o número vermelho saiu (E8); o cálculo e o registro diário das ideias continuam como antes */
-  /* 1.127.0: as três visões das Ideias (Sua lista, Sua carteira, Ideias novas) entram direto nesta barra; antes eram uma 3ª camada de botões dentro do quadro */
-  return '<div class="seg anseg" id="anseg">'+[['opp:lst','Sua lista'+(r&&r.W?' ('+r.W.length+')':'')],['opp:car','Sua carteira'],['opp:gar','Ideias novas'],['cmp','Comparar'],['rank','Ações']].map(function(v){var on=v[0].indexOf('opp:')===0?ANV==='opp'&&OPV===v[0].slice(4):ANV===v[0];return '<button type="button" data-anv="'+v[0]+'" aria-pressed="'+on+'">'+v[1]+'</button>'}).join('')+'</div>'}
+function anSeg(){var r=null;try{r=opData()}catch(e){}/* o cálculo e o registro diário das ideias continuam como antes */
+  /* 1.150.0: cada área do Analisar tem só as opções dela: Comprar agora = Sua lista | Sua carteira; Rankings = Maiores do Brasil | Altas e baixas; Descobrir e Comparar sem barra */
+  var b=function(L){return '<div class="seg anseg" id="anseg">'+L.map(function(v){return '<button type="button" '+v[0]+' aria-pressed="'+v[2]+'">'+v[1]+'</button>'}).join('')+'</div>'};
+  if(ANV==='opp'&&OPV!=='gar')return b([['data-anv="opp:lst"','Sua lista'+(r&&r.W?' ('+r.W.length+')':''),OPV!=='car'],['data-anv="opp:car"','Sua carteira',OPV==='car']]);
+  if(ANV==='rank')return b([['data-rkt="br"','Maiores do Brasil',RKS!=='dia'],['data-rkt="dia"','Altas e baixas',RKS==='dia']]);
+  return ''}
 /* Relatório da carteira (IA): aba própria, sempre aberta, com a data de quando foi escrito logo no topo; o texto de economia (macro) não aparece mais */
 function rsRel(){var c=MD.d&&MD.d.res&&MD.d.res.cart;if(!c||!c.ai)return '<div class="panel"><h2>Relatório da IA</h2><p class="muted">O relatório chega com o robô, uma vez por dia. Volte em alguns minutos.</p></div>';var a=c.ai;
   var lst=function(t,arr,cl){return arr&&arr.length?'<h3 class="rkh3">'+t+'</h3><ul class="rkl">'+arr.map(function(x){return '<li>'+rkLvl(cl)+'<div><p style="margin:0;color:var(--fg)">'+esc(x)+'</p></div></li>'}).join('')+'</ul>':''};
