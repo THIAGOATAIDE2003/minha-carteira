@@ -18,23 +18,23 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
     showTab('mercado'); renderMkt() }); await p.waitForTimeout(300);
   const st = () => p.evaluate(() => { const m = document.getElementById('mkbody'), q = s => [...m.querySelectorAll(s)];
     return { h2: q('h2').map(x => x.textContent.trim()), big: (m.querySelector('.mkc.big small') || {}).textContent || '', cards: q('.mkc').map(x => x.getAttribute('data-idxo')),
-      grp: q('.mkgl').map(x => x.textContent.replace(/\s+/g, ' ').trim()), rows: q('.mkr .mkn b').map(x => x.textContent.trim()), fl: q('.mkfl button').map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')),
+      grp: q('.pnl .pnh').map(x => x.textContent.replace(/[\s›⌃]+/g, ' ').trim()), rows: q('.pni').map(x => x.querySelector('b').textContent.trim() + (x.querySelector('.pncar') ? ' na carteira' : '')), fl: q('.mkfl button').map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')),
       mv: q('.mkm').map(x => x.innerText.replace(/\s+/g, ' ').trim()), mais: q('.mkmais [data-mkgo] .atn').map(x => x.textContent), ph: (document.getElementById('mk-q') || {}).placeholder,
       bar: !document.getElementById('mkvb').hidden, bar2: !document.getElementById('mkvb2').hidden, tit: document.getElementById('mkvt').textContent, mkv: MKV, tab: CURT, txt: m.innerText, w: document.documentElement.scrollWidth } });
   let e = await st();
   ok('M1 tela principal (Acompanhar): busca, Destaques, O que acompanho; "Mais do mercado" saiu (1.142.1, está no Analisar)', /ação, ETF, índice ou moeda/.test(e.ph) && ['Destaques', 'O que acompanho'].every(x => e.h2.indexOf(x) >= 0) && e.h2.indexOf('Mais do mercado') < 0, [e.ph, e.h2]);
   ok('M2 destaques padrão: Ibovespa grande + Dólar, S&P 500, Bitcoin deslizando', e.cards.join() === 'ibov,usd,SPY,btc' && /Ibovespa · hoje/.test(e.big), [e.cards, e.big]);
-  ok('M3 grupos na ordem, cada um com a contagem', e.grp[0] === '🇧🇷 Ações do Brasil 1' && e.grp[1] === '📦 Fundos e ETFs 1' && e.grp[2] === '🇺🇸 EUA 1' && e.grp.some(g => /^📊 Índices/.test(g)) && e.grp.some(g => /^💱 Moedas/.test(g)), e.grp);
+  ok('M3 (1.144.0) painéis na ordem: Brasil, Exterior, Índices, Moedas', e.grp[0] === '🇧🇷Brasil' && e.grp[1] === '🌎Exterior' && e.grp.some(g => /Índices/.test(g)) && e.grp.some(g => /Moedas/.test(g)), e.grp);
   ok('M4 "na carteira" só na que você tem', e.rows[0] === 'ALFA3 na carteira' && e.rows[1] === 'IVVB11' && e.rows[2] === 'AAPL', e.rows.slice(0, 3));
   ok('M5 Subindo mais (ALFA3) e Caindo mais (AAPL) na sua lista', e.mv.length === 2 && /^Subindo mais na sua lista ALFA3 \+5,00%$/.test(e.mv[0]) && /^Caindo mais AAPL −1,00%$/.test(e.mv[1]), e.mv);
   const m6 = await p.evaluate(() => { MKAN = 1; renderMkt(); const t = [...document.querySelectorAll('.mkal[data-mkgo] .ihn b')].map(x => x.textContent); MKAN = 0; renderMkt(); return t });
   ok('M6 seis atalhos (no Analisar)', m6.join() === 'Oportunidades,Ideias novas,Comparar,Ações por setor,Medo e ganância,Banco Central', m6);
   ok('M7 sem NaN, nada mais largo que a tela', !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
-  await p.click('[data-mkf="acao"]'); e = await st(); ok('M8 filtro Ações: só o grupo de ações', e.grp.length === 1 && /^🇧🇷 Ações/.test(e.grp[0]) && e.fl[1] === 'Ações*', [e.grp, e.fl]);
-  await p.click('[data-mkf="ixm"]'); e = await st(); ok('M9 filtro Índices e moedas: sem ações, ETFs e EUA', e.grp.length >= 2 && e.grp.every(g => !/Ações|Fundos|EUA/.test(g)), e.grp);
+  await p.click('[data-mkf="acao"]'); e = await st(); ok('M8 filtro Ações: só o painel Brasil, só com a ação', e.grp.length === 1 && /Brasil/.test(e.grp[0]) && e.rows.join() === 'ALFA3 na carteira' && e.fl[1] === 'Ações*', [e.grp, e.rows, e.fl]);
+  await p.click('[data-mkf="ixm"]'); e = await st(); ok('M9 filtro Índices e moedas: sem ações, ETFs e EUA', e.grp.length >= 2 && e.grp.every(g => !/Brasil|Exterior/.test(g)), e.grp);
   await p.click('[data-mkf="car"]'); e = await st(); ok('M10 filtro Na carteira: só o que você tem', e.rows.join() === 'ALFA3 na carteira', e.rows);
-  await p.click('[data-mkf="all"]'); await p.click('[data-mkg="acao"]'); e = await st(); ok('M11 tocar no grupo recolhe', e.rows.indexOf('ALFA3 na carteira') < 0 && /^🇧🇷 Ações do Brasil 1/.test(e.grp[0]), e.rows);
-  await p.click('[data-mkg="acao"]');
+  await p.click('[data-mkf="all"]'); await p.click('[data-mked]'); const m11 = await p.evaluate(() => [document.querySelectorAll('#mkttab .mkr .mkx').length, document.querySelectorAll('#mkttab .pnl').length]); await p.click('[data-mked]'); e = await st();
+  ok('M11 Editar mostra a lista com ✕ para tirar; Pronto volta aos painéis', m11[0] >= 2 && m11[1] === 0 && e.grp.length >= 3, [m11, e.grp]);
   await p.click('[data-dsed]'); await p.click('[data-dsq="usd"]'); await p.click('[data-dsq="brent"]'); await p.click('[data-dsup="btc"]'); await p.click('[data-dsed]'); e = await st();
   ok('M12 editar destaques: tira Dólar, põe Petróleo, sobe Bitcoin', e.cards.join() === 'ibov,btc,SPY,brent', e.cards);
   await p.click('[data-dsed]'); await p.click('[data-dsup="btc"]'); await p.click('[data-dsed]'); e = await st(); ok('M13 o 1º vira o cartão grande', e.cards[0] === 'btc' && /Bitcoin · hoje/.test(e.big), [e.cards, e.big]);

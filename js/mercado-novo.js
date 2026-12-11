@@ -9,7 +9,7 @@ function dstq(){var a=null;try{a=JSON.parse(localStorage.getItem(LS+'-dstq')||'n
 function dstqSet(a){try{localStorage.setItem(LS+'-dstq',JSON.stringify(a))}catch(e){}}
 var MKEM={ibov:'🇧🇷',ifix:'🏢',smll:'🇧🇷',idiv:'🇧🇷',SPY:'🇺🇸',QQQ:'🇺🇸',DIA:'🇺🇸',ACWI:'🌎',EEM:'🌏',GLD:'🥇',usd:'💵',eur:'💶',gbp:'💷',btc:'₿',eth:'◆',brent:'🛢️',wti:'🛢️',iron:'⛏️',silver:'🥈',copper:'🔶',soy:'🌱',corn:'🌽',coffee:'☕',natgas:'🔥',tnx:'🇺🇸',selic:'🏦',cdi:'🏦',ipca:'🛒','^FTSE':'🇬🇧','^FCHI':'🇫🇷','^GDAXI':'🇩🇪','^IBEX':'🇪🇸','FTSEMIB.MI':'🇮🇹'};
 var MKGR=[['acao','Ações do Brasil','🇧🇷'],['fii','Fundos e ETFs','📦'],['eua','EUA','🇺🇸'],['idx','Índices','📊'],['moe','Moedas','💱'],['cri','Cripto','₿'],['cmd','Commodities','🛢️'],['jur','Juros e inflação','🏦']];
-var MKFL=[['all','Todos'],['acao','Ações'],['fii','Fundos e ETFs'],['eua','EUA'],['ixm','Índices e moedas'],['car','Na carteira']];
+var MKFL=[['all','Todos'],['acao','Ações'],['fii','Fundos e ETFs'],['eua','Exterior'],['ixm','Índices e moedas'],['car','Na carteira']];
 function mkGrpIdx(x){return x.src==='cmd'?(x.k==='tnx'?'jur':'cmd'):x.src==='usd'||x.src==='fx'?(x.k==='btc'||x.k==='eth'?'cri':'moe'):x.src==='selic'||x.src==='cdi'||x.src==='ipca'?'jur':'idx'}
 function mkGrpTk(tk){return isBR(tk)?(fundOf(tk)?'acao':'fii'):'eua'}
 /* mini gráfico (30 pregões) de uma série [[dia, valor]]; cor pelo sentido do período */
@@ -58,11 +58,25 @@ function mkLista(){var W=wlist(),mine={},R=null;try{R=compute();R.held.forEach(f
   var ok=function(gk){return MKF==='all'||MKF==='car'||MKF===gk||(MKF==='ixm'&&/^(idx|moe|cri|cmd|jur)$/.test(gk))};
   var h='<section class="panel mkl"><div class="mkh"><h2 class="ih2 mkhs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>O que acompanho</h2><button type="button" class="link" data-mked="1">'+(MKED?'Pronto':'Editar')+'</button></div>'+
     '<div class="mkfl" role="group" aria-label="Mostrar">'+MKFL.map(function(f){return '<button type="button" data-mkf="'+f[0]+'" aria-pressed="'+(MKF===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>';
+  if(!MKED){var pn=mkPaineis(g,mine,ok);if(pn)return h+'</section>'+pn;h+='<p class="muted small" style="margin:6px 0">'+(MKF==='car'?'Nenhuma ação na carteira.':'Nada aqui ainda. Use a busca acima para acompanhar ações, ETFs, índices e moedas.')+'</p>';return h+'</section>'}
   var any=0;MKGR.forEach(function(gr){var it=g[gr[0]];if(!it||!it.length||!ok(gr[0]))return;any=1;var fe=!!MKG[gr[0]];
     h+='<div class="mkg mkg-'+gr[0]+'"><button type="button" class="mkgl" data-mkg="'+gr[0]+'" aria-expanded="'+!fe+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M'+(fe?'9 6l6 6-6 6':'6 9l6 6 6-6')+'"/></svg>'+gr[2]+' '+gr[1]+' <span>'+it.length+'</span></button>'+
       (fe?'':it.map(function(r){return r[0]==='t'?mkRowTk(r[1],!!mine[r[1]],MKED):mkRowIdx(r[1],MKED)}).join(''))+'</div>'});
   if(!any)h+='<p class="muted small" style="margin:6px 0">'+(MKF==='car'?'Nenhuma ação na carteira.':'Nada aqui ainda. Use a busca acima para acompanhar ações, ETFs, índices e moedas.')+'</p>';
   return h+(MKED?'<p class="note">Toque no ✕ para tirar. Para pôr outro, use a busca acima.</p>':'')+'</section>'}
+/* 1.144.0: a lista em painéis: Brasil, Exterior e Índices em 3 colunas; Commodities e Moedas embaixo. Poucos itens por painel e "Ver mais" (MKPX) abre o resto ali mesmo. Editar volta para a lista de linhas (com ✕) */
+var MKPX={},MKPN=[['br','🇧🇷','Brasil',['acao','fii'],5],['ex','🌎','Exterior',['eua'],5],['ix','📊','Índices',['idx','jur'],4],['cm','🛢️','Commodities',['cmd'],3],['mo','💱','Moedas',['moe','cri'],3]];
+var MKPNM={brent:'Brent',wti:'Petróleo WTI',iron:'Minério',GLD:'Ouro',DIA:'Dow Jones',silver:'Prata',copper:'Cobre'};
+function mkPnItem(r,mine){var tk=r[1],o,nm,sp,val,pc,at;
+  if(r[0]==='t'){var lv=livePx(tk),F=isBR(tk)?brl:usd;nm=tk;sp=mkSpk(mkSerTk(tk),42,18);val=lv&&lv.p>0?F.format(lv.p):'—';pc=lv&&lv.pct;o=tkLogo(tk,!isBR(tk));at=' data-stk="'+esc(tk)+'"'}
+  else{var x=idxDef(tk),v=null;try{v=idxVal(x)}catch(e){}nm=MKPNM[tk]||x.n;sp=mkSpk(mkSer(tk),42,18);
+    val=v&&isFinite(v.v)?(x.f==='usd'&&v.v>=1000?'US$ '+num(v.v,0):v.v>=100000&&x.f!=='pts'?idxFmt(x,v.v).replace(/[\d.,]+$/,'')+num(v.v/1000,0)+' mil':idxFmt(x,v.v).replace(' pts','')):'—';pc=v&&v.p;o='<span class="pe">'+(MKEM[tk]||'•')+'</span>';at=' data-idxo="'+esc(tk)+'"'}
+  var pl='<span class="pnpc '+(pc==null||!isFinite(pc)?'':cls(pc))+'">'+(pc==null||!isFinite(pc)?(r[0]==='i'&&v&&v.sub?esc(String(v.sub).slice(0,10)):'—'):sg0(pc)+pf.format(Math.abs(pc))+'%')+'</span>';
+  return '<div class="pni"'+at+' role="button" tabindex="0">'+o+'<b>'+esc(nm)+(mine&&mine[tk]?'<i class="pncar" title="na carteira" aria-label="na carteira"></i>':'')+'</b><span class="pnv num">'+val+'</span><span class="pnr">'+sp+pl+'</span></div>'}
+function mkPaineis(g,mine,ok){var P=MKPN.map(function(p){var l=[];p[3].forEach(function(k){if(g[k]&&ok(k))l=l.concat(g[k])});return {p:p,l:l}}).filter(function(x){return x.l.length});if(!P.length)return '';
+  var pnl=function(x){var p=x.p,ab=!!MKPX[p[0]],n=ab?x.l.length:p[4];return '<section class="pnl pn-'+p[0]+'"><button type="button" class="pnh" data-mkpx="'+p[0]+'" aria-expanded="'+ab+'"><span class="fl">'+p[1]+'</span><b>'+p[2]+'</b><i aria-hidden="true">'+(x.l.length>p[4]?(ab?'⌃':'›'):'')+'</i></button><div class="pnb">'+x.l.slice(0,n).map(function(r){return mkPnItem(r,mine)}).join('')+'</div>'+(x.l.length>p[4]?'<button type="button" class="pnm" data-mkpx="'+p[0]+'">'+(ab?'Ver menos':'Ver mais ('+(x.l.length-p[4])+')')+' '+(ab?'⌃':'›')+'</button>':'')+'</section>'};
+  var cima=P.filter(function(x){return /^(br|ex|ix)$/.test(x.p[0])}),baixo=P.filter(function(x){return /^(cm|mo)$/.test(x.p[0])});
+  return (cima.length?'<div class="pn3" style="grid-template-columns:repeat('+cima.length+',minmax(0,1fr))">'+cima.map(pnl).join('')+'</div>':'')+(baixo.length?'<div class="pn2" style="grid-template-columns:repeat('+baixo.length+',minmax(0,1fr))">'+baixo.map(pnl).join('')+'</div>':'')}
 /* mais do mercado: as telas que eram as abas Análise, Índices e Banco Central */
 var MKMAIS=[['opp','Oportunidades','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>'],['gar','Ideias novas','<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>'],
   ['cmp','Comparar','<path d="M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4"/>'],['rank','Ações','<path d="M4 20V10M9 20V4M14 20v-7M19 20v-11"/>'],['fg','Medo e ganância','<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'],['bc','Banco Central','<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>']];
@@ -98,6 +112,7 @@ function mkAnalisar(){var g=MD.d&&MD.d.fg,sv=null;try{sv=idxVal(idxDef('selic'))
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   var go=t.closest('[data-mkgo]');if(go){var k=go.getAttribute('data-mkgo');MKDL=0;if(k==='fg'||k==='bc')MKV=k;else{MKV='ana';if(k==='opp'||k==='gar'){ANV='opp';OPV=k==='gar'?'gar':'lst';try{localStorage.setItem(LS+'-opv',OPV)}catch(x){}}else ANV=k;try{localStorage.setItem(LS+'-anv',ANV)}catch(x){}}
     try{$('mk-q').value=''}catch(x){}renderMkt();try{window.scrollTo(0,0)}catch(x){}return}
+  var px=t.closest('[data-mkpx]');if(px){var k=px.getAttribute('data-mkpx');MKPX[k]=MKPX[k]?0:1;renderMkt();return}
   var an=t.closest('[data-mkan]');if(an){mkAnSet(an.getAttribute('data-mkan')==='1');return}
   if(t.closest('[data-mkback]')){mkVolta();return}
   var f=t.closest('[data-mkf]');if(f){MKF=f.getAttribute('data-mkf');try{localStorage.setItem(LS+'-mkf',MKF)}catch(x){}renderMkt();return}
