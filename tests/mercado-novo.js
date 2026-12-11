@@ -22,12 +22,13 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
       mv: q('.mkm').map(x => x.innerText.replace(/\s+/g, ' ').trim()), mais: q('.mkmais [data-mkgo] .atn').map(x => x.textContent), ph: (document.getElementById('mk-q') || {}).placeholder,
       bar: !document.getElementById('mkvb').hidden, bar2: !document.getElementById('mkvb2').hidden, tit: document.getElementById('mkvt').textContent, mkv: MKV, tab: CURT, txt: m.innerText, w: document.documentElement.scrollWidth } });
   let e = await st();
-  ok('M1 tela principal: busca, Destaques, O que acompanho, Mais do mercado', /ação, ETF, índice ou moeda/.test(e.ph) && ['Destaques', 'O que acompanho', 'Mais do mercado'].every(x => e.h2.indexOf(x) >= 0), [e.ph, e.h2]);
+  ok('M1 tela principal (Acompanhar): busca, Destaques, O que acompanho; "Mais do mercado" saiu (1.142.1, está no Analisar)', /ação, ETF, índice ou moeda/.test(e.ph) && ['Destaques', 'O que acompanho'].every(x => e.h2.indexOf(x) >= 0) && e.h2.indexOf('Mais do mercado') < 0, [e.ph, e.h2]);
   ok('M2 destaques padrão: Ibovespa grande + Dólar, S&P 500, Bitcoin deslizando', e.cards.join() === 'ibov,usd,SPY,btc' && /Ibovespa · hoje/.test(e.big), [e.cards, e.big]);
   ok('M3 grupos na ordem, cada um com a contagem', e.grp[0] === '🇧🇷 Ações do Brasil 1' && e.grp[1] === '📦 Fundos e ETFs 1' && e.grp[2] === '🇺🇸 EUA 1' && e.grp.some(g => /^📊 Índices/.test(g)) && e.grp.some(g => /^💱 Moedas/.test(g)), e.grp);
   ok('M4 "na carteira" só na que você tem', e.rows[0] === 'ALFA3 na carteira' && e.rows[1] === 'IVVB11' && e.rows[2] === 'AAPL', e.rows.slice(0, 3));
   ok('M5 Subindo mais (ALFA3) e Caindo mais (AAPL) na sua lista', e.mv.length === 2 && /^Subindo mais na sua lista ALFA3 \+5,00%$/.test(e.mv[0]) && /^Caindo mais AAPL −1,00%$/.test(e.mv[1]), e.mv);
-  ok('M6 seis atalhos', e.mais.join() === 'Oportunidades,Ideias novas,Comparar,Ações,Medo e ganância,Banco Central', e.mais);
+  const m6 = await p.evaluate(() => { MKAN = 1; renderMkt(); const t = [...document.querySelectorAll('.mkal[data-mkgo] .ihn b')].map(x => x.textContent); MKAN = 0; renderMkt(); return t });
+  ok('M6 seis atalhos (no Analisar)', m6.join() === 'Oportunidades,Ideias novas,Comparar,Ações por setor,Medo e ganância,Banco Central', m6);
   ok('M7 sem NaN, nada mais largo que a tela', !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
   await p.click('[data-mkf="acao"]'); e = await st(); ok('M8 filtro Ações: só o grupo de ações', e.grp.length === 1 && /^🇧🇷 Ações/.test(e.grp[0]) && e.fl[1] === 'Ações*', [e.grp, e.fl]);
   await p.click('[data-mkf="ixm"]'); e = await st(); ok('M9 filtro Índices e moedas: sem ações, ETFs e EUA', e.grp.length >= 2 && e.grp.every(g => !/Ações|Fundos|EUA/.test(g)), e.grp);
@@ -40,6 +41,7 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   await p.reload(); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(400); await p.evaluate(() => { showTab('mercado'); renderMkt() }); e = await st();
   ok('M14 destaques, grupo e filtro lembrados depois de reabrir', e.cards.join() === 'btc,ibov,SPY,brent', e.cards);
   const T = { opp: 'Oportunidades', gar: 'Ideias novas', cmp: 'Comparar', rank: 'Ações', fg: 'Medo e ganância', bc: 'Banco Central' };
+  await p.evaluate(() => { MKAN = 1; renderMkt() });/* 1.142.1: os atalhos ficam no Analisar */
   for (const k of Object.keys(T)) { await p.click('[data-mkgo="' + k + '"]'); await p.waitForTimeout(200); e = await st();
     ok('M15 atalho ' + T[k] + ': abre com "‹ Mercado ' + T[k] + '"', e.bar && e.tit === T[k] && e.mkv !== 'home' && e.h2.indexOf('Destaques') < 0, [e.bar, e.tit, e.mkv]);
     await p.click('#mkvb [data-mkback]'); await p.waitForTimeout(150); e = await st(); if (!(e.mkv === 'home' && !e.bar)) ok('M16 ‹ Mercado volta', false, e) }
@@ -52,10 +54,10 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   ok('M19 pelo sino (Ideias): barra ‹ Mercado aparece, sem virar camada do Voltar', e.mkv === 'ana' && !e.bar && e.bar2 && /Ideias novas/.test(await p.evaluate(() => document.getElementById('mkvt2').textContent)), [e.mkv, e.bar, e.bar2]);
   await p.click('#mkvb2 [data-mkback]'); e = await st(); ok('M20 e o ‹ Mercado dela volta para a tela principal', e.mkv === 'home' && !e.bar2, [e.mkv, e.bar2]);
   await p.fill('#mk-q', 'euro'); await p.waitForTimeout(200); ok('M21 busca na tela principal acha índices e moedas', await p.evaluate(() => /Euro/.test(document.getElementById('mk-res').textContent) && !!document.querySelector('#mk-res [data-idxt="eur"]')), 0);
-  const an = await p.evaluate(() => { showTab('mercado'); MKV = 'home'; MKAN = 0; renderMkt(); var o = { home0: !!document.querySelector('#mkttab .mkmais') && !!document.querySelector('#mkttab .mkdest, #mkttab [class*="mkd"]') && !!document.getElementById('mk-q'), bar: document.querySelectorAll('#mkttab [data-mkan]').length };
-    document.querySelector('[data-mkan="1"]').click(); o.n = document.querySelectorAll('#mkttab .mkal').length; o.busca = !!document.getElementById('mk-q'); o.semLista = !document.querySelector('#mkttab .mkmais');
+  const an = await p.evaluate(() => { showTab('mercado'); MKV = 'home'; MKAN = 0; renderMkt(); var tg = document.querySelector('#mkttab .mktg'), sq = document.querySelector('#mkttab .srch'), o = { home0: !document.querySelector('#mkttab .mkmais') && !!document.getElementById('mk-q') && !!(tg && sq && (tg.compareDocumentPosition(sq) & 4)), bar: document.querySelectorAll('#mkttab [data-mkan]').length };
+    document.querySelector('[data-mkan="1"]').click(); o.n = document.querySelectorAll('#mkttab .mkal').length; o.busca = !document.getElementById('mk-q'); o.semLista = !document.querySelector('#mkttab .mkmais');
     document.querySelector('.mkal[data-mkgo="cmp"]').click(); o.det = MKV; document.querySelector('[data-mkback]').click(); o.volta = [MKV, MKAN, document.querySelectorAll('#mkttab .mkal').length].join();
     showTab('resumo'); showTab('mercado'); o.reabre = MKAN; return o });
-  ok('M30 (1.142.0) Acompanhar é a tela de sempre + chave; Analisar tem a busca e os 6 atalhos; voltar fica no Analisar; reabrir o Mercado volta ao Acompanhar', an.home0 && an.bar === 2 && an.n === 6 && an.busca && an.semLista && an.det === 'ana' && an.volta === 'home,1,6' && an.reabre === 0, an);
+  ok('M30 (1.142.1) chave no topo; Acompanhar com a busca e sem "Mais do mercado"; Analisar só com os 6 atalhos (sem busca); voltar fica no Analisar; reabrir o Mercado volta ao Acompanhar', an.home0 && an.bar === 2 && an.n === 6 && an.busca && an.semLista && an.det === 'ana' && an.volta === 'home,1,6' && an.reabre === 0, an);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Mercado novo: tudo certo') })();

@@ -61,3 +61,17 @@
 .mkal .ihn b{font-size:16px;font-weight:700}.mkal .ihn small{color:var(--muted)}
 .mkav{flex:none;font-style:normal;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--k)}
 @media (prefers-reduced-motion:no-preference){.mkal:active{transform:scale(.98)}}
+/* chave nova (1.142.1) */
+.mktg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:5px;margin:0 0 6px}
+.mktg-in{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:14px;background:color-mix(in srgb,var(--c4) 20%,transparent);border:1px solid color-mix(in srgb,var(--c4) 60%,transparent);transition:transform .22s ease}
+.mktg-in.r{transform:translateX(100%)}
+.mktg-in.anr{animation:mkinr .22s ease}.mktg-in.anl{animation:mkinl .22s ease}
+@keyframes mkinr{from{transform:translateX(0)}to{transform:translateX(100%)}}@keyframes mkinl{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.mktg button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.mktg button[aria-pressed="true"]{color:var(--c4)}
+.mktg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mkdots{display:flex;justify-content:center;gap:6px;margin:2px 0 8px}.mkdots i{width:6px;height:6px;border-radius:99px;background:var(--line);transition:width .2s}.mkdots i.on{width:18px;background:var(--c4)}
+.mkhint{text-align:center;font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
+.mksl{animation:mkpgl .25s ease}.mksr{animation:mkpgr .25s ease}
+@keyframes mkpgl{from{opacity:.3;transform:translateX(40px)}to{opacity:1;transform:none}}@keyframes mkpgr{from{opacity:.3;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mktg-in,.mktg-in.anr,.mktg-in.anl,.mksl,.mksr{animation:none;transition:none}}

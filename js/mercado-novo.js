@@ -74,10 +74,23 @@ function mkMais(){var g=MD.d&&MD.d.fg,sv=null,r=null;try{sv=idxVal(idxDef('selic
 /* barra "‹ Mercado  título" das telas de detalhe (camada do Voltar) */
 function mkBar(){var b=$('mkvb');if(!b)return;var on=MKV!=='home';if(!on)MKDL=0;b.hidden=!on||!!MKDL;var t0=$('mkvb2');if(t0)t0.hidden=!on||!MKDL;if(on){var t=MKV==='ana'?(ANV==='opp'?(OPV==='gar'?'Ideias novas':OPV==='car'?'Sua carteira':'Oportunidades'):ANV==='cmp'?'Comparar':ANV==='rank'?'Ações':'Análise'):MKTIT[MKV]||'';$('mkvt').textContent=t;if($('mkvt2'))$('mkvt2').textContent=t}}
 function mkVolta(){if(MKV==='home')return;MKV='home';MKDL=0;try{$('mk-q').value=''}catch(e){}renderMkt();try{window.scrollTo(0,0)}catch(e){}}
-function mkHome(){return mkDestaques()+mkLista()+mkMais()}
+function mkHome(){return mkDestaques()+mkLista()}/* 1.142.1: "Mais do mercado" saiu daqui; os 6 atalhos ficam no Analisar */
 /* 1.142.0: duas telas no Mercado. Acompanhar = a tela de sempre (mkHome, sem nenhuma mudança). Analisar = os mesmos 6 atalhos do "Mais do mercado", grandes e em lista. Abre sempre no Acompanhar */
 var MKAN=0;
-function mkAnBar(){return '<div class="rng rng2 mkan" role="group" aria-label="Tela do Mercado"><button type="button" data-mkan="0" aria-pressed="'+(!MKAN)+'">Acompanhar</button><button type="button" data-mkan="1" aria-pressed="'+(!!MKAN)+'">Analisar</button></div>'}
+/* chave (1.142.1): barra com ícones, destaque roxo que desliza (MKANV = de onde veio, para animar), pontinhos e a dica de arrastar nas 3 primeiras vezes */
+var MKANV=-1,MKANH=0;try{MKANH=+localStorage.getItem(LS+'-mkanh')||0}catch(e){}
+function mkAnBar(){var an=MKANV>=0&&MKANV!==MKAN?(MKAN?' anr':' anl'):'';MKANV=MKAN;
+  return '<div class="mktg" role="group" aria-label="Tela do Mercado"><div class="mktg-in'+(MKAN?' r':'')+an+'" aria-hidden="true"></div>'+
+    '<button type="button" data-mkan="0" aria-pressed="'+(!MKAN)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Acompanhar</button>'+
+    '<button type="button" data-mkan="1" aria-pressed="'+(!!MKAN)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 3 5-7"/><circle cx="18" cy="7" r="1.5"/></svg>Analisar</button></div>'+
+    '<div class="mkdots" aria-hidden="true"><i'+(MKAN?'':' class="on"')+'></i><i'+(MKAN?' class="on"':'')+'></i></div>'+(MKANH<3?'<p class="mkhint">arraste para o lado para trocar de tela</p>':'')}
+function mkAnSet(v){v=v?1:0;if(v===MKAN)return;MKAN=v;if(MKANH<3){MKANH++;try{localStorage.setItem(LS+'-mkanh',MKANH)}catch(e){}}renderMkt();var el=$('mkbody')||$('mkttab');if(el){el.classList.remove('mksl','mksr');void el.offsetWidth;el.classList.add(v?'mksl':'mksr')}}
+/* arrastar de lado na tela principal do Mercado troca Acompanhar ⇄ Analisar; não atrapalha o que já rola de lado (destaques, filtros) nem a rolagem para cima e para baixo */
+var MKSW=null;
+document.addEventListener('touchstart',function(e){var t=e.target,m=$('mkttab');MKSW=null;if(!m||m.hidden||MKV!=='home'||!m.contains(t)||e.touches.length!==1)return;
+  for(var n=t;n&&n!==m;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4){var ox=getComputedStyle(n).overflowX;if(ox==='auto'||ox==='scroll')return}if(n.tagName==='INPUT')return}
+  MKSW={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',function(e){if(!MKSW)return;var c=e.changedTouches[0],dx=c.clientX-MKSW.x,dy=c.clientY-MKSW.y;MKSW=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)mkAnSet(dx<0?1:0)},{passive:true});
 var MKAND={opp:'Ações da sua lista com preço bom',gar:'Ações fora da sua lista para conhecer',cmp:'Lado a lado, número por número',rank:'Todas as ações, por setor',fg:'O humor do mercado agora',bc:'Selic, IPCA e o que o Copom decidiu'};
 function mkAnalisar(){var g=MD.d&&MD.d.fg,sv=null;try{sv=idxVal(idxDef('selic'))}catch(e){}
   var v={fg:g&&g.score>=0?Math.round(g.score)+' · '+fgZ(g.score)[0]:'',bc:sv&&isFinite(sv.v)?'Selic '+pf.format(sv.v).replace(/,00$/,'')+'%':''};
@@ -85,7 +98,7 @@ function mkAnalisar(){var g=MD.d&&MD.d.fg,sv=null;try{sv=idxVal(idxDef('selic'))
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   var go=t.closest('[data-mkgo]');if(go){var k=go.getAttribute('data-mkgo');MKDL=0;if(k==='fg'||k==='bc')MKV=k;else{MKV='ana';if(k==='opp'||k==='gar'){ANV='opp';OPV=k==='gar'?'gar':'lst';try{localStorage.setItem(LS+'-opv',OPV)}catch(x){}}else ANV=k;try{localStorage.setItem(LS+'-anv',ANV)}catch(x){}}
     try{$('mk-q').value=''}catch(x){}renderMkt();try{window.scrollTo(0,0)}catch(x){}return}
-  var an=t.closest('[data-mkan]');if(an){MKAN=an.getAttribute('data-mkan')==='1'?1:0;renderMkt();return}
+  var an=t.closest('[data-mkan]');if(an){mkAnSet(an.getAttribute('data-mkan')==='1');return}
   if(t.closest('[data-mkback]')){mkVolta();return}
   var f=t.closest('[data-mkf]');if(f){MKF=f.getAttribute('data-mkf');try{localStorage.setItem(LS+'-mkf',MKF)}catch(x){}renderMkt();return}
   var g=t.closest('[data-mkg]');if(g){var gk=g.getAttribute('data-mkg');MKG[gk]=!MKG[gk];try{localStorage.setItem(LS+'-mkg',JSON.stringify(MKG))}catch(x){}renderMkt();return}
