@@ -78,8 +78,10 @@ function vendaHtml(R){
   return h}
 document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-vnd');if(!k)return;
   var n=parseFloat(String(t.value).replace(',','.'));if(isNaN(n)||n<0||n>100)n=VND[k];VND[k]=n;try{localStorage.setItem(LS+'-vnd',JSON.stringify(VND))}catch(er){}render()});
+/* 1.143.0: perfHtml continua devolvendo tudo junto, e guarda as partes em PERFP para o painel de abas do Lucro (lucro-painel.js) */
+var PERFP={},PERFW=[];
 function perfHtml(R){
-  var T=R.tot,h='',bm=cdiBench(R),nBR=R.held.some(function(x){return x.p.market==='BR'}),nUS=R.held.some(function(x){return x.p.market==='US'});
+  var P={},T=R.tot,h='',bm=cdiBench(R),nBR=R.held.some(function(x){return x.p.market==='BR'}),nUS=R.held.some(function(x){return x.p.market==='US'});
   var pz=T.uA+T.rfU,rz=T.rA+T.rF+T.rfR;
   var VZ=valoriz(R),fxp=pz+T.uF-VZ.pv;var nRF=(R.rfs||[]).some(function(c){return !c.rs}),wfi=[['Preço das ações que você tem',nRF?VZ.pv-T.rfU:VZ.pv]];if(nUS||Math.abs(fxp)>0.005)wfi.push(['Dólar (sobre o VT que você tem)',fxp]);if(nRF)wfi.push(['Renda fixa (rendimento líquido)',T.rfU]);wfi.push(['Resultado das vendas',rz],['Proventos recebidos',T.div]);if(T.fees>0.005)wfi.push(['Taxas da B3 pagas nas notas',-T.fees]);
   var wmx=Math.max.apply(null,wfi.map(function(w){return Math.abs(w[1])}))||1;
@@ -97,13 +99,14 @@ function perfHtml(R){
     (Math.abs(T.check-T.gain)>0.01?'<p class="warn">A conta não fecha em '+brl.format(Math.abs(T.check-T.gain))+'. Revise os lançamentos.</p>':'')+
     '</details></div>';
 
+  P.A=h;h='';
   /* só o que o que você tem hoje rendeu: preço, dólar e renda fixa, sem vendas e proventos (que você já reinvestiu e estão dentro dos ativos) */
   var so=T.uA+T.uF+T.rfU,soF=so-T.fees,bs=T.cost||0;
   if(bs>0)h+='<div class="panel"><h2>Só o que você tem hoje rendeu '+bal('Tira do lucro total as vendas e os proventos, porque esse dinheiro você já reinvestiu e ele está dentro dos ativos de hoje. Sobra só quanto o que você tem na carteira está acima (ou abaixo) do que você pagou: preço das ações, dólar sobre o VT e rendimento da renda fixa. A porcentagem é sobre o que você pagou nesses ativos. O lucro total acima continua valendo: esse número só mostra a parte que a carteira de hoje fez sozinha.')+'</h2><ul class="calc">'+
     '<li><span>Sem as taxas da B3</span><span class="num '+cls(so)+'">'+sgn(so)+' <span class="muted small">('+pct(so/bs)+')</span></span></li>'+
     '<li class="tot"><span>Com as taxas da B3 pagas</span><span class="num '+cls(soF)+'">'+sgn(soF)+' <span class="muted small">('+pct(soF/bs)+')</span></span></li></ul>'+
     '<p class="note exp">Preço das ações + dólar + renda fixa, sem o resultado das vendas e sem os proventos.</p></div>';
-  h+=vendaHtml(R);
+  P.B=h;h='';h+=vendaHtml(R);P.C=h;h='';
   /* renda fixa contra 100% do CDI no mesmo período (bruto contra bruto) */
   var srf=null;(R.rfs||[]).forEach(function(c){if(c.rs||!CDI.dates.length)return;var t2={},k;for(k in c.t)t2[k]=c.t[k];t2.pct=100;var b=rfCalc(t2,null);srf=srf||{gP:0,gB:0,ap:0};srf.gP+=c.gain;srf.gB+=b.gain;srf.ap+=c.t.price});
   if(srf&&srf.ap>0){srf.pP=srf.gP/srf.ap;srf.pB=srf.gB/srf.ap;if(!(srf.gP||srf.gB))srf=null}
@@ -120,7 +123,7 @@ function perfHtml(R){
       '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">'+vsBars(T.simple,'Sua carteira',bm.gain/bm.apl,'CDI')+'</div>'+
       '<p class="note exp">Cada real que você aplicou foi colocado no CDI na mesma data em que entrou na carteira, rendendo 100% do CDI até '+fmtDate(bm.last)+' (último CDI do Banco Central). Retiradas saem do CDI na mesma data. Sem IR, para comparar com a carteira, que também está sem IR.</p></div>'}
   else if(S.trades.length&&!CDI.dates.length)h+='<div class="panel"><h2>Sua carteira contra o CDI</h2><p class="muted small">'+(CDI.err?esc(CDI.err):'Buscando o CDI no Banco Central...')+'</p></div>';
-  h+=hojeHtml(R)+investHtml(R);
-  return h;
+  P.D=h;h='';P.F=hojeHtml(R);P.G=investHtml(R);
+  PERFP=P;PERFW=wfi;return P.A+P.B+P.C+P.D+P.F+P.G;
 }
-function renderPerf(R){var el=$('perftab');if(!el)return;var h=S.trades.length?perfHtml(R)+(typeof vendasPanel==='function'?vendasPanel(R):''):'';/* resultado das vendas mora no Lucro desde a 1.131.0 */setHtml(el,h||'<div class="panel"><p class="muted">Lance suas compras para comparar a carteira com o mercado e com o CDI.</p></div>')}
+function renderPerf(R){var el=$('perftab');if(!el)return;var h=S.trades.length?(typeof lucroHtml==='function'?lucroHtml(R):perfHtml(R)+(typeof vendasPanel==='function'?vendasPanel(R):'')):'';/* 1.143.0: painel em abas (lucro-painel.js) *//* resultado das vendas mora no Lucro desde a 1.131.0 */setHtml(el,h||'<div class="panel"><p class="muted">Lance suas compras para comparar a carteira com o mercado e com o CDI.</p></div>')}
