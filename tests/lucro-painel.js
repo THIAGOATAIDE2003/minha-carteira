@@ -13,7 +13,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   await p.goto(APP); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(400);
   await p.evaluate(() => { showTab('desempenho'); LUV = 'res'; render() }); await p.waitForTimeout(200);
   const r = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('#perftab [data-luv]')].map(x => x.textContent), tiles: [...document.querySelectorAll('#perftab .lut .lut-t')].map(x => x.textContent), w: document.documentElement.scrollWidth }));
-  ok('L1 cinco abas e o Resumo com 8 quadrinhos', r.tabs.join() === 'Resumo,Origem,Por ativo,No tempo,Vender hoje' && r.tiles.length === 8 && /Lucro total/.test(r.tiles[0]) && r.w <= 360, r);
+  ok('L1 cinco abas e o Resumo com 10 quadrinhos (8 + inflação, 1.155.0)', r.tabs.join() === 'Resumo,Origem,Por ativo,No tempo,Vender hoje' && r.tiles.length === 10 && /Lucro total/.test(r.tiles[0]) && r.w <= 360, r);
   const o = await p.evaluate(() => { document.querySelector('[data-luv="ori"]').click(); var t = document.getElementById('perftab').innerText; document.querySelector('[data-luenc]').click(); return [/De onde veio cada real/.test(t), /Resultado das vendas/.test(t), !!document.querySelector('#perftab details[data-g="enc"][open]')] });
   ok('L2 Origem: de onde veio cada real, com "Resultado das vendas" que abre o detalhe venda por venda', o.join() === 'true,true,true', o);
   const a = await p.evaluate(() => { LUV = 'atv'; render(); var R = compute(), l = luAtivos(R); return { soma: +l.reduce((s, x) => s + x.g, 0).toFixed(2), gain: +R.tot.gain.toFixed(2), tks: l.map(x => x.tk + ':' + x.g.toFixed(2)), rows: document.querySelectorAll('#perftab .lua').length } });

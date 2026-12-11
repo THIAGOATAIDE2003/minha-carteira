@@ -37,6 +37,7 @@ setInterval(function(){if(!document.hidden)ghSync()},5*60000);
 setInterval(function(){if(!document.hidden)try{renderTape()}catch(e){}},15000);
 setInterval(renderMktSt,60000);setInterval(renderSync,60000);setTimeout(renderMktSt,0);
 setInterval(function(){if(!document.hidden)doRefresh(true)},5*60000);
+setInterval(function(){try{usoTick()}catch(e){}},2000);/* contador de uso das telas (uso.js) */
 try{if(navigator.onLine!==false&&S.trades.length&&!(S.fx&&S.fx.at&&Date.now()-S.fx.at<10*60000)){BOOTW=1;render()}}catch(e){}setTimeout(function(){if(BOOTW){BOOTW=0;render()}},5000);
 setTimeout(function(){doRefresh(true)},250);/* 1.145.0: era 600 ms; a abertura ficou mais leve e os preços podem ser pedidos antes */
 /* grava ao sair do app (trocar de app, bloquear a tela, fechar): o que já chegou de preço e dólar fica guardado mesmo se a atualização ainda não terminou */

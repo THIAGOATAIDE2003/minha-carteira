@@ -30,8 +30,8 @@ var IRDOP=0;
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.id==='irdec')IRDOP=d.open?1:0},true);
 
 /* ===== Mais: lista dos ajustes (cada linha abre a seção; "‹ Ajustes" volta) ===== */
-var AJT={perfil:'Seu perfil',aparencia:'Aparência',dados:'Dados na nuvem',precos:'Preços automáticos',assistente:'Assistente',sobre:'Sobre o app'};
-var AJIC={perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',aparencia:'<path d="M12 3a9 9 0 100 18c1 0 1.5-.7 1.5-1.5 0-1.2-1-1.5-1-2.5s.8-1.5 2-1.5H17a4 4 0 004-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+var AJT={perfil:'Seu perfil',aparencia:'Aparência',dados:'Dados na nuvem',precos:'Preços automáticos',assistente:'Assistente',sobre:'Sobre o app',uso:'Uso das telas'};
+var AJIC={uso:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',aparencia:'<path d="M12 3a9 9 0 100 18c1 0 1.5-.7 1.5-1.5 0-1.2-1-1.5-1-2.5s.8-1.5 2-1.5H17a4 4 0 004-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   dados:'<path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/>',precos:'<path d="M20 11a8 8 0 00-14-5L4 8M4 3v5h5M4 13a8 8 0 0014 5l2-2M20 21v-5h-5"/>',
   assistente:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',sobre:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
 function ajSt(k){try{
@@ -45,10 +45,11 @@ function ajSub(k){try{
   if(k==='precos')return 'Fontes de dados e chaves';
   if(k==='assistente')return (S.asfab?'Ligado':'Botão escondido')+' · '+(S.asia==='groq'?'Groq':'Gemini');
   if(k==='sobre')return 'Versão '+VERSAO;
+  if(k==='uso'){var U=usoLoad(),n=Object.keys(U.t).length;return n?n+(n>1?' telas contadas':' tela contada'):'Começou a contar agora'}
 }catch(x){}return ''}
 function ajLista(){var el=$('ajseg');if(!el)return;
   var row=function(k){var s=ajSt(k);return '<button type="button" class="ajr ajk-'+k+'" data-ajv="'+k+'" aria-pressed="'+(AJV===k)+'"><span class="ajic"><svg viewBox="0 0 24 24" aria-hidden="true">'+AJIC[k]+'</svg></span><span class="ihn"><b>'+AJT[k]+'</b><small>'+esc(ajSub(k))+'</small></span>'+(s?'<em class="irp irp-'+s[0]+'">'+s[1]+'</em>':'')+'<span class="ajch" aria-hidden="true">›</span></button>'};
-  setHtml(el,'<div class="ajcard">'+row('perfil')+'</div><div class="ajcard ajlist">'+['aparencia','dados','precos','assistente','sobre'].map(row).join('')+'</div>')}
+  setHtml(el,'<div class="ajcard">'+row('perfil')+'</div><div class="ajcard ajlist">'+['aparencia','dados','precos','assistente','uso','sobre'].map(row).join('')+'</div>')}
 /* barra "‹ Ajustes" (camada do Voltar do Android, voltar.js): aparece só dentro de uma seção, com a aba Mais aberta */
 function ajBar(){var b=$('ajbar');if(!b)return;var on=CURT==='mais'&&AJV!=='home';if(on&&$('ajtit'))$('ajtit').textContent=AJT[AJV]||'';if(b.hidden===on)b.hidden=!on}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ajupd');if(!b)return;var m=$('ajupm');

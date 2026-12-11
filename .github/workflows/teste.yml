@@ -80,4 +80,5 @@ jobs:
       - run: node tests/fx-historico.js
       - run: node tests/plano-carteira.js
       - run: node tests/simular-acoes.js
+      - run: node tests/inflacao-uso.js
       - run: node tests/erros.js

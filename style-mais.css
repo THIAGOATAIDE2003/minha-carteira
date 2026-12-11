@@ -96,3 +96,6 @@
 .lumr .pdmr:first-child{border-top:0}
 /* 1.153.2: ⓘ no canto de cada quadrinho do Lucro, sem empurrar o título */
 .lut{position:relative}.lut-t{padding-right:0}.lut-t .bal{position:absolute;top:4px;right:4px;margin:0;transform:scale(.85)}
+/* 1.155.0: Ajustes › Uso das telas */
+#ajcol:not([data-ajv=uso]) [data-aj=uso]{display:none}#ajcol[data-ajv=uso] [data-aj]:not([data-aj=uso]){display:none}
+.usol li small{font-weight:400}
