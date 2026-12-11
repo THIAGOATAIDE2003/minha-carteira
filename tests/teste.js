@@ -554,7 +554,7 @@ function contasAMao(F, P) {
       o.nuvem = await pg.evaluate(() => S.pend.filter(x => x.t === 'cfg' && x.k === 'metas').length > 0);
       await salva(ya + ': 1.500.000'); o.apagouLinha = await pg.evaluate(() => Object.keys(S.metas.anos).length); o.trilha1 = await pg.evaluate(() => document.querySelectorAll('#mtl .mts').length);
       await abre(); await pg.click('#mt-reset'); await pg.waitForTimeout(150);
-      o.reset = await pg.evaluate(() => JSON.stringify(S.metas.anos || null)); o.vazio = await pg.evaluate(() => /nenhuma meta definida/i.test(document.querySelector('#metasbox').innerText));
+      o.reset = await pg.evaluate(() => JSON.stringify(S.metas.anos || null)); o.vazio = await pg.evaluate(() => /nenhuma meta definida/i.test(document.querySelector('#metasbox').textContent) && /Defina quanto quer juntar/.test(document.querySelector('#summary .imeta').innerText)); /* 1.146.1: o cartão de cima avisa; o cabeçalho repetido do quadro fica escondido */
       return o; })();
     confere('metas pela tela: inválido avisa e não salva, vários formatos de valor, apagar linha e apagar todas, vai para a nuvem', [/Escreva uma meta por linha/.test(mu.inv), mu.invS, mu.anos, /meta de/i.test(mu.cab), mu.trilha, mu.nuvem, mu.apagouLinha, mu.trilha1, mu.reset, mu.vazio], [true, true, mu.esp, true, 3, true, 1, 1, 'null', true]);
     console.log(falhas ? '\n✗ ' + falhas + ' problema(s), ' + ok + ' conferência(s) certas' : '\n✓ Tudo certo: ' + ok + ' conferências');

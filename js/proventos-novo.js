@@ -34,6 +34,6 @@ function pvProx(items){var f=items.filter(function(i){return i.st!=='rec'}).sort
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-pvusd]')){PVUSD=PVUSD?0:1;try{pvRedraw()}catch(x){}return}
   var g=t.closest('[data-pvgo]');if(!g)return;var k=g.getAttribute('data-pvgo');
-  if(k==='meta'){mtAbrir(1);return}
+  if(k==='meta'){mtAbrir();return}
   var el=k==='prox'?$('pvprox'):k==='lista'?$('pvmeus'):[].filter.call(document.querySelectorAll('#divtab .panel h2'),function(h){return /Evolução de proventos/.test(h.textContent)})[0];
   if(el)(el.closest('.panel,section')||el).scrollIntoView({behavior:'smooth',block:'start'})});

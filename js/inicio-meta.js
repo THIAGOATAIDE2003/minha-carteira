@@ -1,7 +1,7 @@
 /* Aporte · js/inicio-meta.js — meta do ano colada embaixo do Patrimônio total no Início (1.146.0).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções.
    As contas são as mesmas do quadro Metas (metasHtml em metas-aporte-imposto.js): patrimônio = ativos + saldo parado, aporte médio dos últimos 6 meses, carteira rendendo como o CDI.
-   O quadro completo (anos, renda passiva e Ajustar) continua em #metasbox, no fim do Início, escondido até tocar em "Ajustar" (MTOPEN). */
+   1.146.1: o quadro de Metas do fim do Início saiu. Tocar em "Ajustar" (MTOPEN) abre logo embaixo da meta o #metasbox só com o que não se repete: anos, renda passiva e a edição (metasHtml sem o cabeçalho e os números de cima). */
 var MTOPEN=0;
 function mtNums(R){var T=R.tot,G=mtG(),pat=T.value+T.cash,ci=mtAtual(G),ya=+today().slice(0,4);
   var ev=evoData(),k=ev.length,ap=0,nm=0;if(k>1){var i0=Math.max(0,k-7);ap=(ev[k-1].apl-ev[i0].apl);nm=(k-1)-i0}var apm=nm?ap/nm:0;
@@ -24,7 +24,8 @@ function mtTopo(R){if(!S.trades.length)return '';var m;try{m=mtNums(R)}catch(e){
     '<div class="imks">'+mk('Faltam',m.done?'—':mtR(m.fal),m.done?'Você já passou da meta de '+brl.format(m.V)+'.':'Você tem '+brl.format(m.pat)+'. Faltam '+brl.format(m.fal)+' para chegar a '+brl.format(m.V)+'.')+
     mk('Por mês',m.done?'—':m.pmt==null?'—':mtR(m.pmt),m.done?'Meta já batida.':m.pmt==null?'Esse ano já acabou. Defina a meta do ano atual em Ajustar.':'Quanto aportar por mês até dezembro de '+g.a+' para chegar lá, com a carteira rendendo como o CDI ('+pf.format(m.cdiM*100)+'% ao mês).')+
     mk('No ritmo',m.done?'✓':m.apm>0&&m.e>0?mtMes(m.e,1):'—',m.done?'Meta batida.':m.apm>0?(m.e>0?'Aportando '+brl.format(m.apm)+' por mês, como nos últimos meses, e rendendo como o CDI, você chega lá em '+mtMes(m.e)+'.':'Nesse ritmo levaria mais de 50 anos.'):'Ainda não há aportes recentes para estimar.')+'</div></section>'}
-/* Ajustar: mostra o quadro completo de Metas (fim do Início) já com a edição aberta; Fechar esconde de novo */
-function mtAbrir(edit){MTOPEN=1;if(CURT!=='resumo'){try{vlHash('resumo')}catch(e){}showTab('resumo')}render();
-  var b=$('metasbox');if(!b)return;if(edit){var d=b.querySelector('details');if(d)d.open=true}try{b.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){b.scrollIntoView()}}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mtopen]');if(!t)return;e.preventDefault();if(MTOPEN){MTOPEN=0;render();window.scrollTo(0,0)}else mtAbrir(1)});
+function mtAjuste(R){if(!MTOPEN||!S.trades.length)return '';return metasHtml(R).replace('<div class="panel" id="metasbox">','<div class="panel mtaj" id="metasbox">').replace(/<details( open)?>/,'<details open>')}
+/* Ajustar: abre a edição logo embaixo da meta de cima; Fechar esconde */
+function mtAbrir(){MTOPEN=1;if(CURT!=='resumo'){try{vlHash('resumo')}catch(e){}showTab('resumo')}render();
+  var b=document.querySelector('#summary .imeta');if(b)try{b.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){b.scrollIntoView()}}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mtopen]');if(!t)return;e.preventDefault();if(MTOPEN){MTOPEN=0;render()}else{MTOPEN=1;render()}});
