@@ -56,14 +56,16 @@ function mkLista(){var W=wlist(),mine={},R=null;try{R=compute();R.held.forEach(f
   W=W.filter(function(t){return typeof t==='string'&&t});var tks=MKF==='car'?Object.keys(mine):W,ix=MKF==='car'?[]:idxSel(),g={};
   tks.forEach(function(tk){var k=mkGrpTk(tk);(g[k]=g[k]||[]).push(['t',tk])});ix.forEach(function(k){var x=idxDef(k);if(x){var gg=mkGrpIdx(x);(g[gg]=g[gg]||[]).push(['i',k])}});
   var ok=function(gk){return MKF==='all'||MKF==='car'||MKF===gk||(MKF==='ixm'&&/^(idx|moe|cri|cmd|jur)$/.test(gk))};
-  var h='<section class="panel mkl"><div class="mkh"><h2 class="ih2 mkhs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>O que acompanho</h2><button type="button" class="link" data-mked="1">'+(MKED?'Pronto':'Editar')+'</button></div>'+
+  var h='<div class="mkl"><div class="mkh"><h2 class="ih2 mkhs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Minha lista</h2><button type="button" class="link" data-mked="1">'+(MKED?'Pronto':'Editar')+'</button></div>'+
     '<div class="mkfl" role="group" aria-label="Mostrar">'+MKFL.map(function(f){return '<button type="button" data-mkf="'+f[0]+'" aria-pressed="'+(MKF===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>';
-  if(!MKED){var pn=mkPaineis(g,mine,ok);if(pn)return h+'</section>'+pn;h+='<p class="muted small" style="margin:6px 0">'+(MKF==='car'?'Nenhuma ação na carteira.':'Nada aqui ainda. Use a busca acima para acompanhar ações, ETFs, índices e moedas.')+'</p>';return h+'</section>'}
+  h+='</div>';/* 1.149.0: cabeçalho e filtros (.mkl) ficam embaixo das colunas, e a busca por último, tudo no mesmo bloco .mkbox */
+  if(!MKED){var pn=mkPaineis(g,mine,ok);return '<section class="panel mkbox">'+(pn||'<p class="muted small mkvz">'+(MKF==='car'?'Nenhuma ação na carteira.':'Nada aqui ainda. Use a busca abaixo para acompanhar ações, ETFs, índices e moedas.')+'</p>')+h+mkBusca()+'</section>'}
+  h='<section class="panel mkbox mked">'+h;
   var any=0;MKGR.forEach(function(gr){var it=g[gr[0]];if(!it||!it.length||!ok(gr[0]))return;any=1;var fe=!!MKG[gr[0]];
     h+='<div class="mkg mkg-'+gr[0]+'"><button type="button" class="mkgl" data-mkg="'+gr[0]+'" aria-expanded="'+!fe+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M'+(fe?'9 6l6 6-6 6':'6 9l6 6 6-6')+'"/></svg>'+gr[2]+' '+gr[1]+' <span>'+it.length+'</span></button>'+
       (fe?'':it.map(function(r){return r[0]==='t'?mkRowTk(r[1],!!mine[r[1]],MKED):mkRowIdx(r[1],MKED)}).join(''))+'</div>'});
-  if(!any)h+='<p class="muted small" style="margin:6px 0">'+(MKF==='car'?'Nenhuma ação na carteira.':'Nada aqui ainda. Use a busca acima para acompanhar ações, ETFs, índices e moedas.')+'</p>';
-  return h+(MKED?'<p class="note">Toque no ✕ para tirar. Para pôr outro, use a busca acima.</p>':'')+'</section>'}
+  if(!any)h+='<p class="muted small" style="margin:6px 0">'+(MKF==='car'?'Nenhuma ação na carteira.':'Nada aqui ainda. Use a busca abaixo para acompanhar ações, ETFs, índices e moedas.')+'</p>';
+  return h+'<p class="note">Toque no ✕ para tirar. Para pôr outro, use a busca abaixo.</p>'+mkBusca()+'</section>'}
 /* 1.144.0: a lista em painéis: Brasil, Exterior e Índices em 3 colunas; Commodities e Moedas embaixo. Poucos itens por painel e "Ver mais" (MKPX) abre o resto ali mesmo. Editar volta para a lista de linhas (com ✕) */
 var MKPX={},MKPN=[['br','🇧🇷','Brasil',['acao','fii'],5],['ex','🌎','Exterior',['eua'],5],['ix','📊','Índices',['idx','jur'],4],['cm','🛢️','Commodities',['cmd'],3],['mo','💱','Moedas',['moe','cri'],3]];
 var MKPNM={brent:'Brent',wti:'Petróleo WTI',iron:'Minério',GLD:'Ouro',DIA:'Dow Jones',silver:'Prata',copper:'Cobre'};
@@ -75,8 +77,10 @@ function mkPnItem(r,mine){var tk=r[1],o,nm,sp,val,pc,at;
   return '<div class="pni"'+at+' role="button" tabindex="0">'+o+'<b>'+esc(nm)+(mine&&mine[tk]?'<i class="pncar" title="na carteira" aria-label="na carteira"></i>':'')+'</b><span class="pnv num">'+val+'</span><span class="pnr">'+sp+pl+'</span></div>'}
 function mkPaineis(g,mine,ok){var P=MKPN.map(function(p){var l=[];p[3].forEach(function(k){if(g[k]&&ok(k))l=l.concat(g[k])});return {p:p,l:l}}).filter(function(x){return x.l.length});if(!P.length)return '';
   var pnl=function(x){var p=x.p,ab=!!MKPX[p[0]],n=ab?x.l.length:p[4];return '<section class="pnl pn-'+p[0]+'"><button type="button" class="pnh" data-mkpx="'+p[0]+'" aria-expanded="'+ab+'"><span class="fl">'+p[1]+'</span><b>'+p[2]+'</b><i aria-hidden="true">'+(x.l.length>p[4]?(ab?'⌃':'›'):'')+'</i></button><div class="pnb">'+x.l.slice(0,n).map(function(r){return mkPnItem(r,mine)}).join('')+'</div>'+(x.l.length>p[4]?'<button type="button" class="pnm" data-mkpx="'+p[0]+'">'+(ab?'Ver menos':'Ver mais ('+(x.l.length-p[4])+')')+' '+(ab?'⌃':'›')+'</button>':'')+'</section>'};
-  var cima=P.filter(function(x){return /^(br|ex|ix)$/.test(x.p[0])}),baixo=P.filter(function(x){return /^(cm|mo)$/.test(x.p[0])});
-  return (cima.length?'<div class="pn3" style="grid-template-columns:repeat('+cima.length+',minmax(0,1fr))">'+cima.map(pnl).join('')+'</div>':'')+(baixo.length?'<div class="pn2" style="grid-template-columns:repeat('+baixo.length+',minmax(0,1fr))">'+baixo.map(pnl).join('')+'</div>':'')}
+  /* 1.149.0: 3 colunas: Brasil | Exterior, Commodities e Moedas empilhados, cada um no seu espaço | Índices. A do meio é um pouco mais larga para os nomes caberem */
+  var by=function(re){return P.filter(function(x){return re.test(x.p[0])})},C=[],c1=by(/^br$/),c2=by(/^(ex|cm|mo)$/),c3=by(/^ix$/);
+  if(c1.length)C.push(['',pnl(c1[0]),'1fr']);if(c2.length)C.push([c2.length>1?'pncol':'',c2.map(pnl).join(''),c1.length&&c3.length?'1.1fr':'1fr']);if(c3.length)C.push(['',pnl(c3[0]),'1fr']);
+  return '<div class="pn3" style="grid-template-columns:'+C.map(function(c){return 'minmax(0,'+c[2]+')'}).join(' ')+'">'+C.map(function(c){return c[0]?'<div class="'+c[0]+'">'+c[1]+'</div>':c[1]}).join('')+'</div>'}
 /* mais do mercado: as telas que eram as abas Análise, Índices e Banco Central */
 var MKMAIS=[['opp','Oportunidades','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>'],['gar','Ideias novas','<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>'],
   ['cmp','Comparar','<path d="M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4"/>'],['rank','Ações','<path d="M4 20V10M9 20V4M14 20v-7M19 20v-11"/>'],['fg','Medo e ganância','<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'],['bc','Banco Central','<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>']];
@@ -88,7 +92,8 @@ function mkMais(){var g=MD.d&&MD.d.fg,sv=null,r=null;try{sv=idxVal(idxDef('selic
 /* barra "‹ Mercado  título" das telas de detalhe (camada do Voltar) */
 function mkBar(){var b=$('mkvb');if(!b)return;var on=MKV!=='home';if(!on)MKDL=0;b.hidden=!on||!!MKDL;var t0=$('mkvb2');if(t0)t0.hidden=!on||!MKDL;if(on){var t=MKV==='ana'?(ANV==='opp'?(OPV==='gar'?'Ideias novas':OPV==='car'?'Sua carteira':'Oportunidades'):ANV==='cmp'?'Comparar':ANV==='rank'?'Ações':'Análise'):MKTIT[MKV]||'';$('mkvt').textContent=t;if($('mkvt2'))$('mkvt2').textContent=t}}
 function mkVolta(){if(MKV==='home')return;MKV='home';MKDL=0;try{$('mk-q').value=''}catch(e){}renderMkt();try{window.scrollTo(0,0)}catch(e){}}
-function mkHome(){return mkDestaques()+mkLista()}/* 1.142.1: "Mais do mercado" saiu daqui; os 6 atalhos ficam no Analisar */
+function mkHome(){return '<h2 class="ih2 mkanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V4M14 20v-7M19 20v-11"/></svg>Analisar</h2>'+mkAnalisar()+mkLista()}/* 1.149.0: sem Destaques; os 6 atalhos do Analisar em quadrinhos no topo e o bloco da lista embaixo */
+function mkBusca(){var q0='';try{q0=$('mk-q')?$('mk-q').value:''}catch(e){}return '<div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mk-q" type="search" placeholder="Buscar ação, ETF, índice ou moeda" autocomplete="off" value="'+esc(q0)+'"></div><div id="mk-res" class="panel mkrp" hidden></div>'}
 /* 1.142.0: duas telas no Mercado. Acompanhar = a tela de sempre (mkHome, sem nenhuma mudança). Analisar = os mesmos 6 atalhos do "Mais do mercado", grandes e em lista. Abre sempre no Acompanhar */
 var MKAN=0;
 /* chave (1.142.1): barra com ícones, destaque roxo que desliza (MKANV = de onde veio, para animar), pontinhos e a dica de arrastar nas 3 primeiras vezes */
@@ -98,17 +103,17 @@ function mkAnBar(){var an=MKANV>=0&&MKANV!==MKAN?(MKAN?' anr':' anl'):'';MKANV=M
     '<button type="button" data-mkan="0" aria-pressed="'+(!MKAN)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Acompanhar</button>'+
     '<button type="button" data-mkan="1" aria-pressed="'+(!!MKAN)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 3 5-7"/><circle cx="18" cy="7" r="1.5"/></svg>Analisar</button></div>'+
     '<div class="mkdots" aria-hidden="true"><i'+(MKAN?'':' class="on"')+'></i><i'+(MKAN?' class="on"':'')+'></i></div>'+(MKANH<3?'<p class="mkhint">arraste para o lado para trocar de tela</p>':'')}
-function mkAnSet(v){v=v?1:0;if(v===MKAN)return;MKAN=v;if(MKANH<3){MKANH++;try{localStorage.setItem(LS+'-mkanh',MKANH)}catch(e){}}renderMkt();var el=$('mkbody')||$('mkttab');if(el){el.classList.remove('mksl','mksr');void el.offsetWidth;el.classList.add(v?'mksl':'mksr')}}
+function mkAnSet(v){v=0;/* 1.149.0: não há mais as duas telas */if(v===MKAN)return;MKAN=v;if(MKANH<3){MKANH++;try{localStorage.setItem(LS+'-mkanh',MKANH)}catch(e){}}renderMkt();var el=$('mkbody')||$('mkttab');if(el){el.classList.remove('mksl','mksr');void el.offsetWidth;el.classList.add(v?'mksl':'mksr')}}
 /* arrastar de lado na tela principal do Mercado troca Acompanhar ⇄ Analisar; não atrapalha o que já rola de lado (destaques, filtros) nem a rolagem para cima e para baixo */
 var MKSW=null;
 document.addEventListener('touchstart',function(e){var t=e.target,m=$('mkttab');MKSW=null;if(!m||m.hidden||MKV!=='home'||!m.contains(t)||e.touches.length!==1)return;
   for(var n=t;n&&n!==m;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4){var ox=getComputedStyle(n).overflowX;if(ox==='auto'||ox==='scroll')return}if(n.tagName==='INPUT')return}
   MKSW={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
-document.addEventListener('touchend',function(e){if(!MKSW)return;var c=e.changedTouches[0],dx=c.clientX-MKSW.x,dy=c.clientY-MKSW.y;MKSW=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)mkAnSet(dx<0?1:0)},{passive:true});
+document.addEventListener('touchend',function(){MKSW=null},{passive:true});/* 1.149.0: o arrastar de lado não troca mais de tela (Acompanhar e Analisar viraram uma tela só) */
 var MKAND={opp:'Ações da sua lista com preço bom',gar:'Ações fora da sua lista para conhecer',cmp:'Lado a lado, número por número',rank:'Todas as ações, por setor',fg:'O humor do mercado agora',bc:'Selic, IPCA e o que o Copom decidiu'};
 function mkAnalisar(){var g=MD.d&&MD.d.fg,sv=null;try{sv=idxVal(idxDef('selic'))}catch(e){}
   var v={fg:g&&g.score>=0?Math.round(g.score)+' · '+fgZ(g.score)[0]:'',bc:sv&&isFinite(sv.v)?'Selic '+pf.format(sv.v).replace(/,00$/,'')+'%':''};
-  return '<nav class="mkanl" aria-label="Analisar">'+MKMAIS.map(function(m){return '<button type="button" class="mkal mki-'+m[0]+'" data-mkgo="'+m[0]+'"><span class="mkai"><svg viewBox="0 0 24 24" aria-hidden="true">'+m[2]+'</svg></span><span class="ihn"><b>'+(m[0]==='rank'?'Ações por setor':m[1])+'</b><small>'+esc(MKAND[m[0]])+'</small></span>'+(v[m[0]]?'<em class="mkav">'+esc(v[m[0]])+'</em>':'')+'<span class="ajch" aria-hidden="true">›</span></button>'}).join('')+'</nav>'}
+  return '<nav class="mkanl mkang" aria-label="Analisar">'+MKMAIS.map(function(m){return '<button type="button" class="mkal mki-'+m[0]+'" data-mkgo="'+m[0]+'"><span class="mkai"><svg viewBox="0 0 24 24" aria-hidden="true">'+m[2]+'</svg></span><span class="ihn"><b>'+(m[0]==='rank'?'Ações por setor':m[1])+'</b><small>'+esc(MKAND[m[0]])+'</small></span>'+(v[m[0]]?'<em class="mkav">'+esc(v[m[0]])+'</em>':'')+'<span class="ajch" aria-hidden="true">›</span></button>'}).join('')+'</nav>'}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   var go=t.closest('[data-mkgo]');if(go){var k=go.getAttribute('data-mkgo');MKDL=0;if(k==='fg'||k==='bc')MKV=k;else{MKV='ana';if(k==='opp'||k==='gar'){ANV='opp';OPV=k==='gar'?'gar':'lst';try{localStorage.setItem(LS+'-opv',OPV)}catch(x){}}else ANV=k;try{localStorage.setItem(LS+'-anv',ANV)}catch(x){}}
     try{$('mk-q').value=''}catch(x){}renderMkt();try{window.scrollTo(0,0)}catch(x){}return}

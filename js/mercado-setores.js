@@ -64,10 +64,9 @@ function renderMkt0(){
   try{opData()}catch(e){}/* o número vermelho saiu (E8); o cálculo e o registro diário das ideias continuam como antes */
   mkBar();var h='';
   /* 1.142.1: na tela principal a chave Acompanhar | Analisar vem no topo e a busca fica dentro do Acompanhar */
-  if(MKV==='home')h+=mkAnBar();
-  if(MKV!=='bc'&&MKV!=='fg'&&!(MKV==='home'&&MKAN))h+='<div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mk-q" type="search" placeholder="'+(MKV==='home'?'Buscar ação, ETF, índice ou moeda':'Buscar ação (sigla ou nome)')+'" autocomplete="off" value="'+esc(q0)+'"></div><div id="mk-res" class="panel mkrp" hidden></div>';
-  if(MKV==='home'&&MKAN){h+=mkAnalisar()}
-  else if(MKV==='home'){h+=mkHome();h+='<p class="note exp" style="margin:0 4px">Ibovespa e IFIX vêm do brapi, S&P 500 e Nasdaq do Finnhub (pelos ETFs SPY e QQQ), dólar, euro e bitcoin da AwesomeAPI, CDI do Banco Central. Os mini gráficos mostram os últimos 30 pregões. A lista de acompanhamento fica salva na nuvem.</p>'}
+  /* 1.149.0: a tela principal é uma só: Analisar em cima e, embaixo, um bloco com as colunas, Minha lista (filtros) e a busca (mkLista); sem Destaques e sem a chave Acompanhar | Analisar */
+  if(MKV!=='bc'&&MKV!=='fg'&&MKV!=='home')h+='<div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mk-q" type="search" placeholder="'+(MKV==='home'?'Buscar ação, ETF, índice ou moeda':'Buscar ação (sigla ou nome)')+'" autocomplete="off" value="'+esc(q0)+'"></div><div id="mk-res" class="panel mkrp" hidden></div>';
+  if(MKV==='home'){h+=mkHome();h+='<p class="note exp" style="margin:0 4px">Ibovespa e IFIX vêm do brapi, S&P 500 e Nasdaq do Finnhub (pelos ETFs SPY e QQQ), dólar, euro e bitcoin da AwesomeAPI, CDI do Banco Central. Os mini gráficos mostram os últimos 30 pregões. A lista de acompanhamento fica salva na nuvem.</p>'}
   else if(MKV==='fg'){try{h+=fgHtml()||'<div class="panel"><p class="muted" style="margin:0">Carregando o índice Medo e Ganância...</p></div>'}catch(e){}}
   else if(MKV==='bc'){h+=bcHtml()}else{h+=anaHtml()}
   setHtml(el,h);

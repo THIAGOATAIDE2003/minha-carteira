@@ -39,7 +39,7 @@ async function principal(b) {
   ok('U1 Mercado (1.142.1): atalhos no Analisar: Oportunidades, Ideias novas, Comparar, Ações por setor, Medo e ganância, Banco Central', JSON.stringify(r.mk) === JSON.stringify(['Oportunidades', 'Ideias novas', 'Comparar', 'Ações por setor', 'Medo e ganância', 'Banco Central']), r.mk);
   ok('U1 botões do Mercado com pelo menos 44 px de altura', r.mkh.every(h => h >= 44), r.mkh);
   ok('U1 nada cortado nem estourando a largura a 360 px', r.estouro === false, r);
-  ok('U1 Mercado (1.136.0): filtros Todos…Na carteira; títulos Destaques, O que acompanho (Mais do mercado foi para o Analisar)', r.ix[0] === 'Todos' && r.ix[r.ix.length - 1] === 'Na carteira' && ['Destaques', 'O que acompanho'].every(x => r.h2.some(t => t.indexOf(x) === 0)), [r.ix, r.h2]);
+  ok('U1 Mercado (1.149.0): filtros Todos…Na carteira; títulos Analisar e Minha lista (Destaques saiu)', r.ix[0] === 'Todos' && r.ix[r.ix.length - 1] === 'Na carteira' && ['Analisar', 'Minha lista'].every(x => r.h2.some(t => t.indexOf(x) === 0)), [r.ix, r.h2]);
   ok('U1 BALT: chaves novas existem, antigas saíram (o ⓘ acompanha o título)', r.balt[0] === 'string' && r.balt[1] === 'string' && r.balt[2] === 'undefined' && r.balt[3] === 'undefined', r.balt);
   ok('U1 botão de período com 44 px de altura', r.rng >= 44, r.rng);
   const aj = [];
