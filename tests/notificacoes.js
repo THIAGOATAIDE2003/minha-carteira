@@ -18,13 +18,14 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
     MD.d.why.it.brent = { p: -5.5, u: 2, at: ag, ok: 1, t: 'Petróleo cai com aumento de produção da Opep.', n: [] }; var a3 = mvAlerts();
     NT.d = { at: ag, itens: [{ id: '1', t: 'Itaú anuncia recompra de ações', s: 'G1', d: ag - 600, l: 'https://g1.globo.com/a', c: 'BR', sc: 7, n: 1 }, { id: '2', t: 'Petróleo despenca após decisão da Opep', s: 'InfoMoney', d: ag - 900, l: 'https://x.com/b', c: 'EX', sc: 9, n: 3 },
       { id: '3', t: 'Varejo tem semana morna no país', s: 'UOL Economia', d: ag - 300, l: 'https://x.com/c', c: 'BR', sc: 8, n: 1 }, { id: '4', t: 'Fed corta juros e bolsas disparam', s: 'Exame', d: ag - 100, l: 'https://x.com/d', c: 'EX', sc: 14, n: 1 }] };
-    ND.tab = 'not'; ndRender(); var hn = document.getElementById('nd-b').innerText; ND.tab = 'all';
-    return { k: k, u1: u1, mov: /PETRÓLEO|Petróleo/i.test(h) && /data-ndw="brent"/.test(h) && /Queda forte no dia/.test(h), same: same, why: a3[0] && a3[0].e && /Opep/.test(a3[0].e.t), hn: hn, first: (h.match(/data-ndt="(\w+)"/g) || [])[1] } });
+    ND.tab = 'all'; ndRender(); var hn = document.getElementById('nd-b').innerText; ND.tab = 'all';
+    return { k: k, u1: u1, mov: /PETRÓLEO|Petróleo/i.test(h) && /data-ndw="brent"/.test(h) && /Queda forte hoje/.test(h), same: same, why: a3[0] && a3[0].e && /Opep/.test(a3[0].e.t), hn: hn, first: (h.match(/data-ndt="(\w+)"/g) || [])[1], tk: [...document.querySelectorAll('#nd-b .ndtk')].map(x => x.textContent), big: [...document.querySelectorAll('#nd-b .ndhot')].map(x => x.textContent) } });
   ok('N1 petróleo −5,5% (fora da sua lista) e Ibovespa +0,5%? só o petróleo avisa; S&P de ontem e ação de 25 h atrás não; ouro +0,2% não', r.k.length === 1 && /^brent:-5\.5/.test(r.k[0]), r.k);
-  ok('N2 aviso aparece no sininho mesmo sem motivo da IA ("Queda forte no dia") e conta como novo', r.mov && r.u1 >= 1, [r.mov, r.u1]);
+  ok('N2 aviso aparece no sininho mesmo sem motivo da IA ("Queda forte hoje") e conta como novo', r.mov && r.u1 >= 1, [r.mov, r.u1]);
   ok('N3 o mesmo movimento não vira aviso novo a cada atualização (1 por dia e direção)', r.same, r.same);
   ok('N4 quando a IA explica, o motivo entra no aviso', r.why, r.why);
   ok('N5 Notícias no sininho: das suas ações (Itaú) e grandes (3 jornais, ou Fed com juros); a comum fica só no ícone de jornal', /Itaú anuncia/.test(r.hn) && /Petróleo despenca/.test(r.hn) && /Fed corta juros/.test(r.hn) && !/Varejo tem semana/.test(r.hn), r.hn.slice(0, 300));
-  ok('N6 Movimento vem antes de Notícias nas abas', r.first === 'data-ndt="mov"', r.first);
+  ok('N6 Mercado vem logo depois de Tudo nas abas', r.first === 'data-ndt="mov"', r.first);
+  ok('N7 (1.148.0) notícia sua tem a etiqueta do código (ITUB4); grande mostra quantos jornais', r.tk.indexOf('ITUB4') >= 0 && r.big.indexOf('3 jornais') >= 0, [r.tk, r.big]);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Notificações: tudo certo') })();
