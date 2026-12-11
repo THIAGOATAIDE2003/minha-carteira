@@ -10,7 +10,9 @@ var DU={up:[],at:0,err:'',busy:false};
 try{var du0=JSON.parse(localStorage.getItem(LS+'-divus')||'null');if(du0){DU.up=du0.up||[];DU.at=du0.at||0}}catch(e){}
 function mergeUp(){var out=(DV.md||[]).slice();
   (DV.br||[]).forEach(function(u){if(!out.some(function(o){return o.tk===u.tk&&o.dc===u.dc&&o.tipo===u.tipo&&Math.abs(o.val-u.val)<=Math.max(0.05,u.val*0.02)}))out.push(u)});
-  DV.up=out.concat(DU.up).sort(function(a,b){return (a.pay||'9')<(b.pay||'9')?-1:1})}
+  /* 1.144.2: anúncio com data de pagamento já passada que já virou lançamento (div) não fica mais como "a receber" (cópia antiga guardada no aparelho) */
+  var td=today(),pago=function(u){return u.pay&&u.pay<=td&&S.trades.some(function(t){return t.side==='div'&&t.ticker===u.tk&&Math.abs(dayDiff(t.date,u.pay))<=5&&Math.abs(t.price*(t.market==='US'?(t.fx||1):1)-u.val)<=Math.max(0.1,u.val*0.1)})};
+  DV.up=out.concat(DU.up).filter(function(u){return !pago(u)}).sort(function(a,b){return (a.pay||'9')<(b.pay||'9')?-1:1})}
 function loadDivsUS(force){
   if(!S.keys.av||DU.busy)return Promise.resolve();
   if(!force&&Date.now()-DU.at<12*3600000)return Promise.resolve();

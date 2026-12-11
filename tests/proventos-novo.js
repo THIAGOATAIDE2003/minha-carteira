@@ -37,5 +37,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok('P13 Evolução: a receber em amarelo e os dois totais em quadrinhos coloridos', b2.rec >= 1 && b2.pk.join() === 'pvk ok,pvk up', b2);
   ok('P14 Meus proventos: data em pílula, tipo e conta, valor e status ("a receber")', b2.li.length >= 1 && /^\d\d\/\d\d(\/\d\d)? (AL )?ALFA3 (JCP|Dividendo)( · .*)? R\$ [\d,]+ a receber$/.test(b2.li[0]), b2.li);
   ok('P15 Quanto cada ativo rende: linhas com pílula e "Carteira toda" no fim', b2.yr.length >= 2 && /^(AL )?ALFA3 recebeu R\$ [\d,]+ · /.test(b2.yr[0]) && /^Carteira toda/.test(b2.yr[b2.yr.length - 1]), b2.yr);
+  const p16 = await p.evaluate(() => { DV.br = [{ tk: 'ALFA3', tipo: 'Dividendo', dc: '2026-11-25', pay: '2026-12-02', val: 12, q: 100, r: 0.12 }, { tk: 'ALFA3', tipo: 'JCP', dc: '2026-12-30', pay: '2027-03-01', val: 5, q: 100, r: 0.05 }]; mergeUp(); return DV.up.map(u => u.pay) });
+  ok('P16 (1.144.2) anúncio antigo já pago e lançado não volta como "a receber"; o futuro fica', p16.indexOf('2026-12-02') < 0 && p16.indexOf('2027-03-01') >= 0, p16);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Proventos novo: tudo certo') })();

@@ -659,3 +659,6 @@ Fora do Editar, `mkLista` desenha `mkPaineis`: Brasil (ações e fundos/ETFs da 
 - Proventos › Evolução: o quadro amarelo diz "A receber no período" (só o que cai dentro do período escolhido; o "A receber" do topo soma tudo).
 - Cabeçalho: aviso longo (ex.: robô parado) quebra em linhas dentro da pílula em vez de passar por cima do logo.
 - Ajustes › Velocidade do app: valores longos quebram linha; rótulos de situação (Funcionando, Com problema) não são mais espremidos.
+
+### 1.144.2 — provento já pago não fica "a receber"
+`mergeUp()` (dados.js) tira de `DV.up` todo anúncio com data de pagamento já passada que já tem lançamento `div` igual (mesmo ativo, ±5 dias, valor ±10%). Antes, a cópia antiga dos anúncios do brapi guardada no aparelho (`LS-divs`, que não é renovada quando o robô cobre o ativo) mantinha o pagamento como "Próximo" e "a receber" e ele contava duas vezes (recebido + a receber). Teste P16 em tests/proventos-novo.js.
