@@ -675,3 +675,9 @@ Medido com o celular simulado 4× mais lento e a carteira real: abertura até a 
 
 ### 1.145.1 — Início sem "Próximos proventos"
 O quadro "Próximos proventos" saiu do Início a pedido (os próximos pagamentos continuam na aba Proventos). `iniProxHtml` fica em inicio-novo.js, sem uso no Início; `P=iniProv()` continua para o atalho Proventos 12m.
+
+### 1.146.0 — Início compacto: meta do ano grudada no Patrimônio
+- js/inicio-meta.js (novo, depois de metas-aporte-imposto.js): `mtNums(R)` (mesmas contas de `metasHtml`: patrimônio = ativos + saldo, aporte médio dos últimos 6 meses, CDI) e `mtTopo(R)`, o cartão `.imeta` logo abaixo do `.ipat`: "Meta AAAA" + situação (no prazo / N meses de atraso / meta batida), valor de hoje de R$ meta, %, barra e 3 quadrinhos (Faltam, Por mês, No ritmo, com ⓘ).
+- O quadro completo `#metasbox` continua no fim do Início, mas `hidden` até tocar em "Ajustar" (`MTOPEN`, `mtAbrir(edit)`: mostra, abre a edição e rola até ele; o botão vira "Fechar"). Os atalhos da Saúde (metas) e de Proventos (Meta de renda) usam `mtAbrir`.
+- Patrimônio no Início mais baixo (CSS só em `#summary`, porque `.ipat` também é usado em Proventos): pílula só com a % (sem "sobre o custo"), os reais ao lado na mesma linha (o texto "abaixo do que você pagou" fica só para leitor de tela) e "Custo dos ativos" em pílula de duas linhas à direita; atalhos `.iti` mais baixos. Na tela de 360×700 do celular, Patrimônio + meta + 6 atalhos cabem sem rolar.
+- Snapshots regravados só na chave do Início (`inicio` em esperado-variacao/periodo/grafico-inicio e `inicioSemCartaoCambio` em esperado-cambio-c); o resto conferido igual.

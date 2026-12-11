@@ -77,4 +77,4 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(g==='cor'){var c=$('rk-cor');if(c){c.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(g.indexOf('stk:')===0){stkOpen(g.slice(4));return}
   if(g==='aloc'){try{vlHash('ativos')}catch(x){}CARV='pos';showTab('ativos');setTimeout(function(){var q=document.querySelector('[data-aloc]');if(q)q.click()},80);return}
-  if(g==='metas'){try{vlHash('resumo')}catch(x){}showTab('resumo');setTimeout(function(){var m=$('metasbox');if(m)m.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
+  if(g==='metas'){mtAbrir(0)}});

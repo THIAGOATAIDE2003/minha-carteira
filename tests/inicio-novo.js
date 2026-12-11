@@ -32,7 +32,7 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   ok('I3 Proventos 12m = só o que caiu na conta nos últimos 12 meses (40 + 25)', e.tiles[4] === 'Proventos 12m=R$ 65', e.tiles[4]);
   ok('I4 Sua carteira hoje (1.138.1): todos os ativos da maior alta à maior queda, com o R$ do dia', /Sua carteira hoje/.test(e.hoje) && /ALFA3 maior alta · \+R\$ 50,00 \+4,76% GA GAMA3 subindo · \+R\$ 3,00 \+1,00% VT VT parado 0,00% BE BETA3 maior queda · −R\$ 40,00 −4,04%/.test(e.hoje) && /Brasil [+−][\d,]+% · VT 0,00%/.test(e.hoje), e.hoje);
   ok('I5 (1.145.1) Próximos proventos não aparece mais no Início', !/Próximos proventos/.test(e.txt) && e.blocos.indexOf('Próximos proventos') < 0, e.blocos);
-  ok('I6 ordem: patrimônio, atalhos, carteira hoje, distribuição, metas por último', /^Patrimônio/.test(e.blocos[0]) && e.blocos[2] === 'Sua carteira hoje' && e.blocos[3] === 'Distribuição' && /^Metas/.test(e.blocos[e.blocos.length - 1]), e.blocos);
+  ok('I6 ordem (1.146.0): patrimônio, meta do ano grudada, atalhos, carteira hoje, distribuição, quadro de metas (escondido) por último', /^Patrimônio/.test(e.blocos[0]) && /^Meta/.test(e.blocos[1]) && e.blocos[3] === 'Sua carteira hoje' && e.blocos[4] === 'Distribuição' && /^Metas/.test(e.blocos[e.blocos.length - 1]), e.blocos);
   ok('I7 patrimônio igual ao compute, sem NaN, nada mais largo que a tela', e.txt.indexOf(await p.evaluate(v => brl.format(v), e.R.v)) >= 0 && !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
   ok('I8 Distribuição com abas (Por tipo marcada)', e.tabs.join() === 'Por tipo*,Ativos,Ações,ETFs', e.tabs);
   await p.click('[data-dtab="1"]'); await p.waitForTimeout(200); let e2 = await st();

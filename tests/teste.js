@@ -544,7 +544,7 @@ function contasAMao(F, P) {
     await pg.click('[data-go=resumo]'); await pg.waitForTimeout(200);
     const mu = await (async () => {
       const o = {}; const ya = +(await pg.evaluate(() => today().slice(0, 4)));
-      const abre = () => pg.evaluate(() => { var d = document.querySelector('#metasbox details'); if (d) d.open = true; });
+      const abre = () => pg.evaluate(() => { if (!MTOPEN) { MTOPEN = 1; render(); } var d = document.querySelector('#metasbox details'); if (d) d.open = true; }); /* 1.146.0: o quadro completo abre pelo Ajustar da meta de cima */
       const salva = async (v) => { await abre(); await pg.fill('#mt-an', v); await pg.click('#mt-save'); await pg.waitForTimeout(150); await abre(); };
       const antes = await pg.evaluate(() => JSON.stringify(S.metas) || null);
       await salva('abc'); o.inv = await pg.textContent('#mt-msg'); o.invS = (await pg.evaluate(() => JSON.stringify(S.metas) || null)) === antes;

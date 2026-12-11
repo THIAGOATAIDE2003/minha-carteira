@@ -1,0 +1,30 @@
+/* Aporte · js/inicio-meta.js — meta do ano colada embaixo do Patrimônio total no Início (1.146.0).
+   Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções.
+   As contas são as mesmas do quadro Metas (metasHtml em metas-aporte-imposto.js): patrimônio = ativos + saldo parado, aporte médio dos últimos 6 meses, carteira rendendo como o CDI.
+   O quadro completo (anos, renda passiva e Ajustar) continua em #metasbox, no fim do Início, escondido até tocar em "Ajustar" (MTOPEN). */
+var MTOPEN=0;
+function mtNums(R){var T=R.tot,G=mtG(),pat=T.value+T.cash,ci=mtAtual(G),ya=+today().slice(0,4);
+  var ev=evoData(),k=ev.length,ap=0,nm=0;if(k>1){var i0=Math.max(0,k-7);ap=(ev[k-1].apl-ev[i0].apl);nm=(k-1)-i0}var apm=nm?ap/nm:0;
+  var cdiM=CDI.dates.length?Math.pow(1+CDI.s[CDI.dates[CDI.dates.length-1]]/100,21)-1:0.008;
+  var etaDe=function(V){if(pat>=V)return 0;if(apm<=0)return -1;var v=pat,mm=0;while(v<V&&mm<600){v=v*(1+cdiM)+apm;mm++}return mm>=600?-1:mm};
+  var o={G:G,ci:ci,ya:ya,pat:pat,apm:apm,cdiM:cdiM};if(ci<0)return o;
+  var g=G[ci],V=g.v,n=mesesAte(g.a+'-12');o.g=g;o.V=V;o.done=pat>=V;o.pc=Math.min(1,pat/V);o.fal=Math.max(0,V-pat);o.n=n;o.e=etaDe(V);
+  o.pmt=null;if(!o.done&&n>0){var gg=Math.pow(1+cdiM,n);o.pmt=Math.max(0,(V-pat*gg)*cdiM/(gg-1))}else if(!o.done&&g.a>=ya)o.pmt=o.fal;
+  return o}
+function mtTopo(R){if(!S.trades.length)return '';var m;try{m=mtNums(R)}catch(e){return ''}
+  var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',bt='<button type="button" class="imaj" data-mtopen>'+(MTOPEN?'Fechar':'Ajustar')+'</button>';
+  if(m.ci<0){var yd=+today().slice(5,7)>=11?m.ya+1:m.ya;return '<section class="imeta" aria-label="Meta"><div class="imh"><b>'+IC+'Meta de '+yd+'</b>'+bt+'</div><p class="imv0">Defina quanto quer juntar até dezembro de '+yd+'.</p></section>'}
+  var g=m.g,st='';
+  if(m.done)st='<span class="imst ok">meta batida ✓</span>';else if(g.a<m.ya)st='<span class="imst bad">ano encerrado</span>';
+  else if(m.e>0)st=m.e<=m.n?'<span class="imst ok">no prazo</span>':'<span class="imst bad">'+(m.e-m.n)+(m.e-m.n>1?' meses':' mês')+' de atraso</span>';
+  var mk=function(lb,v,tx){return bal(tx,'<small>'+lb+'</small><b>'+v+'</b>').replace('class="bal"','class="bal imk"')};
+  return '<section class="imeta" aria-label="Meta de '+g.a+'"><div class="imh"><b>'+IC+'Meta '+g.a+'</b>'+st+bt+'</div>'+
+    '<div class="imr"><span><b class="num pv">'+mtR(m.pat)+'</b> <span class="det">de '+mtR(m.V)+'</span></span><span class="imp">'+pf.format(m.pc*100)+'%</span></div>'+
+    '<div class="meta-bar"><i style="width:'+(m.pc*100)+'%"></i></div>'+
+    '<div class="imks">'+mk('Faltam',m.done?'—':mtR(m.fal),m.done?'Você já passou da meta de '+brl.format(m.V)+'.':'Você tem '+brl.format(m.pat)+'. Faltam '+brl.format(m.fal)+' para chegar a '+brl.format(m.V)+'.')+
+    mk('Por mês',m.done?'—':m.pmt==null?'—':mtR(m.pmt),m.done?'Meta já batida.':m.pmt==null?'Esse ano já acabou. Defina a meta do ano atual em Ajustar.':'Quanto aportar por mês até dezembro de '+g.a+' para chegar lá, com a carteira rendendo como o CDI ('+pf.format(m.cdiM*100)+'% ao mês).')+
+    mk('No ritmo',m.done?'✓':m.apm>0&&m.e>0?mtMes(m.e,1):'—',m.done?'Meta batida.':m.apm>0?(m.e>0?'Aportando '+brl.format(m.apm)+' por mês, como nos últimos meses, e rendendo como o CDI, você chega lá em '+mtMes(m.e)+'.':'Nesse ritmo levaria mais de 50 anos.'):'Ainda não há aportes recentes para estimar.')+'</div></section>'}
+/* Ajustar: mostra o quadro completo de Metas (fim do Início) já com a edição aberta; Fechar esconde de novo */
+function mtAbrir(edit){MTOPEN=1;if(CURT!=='resumo'){try{vlHash('resumo')}catch(e){}showTab('resumo')}render();
+  var b=$('metasbox');if(!b)return;if(edit){var d=b.querySelector('details');if(d)d.open=true}try{b.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){b.scrollIntoView()}}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mtopen]');if(!t)return;e.preventDefault();if(MTOPEN){MTOPEN=0;render();window.scrollTo(0,0)}else mtAbrir(1)});
