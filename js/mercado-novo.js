@@ -75,9 +75,17 @@ function mkMais(){var g=MD.d&&MD.d.fg,sv=null,r=null;try{sv=idxVal(idxDef('selic
 function mkBar(){var b=$('mkvb');if(!b)return;var on=MKV!=='home';if(!on)MKDL=0;b.hidden=!on||!!MKDL;var t0=$('mkvb2');if(t0)t0.hidden=!on||!MKDL;if(on){var t=MKV==='ana'?(ANV==='opp'?(OPV==='gar'?'Ideias novas':OPV==='car'?'Sua carteira':'Oportunidades'):ANV==='cmp'?'Comparar':ANV==='rank'?'Ações':'Análise'):MKTIT[MKV]||'';$('mkvt').textContent=t;if($('mkvt2'))$('mkvt2').textContent=t}}
 function mkVolta(){if(MKV==='home')return;MKV='home';MKDL=0;try{$('mk-q').value=''}catch(e){}renderMkt();try{window.scrollTo(0,0)}catch(e){}}
 function mkHome(){return mkDestaques()+mkLista()+mkMais()}
+/* 1.142.0: duas telas no Mercado. Acompanhar = a tela de sempre (mkHome, sem nenhuma mudança). Analisar = os mesmos 6 atalhos do "Mais do mercado", grandes e em lista. Abre sempre no Acompanhar */
+var MKAN=0;
+function mkAnBar(){return '<div class="rng rng2 mkan" role="group" aria-label="Tela do Mercado"><button type="button" data-mkan="0" aria-pressed="'+(!MKAN)+'">Acompanhar</button><button type="button" data-mkan="1" aria-pressed="'+(!!MKAN)+'">Analisar</button></div>'}
+var MKAND={opp:'Ações da sua lista com preço bom',gar:'Ações fora da sua lista para conhecer',cmp:'Lado a lado, número por número',rank:'Todas as ações, por setor',fg:'O humor do mercado agora',bc:'Selic, IPCA e o que o Copom decidiu'};
+function mkAnalisar(){var g=MD.d&&MD.d.fg,sv=null;try{sv=idxVal(idxDef('selic'))}catch(e){}
+  var v={fg:g&&g.score>=0?Math.round(g.score)+' · '+fgZ(g.score)[0]:'',bc:sv&&isFinite(sv.v)?'Selic '+pf.format(sv.v).replace(/,00$/,'')+'%':''};
+  return '<nav class="mkanl" aria-label="Analisar">'+MKMAIS.map(function(m){return '<button type="button" class="mkal mki-'+m[0]+'" data-mkgo="'+m[0]+'"><span class="mkai"><svg viewBox="0 0 24 24" aria-hidden="true">'+m[2]+'</svg></span><span class="ihn"><b>'+(m[0]==='rank'?'Ações por setor':m[1])+'</b><small>'+esc(MKAND[m[0]])+'</small></span>'+(v[m[0]]?'<em class="mkav">'+esc(v[m[0]])+'</em>':'')+'<span class="ajch" aria-hidden="true">›</span></button>'}).join('')+'</nav>'}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   var go=t.closest('[data-mkgo]');if(go){var k=go.getAttribute('data-mkgo');MKDL=0;if(k==='fg'||k==='bc')MKV=k;else{MKV='ana';if(k==='opp'||k==='gar'){ANV='opp';OPV=k==='gar'?'gar':'lst';try{localStorage.setItem(LS+'-opv',OPV)}catch(x){}}else ANV=k;try{localStorage.setItem(LS+'-anv',ANV)}catch(x){}}
     try{$('mk-q').value=''}catch(x){}renderMkt();try{window.scrollTo(0,0)}catch(x){}return}
+  var an=t.closest('[data-mkan]');if(an){MKAN=an.getAttribute('data-mkan')==='1'?1:0;renderMkt();return}
   if(t.closest('[data-mkback]')){mkVolta();return}
   var f=t.closest('[data-mkf]');if(f){MKF=f.getAttribute('data-mkf');try{localStorage.setItem(LS+'-mkf',MKF)}catch(x){}renderMkt();return}
   var g=t.closest('[data-mkg]');if(g){var gk=g.getAttribute('data-mkg');MKG[gk]=!MKG[gk];try{localStorage.setItem(LS+'-mkg',JSON.stringify(MKG))}catch(x){}renderMkt();return}

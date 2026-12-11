@@ -640,3 +640,6 @@ A "Sua divisão ideal" (`S.alvos`, formulário `#al-*` e `alvSave`) saiu: a divi
 - Todos os gráficos (página da ação, índices, Início) usam a mesma barra `skRng` (`rngBar` agora só chama ela): 1D · 5D · 1M · 6M · YTD à mostra e "Mais" com 1A · 5A · Máx. Saíram "No ano" (virou YTD na linha principal) e "Anual" (`yr`). "Mais" redesenha o gráfico certo (ação, índice ou Início).
 - Classes da empresa (`sibVivas`, acao-pagina.js): some a classe extinta (`SIBDEAD`: VALE5, VALE6, que viraram VALE3 em 2017) e qualquer classe cuja última cotação tem mais de 30 dias. Vale no topo ("N classes") e nos quadrinhos.
 - Snapshots `esperado-variacao/periodo/commodities.json` regravados: conferido antes que, com a barra antiga, as páginas ficavam idênticas (só a barra mudou).
+
+### 1.142.0 — Mercado: Acompanhar | Analisar
+Na tela principal do Mercado (`MKV==='home'`), logo abaixo da busca, a chave `.mkan` (`data-mkan`, `MKAN` 0/1). Acompanhar = a tela de sempre (`mkHome`, sem mudança nenhuma). Analisar = `mkAnalisar()`: os mesmos 6 atalhos do `MKMAIS` em lista grande (`.mkal`, mesmos `data-mkgo`, abrem as mesmas telas), com uma frase cada (`MKAND`) e Medo e ganância / Selic numa pílula. Voltar de uma tela de detalhe fica no Analisar; sair da aba Mercado volta ao Acompanhar (abas.js).

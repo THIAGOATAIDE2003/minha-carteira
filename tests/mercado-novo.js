@@ -52,5 +52,10 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   ok('M19 pelo sino (Ideias): barra ‹ Mercado aparece, sem virar camada do Voltar', e.mkv === 'ana' && !e.bar && e.bar2 && /Ideias novas/.test(await p.evaluate(() => document.getElementById('mkvt2').textContent)), [e.mkv, e.bar, e.bar2]);
   await p.click('#mkvb2 [data-mkback]'); e = await st(); ok('M20 e o ‹ Mercado dela volta para a tela principal', e.mkv === 'home' && !e.bar2, [e.mkv, e.bar2]);
   await p.fill('#mk-q', 'euro'); await p.waitForTimeout(200); ok('M21 busca na tela principal acha índices e moedas', await p.evaluate(() => /Euro/.test(document.getElementById('mk-res').textContent) && !!document.querySelector('#mk-res [data-idxt="eur"]')), 0);
+  const an = await p.evaluate(() => { showTab('mercado'); MKV = 'home'; MKAN = 0; renderMkt(); var o = { home0: !!document.querySelector('#mkttab .mkmais') && !!document.querySelector('#mkttab .mkdest, #mkttab [class*="mkd"]') && !!document.getElementById('mk-q'), bar: document.querySelectorAll('#mkttab [data-mkan]').length };
+    document.querySelector('[data-mkan="1"]').click(); o.n = document.querySelectorAll('#mkttab .mkal').length; o.busca = !!document.getElementById('mk-q'); o.semLista = !document.querySelector('#mkttab .mkmais');
+    document.querySelector('.mkal[data-mkgo="cmp"]').click(); o.det = MKV; document.querySelector('[data-mkback]').click(); o.volta = [MKV, MKAN, document.querySelectorAll('#mkttab .mkal').length].join();
+    showTab('resumo'); showTab('mercado'); o.reabre = MKAN; return o });
+  ok('M30 (1.142.0) Acompanhar é a tela de sempre + chave; Analisar tem a busca e os 6 atalhos; voltar fica no Analisar; reabrir o Mercado volta ao Acompanhar', an.home0 && an.bar === 2 && an.n === 6 && an.busca && an.semLista && an.det === 'ana' && an.volta === 'home,1,6' && an.reabre === 0, an);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Mercado novo: tudo certo') })();

@@ -52,3 +52,12 @@
 .mki-opp{--k:var(--gain)}.mki-gar{--k:var(--c2)}.mki-cmp{--k:var(--c1)}.mki-rank{--k:var(--c4)}.mki-fg{--k:var(--c5,var(--loss))}.mki-bc{--k:var(--c6,var(--gain))}
 .mkmais .atvv b{font-size:12.5px;font-weight:700}
 .mkvb{padding:0 2px;margin:0 0 4px}.mkvb .cvbk span{font-size:15px}.mkvb b{font-size:17px}
+/* Mercado: Acompanhar | Analisar (1.142.0) */
+.mkan{margin:0 0 12px}
+.mkanl{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+.mkal{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--k) 35%,transparent);background:color-mix(in srgb,var(--k) 12%,var(--surface));color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.mkal .mkai{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 22%,transparent);color:var(--k)}
+.mkal .mkai svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mkal .ihn b{font-size:16px;font-weight:700}.mkal .ihn small{color:var(--muted)}
+.mkav{flex:none;font-style:normal;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--k)}
+@media (prefers-reduced-motion:no-preference){.mkal:active{transform:scale(.98)}}
