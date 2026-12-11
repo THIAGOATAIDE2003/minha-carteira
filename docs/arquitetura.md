@@ -672,3 +672,6 @@ Medido com o celular simulado 4× mais lento e a carteira real: abertura até a 
 - `showTab` só centraliza as metas (`mtCenter`, que força layout) na aba Início.
 - Faixa de cotações: a animação para quando a faixa sai da tela (IntersectionObserver) e não mexe com a página da ação aberta por cima.
 - Abertura: preços pedidos aos 250 ms (era 600) e robô aos 350 ms (era 700); `preconnect` para os logos (icons.brapi.dev, financialmodelingprep.com) e api.github.com.
+
+### 1.145.1 — Início sem "Próximos proventos"
+O quadro "Próximos proventos" saiu do Início a pedido (os próximos pagamentos continuam na aba Proventos). `iniProxHtml` fica em inicio-novo.js, sem uso no Início; `P=iniProv()` continua para o atalho Proventos 12m.

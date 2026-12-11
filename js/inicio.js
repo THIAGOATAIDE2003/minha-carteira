@@ -67,7 +67,7 @@ function renderSummary(R){
 
   /* divisão do dia (o que o cartão antigo mostrava): Brasil, VT, renda fixa e a hora dos preços */
   var sl=times.length?times[times.length-1]:0,atr=mktOpen()&&sl&&Date.now()-sl>30*60000,sp=[(pB?'Brasil <b class="num '+cls(dB)+'">'+pct(dB/pB)+'</b>':''),(pU?'VT <b class="num '+cls(dU)+'">'+pct(dU/pU)+'</b>':''),(dRF?'Renda fixa <b class="num pv '+cls(dRF)+'">'+sgn(dRF)+'</b>':''),(sl&&dl.t==='hoje'?'<span'+(atr?' class="loss"':'')+'>Preços de '+hm(sl)+(atr?' (atrasados)':'')+'</span>':'')].filter(Boolean).join(' · ');
-  h+=iniHoje(R,dl,BOOTW?'':sp)+iniProxHtml(P);
+  h+=iniHoje(R,dl,BOOTW?'':sp);/* 1.145.1: Próximos proventos saiu do Início (fica na aba Proventos) */
   if(T.value>0)h+=distHtml(R);
   h+=metasHtml(R);
   setHtml(el,h);iniEye();

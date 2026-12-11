@@ -31,8 +31,8 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   ok('I2 Hoje mostra a % e os R$ do dia (mesma conta do cartão antigo)', e.tiles[0] === 'Hoje=' + dia.pc + (dia.pc.charAt(0) === '+' ? ' ▲' : dia.pc.charAt(0) === '−' ? ' ▼' : '') + '|' + dia.rs, [e.tiles[0], dia]);
   ok('I3 Proventos 12m = só o que caiu na conta nos últimos 12 meses (40 + 25)', e.tiles[4] === 'Proventos 12m=R$ 65', e.tiles[4]);
   ok('I4 Sua carteira hoje (1.138.1): todos os ativos da maior alta à maior queda, com o R$ do dia', /Sua carteira hoje/.test(e.hoje) && /ALFA3 maior alta · \+R\$ 50,00 \+4,76% GA GAMA3 subindo · \+R\$ 3,00 \+1,00% VT VT parado 0,00% BE BETA3 maior queda · −R\$ 40,00 −4,04%/.test(e.hoje) && /Brasil [+−][\d,]+% · VT 0,00%/.test(e.hoje), e.hoje);
-  ok('I5 Próximos proventos em ordem de data (15/12 antes de 20/12), sem os já pagos', /^Próximos proventos 15\/12 ALFA3 JCP R\$ 7,00 20\/12 BETA3 Dividendo R\$ 12,50/.test(e.prox) && !/40,00|25,00/.test(e.prox), e.prox);
-  ok('I6 ordem: patrimônio, atalhos, carteira hoje, próximos proventos, distribuição, metas por último', /^Patrimônio/.test(e.blocos[0]) && e.blocos[2] === 'Sua carteira hoje' && e.blocos[3] === 'Próximos proventos' && e.blocos[4] === 'Distribuição' && /^Metas/.test(e.blocos[e.blocos.length - 1]), e.blocos);
+  ok('I5 (1.145.1) Próximos proventos não aparece mais no Início', !/Próximos proventos/.test(e.txt) && e.blocos.indexOf('Próximos proventos') < 0, e.blocos);
+  ok('I6 ordem: patrimônio, atalhos, carteira hoje, distribuição, metas por último', /^Patrimônio/.test(e.blocos[0]) && e.blocos[2] === 'Sua carteira hoje' && e.blocos[3] === 'Distribuição' && /^Metas/.test(e.blocos[e.blocos.length - 1]), e.blocos);
   ok('I7 patrimônio igual ao compute, sem NaN, nada mais largo que a tela', e.txt.indexOf(await p.evaluate(v => brl.format(v), e.R.v)) >= 0 && !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
   ok('I8 Distribuição com abas (Por tipo marcada)', e.tabs.join() === 'Por tipo*,Ativos,Ações,ETFs', e.tabs);
   await p.click('[data-dtab="1"]'); await p.waitForTimeout(200); let e2 = await st();
