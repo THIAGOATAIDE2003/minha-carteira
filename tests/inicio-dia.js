@@ -33,5 +33,8 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   for (const k of ['dia', 'val', 'cam', 'pat', 'inv']) { await p.evaluate(k => { heroOpen(k); PDM = 1; heroRender() }, k); await p.waitForTimeout(150); const ok1 = await p.evaluate(() => !!document.querySelector('#stk-b .pdbar') && (!!document.querySelector('#stk-b .pdch') || /Ainda não há/.test(document.getElementById('stk-b').innerText))); ok('D8 ' + k + ': Por dia abre sem erro', ok1, k) }
   await p.evaluate(() => { PDM = 0; heroOpen('dia') }); await p.waitForTimeout(200);
   ok('D9 voltar para Acumulado: Variação de hoje abre no 1D, como antes', await p.evaluate(() => STK.rng === '1d' && document.querySelectorAll('#stk-b .pdbar').length === 1), null);
+  /* D10 (1.152.5): o dia de hoje no "Por dia" da Variação de hoje é o mesmo valor do quadradinho "Hoje" do Início (o fechamento de ontem do robô aqui é diferente do da cotação de propósito) */
+  const d10 = await p.evaluate(() => { document.getElementById('stk').hidden = true; showTab('resumo'); render(); var tile = (document.querySelector('.iti-dia .atsb') || {}).textContent || ''; heroOpen('dia'); PDM = 1; STK.rng = '5d'; heroRender(); var cap = (document.querySelector('#stk-b .pdcap') || {}).textContent || ''; document.getElementById('stk').hidden = true; PDM = 0; return { tile: tile.trim(), cap: cap.replace(/\s+/g, ' ') } });
+  ok('D10 hoje no "Por dia" = "Hoje" do Início (150 × R$ 0,50 = R$ 75,00)', /75,00/.test(d10.tile) && d10.cap.indexOf('75,00') >= 0, d10);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Por dia: tudo certo') })();

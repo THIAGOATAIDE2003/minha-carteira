@@ -42,15 +42,20 @@ function pdDias(t0){var hj=today(),T=compute().tot,set={},sem=0,tks={},out={};
     var dd=CDI.dates.filter(function(d){return d>=t.date&&d<end}),r0=CDI.dates.length?CDI.s[CDI.dates[CDI.dates.length-1]]:0;if(!rs)cdiEst(end).forEach(function(d){if(d>=t.date)dd.push(d)});
     dd.forEach(function(d){var r=(CDI.s[d]!=null?CDI.s[d]:r0)/100*(t.pct/100),g=b*r;add(d,'rf',g*k);add(d,'base',t.price+(b-t.price)*k);b+=g})});
   return {dias:ds.map(function(d){return out[d]}).filter(function(o){return o}),sem:sem}}
+function pdHojeIni(){var R=compute(),T=R.tot,a=0,c=0,ok=0;
+  R.held.forEach(function(x){var q=S.quotes[x.p.ticker];if(!q||!q.prev||q.src!=='auto')return;var us=x.p.market==='US',F=us?T.fxNow:1,v=x.p.qty*q.price*F,p=dzero(us,q.at)?v:x.p.qty*q.prev*F;a+=v;c+=p;ok++});
+  var RFD=iniRF(R);if(!ok&&!RFD.d)return null;return {acoes:a-c,rf:RFD.d||0,base:c+(RFD.v>0?RFD.v-RFD.d:0)}}
 /* o que cada gráfico mostra por dia */
-var PDK={dia:['pr','fx','rf'],val:['pr'],cam:['fx'],luc:['pr','fx','dv','rf'],pat:['pr','fx','dv','rf'],inv:['ap']};
-var PDT={dia:'Quanto a carteira variou em cada dia: preço das ações e do VT (com o dólar do dia) e o rendimento da renda fixa. Proventos e aportes não entram.',
+var PDK={dia:['pr','rf'],val:['pr'],cam:['fx'],luc:['pr','fx','dv','rf'],pat:['pr','fx','dv','rf'],inv:['ap']};
+var PDT={dia:'Quanto a carteira variou em cada dia: preço das ações e do VT e o rendimento da renda fixa, igual ao "Hoje" do Início. O efeito do dólar fica no Câmbio; proventos e aportes não entram.',
   val:'Quanto o preço das suas ações e do VT rendeu em cada dia, sem o efeito do dólar e sem aportes.',cam:'Quanto o dólar fez você ganhar ou perder em cada dia, no que você tem nos EUA. Aqui o dólar é contado dia a dia, então a soma pode diferir um pouco do atalho Câmbio, que separa preço e dólar pelo preço médio.',
   luc:'Quanto a carteira rendeu em cada dia: preço, dólar, proventos e renda fixa (já sem IR). Aportes não contam como lucro.',pat:'Quanto o patrimônio rendeu em cada dia, sem contar o dinheiro que você colocou ou tirou: preço, dólar, proventos e renda fixa.',
   inv:'Quanto você colocou (compras e aplicações) menos o que tirou (vendas e resgates) em cada dia.'};
 var PDMN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function pdRender(b,k){var rg=STK.rng,t0=pdIni(rg),hj=today(),y1=pdDia(Date.parse(hj+'T12:00:00Z')-400*864e5),R=pdDias(t0<y1?t0:y1),cs=PDK[k]||PDK.luc,inv=k==='inv';
   if(!PDAH&&R.sem&&typeof ahLoad==='function'&&S.keys.gh){PDAH=1;try{ahLoad().then(function(){if(!$('stk').hidden&&STK.hero)heroRender()})}catch(e){}}
+  /* 1.152.5: no gráfico da Variação de hoje, o dia de hoje é exatamente o "Hoje" do Início (mesma conta: preço de agora contra o fechamento de ontem da cotação, dólar de hoje nos dois, e a renda fixa creditada hoje) */
+  if(k==='dia'){var H=null;try{H=pdHojeIni()}catch(e){}if(H){var oh=null;R.dias.forEach(function(o){if(o.d===hj)oh=o});if(!oh){oh={d:hj,pr:0,fx:0,dv:0,rf:0,ap:0,base:H.base};R.dias.push(oh)}R.dias=R.dias.map(function(o){return o.d===hj?Object.assign({},o,{pr:H.acoes,rf:H.rf}):o})}}
   var val=function(o){return cs.reduce(function(a,c){return a+o[c]},0)},dd=R.dias.filter(function(o){return o.d>=t0}),mes=rg!=='5d'&&rg!=='1mo';
   var pts=[];if(!mes)dd.forEach(function(o){var v=val(o);if(Math.abs(v)>=0.005||o.base>0)pts.push({l:o.d,v:v,b:o.base})});
   var agr=function(lst){var m={},o=[];lst.forEach(function(x){var mk=x.d.slice(0,7),e=m[mk];if(!e){e=m[mk]={l:mk,v:0,b:x.base,n:0};o.push(e)}e.v+=val(x);if(!e.b&&x.base)e.b=x.base;e.n++});return o};
