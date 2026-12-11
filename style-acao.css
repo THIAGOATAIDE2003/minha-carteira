@@ -19,7 +19,7 @@
 .sksi.skon{--k:var(--c4)}.sksi.skpn{--k:var(--c2)}.sksi.skun{--k:var(--c1)}
 .sksi.on{border:2px solid var(--k);padding:5px 7px;background:color-mix(in srgb,var(--k) 18%,var(--surface))}
 /* preço + pílula */
-.skp{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.skp{display:flex;flex-direction:column;align-items:flex-start;gap:6px}/* 1.142.2: a pílula da variação fica sempre embaixo do preço (antes subia para o lado quando o texto era curto e pulava ao trocar o período) */
 .skp>b{font:400 34px/1.15 var(--disp);letter-spacing:-.5px}
 .skpl{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
 .skpl.gain{background:color-mix(in srgb,var(--gain) 16%,transparent);color:var(--gain)}.skpl.loss{background:color-mix(in srgb,var(--loss) 16%,transparent);color:var(--loss)}
