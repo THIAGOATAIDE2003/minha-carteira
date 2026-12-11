@@ -71,7 +71,7 @@ div#carseg,div#carseg:not([hidden]){display:none!important}/* sub-abas da Cartei
 .atct{white-space:nowrap;font-size:12.5px}
 .atv .chips.atf{display:flex;flex-wrap:nowrap;gap:6px}
 .atv .chips.atf button{flex:1 1 auto;min-width:0;padding-left:6px!important;padding-right:6px!important;white-space:nowrap;font-size:12.5px!important}
-.atr{grid-template-columns:86px 62px 60px 78px 52px 96px 92px 92px!important;gap:4px!important;padding:5px 0!important}
+.atr{grid-template-columns:80px 60px 58px 100px 52px 96px 92px 92px!important;gap:4px!important;padding:5px 0!important}
 .atr .an b{font-size:14.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .atr .an{min-width:0}
 .atr .tlg{width:26px;height:26px;border-radius:7px}.atr.ahd{padding:4px 0 2px!important}.atv .chips.atf{margin:6px 0 2px}.atv>.grp{margin-bottom:2px}
@@ -125,7 +125,7 @@ body.carmain .asfab{display:none!important}
 .atr .an b{word-break:normal;font-size:13px}
 .agp[aria-expanded],.agl[aria-expanded="false"] .agc{transform:rotate(-45deg);margin-bottom:0}
 .arf .an b{font-size:12px}
-.atr.agp{display:grid!important;grid-template-columns:86px 62px 60px 78px 52px 96px 92px 92px!important;width:max-content!important}
+.atr.agp{display:grid!important;grid-template-columns:80px 60px 58px 100px 52px 96px 92px 92px!important;width:max-content!important}
 .atr.agp>.agl{grid-column:1/-1;justify-self:start}
 .arf .an b{font-size:13px}
 /* compacto: 5 ações + VT + renda fixa + atalhos numa tela de celular */
@@ -167,3 +167,7 @@ body.carmain .asfab{display:none!important}
 .smch{display:flex;gap:6px;flex-wrap:wrap}.smch button{font-size:13px!important;padding:6px 12px!important;min-height:34px}
 .pled .smadd input::placeholder{text-transform:none}
 .smtot>div{background:color-mix(in srgb,var(--muted) 12%,transparent)}
+/* 1.154.0: valores com centavos nos atalhos da Carteira: diminui a letra em vez de cortar */
+.atvv b.atlg{font-size:10px;letter-spacing:-.4px}.atvv b.atxl{font-size:8.5px;letter-spacing:-.4px}
+.ski .atvv:has(b.atlg),.ski .atvv:has(b.atxl){text-overflow:clip}
+.atr .av{font-size:12.5px;padding-right:2px}

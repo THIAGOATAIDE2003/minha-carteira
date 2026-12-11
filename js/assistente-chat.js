@@ -3,7 +3,7 @@ function asSave(){if(!AS.m.length)return;var c=asCur();if(!c){c={id:AS.id,t:'',a
 var ASQ=['Como está minha carteira hoje?','Onde estou correndo mais risco?','Qual ação da carteira está mais barata?','Quanto recebo de proventos por mês?','Quais oportunidades o garimpo achou?','Como estou indo perto das minhas metas?'];
 var ASTEMP=null;var ASGQ=['llama-3.3-70b-versatile','meta-llama/llama-4-scout-17b-16e-instruct','openai/gpt-oss-120b','meta-llama/llama-4-maverick-17b-128e-instruct','qwen/qwen3-32b','openai/gpt-oss-20b','llama-3.1-8b-instant'];
 function asTxt(h){return String(h==null?'':h).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim()}
-function asR(v){return v==null||!isFinite(v)?'?':(v<0?'−':'')+'R$ '+num(Math.abs(v),0)}
+function asR(v){return v==null||!isFinite(v)?'?':(v<0?'−':'')+brl.format(Math.abs(v))}
 function asP(v,d){return v==null||!isFinite(v)?'?':(v>=0?'+':'')+num(v,d==null?1:d)+'%'}
 /* o que a IA fica sabendo: um resumo curto do app (sem chaves, sem dados pessoais) */
 /* only (opcional): quais blocos devolver — base, ativos, prov, risco, eco, res, op, lista, metas; usado pelas ferramentas do Gemini */

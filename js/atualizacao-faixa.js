@@ -18,7 +18,7 @@ function tapeItems(){
   wlist().forEach(function(tk){var lv=!seen[tk]&&livePx(tk);if(lv&&lv.p>0)add(tk,lv.p,lv.pct!=null?lv.p/(1+lv.pct/100):null,isBR(tk)?'BRL':'USD',1,'',lv.fase)});
   if(!seen['DÓLAR']&&S.fx&&S.fx.prev)add('DÓLAR',S.fx.rate,cxTape('DÓLAR',S.fx.rate),'BRL',0,'usd');
   return it}
-function tapeVal(x){if(/^JUROS/.test(x.l))return pf.format(x.v)+'%';if(TPIX[x.l])return num(x.v,x.v>=1000?0:2);if(x.l==='DÓLAR'||x.l==='EURO')return 'R$ '+num(x.v,4);if(x.c==='USD')return x.v>=1000?'US$ '+num(x.v,0):usd.format(x.v);return brl.format(x.v)}
+function tapeVal(x){if(/^JUROS/.test(x.l))return pf.format(x.v)+'%';if(TPIX[x.l])return num(x.v,x.v>=1000?0:2);if(x.l==='DÓLAR'||x.l==='EURO')return 'R$ '+num(x.v,4);if(x.c==='USD')return usd.format(x.v);return brl.format(x.v)}
 function tapeIn(x){if(x.p===null)return [tapeVal(x),'z',''];var c=Math.abs(x.p)<0.005?'z':x.p>0?'g':'l';return [tapeVal(x),c,(c==='z'?'':x.p>0?'▲ ':'▼ ')+pf.format(Math.abs(x.p))+'%']}
 /* Faixa personalizável: o usuário escolhe o que aparece (guardado no aparelho); por padrão fora as commodities menores (prata, soja, café) */
 var TPOFFK=LS+'-tapeoff',TPOFF=['PRATA','SOJA','CAFÉ'];

@@ -502,11 +502,11 @@ function contasAMao(F, P) {
         var f = function (q) { var t = asCenario(q); return t; };
         var a = f('E se o dólar cair 15%?'), b = f('E se a bolsa cair 20%?'), c = f('cenário adverso'), d = f('Como está o dólar?');
         var br0 = Math.round(Math.abs(-0.20 * br)), d0 = Math.round(Math.abs(-0.15 * us));
-        o.dolar = [a.indexOf('dólar -15%') > 0, a.indexOf('−R$ ' + num(d0, 0)) > 0, a.indexOf('Patrimônio R$ ' + num(tot, 0)) > 0];
+        o.dolar = [a.indexOf('dólar -15%') > 0, a.indexOf('−R$ ' + num(d0, 0)) > 0, a.indexOf('Patrimônio ' + brl.format(tot)) > 0];
         o.bolsa = [b.indexOf('ações do Brasil -20%') > 0, b.indexOf('−R$ ' + num(br0, 0)) > 0];
         o.adv = [/dólar -15%/.test(c), /ações do Brasil -20%/.test(c), /cenário adverso padrão/.test(c)];
         o.neutro = d === '' || d == null;
-        o.total = [(/\(−R\$ [\d.]+, /.test(a))];
+        o.total = [(/\(−R\$\s[\d.]+(,\d\d)?, /.test(a))];
       } catch (e) { o.erro = e.message; } return o; });
     confere('Cenários (PR 2): dólar −15% e bolsa −20% batem com a soma independente; adverso padrão só sem números; pergunta comum não gera cenário', [cn.erro || 'ok', cn.dolar, cn.bolsa, cn.adv, cn.neutro, cn.total], ['ok', [true, true, true], [true, true], [true, true, true], true, [true]]);
 
@@ -533,7 +533,7 @@ function contasAMao(F, P) {
       try {
         var oa = S.plano; S.plano = { t: { BR: 50, US: 30, RF: 20 }, a: {} };
         var t = asAporte('Onde alocar R$ 1.000?');
-        o.t = [/MOTOR DE APORTE DO APP/.test(t), /NÃO é recomendação de investimento/.test(t), /origem: /.test(t), /R\$ 1\.000/.test(t), /Divisão atual/.test(t)];
+        o.t = [/MOTOR DE APORTE DO APP/.test(t), /NÃO é recomendação de investimento/.test(t), /origem: /.test(t), /R\$\s1\.000/.test(t), /Divisão atual/.test(t)];
         o.vazio = asAporte('Como está o dólar?') === '';
         o.ctx = /MOTOR DE APORTE DO APP/.test(asCtx('Onde alocar R$ 1.000?', { base: 1, apo: 1 })) && !/MOTOR DE APORTE DO APP/.test(asCtx('Como está o dólar?', { base: 1, apo: 1 }));
         S.plano = oa;

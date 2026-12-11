@@ -22,10 +22,10 @@ const MEDE = () => { const nav = document.querySelector('.tabs'), at = document.
   let p = await abrir(b, 5);
   const e = await p.evaluate(() => { const sec = document.getElementById('positions'), g = [...sec.querySelectorAll('.agp')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), chips = [...sec.querySelectorAll('[data-atf]')].map(x => x.textContent);
     const vt = [...sec.querySelectorAll('.atr')].find(r => r.querySelector('[data-stk="VT"]')), rf = sec.querySelector('.atr.arf'), R = compute(), V = R.held.find(x => x.p.ticker === 'VT');
-    return { g, chips, vtVal: vt && vt.children[3].textContent, vtEsp: usd.format(V.p.qty * V.P1).replace(/,\d\d$/, ''), rf: rf && [...rf.children].map(c => c.textContent.trim()), at: [...document.querySelectorAll('.atal [data-atl]')].map(x => x.querySelector('.atn').textContent), sub: !!sec.querySelector('.an small'), btn: [...sec.querySelectorAll('.atacts button')].map(x => x.textContent.trim()) } });
+    return { g, chips, vtVal: vt && vt.children[3].textContent, vtEsp: usd.format(V.p.qty * V.P1), rf: rf && [...rf.children].map(c => c.textContent.trim()), at: [...document.querySelectorAll('.atal [data-atl]')].map(x => x.querySelector('.atn').textContent), sub: !!sec.querySelector('.an small'), btn: [...sec.querySelectorAll('.atacts button')].map(x => x.textContent.trim()) } });
   ok(e.g.length === 3 && /^Ações · \d+% · R\$/.test(e.g[0]) && /^Exterior · \d+% · US\$/.test(e.g[1]) && /^Renda fixa · \d+% · R\$/.test(e.g[2]), 'grupos na ordem Ações · Exterior · Renda fixa, com % da carteira e total', e.g);
   ok(e.chips.join() === 'Todos,Ações,Exterior,Renda fixa', 'filtros numa linha: Todos · Ações · Exterior · Renda fixa', e.chips);
-  ok(e.vtVal === e.vtEsp && !e.sub, 'VT: valor em US$ na coluna Valor (qty × preço, sem centavos a partir de mil); nada embaixo dos nomes', [e.vtVal, e.vtEsp]);
+  ok(e.vtVal === e.vtEsp && !e.sub, 'VT: valor em US$ na coluna Valor (qty × preço, com centavos, 1.154.0); nada embaixo dos nomes', [e.vtVal, e.vtEsp]);
   ok(e.rf && e.rf[0] === 'Mercado Pago' && e.rf[4] === '1 aplic.' && e.rf[7] === '—' && /^R\$\s10\.000,00$/.test(e.rf[6]), 'renda fixa como linha da tabela: preço médio = aplicado, preço atual "—"', e.rf);
   ok(e.at.join() === 'Evolução,Lucro,Saúde,Câmbio,Extrato,Imposto', 'atalhos: Evolução, Lucro, Saúde (1.140.0), Câmbio, Extrato, Imposto', e.at);
   const txt = await p.evaluate(() => document.querySelector('.atal').textContent + document.getElementById('positions').textContent);

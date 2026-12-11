@@ -7,7 +7,7 @@ var IIC={dia:'<path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l
   luc:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',cam:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.2c-.4-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.9 0 2.7 5 1.3 5 4 0 1.2-1.1 2-2.5 2-1.2 0-2.2-.5-2.6-1.4M12 6.5V8m0 8v1.5"/>',
   prov:'<circle cx="9" cy="9" r="5"/><path d="M14.5 6.5a5 5 0 1 1-6 9.5"/><path d="M9 7v4"/>',evo:'<path d="M4 19h16"/><path d="M4 15l4-4 4 3 7-7"/><path d="M4 19v-4M8 19v-8M12 19v-5M16 19v-9"/>',
   hoje:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',agenda:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M10 15h4"/>'};
-function iniK(v){var a=Math.abs(v);return sg0(v)+'R$ '+(a>=1e6?num(a/1e6,1)+' mi':a>=1000?num(a/1000,1)+' mil':num(a,0))}
+function iniK(v){return sg0(v)+brl.format(Math.abs(v))}/* 1.154.0: sempre com centavos */
 /* proventos líquidos que caíram na conta nos últimos 12 meses e os próximos anunciados */
 function iniProv(){var it=[];try{it=pvItems()}catch(e){}var hj=today(),d0=new Date(Date.now()-365*864e5).toISOString().slice(0,10),s=0;
   it.forEach(function(x){if(x.st==='rec'&&x.pay&&x.pay>=d0&&x.pay<=hj&&isFinite(x.liq))s+=x.liq});

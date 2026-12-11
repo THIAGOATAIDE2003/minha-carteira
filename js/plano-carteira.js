@@ -1,7 +1,7 @@
 /* Aporte · js/plano-carteira.js — Carteira › Ativos › botão "Alocação" ao lado do título (1.129.0; era o quadro "Meu plano" da 1.128.0), que abre a janela #alocsh: quanto você quer de cada tipo (Ações, Exterior, Renda fixa)
    e, dentro de cada tipo, de cada ativo; mostra o peso de hoje contra a meta, com folga de 5 pontos, e quanto vender ou aportar para voltar.
    S.plano = {t:{BR,US,RF: % da carteira}, a:{ticker: % da carteira}}; vai para a nuvem como cfg 'plano'. Mesmo escopo global dos outros js/*.js. */
-var PLF=5,PLED=false,PLAP=1000,PLAB={},PLR=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),PLP=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
+var PLF=5,PLED=false,PLAP=1000,PLAB={},PLR=brl,PLP=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
 var PLN={BR:'Ações',US:'Exterior',RF:'Renda fixa'},PLC={BR:'var(--c2)',US:'var(--c1)',RF:'var(--c6)'};
 /* fotografia de hoje: os mesmos números da Distribuição do Início (dinheiro parado fica de fora) */
 /* a divisão ideal do app é só a do botão Alocação (S.plano). A antiga "Sua divisão ideal" das Metas (S.alvos) saiu na 1.140.2 e é apagada do aparelho e da nuvem */

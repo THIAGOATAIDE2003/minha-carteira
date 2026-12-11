@@ -85,7 +85,7 @@ function apoCalc(){
 var MTS=null,MTC=-1;
 function mesesAte(d){var a=today(),y=+d.slice(0,4)-+a.slice(0,4),m=+d.slice(5,7)-+a.slice(5,7);return y*12+m}
 function mtMes(mm,curto){var d=new Date(),t=d.getMonth()+mm,y=d.getFullYear()+Math.floor(t/12);return curto?MESL[t%12].slice(0,3)+'/'+String(y).slice(2):MESL[t%12]+' de '+y}
-function mtR(v){return 'R$ '+Math.round(v).toLocaleString('pt-BR')}
+function mtR(v){return brl.format(v)}
 /* lista [{a:ano,v:valor}] em ordem de ano; ignora lixo */
 function mtG(){var M=S.metas||{},o=M.anos,r=[];if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(function(k){var a=+k,v=+o[k];if(a>=2000&&a<=2100&&isFinite(v)&&v>0)r.push({a:a,v:v})});r.sort(function(x,y){return x.a-y.a});return r}
 /* meta em foco: a do ano atual; sem ela, a do próximo ano que existir; sem nenhuma, -1 */

@@ -14,17 +14,19 @@ function atNums(R){var T=R.tot,k=[S.trades.length,JSON.stringify(S.trades).lengt
 function atSpark(p){if(!p)return '<span class="atv0">—</span>';var a=[];p.forEach(function(x){a.push(x[0],x[1])});var mn=Math.min.apply(null,a),mx=Math.max.apply(null,a),n=p.length;if(mx-mn<1e-9){mx+=1;mn-=1}
   var up=p[n-1][0]>=p[n-1][1],pts=p.map(function(x,i){return (i/(n-1)*40).toFixed(1)+','+(9-(x[0]-mn)/(mx-mn)*8).toFixed(1)}).join(' ');
   return '<svg class="atsp" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var('+(up?'--gain':'--loss')+')" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'}
-function atK(v){var a=Math.abs(v),s=v>0.005?'+':v<-0.005?'−':'';return s+(a>=1e6?num(a/1e6,1)+' mi':a>=1e3?num(a/1e3,1)+' mil':num(Math.round(a),0))}
+/* número com centavos que não cabe: letra menor em vez de cortar (1.154.0) */
+function atLg(t){t=String(t).replace(/\s/g,'');return t.length>10?' atxl':t.length>7?' atlg':''}
+function atK(v){var a=Math.abs(v),s=v>0.005?'+':v<-0.005?'−':'';return s+pf.format(a)}/* 1.154.0: sempre com centavos */
 var ATIC={evo:'<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',perf:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
   risk:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',cx:'<path d="M12 3v18M16 7.5c0-1.9-1.8-3-4-3s-4 1.1-4 3 1.8 2.5 4 3 4 1.2 4 3.2-1.8 3.3-4 3.3-4-1.2-4-3"/>',
   ext:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/>',ir:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 9l6 6M9.5 15h.01M14.5 9h.01"/>'};
 function atAtalhos(R){if(!S.trades.length)return '';var o=atNums(R),it=[];
   it.push(['evolucao','evo','Evolução',atSpark(o.ev),'ate','']);
-  var okL=o.luc!=null&&isFinite(o.luc);it.push(['desempenho','perf','Lucro',okL?'<b class="'+cls(o.luc)+'">'+atK(o.luc).replace('+','')+'</b>':'<span class="atv0">—</span>',okL&&o.luc<-0.005?'atl':'atg','']);
+  var okL=o.luc!=null&&isFinite(o.luc);it.push(['desempenho','perf','Lucro',okL?'<b class="'+cls(o.luc)+atLg(atK(o.luc).replace('+',''))+'">'+atK(o.luc).replace('+','')+'</b>':'<span class="atv0">—</span>',okL&&o.luc<-0.005?'atl':'atg','']);
   var sdc=o.rk==null?'':o.rk<5?'l':o.rk<7?'m':'g';it.push(['risco','risk','Saúde',o.rk!=null?'<b class="atrk '+sdc+'">'+num(o.rk,1)+'<small> /10</small></b>':'<span class="atv0">—</span>',sdc==='l'?'atl':sdc==='m'?'atm':'atg',sdc==='g'?'':sdc]);
   it.push(['cambio','cx','Câmbio',o.cx!=null?'<b>'+pf.format(o.cx*100).replace(/,(\d)0$/,',$1')+'%</b>':'<span class="atv0">—</span>','atb','']);
   it.push(['extrato','ext','Extrato',o.ex?'<b>'+o.ex.slice(8,10)+'/'+o.ex.slice(5,7)+'</b>':'<span class="atv0">—</span>','atp','']);
-  it.push(['imposto','ir','Imposto',o.ir!=null?'<b class="'+(o.ir>0.005?'loss':'gain')+'">'+(o.ir>0.005?atK(o.ir).replace('+',''):'R$ 0')+'</b>':'<span class="atv0">—</span>',o.ir>0.005?'atl':'atg',o.ir>0.005?'l':'']);
+  it.push(['imposto','ir','Imposto',o.ir!=null?'<b class="'+(o.ir>0.005?'loss':'gain')+atLg(brl.format(o.ir>0.005?o.ir:0))+'">'+brl.format(o.ir>0.005?o.ir:0)+'</b>':'<span class="atv0">—</span>',o.ir>0.005?'atl':'atg',o.ir>0.005?'l':'']);
   return '<nav class="atal" aria-label="Mais da carteira">'+it.map(function(x){return '<button type="button" class="ati '+x[4]+'" data-atl="'+x[0]+'">'+(x[5]?'<i class="atdot '+x[5]+'" aria-hidden="true"></i>':'')+
     '<svg class="atic" viewBox="0 0 24 24" aria-hidden="true">'+ATIC[x[1]]+'</svg><span class="atn">'+x[2]+'</span><span class="atvv">'+x[3]+'</span></button>'}).join('')+'</nav>'}
 /* barra das telas de detalhe: "‹ Ativos" + o nome da tela; some na tela principal. Para o Voltar do Android ela conta como camada (voltar.js) */
