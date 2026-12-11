@@ -22,4 +22,4 @@ function cxPagIdx(rg,rate,x,fv,fo,last){var s=cxK(x.k);if(rg!=='1d'||rate||!s||!
   var v=cxVar(s,last)||{pct:null,abs:null,base:null};return {pct:v.pct,abs:v.abs,fo:vdFo(fo,v.base),ant:v.base}}
 /* os dois arquivos de 5 min chegam depois do primeiro desenho; a faixa se refaz uma vez quando chegam */
 function cxPrefetch(){['BRL=X','EURBRL=X'].forEach(function(s){if(Date.now()-(CXT[s]||0)<240000)return;CXT[s]=Date.now();
-  finGet('intra',s).then(function(){render()}).catch(function(){})})}
+  finGet('intra',s).then(function(){renderSoon()}).catch(function(){})})}

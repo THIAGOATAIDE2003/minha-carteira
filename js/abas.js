@@ -11,7 +11,7 @@ function showTab(n){
   CURT=n;
   Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'),function(el){el.hidden=el.getAttribute('data-tab')!==n||(!!el.dataset.sub&&el.dataset.sub!==MAISV)||(!!el.dataset.sub2&&el.dataset.sub2!==CARV)});
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){if(b.dataset.go===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  mtCenter();
+  if(n==='resumo')mtCenter();
   Array.prototype.forEach.call(document.querySelectorAll('#carseg button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.cv===CARV))});
   window.scrollTo(0,0);
   if(n==='ativos'&&CARV==='risk'){try{renderPlano()}catch(e){}}
@@ -38,13 +38,13 @@ setInterval(function(){if(!document.hidden)try{renderTape()}catch(e){}},15000);
 setInterval(renderMktSt,60000);setInterval(renderSync,60000);setTimeout(renderMktSt,0);
 setInterval(function(){if(!document.hidden)doRefresh(true)},5*60000);
 try{if(navigator.onLine!==false&&S.trades.length&&!(S.fx&&S.fx.at&&Date.now()-S.fx.at<10*60000)){BOOTW=1;render()}}catch(e){}setTimeout(function(){if(BOOTW){BOOTW=0;render()}},5000);
-setTimeout(function(){doRefresh(true)},600);
+setTimeout(function(){doRefresh(true)},250);/* 1.145.0: era 600 ms; a abertura ficou mais leve e os preços podem ser pedidos antes */
 /* grava ao sair do app (trocar de app, bloquear a tela, fechar): o que já chegou de preço e dólar fica guardado mesmo se a atualização ainda não terminou */
 document.addEventListener('visibilitychange',function(){if(document.hidden)try{save()}catch(e){}});window.addEventListener('pagehide',function(){try{save()}catch(e){}});
 setTimeout(function(){loadCDI()},900);
 setTimeout(function(){loadDivs()},2500);
 setTimeout(function(){loadDivsUS()},4200);
-try{tapeStart()}catch(e){}setTimeout(function(){loadMD().then(function(){AV.md=1;try{avCiclo()}catch(e){}try{if(OPC&&OPC.r){garRec(OPC.r.D);fotoSalvar(OPC.r)}}catch(e){}})},700);setTimeout(function(){loadNews()},1500);setInterval(function(){if(!document.hidden)loadNews()},10*60000);setTimeout(ntBadge,1700);setInterval(ntBadge,60000);setInterval(function(){if(!document.hidden)loadMD()},60*60000);setInterval(function(){var b=brt();if(!document.hidden&&bDay(b.d)&&b.min>=540&&b.min<1380)loadMD(true)},5*60000);
+try{tapeStart()}catch(e){}setTimeout(function(){loadMD().then(function(){AV.md=1;setTimeout(function(){try{avCiclo()}catch(e){}try{if(OPC&&OPC.r){garRec(OPC.r.D);fotoSalvar(OPC.r)}}catch(e){}},2500)})/* 1.145.0: o cálculo dos avisos (pesado) espera a tela assentar */},350);setTimeout(function(){loadNews()},1500);setInterval(function(){if(!document.hidden)loadNews()},10*60000);setTimeout(ntBadge,1700);setInterval(ntBadge,60000);setInterval(function(){if(!document.hidden)loadMD()},60*60000);setInterval(function(){var b=brt();if(!document.hidden&&bDay(b.d)&&b.min>=540&&b.min<1380)loadMD(true)},5*60000);
 setTimeout(function(){loadHist()},5000);
 setTimeout(function(){loadBench()},3500);
 setInterval(function(){if(!document.hidden){loadDivs();loadDivsUS()}},60*60000);

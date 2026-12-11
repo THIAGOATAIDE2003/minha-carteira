@@ -662,3 +662,13 @@ Fora do Editar, `mkLista` desenha `mkPaineis`: Brasil (ações e fundos/ETFs da 
 
 ### 1.144.2 — provento já pago não fica "a receber"
 `mergeUp()` (dados.js) tira de `DV.up` todo anúncio com data de pagamento já passada que já tem lançamento `div` igual (mesmo ativo, ±5 dias, valor ±10%). Antes, a cópia antiga dos anúncios do brapi guardada no aparelho (`LS-divs`, que não é renovada quando o robô cobre o ativo) mantinha o pagamento como "Próximo" e "a receber" e ele contava duas vezes (recebido + a receber). Teste P16 em tests/proventos-novo.js.
+
+### 1.145.0 — velocidade (abrir, trocar de tela, atualizar)
+Medido com o celular simulado 4× mais lento e a carteira real: abertura até a tela pronta ~3,1 s → ~1,6 s; tempo gasto redesenhando nos primeiros segundos ~1,8 s → ~0,5 s; travadas longas ~2,3 s → ~0,9 s; troca de aba ~2× mais rápida.
+- `renderBody` (tela.js): Início (`lzVe('resumo','','ini')`), Lucro (`lzVe('ativos','perf','perf')`) e Status das fontes (`lzVe('mais','','src')`) só se desenham quando estão na tela (como Mercado, Proventos etc. desde a 1.125.0); `showTab` refaz o que ficou marcado.
+- `opData()` fora do Mercado: no máximo a cada 15 min (`OPT`) e nunca nos primeiros 20 s. O primeiro `avCiclo()` espera 2,5 s depois do robô chegar.
+- `renderSoon()` (nucleo.js): redesenho agrupado (150 ms) para dólar/euro de 5 min e cotações dos EUA que chegam juntos.
+- `pxDia`/`pxHora` usam formatadores guardados (`PXF`); `brt()` guarda o resultado pelo mesmo segundo (`BRTC`).
+- `showTab` só centraliza as metas (`mtCenter`, que força layout) na aba Início.
+- Faixa de cotações: a animação para quando a faixa sai da tela (IntersectionObserver) e não mexe com a página da ação aberta por cima.
+- Abertura: preços pedidos aos 250 ms (era 600) e robô aos 350 ms (era 700); `preconnect` para os logos (icons.brapi.dev, financialmodelingprep.com) e api.github.com.

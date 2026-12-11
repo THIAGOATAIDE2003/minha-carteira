@@ -27,7 +27,7 @@ const path = require('path'), APP = 'file://' + path.resolve(__dirname, '..', 'i
   // 5) offline não registra
   await ctx.setOffline(true); await pg.evaluate(() => { ERRS = []; logErro('off', 'x'); }); r = await pg.evaluate(() => ERRS.length); ok('offline não conta', r === 0); await ctx.setOffline(false);
   // 6) aparece em Ajustes e os botões funcionam
-  await pg.evaluate(() => { ERRS = []; logErro('nuvem GitHub', 'HTTP 401 Bad credentials'); render(); });
+  await pg.evaluate(() => { ERRS = []; logErro('nuvem GitHub', 'HTTP 401 Bad credentials'); showTab('ajustes'); render(); }); /* 1.145.0: o Status das fontes só se desenha com o Mais na tela */
   const vis = await pg.evaluate(() => { var s = document.getElementById('srcinfo'); return s ? s.textContent : ''; });
   ok('aparece no Status das fontes', /Últimos erros/.test(vis) && /HTTP 401/.test(vis));
   await pg.evaluate(() => document.querySelector('[data-errcopy]').click());

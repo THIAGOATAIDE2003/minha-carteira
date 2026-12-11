@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.144.2';
+var VERSAO='1.145.0';
 /* diferença de Brasília para UTC num instante (ms; −3 h hoje), pelo fuso oficial: se o horário de verão voltar, datas e horários de corte continuam certos. Guardada por hora (é usada em laços) */
 var BRO={},BRF=null;function brOff(ms){var h=Math.floor((ms==null?Date.now():ms)/3600000);if(BRO[h]!=null)return BRO[h];var o=-10800000;
   try{BRF=BRF||new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});var p={};BRF.formatToParts(new Date(h*3600000)).forEach(function(x){p[x.type]=x.value});
@@ -32,6 +32,8 @@ function shLimpa(root){var w=document.createTreeWalker(root,128),cm=[],x;while((
   for(var k=n.attributes.length-1;k>=0;k--){var a=n.attributes[k],nm=a.name.toLowerCase();
     if(nm.slice(0,2)==='on'||nm==='srcdoc'||nm==='srcset'||(nm==='style'&&SH_CSS.test(a.value))||(SH_URL[nm]&&!shUrlOk(a.value,n,nm)))n.removeAttribute(a.name)}
   if(n.nodeName==='A'&&n.getAttribute('target')==='_blank')n.setAttribute('rel','noopener noreferrer')}}
+/* 1.145.0: redesenho agrupado para dados que chegam pela rede quase juntos (um só render em vez de vários seguidos) */
+var RSOON=0;function renderSoon(){if(RSOON)return;RSOON=setTimeout(function(){RSOON=0;render()},150)}
 function setHtml(el,h,modo){if(!el)return el;var t=document.createElement('template');
   /* eslint-disable-next-line no-restricted-syntax */
   t.innerHTML=h==null?'':String(h);shLimpa(t.content);

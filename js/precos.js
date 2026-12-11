@@ -39,8 +39,10 @@ function pxPick(tk){var q=S.quotes[tk],m=MKT.q[tk],a=null,b=null,i,r,o;
     r.sus=(a&&b&&Math.abs(a.p/b.p-1)>.05&&Math.abs(a.at-b.at)<30*60000)?'duas fontes de preço diferem '+pf.format(Math.abs(a.p/b.p-1)*100)+'%':(lc&&Math.abs(r.p/lc-1)>.35)?'muito diferente do último fechamento ('+pf.format((r.p/lc-1)*100)+'%)':''}
   if(r&&r.pct!=null&&tk.charAt(0)!=='^'&&dzero(!isBR(tk),r.at))r={p:r.p,pct:0,pr:r.pct,at:r.at,sus:r.sus,via:r.via,est:r.est,fase:r.fase};
   return r}
-function pxHora(at){return new Date(at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'})}
-function pxDia(at){return new Date(at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'})}
+var PXF={};/* 1.145.0: formatadores de data guardados (criar um a cada chamada pesava no redesenho) */
+function pxFmt(k,o){if(!PXF[k]){try{PXF[k]=new Intl.DateTimeFormat('pt-BR',o)}catch(e){return null}}return PXF[k]}
+function pxHora(at){var f=pxFmt('h',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});return f?f.format(new Date(at)):new Date(at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'})}
+function pxDia(at){var f=pxFmt('d',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'});return f?f.format(new Date(at)):new Date(at).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'})}
 /* complemento da linha de hora na página da ação: fonte e situação do preço */
 function pxTag(r){if(!r||!r.at)return '';var f=r.fase,v=PXVIA[r.via]?PXVIA[r.via].replace(/ \(.*/,''):'';
   return (v?' · '+v:'')+(f==='fechamento'?' · fechamento':f==='velho'?' · último preço de '+pxDia(r.at):'')}

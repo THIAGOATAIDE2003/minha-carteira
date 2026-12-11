@@ -41,13 +41,15 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   tpSave();TPK='';renderTape();tpSheet()});
 /* movimento da faixa: roda sozinha como antes; segurar/arrastar para (arrasta mais rápido, com embalo) e ela só volta a correr uns segundos depois de soltar */
 var TPA={x:0,v:22,drag:0,last:0,resume:0,sx:0,x0:0,lx:0,lt:0,fv:0,moved:0};
-function tpLoop(ts){/* eficiência: o elemento e a largura ficam guardados e só são medidos de novo a cada 2 s ou quando a faixa é refeita (antes: busca e medida em todo quadro, 60 vezes por segundo) */
+function tpLoop(ts){if(TPA.off){TPA.raf=0;TPA.last=0;return}/* 1.145.0: faixa fora da tela (rolou para baixo) ou página por cima = para de animar e não gasta o celular */
+  if(TPST&&!TPST.hidden){TPA.last=ts;TPA.raf=requestAnimationFrame(tpLoop);return}
+/* eficiência: o elemento e a largura ficam guardados e só são medidos de novo a cada 2 s ou quando a faixa é refeita (antes: busca e medida em todo quadro, 60 vezes por segundo) */
   var el=TPA.el;if(!el||!el.isConnected||ts-(TPA.mt||0)>2000){el=TPA.el=document.querySelector('#tape .tptr');TPA.mt=ts;TPA.half=el?el.scrollWidth/2:0;TPA.n=el?el.children.length:0}
   if(el){var half=TPA.half,dt=Math.min(100,ts-(TPA.last||ts));
     if(half>0){TPA.v=half/Math.max(30,TPA.n/2*5);
       if(!TPA.drag){if(Math.abs(TPA.fv)>8){TPA.x+=TPA.fv*dt/1000;TPA.fv*=Math.pow(0.04,dt/1000);TPA.resume=ts+3500}else{TPA.fv=0;if(ts>=TPA.resume)TPA.x-=TPA.v*dt/1000}}
       TPA.x=((TPA.x%half)-half)%half;el.style.transform='translate3d('+TPA.x+'px,0,0)'}}
-  TPA.last=ts;requestAnimationFrame(tpLoop)}
+  TPA.last=ts;TPA.raf=requestAnimationFrame(tpLoop)}
 function tapeStart(){var el=$('tape');if(!el||!window.requestAnimationFrame)return;
   try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}
   el.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('[data-tpe]'))return;TPA.drag=1;TPA.sx=e.clientX;TPA.x0=TPA.x;TPA.lx=e.clientX;TPA.lt=performance.now();TPA.fv=0;TPA.moved=0});
@@ -55,7 +57,9 @@ function tapeStart(){var el=$('tape');if(!el||!window.requestAnimationFrame)retu
   var fim=function(){if(!TPA.drag)return;TPA.drag=0;TPA.resume=performance.now()+4000;if(performance.now()-TPA.lt>120)TPA.fv=0};
   el.addEventListener('pointerup',fim);el.addEventListener('pointercancel',fim);el.addEventListener('pointerleave',fim);
   el.addEventListener('click',function(e){if(TPA.moved>8){e.stopPropagation();e.preventDefault();TPA.moved=0}},true);
-  requestAnimationFrame(tpLoop)}
+  TPST=$('stk');try{if(window.IntersectionObserver)new IntersectionObserver(function(es){var v=es[es.length-1].isIntersecting;TPA.off=!v;if(v&&!TPA.raf)TPA.raf=requestAnimationFrame(tpLoop)}).observe(el)}catch(e){}
+  TPA.raf=requestAnimationFrame(tpLoop)}
+var TPST=null;
 /* faixa (1.82.2): item apagado diz por quê, para leitor de tela e toque longo */
 function tapePlain(r){return String(r[0])+', '+String(r[2]).replace(/<[^>]*>/g,'').replace(/&minus;/g,'−').replace(/&[a-z#0-9]+;/g,' ')}
 function tapeAttr(x,r){var nt=x.fs==='atrasado'||x.fs==='velho'?pxNota(x.l):'';return nt?' aria-label="'+esc(x.l+' '+tapePlain(r)+', '+nt)+'" title="'+esc(nt)+'"':''}

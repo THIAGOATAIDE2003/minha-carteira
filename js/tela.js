@@ -2,7 +2,7 @@
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* eficiência (1.125.0): Mercado, Risco, Extrato e Proventos são os pedaços mais pesados; só se refazem quando estão na tela.
    Os escondidos ficam marcados (LZ) e showTab() refaz a tela ao abrir a aba. Antes do 1º showTab (CURT vazio) refaz tudo. */
-var CURT='',LZ={};
+var CURT='',LZ={},OPT=0;/* 1.145.0: o registro diário das ideias (opData) roda no máximo a cada 15 min e nunca nos primeiros 20 s, fora do Mercado */
 function lzVe(tab,sub,k){if(!CURT||(CURT===tab&&(!sub||(tab==='mais'?MAISV:CARV)===sub))){LZ[k]=0;return true}LZ[k]=1;return false}
 function render(){
   if(!BOOT)return;
@@ -15,14 +15,14 @@ function renderBody(){
   try{tapeMerge()}catch(e){}
   CMEMO=null;var R=compute();CMEMO=R;
   try{renderTape()}catch(e){}
-  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement)))renderSummary(R);if(lzVe('ativos','pos','pos'))renderPositions(R);renderPerf(R);if(lzVe('ativos','risk','risk'))try{renderRisk(R)}catch(e){}try{if(CURT==='ativos'&&CARV==='risk'&&!PL.busy)renderPlano()}catch(e){}if(lzVe('mercado','','mkt'))renderMkt();else try{opData()}catch(e){}/* o registro diário das ideias continua mesmo sem abrir o Mercado */if(lzVe('ativos','ext','ext'))renderTrades();if(lzVe('ativos','cx','fx'))renderFx();if(lzVe('ativos','evo','evo'))renderEvo();if(lzVe('ativos','ir','ir'))renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
+  renderBanner();if(!($('metasbox')&&$('metasbox').contains(document.activeElement))&&lzVe('resumo','','ini'))renderSummary(R);if(lzVe('ativos','pos','pos'))renderPositions(R);if(lzVe('ativos','perf','perf'))renderPerf(R);if(lzVe('ativos','risk','risk'))try{renderRisk(R)}catch(e){}try{if(CURT==='ativos'&&CARV==='risk'&&!PL.busy)renderPlano()}catch(e){}if(lzVe('mercado','','mkt'))renderMkt();else if(tmNow()>20000&&Date.now()-OPT>15*60000){OPT=Date.now();try{opData()}catch(e){}}/* o registro diário das ideias continua mesmo sem abrir o Mercado */if(lzVe('ativos','ext','ext'))renderTrades();if(lzVe('ativos','cx','fx'))renderFx();if(lzVe('ativos','evo','evo'))renderEvo();if(lzVe('ativos','ir','ir'))renderIR();if(!($('apotab').contains(document.activeElement)))renderApo();
   if(lzVe('proventos','','pv'))pvRedraw();
   if(document.activeElement!==$('c-fx'))$('c-fx').value=S.fx&&S.fx.rate&&S.fx.src!=='auto'?String(S.fx.rate).replace('.',','):'';
   $('c-fx').placeholder=S.fx&&S.fx.src==='auto'?String(S.fx.rate).replace('.',','):(MK.fxLatest?String(MK.fxLatest).replace('.',','):'5,35');
   var ft=fxToday();
   $('fx-src').textContent=ft?(ft.src==='auto'?'R$ '+num(ft.rate,4)+', automático das '+new Date(ft.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. Digite ao lado só se quiser usar outro valor.':ft.src==='manual'?'digitado por você (apague para usar o online)':'online · fechamento de '+fmtDate(ft.date)):'sem dado online, digite o valor';
   var si=$('srcinfo');
-  if(si){
+  if(si&&lzVe('mais','','src')){
     var hhm=function(t){return new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
     var fl=RF.fails||[],R1=compute(),hasBR=R1.held.some(function(x){return x.p.market==='BR'}),hasUS=R1.held.some(function(x){return x.p.market==='US'});
     var brF=fl.filter(function(f){return R1.held.some(function(x){return x.p.market==='BR'&&f.indexOf(x.p.ticker)===0})}),usF=fl.filter(function(f){return R1.held.some(function(x){return x.p.market==='US'&&f.indexOf(x.p.ticker)===0})});

@@ -86,7 +86,7 @@ if (arg.includes('--mutantes')) {
   ok('U10 gráfico abre com título e nota novos', /Custo dos ativos/.test(g) && /O que você já vendeu não entra/.test(g) && /Quanto você investiu/.test(g), g.slice(0, 200));
   await pc.close();
   /* U11: Carteira → Valor investido com texto novo */
-  const pk = await abrir(b, COM); await pk.evaluate(() => { showTab('ativos'); render(); }); await pk.waitForTimeout(300);
+  const pk = await abrir(b, COM); await pk.evaluate(() => { showTab('desempenho'); render(); showTab('ativos'); render(); }); /* 1.145.0: o Lucro só se desenha quando aparece */ await pk.waitForTimeout(300);
   const ct = await pk.evaluate(() => [...document.querySelectorAll('[data-tab="ativos"]')].map(e => e.textContent + ' ' + [...e.querySelectorAll('[data-bal]')].map(x => x.getAttribute('data-bal')).join(' ')).join(' ').replace(/\s+/g, ' '));
   ok('U11 Carteira mantém "Valor investido" e explica a diferença', /Valor investido/.test(ct) && /no Início, "Custo dos ativos" conta o VT pelo dólar de hoje/.test(ct), ct.length);
   ok('U11b sem erros de JS', pk.__erros.length === 0 && pc.__erros.length === 0, [pk.__erros, pc.__erros]); await pk.close();

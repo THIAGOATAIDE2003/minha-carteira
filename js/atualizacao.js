@@ -21,7 +21,9 @@ function fxHistBC(){var d0=new Date(Date.now()-400*864e5),f=('0'+d0.getUTCDate()
 /* um formatador por fuso, criado uma vez (criar um Intl.DateTimeFormat é caro e isto roda dezenas de vezes por desenho) */
 var DTFZ={};function dtfZ(tz){return DTFZ[tz]||(DTFZ[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))}
 /* relógio de Brasília pelo fuso do aparelho (America/Sao_Paulo): se o horário de verão voltar, o celular já sabe e o pregão continua certo. Sem Intl, UTC−3 fixo */
-function brt(){try{var p={};dtfZ('America/Sao_Paulo').formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+var BRTC=null;/* 1.145.0: brt() é chamado centenas de vezes por redesenho; o resultado vale pelo mesmo segundo */
+function brt(){var nw=Date.now();if(BRTC&&BRTC.t===Math.floor(nw/1000))return {wd:BRTC.v.wd,min:BRTC.v.min,d:new Date(BRTC.v.d.getTime())};var v=brt0();BRTC={t:Math.floor(nw/1000),v:{wd:v.wd,min:v.min,d:new Date(v.d.getTime())}};return v}
+function brt0(){try{var p={};dtfZ('America/Sao_Paulo').formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
   var d=new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,new Date().getUTCSeconds()));if(!isNaN(d))return {wd:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes(),d:d}}catch(e){}
   var f=new Date(Date.now()-3*3600000);return {wd:f.getUTCDay(),min:f.getUTCHours()*60+f.getUTCMinutes(),d:f}}
 /* feriados da B3: fixos + Carnaval, Sexta-feira Santa e Corpus Christi (pela Páscoa) */
