@@ -189,7 +189,7 @@ function contasAMao(F, P) {
     await pg.clock.setFixedTime(new Date('2026-11-19T18:00:00Z'));
     const wy = await pg.evaluate(() => { try { var ag = Math.floor(Date.now() / 1000); MD.d = MD.d || {}; MD.d.why = { v: 1, at: ag, it: { brent: { p: -3.7, u: 2, at: ag, ok: 1, t: 'Petróleo cai com expectativa de mais oferta.', n: [{ t: 'Opep avalia elevar produção', s: 'Valor', l: 'https://x.com/a' }] }, ibov: { p: -2, u: 0, at: ag - 40 * 3600, ok: 0, t: 'antigo', n: [] } } };
       var h = whyHtml('brent', -3.7, 'Petróleo'), old = whyHtml('ibov', -2, 'Ibovespa'), zero = whyHtml('brent', 0, 'Petróleo');
-      IDX.forEach(function (x) { if (x.k === 'brent' && idxSel().indexOf('brent') < 0) S.idxSel = idxSel().concat(['brent']); }); ndRender(); var nd = document.getElementById('nd-b').innerHTML; return [nd.indexOf('Movimento forte no mercado') > 0 && nd.indexOf('data-ndw="brent"') > 0, h.indexOf('Por que Petróleo cai hoje?') > 0, h.indexOf('Opep avalia') > 0, old, zero, whyOf('brent') ? 1 : 0]; } catch (e) { return String(e); } });
+      IDX.forEach(function (x) { if (x.k === 'brent' && idxSel().indexOf('brent') < 0) S.idxSel = idxSel().concat(['brent']); }); ndRender(); var nd = document.getElementById('nd-b').innerHTML; return [nd.indexOf('Movimento forte hoje') > 0 && nd.indexOf('data-ndw="brent"') > 0, h.indexOf('Por que Petróleo cai hoje?') > 0, h.indexOf('Opep avalia') > 0, old, zero, whyOf('brent') ? 1 : 0]; } catch (e) { return String(e); } });
     confere('por que cai hoje: aparece com movimento forte; some se antigo ou se a variação está zerada', wy, [true, true, true, '', '', 1]);
     await pg.clock.setFixedTime(new Date(fx.now));
     /* Lucro total: tem 1D e 5D como os outros; no ano mostra só o valor (sem '(0,00%)') e a área fecha nos pontos */
@@ -437,7 +437,7 @@ function contasAMao(F, P) {
       var r = { esc: A.catTickers(false).join(), tod: A.catTickers(true).length, set: A.catSetores(false).map(function (x) { return x.n + ':' + x.t.join('/'); }).join('|'), todSet: A.catSetores(true).map(function (x) { return x.n; }).join('|'), novo: [A.catNovo('NEWC3'), A.catNovo('AAAA3')], saiu: A.catSaiu().join() };
       M.d = old; return r; });
     confere('catálogo: pouca liquidez escondida, setores, IPO novo e ação que saiu', [cat.esc, cat.tod, cat.set, cat.todSet, cat.novo, cat.saiu], ['AAAA3,CCCC3,NEWC3', 4, 'Bancos:AAAA3|Energia:CCCC3|Sem setor:NEWC3', 'Bancos|Energia|Sem setor', [true, false], 'OLDD3']);
-    confere('sino no topo, ao lado do mercado, com número, gaveta de notificações, ícone de notícias depois do sino e filtros', [nt.badge, nt.bellEsq, nt.jornalDir, nt.notif, nt.novas, nt.cards, nt.link, nt.semAbas, nt.todas, nt.mundo], ['3', true, true, 3, 3, 3, '_blank', true, 5, 2]);
+    confere('sino no topo, ao lado do mercado, com número, gaveta de notificações, ícone de notícias depois do sino e filtros', [nt.badge, nt.bellEsq, nt.jornalDir, nt.notif, nt.novas, nt.cards, nt.link, nt.semAbas, nt.todas, nt.mundo], ['1', true, true, 1, 1, 3, '_blank', true, 5, 2]); /* 1.147.0: no sininho só a notícia dada por 3 jornais (as outras ficam no ícone de jornal, que segue com as 3 importantes) */
     /* 1D/5D com pontos de 5 minutos de mentira (arquivos do robô) e a carteira ao longo do dia */
     const g2 = await pg.evaluate(() => { var now = Math.floor(Date.now() / 1000), p5 = []; for (var i = 0; i < 40; i++) p5.push([now - (40 - i) * 300, 20 + i * .05]);
       var mk = function (prev) { return { d: { cur: 'BRL', off: -10800, at: now, prev: prev, p: p5 }, at: Date.now() }; };

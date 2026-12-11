@@ -5,9 +5,15 @@ try{var nt0=JSON.parse(localStorage.getItem(NTK)||'null');if(nt0&&nt0.d){NT.d=nt
 function ntImp(x){return x.sc>=8||x.n>=2}
 function ntAgo(d){var m=Math.round((Date.now()/1000-d)/60);if(m<1)return 'agora';if(m<60)return 'há '+m+' min';var h=Math.round(m/60);if(h<24)return 'há '+h+(h===1?' hora':' horas');var dd=Math.round(h/24);return dd===1?'ontem':'há '+dd+' dias'}
 function ntNorm(s){return String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+/* 1.147.0: nome popular da empresa pelo começo do código (a manchete diz "Itaú", não "Itau Unibanco Holding" nem "ITUB4") */
+var NTAL={ITUB:'itau',ITSA:'itausa',BBDC:'bradesco',PETR:'petrobras',BBAS:'banco do brasil',ABEV:'ambev',WEGE:'weg ',SBSP:'sabesp',CMIG:'cemig',BBSE:'bb seguridade',EGIE:'engie',TAEE:'taesa',
+  SANB:'santander',BPAC:'btg',ELET:'eletrobras',SUZB:'suzano',KLBN:'klabin',GGBR:'gerdau',CSNA:'csn',EMBR:'embraer',RENT:'localiza ',MGLU:'magazine luiza',LREN:'renner',PRIO:'prio ',VBBR:'vibra ',
+  RADL:'raia drogasil',RDOR:'rede dor',HAPV:'hapvida',JBSS:'jbs',BRFS:'brf',BRKM:'braskem',CPLE:'copel',EQTL:'equatorial',CSMG:'copasa',SAPR:'sanepar',TIMS:'tim brasil',VIVT:'telefonica',JHSF:'jhsf',CXSE:'caixa seguridade'};
 function ntTerms(){var out=[],GEN={companhia:1,cia:1,banco:1,grupo:1,holding:1,brasil:0,participacoes:1,brasileira:1,industrias:1,industria:1};
   try{compute().held.forEach(function(x){var tk=x.p.ticker;out.push(ntNorm(tk));var h=MD.d&&MD.d.hist&&MD.d.hist[tk],nm=h&&h.name?ntNorm(h.name).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>=4&&!GEN[w]&&['s.a.','sa'].indexOf(w)<0}):[];if(nm.length)out.push(nm.slice(0,2).join(' '));if(nm.length>1)out.push(nm[0])})}catch(e){}
-  return out.filter(function(t,i){return t.length>=4&&out.indexOf(t)===i})}
+  try{var tks=[];compute().held.forEach(function(x){tks.push(x.p.ticker)});(S.watch||[]).forEach(function(t){if(typeof t==='string'){tks.push(t);out.push(ntNorm(t))}});
+    tks.forEach(function(tk){var al=NTAL[String(tk).slice(0,4)];if(al)out.push(al)})}catch(e){}
+  return out.filter(function(t,i){return t.length>=3&&out.indexOf(t)===i})}
 function ntItems(){return (NT.d&&NT.d.itens)||[]}
 /* Por que subiu/caiu hoje? (robô: manchetes de hoje e de ontem + IA; só entra quando o ativo mexeu forte e as manchetes explicam) */
 function whyOf(key){var w=MD&&MD.d&&MD.d.why,e=w&&w.it&&w.it[key];if(!e)return null;var at=(e.at||0)*1000;if(Date.now()-at>20*36e5)return null;if(e.u!==2&&dzero(e.u===1,at))return null;return e}
@@ -19,6 +25,22 @@ function whyMine(){var w=MD&&MD.d&&MD.d.why,o=[];if(!w||!w.it)return o;var mine=
   (S.watch||[]).forEach(function(t){mine[t]=1});idxSel().forEach(function(k){mine[k]=1});
   Object.keys(w.it).forEach(function(k){if(mine[k]){var e=whyOf(k);if(e)o.push({k:k,e:e})}});o.sort(function(a,c){return Math.abs(c.e.p)-Math.abs(a.e.p)});return o}
 function whyNome(k){var d=idxDef(k);return d?d.n:k}
+/* 1.147.0: movimento forte no mercado direto da faixa do robô (de 15 em 15 min), sem depender do motivo da IA: índices, dólar, juros, petróleo, minério, ouro, bitcoin
+   e as ações da faixa avisam mesmo fora da sua lista; o motivo entra quando existe. Mesmos limites do robô (scripts/porque.py). Avisa 1 vez por dia e por direção. */
+var MVSK=LS+'-mvseen',MVIDX={ibov:1,SPY:1,QQQ:1,DIA:1},MVCMD={brent:1,wti:1,iron:1,GLD:1,silver:1,copper:1,soy:1,corn:1,coffee:1,natgas:1};
+function mvLim(k,acao){return acao?3:MVIDX[k]?1.5:MVCMD[k]?2:(k==='usd'||k==='eur')?1:k==='btc'||k==='tnx'?4:99}
+function mvAlerts(){var o=[],d=MD&&MD.d,tp=d&&d.tape,w=(d&&d.why&&d.why.it)||{},now=Date.now(),day=today(),st=null,ch=0,vis={};
+  try{st=JSON.parse(localStorage.getItem(MVSK)||'null')}catch(e){}st=st&&typeof st==='object'?st:{};
+  var add=function(k,nm,p,ts0){var sk=k+'|'+day+'|'+(p>0?'+':'-');if(!st[sk]){st[sk]=ts0||now;ch=1}var e=whyOf(k);vis[k]=1;o.push({k:k,n:nm,p:p,ts:st[sk],e:e&&e.ok?e:null})};
+  if(tp&&tp.it)tp.it.forEach(function(r){if(!Array.isArray(r)||r.length<6)return;var lbl=r[0],last=+r[1],prev=+r[2],ac=r[4]==='s',k=ac?lbl:r[5],at=(+r[6]||+tp.ts||0)*1000;
+    if(!k||!(last>0)||!(prev>0)||now-at>20*36e5)return;var p=(last/prev-1)*100;if(Math.abs(p)<mvLim(k,ac))return;
+    var us=ac?!/^[A-Z0-9]{4}\d{1,2}$/.test(k):k==='SPY'||k==='QQQ'||k==='DIA';if((ac||MVIDX[k])&&dzero(us,at))return;/* bolsa fechada: a variação de ontem não volta como aviso de hoje */
+    add(k,ac?k:whyNome(k),p)});
+  try{whyMine().forEach(function(m){if(!vis[m.k])add(m.k,whyNome(m.k),m.e.p,m.e.at*1000)})}catch(e){}/* suas ações fora da faixa: o robô já filtra pelo limite */
+  Object.keys(st).forEach(function(k){if(k.split('|')[1]!==day){delete st[k];ch=1}});if(ch)try{localStorage.setItem(MVSK,JSON.stringify(st))}catch(e){}
+  o.sort(function(a,c){return Math.abs(c.p)-Math.abs(a.p)});return o}
+/* sininho: só notícia das suas ações/da sua lista ou notícia grande (3+ jornais, ou muito importante: movimento forte, guerra, juros...); o resto fica no ícone de jornal */
+function ntBell(x){if(x.n>=3||x.sc>=13)return true;var t=ntNorm(x.t)+' ';return ntTerms().some(function(w){return t.indexOf(w)>=0})}
 /* Avisos de proventos das suas ações: anúncio novo, data-com chegando (até 3 dias) e pagamento chegando; guarda o que já viu para só avisar de novo anúncio */
 var DVSK=LS+'-dvseen';
 function dvAlerts(){var o=[],it;try{it=pvItems().filter(function(x){return x.st!=='rec'&&x.tk})}catch(e){return o}
@@ -44,7 +66,7 @@ function entAlerts(){
     if(E.z==='conf'&&now-s0.ts<7*864e5&&!avFaixaOk(tk))o.push({tk:tk,ts:s0.ts,tx:'Entrou na faixa confortável',sub:tk+' · preço '+E.F.format(E.P)+', '+pf.format(E.mg*100)+'% abaixo do preço justo ('+E.F.format(E.V.med)+')'+(E.lu&&E.lu[0]==='al'?' · atenção: '+E.lu[1]:'')})});
   if(ch)try{localStorage.setItem(ENTSK,JSON.stringify(st))}catch(e){}
   o.sort(function(a,c){return c.ts-a.ts});ENC={k:key,r:o};return o}
-function ntUnread(){var n=0;ntItems().forEach(function(x){if(ntImp(x)&&x.d*1000>NT.seen)n++});try{whyMine().forEach(function(m){if(m.e.at*1000>NT.seen)n++})}catch(e){}try{dvAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{entAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{riAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{avAlertas().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}return n}
+function ntUnread(){var n=0;ntItems().forEach(function(x){if(x.d*1000>NT.seen&&x.d*1000>Date.now()-36*3600000&&ntBell(x))n++});try{mvAlerts().forEach(function(m){if(m.ts>NT.seen)n++})}catch(e){}try{dvAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{entAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{riAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{avAlertas().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}return n}
 function ntBadge(){var b=$('bellb');if(!b)return;var n=ntUnread();b.hidden=!n;b.textContent=n>99?'99+':String(n)}
 function loadNews(force){
   if(!S.keys.gh||NT.busy)return Promise.resolve();if(!force&&Date.now()-NT.at<8*60000&&NT.d)return Promise.resolve();
@@ -72,13 +94,13 @@ function ntClose(){$('nt').hidden=true;document.body.style.overflow='';ntBadge()
 var ND={tab:'all'};
 function ndN(h){return (h.match(/class="ndi[^"]*\bnw\b/g)||[]).length}
 function ndRender(){
-  var b=$('nd-b');if(!b)return;var imp=ntItems().filter(function(x){return ntImp(x)&&x.d*1000>Date.now()-36*3600000}).sort(function(a,c){return c.d-a.d});
-  var wm=[],dv=[],en=[];try{wm=whyMine()}catch(e){}try{dv=dvAlerts()}catch(e){}try{en=entAlerts()}catch(e){}
-  var wh=wm.length?'<p class="muted small ntn">Movimento forte no mercado: o que mais mexeu hoje nos seus ativos, com o motivo.</p>'+wm.map(function(m){var p=m.e.p;return '<div class="ndi ndw'+(m.e.at*1000>NT.seen?' nw':'')+'" data-ndw="'+esc(m.k)+'"><b><span class="'+(p>0?'gain':'loss')+'">'+(p>0?'▲':'▼')+'</span> '+esc(whyNome(m.k))+' '+(p>0?'+':'−')+pf.format(Math.abs(p))+'%</b><span class="muted">'+esc(m.e.t)+'</span></div>'}).join(''):'';
+  var b=$('nd-b');if(!b)return;var imp=ntItems().filter(function(x){return x.d*1000>Date.now()-36*3600000&&ntBell(x)}).sort(function(a,c){return c.d-a.d});
+  var wm=[],dv=[],en=[];try{wm=mvAlerts()}catch(e){}try{dv=dvAlerts()}catch(e){}try{en=entAlerts()}catch(e){}
+  var wh=wm.length?'<p class="muted small ntn">Movimento forte hoje: mercado (índices, dólar, juros, petróleo, minério, ouro, bitcoin) e seus ativos. O motivo aparece quando as notícias explicam.</p>'+wm.map(function(m){var p=m.p;return '<div class="ndi ndw'+(m.ts>NT.seen?' nw':'')+'" data-ndw="'+esc(m.k)+'"><b><span class="'+(p>0?'gain':'loss')+'">'+(p>0?'▲':'▼')+'</span> '+esc(m.n)+' '+(p>0?'+':'−')+pf.format(Math.abs(p))+'% hoje</b><span class="muted">'+(m.e?esc(m.e.t):(p>0?'Alta forte no dia.':'Queda forte no dia.')+' Toque para ver o gráfico.')+'</span></div>'}).join(''):'';
   
   var dh=dv.length?'<p class="muted small ntn">Anúncio de data e pagamento de dividendos das suas ações.</p>'+dv.map(function(a){return '<div class="ndi ndw'+(a.ts>NT.seen?' nw':'')+'" data-ndw="'+esc(a.tk)+'"><b>'+esc(a.tx)+' · '+esc(a.tk)+'</b><span class="muted">'+esc(a.sub)+'</span></div>'}).join(''):'';var eh=en.length?'<p class="muted small ntn">Preço confortável para entrar: abaixo do preço justo, com a sua margem de segurança.</p>'+en.map(function(a){return '<div class="ndi ndw'+(a.ts>NT.seen?' nw':'')+'" data-ndw="'+esc(a.tk)+'"><b>'+esc(a.tx)+' · '+esc(a.tk)+'</b><span class="muted">'+esc(a.sub)+'</span></div>'}).join(''):'';var rh='';try{var rk=riAlerts();rh=rk.length?'<p class="muted small ntn">Algo grave nas suas ações: notícias de risco e fatos relevantes da CVM. Só manchetes e documentos: confira antes de decidir.</p>'+rk.map(function(a){return '<div class="ndi ndw'+(a.ts>NT.seen?' nw':'')+'" data-ndw="'+esc(a.tk)+'"><b>'+esc(a.tx)+' · '+esc(a.tk)+'</b><span class="muted">'+esc(a.sub)+'</span></div>'}).join(''):''}catch(e){}var ah='';try{ah=avHtml()}catch(e){}
-  var nh=(imp.length?'<p class="muted small ntn">Últimas 36 horas '+bal('As notícias mais importantes das últimas 36 horas, juntando vários jornais. As que chegaram desde a última vez que você abriu têm a barrinha colorida do lado.')+'</p>'+imp.map(function(x){return '<a class="ndi'+(x.d*1000>NT.seen?' nw':'')+'" href="'+esc(safeUrl(x.l))+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x.t)+'</b><span class="muted">'+esc(x.s)+' · '+ntAgo(x.d)+(x.n>1?' · '+x.n+' jornais':'')+'</span></a>'}).join(''):'');
-  var G=[['not','Notícias',rh+nh],['mov','Movimento',wh],['div','Dividendos',dh],['ide','Ideias',ah+eh]];
+  var nh=(imp.length?'<p class="muted small ntn">Últimas 36 horas '+bal('Aqui ficam só as notícias das suas ações e as grandes, que mexem no mercado (dadas por vários jornais ou com movimento forte, juros, guerra, petróleo...). As outras estão no ícone de jornal, lá em cima. As que chegaram desde a última vez que você abriu têm a barrinha colorida do lado.')+'</p>'+imp.map(function(x){return '<a class="ndi'+(x.d*1000>NT.seen?' nw':'')+'" href="'+esc(safeUrl(x.l))+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x.t)+'</b><span class="muted">'+esc(x.s)+' · '+ntAgo(x.d)+(x.n>1?' · '+x.n+' jornais':'')+'</span></a>'}).join(''):'');
+  var G=[['mov','Movimento',wh],['not','Notícias',rh+nh],['div','Dividendos',dh],['ide','Ideias',ah+eh]];
   G.forEach(function(g){g.n=ndN(g[2])});
   var tabs='<div class="ntch ndt">'+[['all','Tudo']].concat(G.map(function(g){return [g[0],g[1],g.n]})).map(function(c){return '<button type="button" data-ndt="'+c[0]+'" aria-pressed="'+(ND.tab===c[0])+'">'+c[1]+(c[2]?'<i>'+c[2]+'</i>':'')+'</button>'}).join('')+'</div>';
   var sel=ND.tab==='all'?G.slice().sort(function(a,c){return c.n-a.n}):G.filter(function(g){return g[0]===ND.tab}),body=sel.map(function(g){return g[2]}).join('');
