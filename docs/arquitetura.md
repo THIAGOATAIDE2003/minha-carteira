@@ -724,3 +724,6 @@ Mercado: saiu o título "Analisar"; os 5 botões (`.mka5`) ficaram maiores (íco
 
 ### 1.152.5 — "Por dia" da Variação de hoje = "Hoje" do Início (`js/inicio-dia.js`)
 O dia de hoje no gráfico Por dia do quadro "Hoje" (`k==='dia'` em `pdRender`) usa `pdHojeIni()`, a mesma conta do Início: preço de agora × (preço − `q.prev`) com o dólar de hoje nos dois lados, zerado fora do pregão (`dzero`), mais a renda fixa do dia de `iniRF`. Antes usava o fechamento do histórico do robô e incluía o efeito do dólar, e dava outro número (ex.: 229 × 205). `PDK.dia` agora é preço + renda fixa (sem dólar; o dólar fica em Câmbio). O motor `pdDias` não muda, então Lucro/Patrimônio continuam somando `tot.gain`. Teste: D10 em `tests/inicio-dia.js`.
+
+### 1.152.6 — "Sua carteira hoje": cor da % pequena (`js/inicio-novo.js`)
+`iniHoje` passava a variação em fração (0,0026) para `cls()`/`sg0()`, que zeram abaixo de 0,005; com isso, altas/quedas abaixo de 0,5% saíam cinza e sem sinal. Agora usa `x.p*100` (pontos percentuais). Teste: D11 em `tests/inicio-dia.js`.

@@ -36,5 +36,8 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   /* D10 (1.152.5): o dia de hoje no "Por dia" da Variação de hoje é o mesmo valor do quadradinho "Hoje" do Início (o fechamento de ontem do robô aqui é diferente do da cotação de propósito) */
   const d10 = await p.evaluate(() => { document.getElementById('stk').hidden = true; showTab('resumo'); render(); var tile = (document.querySelector('.iti-dia .atsb') || {}).textContent || ''; heroOpen('dia'); PDM = 1; STK.rng = '5d'; heroRender(); var cap = (document.querySelector('#stk-b .pdcap') || {}).textContent || ''; document.getElementById('stk').hidden = true; PDM = 0; return { tile: tile.trim(), cap: cap.replace(/\s+/g, ' ') } });
   ok('D10 hoje no "Por dia" = "Hoje" do Início (150 × R$ 0,50 = R$ 75,00)', /75,00/.test(d10.tile) && d10.cap.indexOf('75,00') >= 0, d10);
+  /* D11 (1.152.6): em "Sua carteira hoje", alta pequena (+0,27%) fica verde e queda pequena fica vermelha */
+  const d11 = await p.evaluate(() => { var r = []; [11.03, 10.99].forEach(function (px) { S.quotes.ALFA3.price = px; CMEMO = null; showTab('resumo'); render(); var b = document.querySelector('.ihr b.num'); r.push(b ? b.className + ' ' + b.textContent : '') }); S.quotes.ALFA3.price = 11.5; CMEMO = null; render(); return r });
+  ok('D11 variação pequena colorida: +0,27% verde, −0,09% vermelho', /gain/.test(d11[0]) && /\+/.test(d11[0]) && /loss/.test(d11[1]) && /−/.test(d11[1]), d11);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Por dia: tudo certo') })();
