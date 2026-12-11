@@ -653,3 +653,9 @@ Página da ação/índice: `.skp` em coluna, a pílula (`.skpl`) fica sempre na 
 
 ### 1.144.0 — "O que acompanho" em painéis
 Fora do Editar, `mkLista` desenha `mkPaineis`: Brasil (ações e fundos/ETFs da B3), Exterior (EUA), Índices (índices e juros) em 3 colunas `.pn3`, e Commodities e Moedas (moedas e cripto) em 2 painéis `.pn2` embaixo; cores por painel (`.pn-br/ex/ix/cm/mo`). Cada item (`mkPnItem`): logo/emoji, nome (`MKPNM` encurta: Brent, Minério, Ouro, Dow Jones), preço (valores grandes encurtados), mini gráfico e pílula; tocar abre o gráfico (`data-stk`/`data-idxo`); pontinho verde = na carteira. Até 5/5/4/3/3 itens; "Ver mais (n)" abre o resto ali mesmo (`MKPX`). Os filtros continuam (painel vazio some e os outros ocupam a largura). Editar mostra a lista de linhas com ✕, como antes. O filtro "EUA" virou "Exterior".
+
+### 1.144.1 — correção geral
+- Painéis do Mercado: ativo com preço manual (sem cotação automática) mostra o preço salvo em vez de "—" (também na lista do Editar); no Exterior o preço aparece como "$155,30" para caber na coluna.
+- Proventos › Evolução: o quadro amarelo diz "A receber no período" (só o que cai dentro do período escolhido; o "A receber" do topo soma tudo).
+- Cabeçalho: aviso longo (ex.: robô parado) quebra em linhas dentro da pílula em vez de passar por cima do logo.
+- Ajustes › Velocidade do app: valores longos quebram linha; rótulos de situação (Funcionando, Com problema) não são mais espremidos.

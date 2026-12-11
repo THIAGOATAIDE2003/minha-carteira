@@ -24,7 +24,7 @@ function tmMed(a){a=a.filter(function(x){return x!=null&&isFinite(x)}).sort(func
 function tmLinhas(){var all=TMH.concat([TM]).slice(-TMN),md=function(k){return tmMed(all.map(function(x){return x[k]}))},ac=[];all.forEach(function(x){(x.ac||[]).forEach(function(v){ac.push(v)})});tmEsq();
   var med=TM.rn?TM.rt/TM.rn:null;
   return [['Esqueleto da tela (nesta abertura)',tmMs(TM.esq)],['Tela pronta para usar (nesta abertura)',tmMs(TM.uti)],
-    ['Redesenhos nesta abertura',TM.rn+' (média '+tmMs(med)+', o maior '+tmMs(TM.rm)+'; '+TM.ra+' nos primeiros 5 s)'],
+    ['Redesenhos nesta abertura',TM.rn+' (média '+tmMs(med)+', o maior '+tmMs(TM.rm)+')'],
     ['Abrir página de ação (última)',TM.ac.length?tmMs(TM.ac[TM.ac.length-1]):(ac.length?tmMs(ac[ac.length-1]):'—')],
     ['Mediana ('+all.length+(all.length===1?' abertura':' aberturas')+'): esqueleto / pronta',tmMs(md('esq'))+' / '+tmMs(md('uti'))],
     ['Mediana da página de ação ('+ac.length+(ac.length===1?' vez':' vezes')+')',tmMs(tmMed(ac))]]}

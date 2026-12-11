@@ -31,7 +31,7 @@ function mkRowIdx(k,ed){var x=idxDef(k),o=null;try{o=idxVal(x)}catch(e){}
   return '<div class="mkr"'+(ed?'':' data-idxo="'+esc(k)+'" role="button" tabindex="0"')+'><span class="mkem">'+(MKEM[k]||'•')+'</span><span class="mkn"><b>'+esc(x.n)+'</b><small>'+esc(String(x.t).split(' (')[0])+'</small></span>'+mkSpk(mkSer(k),46,20)+
     '<span class="mkv"><b class="num">'+(o&&isFinite(o.v)?idxFmt(x,o.v):'—')+'</b>'+(o&&o.p!=null&&isFinite(o.p)?mkPct(o.p):'<span class="mkpc">'+esc(o&&o.sub||'sem dado')+'</span>')+'</span>'+
     (ed?'<button type="button" class="mkx" data-idxt="'+esc(k)+'" aria-label="Tirar '+esc(x.n)+'">✕</button>':'')+'</div>'}
-function mkRowTk(tk,mine,ed){var lv=livePx(tk),F=isBR(tk)?brl:usd,p=lv&&lv.p>0?lv.p:null,nm='';try{nm=nomeEmp(tk)||''}catch(e){}nm=nm||(MKT.q[tk]&&MKT.q[tk].name)||'';
+function mkRowTk(tk,mine,ed){var lv=livePx(tk)||(S.quotes[tk]&&S.quotes[tk].price>0?{p:S.quotes[tk].price,pct:null}:null),F=isBR(tk)?brl:usd,p=lv&&lv.p>0?lv.p:null,nm='';try{nm=nomeEmp(tk)||''}catch(e){}nm=nm||(MKT.q[tk]&&MKT.q[tk].name)||'';
   return '<div class="mkr"'+(ed?'':' data-stk="'+esc(tk)+'" role="button" tabindex="0"')+'>'+tkLogo(tk,!isBR(tk))+'<span class="mkn"><b>'+esc(tk)+(mine?' <em class="mkcar">na carteira</em>':'')+'</b><small>'+esc(nm)+'</small></span>'+mkSpk(mkSerTk(tk),46,20)+
     '<span class="mkv"><b class="num">'+(p?F.format(p):'—')+'</b>'+mkPct(lv&&lv.pct)+'</span>'+(ed&&!mine?'<button type="button" class="mkx" data-wtog="'+esc(tk)+'" aria-label="Parar de acompanhar '+esc(tk)+'">✕</button>':'')+'</div>'}
 /* destaques */
@@ -68,7 +68,7 @@ function mkLista(){var W=wlist(),mine={},R=null;try{R=compute();R.held.forEach(f
 var MKPX={},MKPN=[['br','🇧🇷','Brasil',['acao','fii'],5],['ex','🌎','Exterior',['eua'],5],['ix','📊','Índices',['idx','jur'],4],['cm','🛢️','Commodities',['cmd'],3],['mo','💱','Moedas',['moe','cri'],3]];
 var MKPNM={brent:'Brent',wti:'Petróleo WTI',iron:'Minério',GLD:'Ouro',DIA:'Dow Jones',silver:'Prata',copper:'Cobre'};
 function mkPnItem(r,mine){var tk=r[1],o,nm,sp,val,pc,at;
-  if(r[0]==='t'){var lv=livePx(tk),F=isBR(tk)?brl:usd;nm=tk;sp=mkSpk(mkSerTk(tk),42,18);val=lv&&lv.p>0?F.format(lv.p):'—';pc=lv&&lv.pct;o=tkLogo(tk,!isBR(tk));at=' data-stk="'+esc(tk)+'"'}
+  if(r[0]==='t'){var lv=livePx(tk),F=isBR(tk)?brl:usd,q0=S.quotes[tk];if(!lv&&q0&&q0.price>0)lv={p:q0.price,pct:null};nm=tk;sp=mkSpk(mkSerTk(tk),42,18);val=lv&&lv.p>0?F.format(lv.p).replace(/US\$\s*/,'$'):'—';pc=lv&&lv.pct;o=tkLogo(tk,!isBR(tk));at=' data-stk="'+esc(tk)+'"'}
   else{var x=idxDef(tk),v=null;try{v=idxVal(x)}catch(e){}nm=MKPNM[tk]||x.n;sp=mkSpk(mkSer(tk),42,18);
     val=v&&isFinite(v.v)?(x.f==='usd'&&v.v>=1000?'US$ '+num(v.v,0):v.v>=100000&&x.f!=='pts'?idxFmt(x,v.v).replace(/[\d.,]+$/,'')+num(v.v/1000,0)+' mil':idxFmt(x,v.v).replace(' pts','')):'—';pc=v&&v.p;o='<span class="pe">'+(MKEM[tk]||'•')+'</span>';at=' data-idxo="'+esc(tk)+'"'}
   var pl='<span class="pnpc '+(pc==null||!isFinite(pc)?'':cls(pc))+'">'+(pc==null||!isFinite(pc)?(r[0]==='i'&&v&&v.sub?esc(String(v.sub).slice(0,10)):'—'):sg0(pc)+pf.format(Math.abs(pc))+'%')+'</span>';
