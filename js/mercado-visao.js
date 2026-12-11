@@ -61,7 +61,7 @@ function anSeg(){var r=null;try{r=opData()}catch(e){}/* o cálculo e o registro 
   /* 1.150.0: cada área do Analisar tem só as opções dela: Comprar agora = Sua lista | Sua carteira; Rankings = Maiores do Brasil | Altas e baixas; Descobrir e Comparar sem barra */
   var b=function(L){return '<div class="seg anseg" id="anseg">'+L.map(function(v){return '<button type="button" '+v[0]+' aria-pressed="'+v[2]+'">'+v[1]+'</button>'}).join('')+'</div>'};
   if(ANV==='opp'&&OPV!=='gar')return b([['data-anv="opp:lst"','Sua lista'+(r&&r.W?' ('+r.W.length+')':''),OPV!=='car'],['data-anv="opp:car"','Sua carteira',OPV==='car']]);
-  if(ANV==='rank')return b([['data-rkt="br"','Maiores do Brasil',RKS!=='dia'],['data-rkt="dia"','Altas e baixas',RKS==='dia']]);
+  if(ANV==='rank')return b([['data-rkt="br"','Maiores do Brasil',RKS!=='dia'&&RKS!=='mundo'],['data-rkt="mundo"','Maiores do mundo',RKS==='mundo'],['data-rkt="dia"','Altas e baixas',RKS==='dia']]);
   return ''}
 /* Relatório da carteira (IA): aba própria, sempre aberta, com a data de quando foi escrito logo no topo; o texto de economia (macro) não aparece mais */
 function rsRel(){var c=MD.d&&MD.d.res&&MD.d.res.cart;if(!c||!c.ai)return '<div class="panel"><h2>Relatório da IA</h2><p class="muted">O relatório chega com o robô, uma vez por dia. Volte em alguns minutos.</p></div>';var a=c.ai;
