@@ -36,7 +36,7 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   const aj = await p.evaluate(() => { document.querySelector('[data-mtopen]').click(); var a = [!!document.getElementById('metasbox'), document.querySelector('#summary .imeta + #metasbox') !== null, !!document.querySelector('#mt-an') && document.querySelector('#metasbox details').open, document.querySelector('[data-mtopen]').textContent]; document.querySelector('[data-mtopen]').click(); a.push(!!document.getElementById('metasbox')); return a });
   ok('I6b Ajustar abre a edição logo embaixo da meta; Fechar some com ela', aj[0] && aj[1] && aj[2] && aj[3] === 'Fechar' && !aj[4], aj);
   ok('I7 patrimônio igual ao compute, sem NaN, nada mais largo que a tela', e.txt.indexOf(await p.evaluate(v => brl.format(v), e.R.v)) >= 0 && !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
-  ok('I8 Distribuição com abas (Por tipo marcada)', e.tabs.join() === 'Por tipo*,Ativos,Ações,ETFs', e.tabs);
+  ok('I8 Distribuição com abas (Por tipo marcada)', e.tabs.join() === 'Por tipo*,Ativos,Ações,Exterior', e.tabs);
   await p.click('[data-dtab="1"]'); await p.waitForTimeout(200); let e2 = await st();
   ok('I9 aba Ativos troca a rosca para cada ativo', e2.tabs[1] === 'Ativos*' && e2.leg.indexOf('ALFA3') >= 0 && e2.leg.indexOf('VT') >= 0, [e2.tabs, e2.leg]);
   await p.click('[data-dtab="0"]');

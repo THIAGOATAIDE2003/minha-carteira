@@ -16,7 +16,7 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(c.fl2 === 'ok' && c.fl1 === 'acima', 'ativo com meta 6% e 7,5% hoje: na meta com folga 2, acima com folga 1', c);
   ok(c.zero.st === 'acima' && c.zero.vende === 10 && c.zero.apo === 0, 'meta 0%: só vender, sem conta de aportar', c.zero);
   const s = {}; c.ap.forEach(x => s[x.n] = Math.round(x.v * 100) / 100);
-  ok(Math.abs(s['Renda fixa'] - 130 / 19) < 0.01 && Math.abs(s.B - 60 / 19) < 0.01 && !s.A && !s['ETFs Intern.'], 'próximo aporte de 10 (carteira vai a 110): só o que fica abaixo, proporcional ao que falta (Renda fixa 6,84, B 3,16)', s);
+  ok(Math.abs(s['Renda fixa'] - 130 / 19) < 0.01 && Math.abs(s.B - 60 / 19) < 0.01 && !s.A && !s['Exterior'], 'próximo aporte de 10 (carteira vai a 110): só o que fica abaixo, proporcional ao que falta (Renda fixa 6,84, B 3,16)', s);
   /* editor: sem plano começa pela divisão de hoje somando 100; salvar com soma errada avisa; salvar certo grava e vai para a nuvem */
   const e = await p.evaluate(() => { S.trades = [{ id: 't1', side: 'buy', market: 'BR', ticker: 'ITUB4', qty: 100, price: 30, fees: 0, date: '2026-01-05' }, { id: 't2', side: 'buy', market: 'BR', ticker: 'B3SA3', qty: 100, price: 10, fees: 0, date: '2026-01-05' }];
     S.quotes = { ITUB4: { price: 33.333, at: Date.now(), src: 'manual' }, B3SA3: { price: 13.333, at: Date.now(), src: 'manual' } }; S.plano = null; S.pend = [];

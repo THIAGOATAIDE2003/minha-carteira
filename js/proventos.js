@@ -58,7 +58,7 @@ function pvEvo(items){
   var light='var(--c2)'/* 1.137.0: a receber em amarelo, recebidos em verde */;
   var tip={n:n,pts:P.map(function(o,i){var rr=[[light,'A receber',brl.format(o.p)]];Object.keys(o.tp).sort(function(a,b){return o.tp[b]-o.tp[a]}).forEach(function(tk){rr.push(['','  '+tk,brl.format(o.tp[tk])])});
     rr.push(['var(--gain)','Recebidos',brl.format(o.r)]);Object.keys(o.tr).sort(function(a,b){return o.tr[b]-o.tr[a]}).forEach(function(tk){rr.push(['','  '+tk,brl.format(o.tr[tk])])});return {i:i,t:lbl(keys[i]),r:rr}})};
-  var flt=(PV.et!=='all'?(PV.et==='US'?'ETFs Intern.':'Ações'):'')+(PV.ea!=='all'?(PV.et!=='all'?' · ':'')+PV.ea:'');
+  var flt=(PV.et!=='all'?(PV.et==='US'?'Exterior':'Ações'):'')+(PV.ea!=='all'?(PV.et!=='all'?' · ':'')+PV.ea:'');
   var h='<div class="panel evp"><h2 class="ih2 pvh-ev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9"/></svg>Evolução de proventos</h2><div class="pvbt"><button type="button" class="evfbtn" data-pvo="pvsheet">'+PVIC.cal+'<span>'+PVPN[PV.ep]+'</span><i>▾</i></button><button type="button" class="evfbtn" data-pvo="pvsheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>'+(flt?esc(flt):'Filtros')+'</span><i>▾</i></button></div>'+
     '<div class="dvleg evlg pvlg"><span class="r">Recebidos</span><span class="p">A receber</span></div>';
   if(!tr&&!tp)h+='<p class="muted" style="margin:14px 0 4px">Nenhum provento nesse período.</p>';
@@ -76,13 +76,13 @@ function pvEvo(items){
   return h;
 }
 function pvTA(nm,t,a,tks,both){
-  return (both?'<h3>Tipos de ativo</h3><div class="chips">'+[['all','Todos os tipos'],['BR','Ações'],['US','ETFs Intern.']].map(function(x){return '<button type="button" data-pvt="'+nm+'" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>':'')+
+  return (both?'<h3>Tipos de ativo</h3><div class="chips">'+[['all','Todos os tipos'],['BR','Ações'],['US','Exterior']].map(function(x){return '<button type="button" data-pvt="'+nm+'" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>':'')+
     '<h3>Ativos</h3><label class="rad"><input type="radio" name="'+nm+'a" value="all"'+(a==='all'?' checked':'')+'><span>Todos os ativos</span></label>'+Object.keys(tks).sort().map(function(k){return '<label class="rad"><input type="radio" name="'+nm+'a" value="'+esc(k)+'"'+(a===k?' checked':'')+'><span>'+esc(k)+'</span></label>'}).join('')}
 function pvSheet(id,tit,body,foot,big){return '<div class="sheet" id="'+id+'"'+(PVS===id?'':' hidden')+'><div class="sbox'+(big?' big':'')+'" role="dialog" aria-label="'+esc(tit)+'"><div class="shd"><b>'+tit+'</b><button type="button" class="shx" data-pvc="1" aria-label="Fechar">✕</button></div><div class="sbd">'+body+'</div>'+(foot||'')+'</div></div>'}
 function pvAtivos(items){
   var cs=['var(--c1)','var(--c6)','var(--c2)','var(--c5)','var(--c4)','var(--c3)'];
   var its=items.filter(function(i){return i.st==='rec'&&pvIn(i,PV.ap==='12'?'12':PV.ap)}),g={};
-  its.forEach(function(i){var k=PV.ag==='cl'?(i.us?'ETFs Intern.':'Ações'):PV.ag==='pv'?(i.tipo==='JCP'?'JCP':'Dividendos'):i.tk;g[k]=(g[k]||0)+i.liq});
+  its.forEach(function(i){var k=PV.ag==='cl'?(i.us?'Exterior':'Ações'):PV.ag==='pv'?(i.tipo==='JCP'?'JCP':'Dividendos'):i.tk;g[k]=(g[k]||0)+i.liq});
   var rows=Object.keys(g).map(function(k){return {n:k,v:g[k]}}).sort(function(a,b){return b.v-a.v}),tot=rows.reduce(function(s,x){return s+x.v},0);
   rows.forEach(function(x,i){x.c=cs[i%cs.length]});
   var sel=function(k,opts){return '<select class="pvsel" data-pvs="'+k+'" aria-label="'+(k==='ap'?'Período':'Agrupar')+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(PV[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
@@ -101,7 +101,7 @@ function pvList(items){
   var tks={},hasUS=false,hasBR=false;items.forEach(function(i){tks[i.tk]=i.us;if(i.us)hasUS=true;else hasBR=true});
   var LP=PV.lp||(items.some(function(i){return i.st!=='rec'})?'fut':'12');
   var its=pvSort(items.filter(function(i){return pvIn(i,LP)&&pvTipoOk(i,PV.lt,PV.la)}),LP),tot=sum0(its);
-  var flt=(PV.lt!=='all'?(PV.lt==='US'?'ETFs Intern.':'Ações'):'')+(PV.la!=='all'?(PV.lt!=='all'?' · ':'')+PV.la:'');
+  var flt=(PV.lt!=='all'?(PV.lt==='US'?'Exterior':'Ações'):'')+(PV.la!=='all'?(PV.lt!=='all'?' · ':'')+PV.la:'');
   var vps=function(i){return i.r!=null?(i.us?usd.format(i.r):'R$ '+num(i.r,i.r<0.1?4:2)):'—'};
   var h='<div class="panel"><h2 class="ih2 pvh-me" id="pvmeus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Meus proventos</h2><div class="pvbt"><button type="button" class="evfbtn" data-pvo="pvlsheet">'+PVIC.cal+'<span>'+esc(pvLblP(LP))+'</span><i>▾</i></button><button type="button" class="evfbtn" data-pvo="pvfsheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span>'+(flt?esc(flt):'Filtros')+'</span><i>▾</i></button></div>'+
     '<div class="pvtl"><b>Total de proventos:</b><b class="num gain">'+brl.format(tot)+'</b></div>';

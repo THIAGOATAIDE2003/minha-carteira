@@ -143,7 +143,7 @@ function mineHtml(){
   var dl=dayLbl();
   return '<div class="panel"><div class="grp"><h2>Minhas ações</h2><span class="det">'+(dl.t==='hoje'?'variação de hoje':'último pregão ('+dl.d+')')+'</span></div><ul class="wl">'+
     R.held.slice().sort(function(a,b){return b.v-a.v}).map(function(x){var us=x.p.market==='US',pm=x.p.cN/x.p.qty;
-      return tkRow(x.p.ticker,us,fundSub(x.p.ticker)||(us?'ETF internacional':'Ação'))+'</li>'}).join('')+'</ul><p class="note" style="margin-top:8px">Toque numa ação para ver gráfico, indicadores e proventos.</p></div>';
+      return tkRow(x.p.ticker,us,fundSub(x.p.ticker)||(us?'Exterior':'Ação'))+'</li>'}).join('')+'</ul><p class="note" style="margin-top:8px">Toque numa ação para ver gráfico, indicadores e proventos.</p></div>';
 }
 var SCRS=[
  {k:'dy',n:'Maiores dividendos',d:'Dividendos (DY) dos últimos 12 meses, do maior para o menor.',f:function(F){return F.dy>0&&F.dy<30&&F.pl>0},s:function(a,b){return b.dy-a.dy}},

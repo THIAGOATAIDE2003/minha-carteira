@@ -147,3 +147,23 @@ body.carmain .asfab{display:none!important}
 .atacts button{min-height:38px!important}
 .athd2{margin-top:-4px}
 .atr{padding:2px 0!important}
+/* Simular ações (1.153.0, js/simular-acoes.js) */
+#smbox{margin:4px 0 2px}.smabre{width:100%;margin-top:8px}
+.smbox{margin:8px 0 4px;padding:14px;border:1px dashed var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.smhd{display:flex;justify-content:space-between;align-items:center;gap:8px}.smhd b{font-size:15px}
+.smtx{margin:4px 0 8px}.smch{margin:0 0 4px}
+.smrow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.smrk{display:flex;flex-direction:column;align-items:center;line-height:1}.smrk b{font-size:13px;margin:2px 0}
+.smrk button{background:none;border:0;color:var(--muted);font-size:13px;padding:4px 6px;min-height:0;cursor:pointer}.smrk button:disabled{opacity:.25}
+.smnm{display:flex;align-items:center;gap:8px;min-width:0}.smnm>span{min-width:0;display:flex;flex-direction:column}.smnm small{line-height:1.35}
+.smac{font-weight:600}.smnova{color:var(--accent);font-weight:600}
+.smin{display:flex;align-items:center;gap:4px}.pled .smin input{width:62px;min-height:40px;text-align:right}.pled .smin input[readonly]{opacity:.75}
+.smrm{background:none;border:0;color:var(--muted);font-size:18px;padding:4px 2px 4px 6px;min-height:0;cursor:pointer}
+.smadd{display:flex;gap:8px;margin:8px 0 6px}.pled .smadd input{flex:1;min-width:0;text-align:left;text-transform:uppercase}
+.smsoma{margin:6px 0 10px}
+.smtot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.smtot>div{padding:10px;border-radius:10px;background:color-mix(in srgb,var(--text) 5%,transparent)}.smtot b{display:block;font-size:16px}
+.smdif{margin:10px 0 0}.smir{margin:4px 0 0}
+.smbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.smch{display:flex;gap:6px;flex-wrap:wrap}.smch button{font-size:13px!important;padding:6px 12px!important;min-height:34px}
+.pled .smadd input::placeholder{text-transform:none}
+.smtot>div{background:color-mix(in srgb,var(--muted) 12%,transparent)}

@@ -75,7 +75,7 @@ function evoData0(){
   return rows;
 }
 var EVF={p:'all',t:'all'};try{var ef0=JSON.parse(localStorage.getItem(LS+'-evof')||'null');if(ef0&&ef0.p)EVF=ef0}catch(e){}
-var EVTN={all:'Todos os tipos',BR:'Ações',US:'ETFs Intern.',RF:'Renda fixa'},EVPN={all:'Desde o início','12':'Últimos 12 meses','24':'2 anos','60':'5 anos','120':'10 anos'};
+var EVTN={all:'Todos os tipos',BR:'Ações',US:'Exterior',RF:'Renda fixa'},EVPN={all:'Desde o início','12':'Últimos 12 meses','24':'2 anos','60':'5 anos','120':'10 anos'};
 function niceStep(r){var e=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
 function kfmt(v){var a=Math.abs(v);return (v<0?'R$ -':'R$ ')+(a>=1000?num(a/1000,a%1000?1:0)+'K':num(a,2))}
 function renderEvo(){

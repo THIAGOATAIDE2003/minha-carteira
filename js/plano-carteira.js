@@ -1,8 +1,8 @@
-/* Aporte · js/plano-carteira.js — Carteira › Ativos › botão "Alocação" ao lado do título (1.129.0; era o quadro "Meu plano" da 1.128.0), que abre a janela #alocsh: quanto você quer de cada tipo (Ações, ETFs, Renda fixa)
+/* Aporte · js/plano-carteira.js — Carteira › Ativos › botão "Alocação" ao lado do título (1.129.0; era o quadro "Meu plano" da 1.128.0), que abre a janela #alocsh: quanto você quer de cada tipo (Ações, Exterior, Renda fixa)
    e, dentro de cada tipo, de cada ativo; mostra o peso de hoje contra a meta, com folga de 5 pontos, e quanto vender ou aportar para voltar.
    S.plano = {t:{BR,US,RF: % da carteira}, a:{ticker: % da carteira}}; vai para a nuvem como cfg 'plano'. Mesmo escopo global dos outros js/*.js. */
 var PLF=5,PLED=false,PLAP=1000,PLAB={},PLR=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),PLP=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
-var PLN={BR:'Ações',US:'ETFs Intern.',RF:'Renda fixa'},PLC={BR:'var(--c2)',US:'var(--c1)',RF:'var(--c6)'};
+var PLN={BR:'Ações',US:'Exterior',RF:'Renda fixa'},PLC={BR:'var(--c2)',US:'var(--c1)',RF:'var(--c6)'};
 /* fotografia de hoje: os mesmos números da Distribuição do Início (dinheiro parado fica de fora) */
 /* a divisão ideal do app é só a do botão Alocação (S.plano). A antiga "Sua divisão ideal" das Metas (S.alvos) saiu na 1.140.2 e é apagada do aparelho e da nuvem */
 function alvoCls(){return S.plano&&S.plano.t?S.plano.t:null}
@@ -12,6 +12,8 @@ if(S.alvos){S.alvos=null;try{save()}catch(e){}}
 function plFoto(R){var g={BR:[],US:[],RF:[]};
   R.held.forEach(function(x){g[x.p.market==='US'?'US':'BR'].push({k:x.p.ticker,v:x.v})});
   (R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){g.RF.push({k:c.t.ticker,v:CDI.dates.length?c.liq:c.t.price})});
+  /* 1.153.0: ação com meta que você ainda não tem (veio do Simular ações) entra no Brasil com valor zero, para aparecer na Alocação e no próximo aporte */
+  var tem={};g.BR.concat(g.US,g.RF).forEach(function(x){tem[x.k]=1});Object.keys(S.plano&&S.plano.a||{}).forEach(function(k){if(!tem[k]&&/^[A-Z]{4}\d{1,2}$/.test(k))g.BR.push({k:k,v:0})});
   var T=0,o={T:0,t:{},a:{}};['BR','US','RF'].forEach(function(q){var s=0;g[q].forEach(function(x){s+=x.v;o.a[x.k]={q:q,v:x.v}});o.t[q]={v:s,it:g[q].sort(function(a,b){return b.v-a.v})};T+=s});o.T=T;return o}
 /* conta para voltar à meta. Acima: vender (e pôr nos outros) v−m·T, ou aportar só nos outros v/m−T. Abaixo: dinheiro novo (m·T−v)/(1−m) */
 /* folgas (1.130.0): uma para os tipos e outra, menor, para os ativos; você muda em Editar metas (S.plano.f={t,a}) */
@@ -42,16 +44,16 @@ function plEditor(F,P){/* sem plano: começa pela divisão de hoje, arredondada 
     h+='<div class="pledt"><label><span><i class="pldot" style="background:'+PLC[q]+'"></i>'+PLN[q]+'</span><input type="number" inputmode="decimal" min="0" max="100" step="1" data-plt="'+q+'" value="'+ini(q)+'" aria-label="Meta de '+PLN[q]+' em %"><em>%</em></label>';
     if(F.t[q].it.length>1){h+='<div class="pleda">';F.t[q].it.forEach(function(x){var va=P&&P.a[x.k]!=null?P.a[x.k]:'';
       h+='<label><span>'+esc(x.k)+'</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-pla="'+esc(x.k)+'" data-plq="'+q+'" value="'+va+'" placeholder="'+pf.format(F.T?x.v/F.T*100:0)+'" aria-label="Meta de '+esc(x.k)+' em %"><em>%</em></label>'});h+='</div>'}
-    h+='</div>'});
+    h+='</div>';if(q==='BR'&&typeof smHtml==='function')h+='<div id="smbox">'+smHtml(F)+'</div>'});
   var fg=plFg();h+='<div class="pledf"><b>Folga '+bal('Quanto o peso pode se afastar da meta, para cima ou para baixo, e ainda contar como na meta. Ex.: meta 50% com folga 5 aceita de 45% a 55%. Para ativos pequenos, use uma folga menor.')+'</b>'+
-    '<label><span>Tipos (Ações, ETFs, Renda fixa)</span><input type="number" inputmode="decimal" min="0" max="50" step="0.5" data-plf="t" value="'+fg.t+'" aria-label="Folga dos tipos em pontos"><em>pts</em></label>'+
+    '<label><span>Tipos (Ações, Exterior, Renda fixa)</span><input type="number" inputmode="decimal" min="0" max="50" step="0.5" data-plf="t" value="'+fg.t+'" aria-label="Folga dos tipos em pontos"><em>pts</em></label>'+
     '<label><span>Ativos (ITUB4, VT…)</span><input type="number" inputmode="decimal" min="0" max="50" step="0.5" data-plf="a" value="'+fg.a+'" aria-label="Folga dos ativos em pontos"><em>pts</em></label></div>';
   return h+'<p class="plsum" id="plsum"></p><div class="pledb"><button type="button" class="btn" data-plsave="1">Salvar metas</button>'+(P?'<button type="button" class="btn ghost" data-pled="0">Cancelar</button>':'')+''+(P?'<button type="button" class="btn ghost" data-plapaga="1">Apagar metas</button>':'')+'</div><p class="msg" id="plmsg" hidden></p></div>'}
 function planoHtml(R){var F=plFoto(R),P=S.plano&&S.plano.t?S.plano:null;if(!F.T)return '';
   var h='<div class="plano" id="plano"><div class="plhd"><span class="muted small">Tudo em % da carteira '+bal('Você diz quanto quer de cada tipo (e, se quiser, de cada ativo), em % da carteira. A barra é o peso de hoje, o risquinho é a sua meta e a faixa cinza é a folga: dentro dela conta como na meta. Há uma folga para os tipos e outra para os ativos, e você muda as duas em Editar metas. Quando sai, o app mostra quanto vender ou quanto aportar nos outros para voltar. Dinheiro parado fica de fora, como na Distribuição do Início. Não é recomendação.')+'</span>'+
     (P&&!PLED?'<button type="button" class="btn small" data-pled="1">Editar metas</button>':'')+'</div>';
   if(PLED)return h+plEditor(F,P)+'</div>';
-  if(!P)return h+'<p class="muted" style="margin:4px 0 12px">Diga quanto você quer de Ações, ETFs e Renda fixa, e o app mostra o que está fora da meta.</p><button type="button" class="btn" data-pled="1">Montar alocação</button></div>';
+  if(!P)return h+'<p class="muted" style="margin:4px 0 12px">Diga quanto você quer de Ações, Exterior e Renda fixa, e o app mostra o que está fora da meta.</p><button type="button" class="btn" data-pled="1">Montar alocação</button></div>';
   var n={ok:0,acima:0,abaixo:0},rows='';
   ['BR','US','RF'].forEach(function(q){var tq=+(P.t[q]||0),tv=F.t[q].v;if(!tq&&!tv)return;var c=plConta(tv,tq,F.T,plFg().t);n[c.st]++;
     var its=F.t[q].it,temA=its.some(function(x){return P.a[x.k]!=null}),sub='';

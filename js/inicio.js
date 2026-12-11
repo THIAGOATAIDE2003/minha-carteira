@@ -10,22 +10,22 @@ function dayLbl(){var b=brt();
 function valoriz(R){var T=R.tot,fx=T.fxNow||1,pv=0,base=0;
   R.held.forEach(function(x){if(x.p.market==='US'){pv+=(x.p.qty*x.P1-x.p.cN)*fx;base+=x.p.cN*fx}else{pv+=x.v-x.p.cB;base+=x.p.cB}});
   pv+=T.rfV-T.rfC;base+=T.rfC;var g=pv+T.div;return {pv:pv,div:T.div,g:g,base:base,p:base?g/base:0}}
-/* distribuição: páginas de arrastar (tipo, todos, ações, ETFs, renda fixa), toque na fatia mostra % e R$ */
+/* distribuição: páginas de arrastar (tipo, todos, ações, exterior, renda fixa), toque na fatia mostra % e R$ */
 var DCI=0;
 function distHtml(R){
   var T=R.tot,cs=['var(--c1)','var(--c2)','var(--c6)','var(--c4)','var(--c5)','var(--c3)'];
   var br=R.held.filter(function(x){return x.p.market!=='US'}).map(function(x){return {n:x.p.ticker,v:x.v}}),us=R.held.filter(function(x){return x.p.market==='US'}).map(function(x){return {n:x.p.ticker,v:x.v}});
   var rf=(R.rfs||[]).filter(function(c){return !c.rs}).map(function(c){return {n:c.t.ticker,v:CDI.dates.length?c.liq:c.t.price}});
   var sm=function(a){return a.reduce(function(s,x){return s+x.v},0)};
-  var pages=[{t:'Por tipo',it:[{n:'Ações',v:sm(br)},{n:'ETFs Intern.',v:sm(us)},{n:'Renda fixa',v:sm(rf)}].filter(function(x){return x.v>0})},{t:'Todos os ativos',it:br.concat(us,rf)}];
-  if(br.length)pages.push({t:'Ações',it:br});if(us.length)pages.push({t:'ETFs Intern.',it:us});if(rf.length)pages.push({t:'Renda fixa',it:rf});
+  var pages=[{t:'Por tipo',it:[{n:'Ações',v:sm(br)},{n:'Exterior',v:sm(us)},{n:'Renda fixa',v:sm(rf)}].filter(function(x){return x.v>0})},{t:'Todos os ativos',it:br.concat(us,rf)}];
+  if(br.length)pages.push({t:'Ações',it:br});if(us.length)pages.push({t:'Exterior',it:us});if(rf.length)pages.push({t:'Renda fixa',it:rf});
   if(DCI>=pages.length)DCI=0;
   var pg=[pages[DCI]].map(function(p){var it=p.it.slice().sort(function(a,b){return b.v-a.v}),tot=sm(it),top=it.slice(0,6),rest=sm(it.slice(6));if(rest>0)top.push({n:'Outros',v:rest});
     top.forEach(function(x,i){x.c=x.n==='Outros'?'var(--muted)':cs[i%cs.length]});
     var r=70,C=2*Math.PI*r,off=0,seg=top.map(function(i){var f=i.v/tot,l=Math.max(0,f*C-(top.length>1?2:0)),o='<circle class="dsl" data-n="'+esc(i.n)+'" data-p="'+pf.format(f*100)+'%" data-v="'+brl.format(i.v)+'" r="'+r+'" cx="100" cy="100" fill="none" stroke="'+i.c+'" stroke-width="44" stroke-dasharray="'+l.toFixed(2)+' '+(C-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 100 100)"/>';off+=f*C;return o}).join('');
     return '<div class="dpg"><div class="dttl">'+(pages.length>1?'Total':esc(p.t))+'<span class="pv">'+(BOOTW?'Atualizando…':brl.format(tot))+'</span></div><div class="dbody"><div class="dwr2"><svg viewBox="0 0 200 200" class="dnt2" role="img" aria-label="Distribuição '+esc(p.t)+'">'+seg+'</svg></div>'+
       '<ul class="leg2 leg3">'+top.map(function(i){return '<li><i style="background:'+i.c+'"></i><span><b>'+esc(i.n)+'</b><small class="pv">'+(BOOTW?'…':brl.format(i.v))+'</small></span><em class="num">'+pf.format(i.v/tot*100)+'%</em><s class="lbar" style="width:'+Math.max(1,i.v/tot*100).toFixed(1)+'%;background:'+i.c+'"></s></li>'}).join('')+'</ul></div></div>'}).join('');
-  return '<div class="panel dpanel"><div class="grp"><h2 class="ih2 ip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4.5M19 15l-4-1.5"/></svg>Distribuição</h2></div>'+(pages.length>1?'<div class="dtabs" role="group" aria-label="O que mostrar">'+pages.map(function(p,i){return '<button type="button" data-dtab="'+i+'" aria-pressed="'+(i===DCI)+'">'+esc(p.t==='Todos os ativos'?'Ativos':p.t==='ETFs Intern.'?'ETFs':p.t)+'</button>'}).join('')+'</div>':'')+'<div class="dcar dtab1">'+pg+'</div></div>';
+  return '<div class="panel dpanel"><div class="grp"><h2 class="ih2 ip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v4.5M19 15l-4-1.5"/></svg>Distribuição</h2></div>'+(pages.length>1?'<div class="dtabs" role="group" aria-label="O que mostrar">'+pages.map(function(p,i){return '<button type="button" data-dtab="'+i+'" aria-pressed="'+(i===DCI)+'">'+esc(p.t==='Todos os ativos'?'Ativos':p.t)+'</button>'}).join('')+'</div>':'')+'<div class="dcar dtab1">'+pg+'</div></div>';
 }
 document.addEventListener('scroll',function(e){var c=e.target;if(!c||c.id!=='dcar')return;var i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(i!==DCI){DCI=i;var dp=c.parentNode;[].forEach.call(dp.querySelectorAll('.hdots i'),function(d){d.classList.toggle('on',+d.getAttribute('data-dci')===i)})}dtipHide()},true);
 function dtipHide(){var d=$('dtip');if(d)d.hidden=true;[].forEach.call(document.querySelectorAll('.dsl.dim'),function(c){c.classList.remove('dim')})}
