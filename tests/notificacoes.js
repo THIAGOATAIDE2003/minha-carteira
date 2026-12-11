@@ -29,5 +29,12 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   ok('N7 (1.148.0) notícia sua tem a etiqueta do código (ITUB4); grande mostra quantos jornais', r.tk.indexOf('ITUB4') >= 0 && r.big.indexOf('3 jornais') >= 0, [r.tk, r.big]);
   const al = await p.evaluate(() => { DV.up = [{ tk: 'ITUB4', tipo: 'JCP', dc: '2026-11-30', pay: '2027-01-04', val: 2.28, q: 100, r: 0.0228 }]; localStorage.setItem(LS + '-dvseen', JSON.stringify({})); ND.tab = 'all'; ndRender(); var it = document.querySelector('#nd-b .ndal'), d = document.querySelector('#nd .ndb'); return it ? [getComputedStyle(it).position, Math.round(it.getBoundingClientRect().height), Math.round(d.getBoundingClientRect().height)] : null });
   ok('N8 (1.148.1) aviso de dividendo é um item normal da lista, não ocupa a tela inteira', al && al[0] !== 'fixed' && al[1] < 140, al);
+  /* N-lado (1.153.3): arrastar as abas (Tudo/Mercado/...) para o lado não fecha a gaveta; arrastar fora delas fecha */
+  const nl = await p.evaluate(async () => { ndOpen(); await new Promise(r => setTimeout(r, 350));
+    const sw = (el, x0, x1) => { const y = el.getBoundingClientRect().top + 10, mk = x => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [mk(x0)], changedTouches: [mk(x0)] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [mk(x1)] })) };
+    const ch = document.querySelector('#nd .ndt'), rola = ch.scrollWidth > ch.clientWidth; sw(ch.querySelector('button:last-child'), 300, 100); await new Promise(r => setTimeout(r, 300)); const aberta = !document.getElementById('nd').hidden;
+    sw(document.querySelector('#nd h2, #nd .ndhd, #nd') , 300, 100); await new Promise(r => setTimeout(r, 400)); return { rola: rola, aberta: aberta, fechou: document.getElementById('nd').hidden } });
+  ok('N-lado arrastar as abas para o lado não fecha a gaveta; fora delas fecha', nl.rola && nl.aberta && nl.fechou, nl);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Notificações: tudo certo') })();

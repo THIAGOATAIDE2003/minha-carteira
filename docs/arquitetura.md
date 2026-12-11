@@ -736,3 +736,6 @@ Antes o selo somava `o.al` de Sua lista + Sua carteira juntas (e contava "Paga b
 
 ### 1.153.2 — ⓘ nos quadrinhos do Resumo do Lucro (`js/lucro-painel.js`)
 `luTile(k,…,ex)` põe `bal(ex||LUEX[k])` no canto do quadrinho (absoluto, `.lut-t .bal` em style-mais.css, não empurra o título). `LUEX` tem a explicação de luc, rit, col, val, mes, ano, hoj, bol (e qualquer quadrinho novo com a mesma chave). O balão para o clique (captura em ui.js), então tocar no ⓘ não abre o gráfico do quadrinho. Teste: L-i em `tests/lucro-painel.js`.
+
+### 1.153.3 — Gaveta de notificações: arrastar as abas não fecha mais (`js/noticias.js`)
+O gesto de puxar para a esquerda (fecha a gaveta `#nd`) ignora toques que começam dentro de uma fileira que rola de lado (`ndRolaLado`: sobe do alvo até `#nd` procurando `overflow-x` auto/scroll com conteúdo maior que a largura), como as abas Tudo/Mercado/Suas ações. Teste: N-lado em `tests/notificacoes.js`.

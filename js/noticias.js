@@ -107,10 +107,12 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
   var c=t.closest('[data-ntc]');if(c){NT.cat=c.getAttribute('data-ntc');ntRender();return}
   var d=t.closest('[data-ndt]');if(d){ND.tab=d.getAttribute('data-ndt');ndRender()}});
 /* puxar a tela para a direita (a partir da borda esquerda ou do topo) abre a gaveta; puxar para a esquerda fecha */
-(function(){var sx=0,sy=0,tr=false;
-  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;tr=e.touches.length===1&&(sx<36||sy<64)},{passive:true});
+/* 1.153.3: arrastar dentro de uma fileira que rola de lado (as abas Tudo/Mercado/Suas ações...) não fecha a gaveta */
+function ndRolaLado(el){for(;el&&el.nodeType===1&&el.id!=='nd';el=el.parentNode){if(el.scrollWidth>el.clientWidth+2){var o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}}return false}
+(function(){var sx=0,sy=0,tr=false,hz=false;
+  document.addEventListener('touchstart',function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;tr=e.touches.length===1&&(sx<36||sy<64);hz=false;try{var d=$('nd');hz=!!(d&&!d.hidden&&ndRolaLado(e.target))}catch(x){}},{passive:true});
   document.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,d=$('nd');
-    if(d&&!d.hidden){if(dx<-70&&Math.abs(dy)<50)ndClose();return}
+    if(d&&!d.hidden){if(!hz&&dx<-70&&Math.abs(dy)<50)ndClose();return}
     if(!tr||dx<80||Math.abs(dy)>45||Math.abs(dx)<Math.abs(dy)*2)return;var sh=document.querySelector('.sheet:not([hidden])');if(sh)return;ndOpen()},{passive:true});
 })();
 
