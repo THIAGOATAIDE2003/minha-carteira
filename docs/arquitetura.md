@@ -714,3 +714,6 @@ Rankings ganhou "Maiores do mundo" (`RKS='mundo'`, `data-rkt="mundo"`; `rankHtml
 ### 1.152.1 — correção geral
 - Comprar agora: o "Entrada R$ X" usa o mesmo preço justo da faixa do cartão (`fxFor(o).esp`, cenários 25/50/25) menos 20%; antes usava os múltiplos do último ano (`opEval().V.med`) e podia contradizer a faixa (VALE3: "Abaixo da faixa" e "bem acima do preço justo"). O cache de 10 min (`ENTR`) agora segue a chave das ideias (`OPC.k`, que muda quando chegam os balanços da CVM).
 - Cabeçalho: a pílula de sincronização vazia (`#syncbar:empty`) fica escondida.
+
+### 1.152.2
+Mercado: saiu o título "Analisar"; os 5 botões (`.mka5`) ficaram maiores (ícone 44px, emoji 23px, nome 11,5px sem quebrar no meio da palavra).

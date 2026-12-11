@@ -92,7 +92,7 @@ function mkMais(){var g=MD.d&&MD.d.fg,sv=null,r=null;try{sv=idxVal(idxDef('selic
 /* barra "‹ Mercado  título" das telas de detalhe (camada do Voltar) */
 function mkBar(){var b=$('mkvb');if(!b)return;var on=MKV!=='home';if(!on)MKDL=0;b.hidden=!on||!!MKDL;var t0=$('mkvb2');if(t0)t0.hidden=!on||!MKDL;if(on){var t=MKV==='ana'?(ANV==='opp'?(OPV==='gar'?'Descobrir':'Comprar agora'):ANV==='cmp'?'Comparar':ANV==='rank'?'Rankings':'Análise'):MKTIT[MKV]||'';$('mkvt').textContent=t;if($('mkvt2'))$('mkvt2').textContent=t}}
 function mkVolta(){if(MKV==='home')return;MKV='home';MKDL=0;try{$('mk-q').value=''}catch(e){}renderMkt();try{window.scrollTo(0,0)}catch(e){}}
-function mkHome(){return '<h2 class="ih2 mkanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V4M14 20v-7M19 20v-11"/></svg>Analisar</h2>'+mkAnalisar()+mkLista()}/* 1.149.0: sem Destaques; os 6 atalhos do Analisar em quadrinhos no topo e o bloco da lista embaixo */
+function mkHome(){return mkAnalisar()+mkLista()}/* 1.152.2: sem o título "Analisar"; os 5 botões ficam maiores *//* 1.149.0: sem Destaques; os 6 atalhos do Analisar em quadrinhos no topo e o bloco da lista embaixo */
 function mkBusca(){var q0='';try{q0=$('mk-q')?$('mk-q').value:''}catch(e){}return '<div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mk-q" type="search" placeholder="Buscar ação, ETF, índice ou moeda" autocomplete="off" value="'+esc(q0)+'"></div><div id="mk-res" class="panel mkrp" hidden></div>'}
 /* 1.142.0: duas telas no Mercado. Acompanhar = a tela de sempre (mkHome, sem nenhuma mudança). Analisar = os mesmos 6 atalhos do "Mais do mercado", grandes e em lista. Abre sempre no Acompanhar */
 var MKAN=0;
