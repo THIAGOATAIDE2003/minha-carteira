@@ -1,0 +1,28 @@
+/* 1.160.0: Novo lançamento com botões (js/lanca-novo.js). A cor do formulário segue o tipo (--nk). */
+#newbox{--nk:var(--gain)}
+#newbox.nl-sell{--nk:var(--loss)}#newbox.nl-div{--nk:#e6b450}#newbox.nl-rf{--nk:var(--c1)}#newbox.nl-out{--nk:var(--c5)}
+#newbox[open]{background:linear-gradient(160deg,color-mix(in srgb,var(--nk) 9%,var(--surface)),var(--surface) 45%);border-color:color-mix(in srgb,var(--nk) 25%,var(--line))}
+#w-side,#w-market{display:none!important}
+.nlq{font-size:13px;font-weight:600;color:var(--muted);margin:0 2px 7px}
+.nltp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.nltp button{--c:var(--gain);display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 9px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--fg);font:700 12px/1.2 var(--sans,inherit);cursor:pointer;min-width:0}
+.nltp .nk-sell{--c:var(--loss)}.nltp .nk-div{--c:#e6b450}.nltp .nk-rf{--c:var(--c1)}
+.nltp i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;font-size:15px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.nltp button[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,transparent);border:1.5px solid var(--c);color:var(--c)}
+.nlseg{display:flex;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.nlseg button{flex:1;padding:9px 4px;border-radius:9px;border:0;background:none;color:var(--muted);font:600 14px/1.2 var(--sans,inherit);cursor:pointer}
+.nlseg button[aria-pressed="true"]{background:color-mix(in srgb,var(--nk) 20%,transparent);color:var(--fg);font-weight:700}
+.nlch{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin-top:-4px}
+.nlch::-webkit-scrollbar{display:none}
+.nlch button{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:600 12.5px/1.2 var(--sans,inherit);cursor:pointer}
+.nlch button[aria-pressed="true"]{color:var(--nk);border-color:var(--nk)}
+.nlpx{flex:none;color:var(--muted);font-size:12.5px;margin-right:4px}
+.nldt{display:flex;gap:7px}
+.nldt button{flex:1;padding:10px 4px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--muted);font:700 13.5px/1.2 var(--sans,inherit);cursor:pointer;white-space:nowrap}
+.nldt button[aria-pressed="true"]{background:color-mix(in srgb,var(--nk) 20%,transparent);border-color:transparent;color:var(--nk)}
+.nltx{justify-self:start;font-weight:700}
+.nlres{padding:14px;border-radius:14px;background:color-mix(in srgb,var(--nk) 12%,transparent);border:1px dashed color-mix(in srgb,var(--nk) 45%,transparent);display:flex;flex-direction:column;gap:7px}
+.nlrr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px}
+.nlrr>span:first-child{color:var(--muted)}
+.nlr1 .num b{font-size:20px}
+#addform #f-submit{flex:1;min-height:50px;border-radius:14px;background:var(--nk);border-color:var(--nk);color:#0b0f14;font-weight:800;font-size:16px}

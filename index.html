@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style-proventos.css">
 <link rel="stylesheet" href="style-extras.css">
 <link rel="stylesheet" href="style-plano.css">
+<link rel="stylesheet" href="style-lanca.css">
 <link rel="stylesheet" href="style-cartao.css">
 <link rel="stylesheet" href="style-acao.css">
 <link rel="stylesheet" href="style-inicio.css">
@@ -46,20 +47,26 @@
   <details class="panel" id="newbox" data-tab="ativos" data-sub2="ext" hidden>
     <summary>Novo lançamento</summary>
     <form class="add" id="addform" autocomplete="off">
-      <label for="f-side">Tipo
+      <div class="full nltop"><div class="nlq">O que você fez?</div>
+        <div class="nltp" role="group" aria-label="Tipo"><button type="button" data-nlt="buy" class="nk-buy"><i>↓</i>Compra</button><button type="button" data-nlt="sell" class="nk-sell"><i>↑</i>Venda</button><button type="button" data-nlt="div" class="nk-div"><i>$</i>Provento</button><button type="button" data-nlt="rf" class="nk-rf"><i>🏦</i>Renda fixa</button></div>
+        <div class="nlq" id="nl-ondeq" style="margin-top:14px">Onde</div><div class="nlseg" id="nl-onde" role="group"></div></div>
+      <label for="f-side" id="w-side">Tipo
         <select id="f-side"><option value="buy">Compra</option><option value="sell">Venda</option><option value="div" id="o-div">Provento</option></select></label>
       <label for="f-market" id="w-market">Mercado
-        <select id="f-market"><option value="BR">Brasil (ações e FIIs)</option><option value="US">EUA (ações e ETFs)</option><option value="RF">Renda fixa (CDB, LCI, LCA)</option></select></label>
-      <label for="f-ticker"><span id="l-ticker">Ticker</span>
+        <select id="f-market"><option value="BR">Brasil (ações e FIIs)</option><option value="US">Exterior (ações e ETFs)</option><option value="RF">Renda fixa (CDB, LCI, LCA)</option></select></label>
+      <label for="f-ticker" class="full"><span id="l-ticker">Ativo</span>
         <input id="f-ticker" placeholder="AAPL ou PETR4" autocapitalize="characters" required></label>
+      <div class="full nlch" id="nl-ch"></div>
       <label for="f-rfsel" id="w-rfsel" hidden class="full">Qual aplicação você resgatou
         <select id="f-rfsel"></select></label>
-      <label for="f-date">Data
+      <div class="full" id="nl-dtw"><div class="nlq">Quando</div><div class="nldt" id="nl-dt" role="group"><button type="button" data-nld="h">Hoje</button><button type="button" data-nld="o">Ontem</button><button type="button" data-nld="x">📅 Outro dia</button></div></div>
+      <label for="f-date" id="w-date" class="full">Data
         <input id="f-date" type="date" required></label>
       <label for="f-qty" id="w-qty">Quantidade
         <input id="f-qty" inputmode="decimal" placeholder="10"></label>
       <label for="f-price"><span id="l-price">Preço (R$)</span>
         <input id="f-price" inputmode="decimal" placeholder="180,00" required></label>
+      <button type="button" class="link full nltx" id="nl-tx">+ Taxas da nota (opcional)</button>
       <label for="f-taxa" id="w-taxa">Taxas da nota (R$, opcional)
         <input id="f-taxa" inputmode="decimal" placeholder="0,00"></label>
       <label for="f-pct" id="w-pct" hidden>% do CDI
@@ -72,6 +79,7 @@
       <div class="full" id="w-fx"><div class="fxline"><span>Dólar da operação: <b class="num" id="fx-show"></b></span><button class="link" type="button" id="fx-edit">usar outro</button></div><div class="stack" id="fx-box" hidden style="margin-top:8px">
         <input id="f-fx" inputmode="decimal" placeholder="5,00" aria-label="Dólar da operação">
         <span class="hint">Dólar do dia da operação. Só preencha se for diferente do dólar de hoje, por exemplo numa compra antiga.</span></div></div>
+      <div class="full nlres" id="nl-res" hidden></div>
       <div class="full stack">
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" id="f-submit">Lançar</button><button class="btn ghost" type="button" id="f-cancel" hidden>Cancelar edição</button></div>
         <div class="msg" id="formmsg" role="status"></div>
@@ -226,6 +234,7 @@
 <script src="js/carteira-atalhos.js"></script>
 <script src="js/valor-dolar.js"></script>
 <script src="js/tela.js"></script>
+<script src="js/lanca-novo.js"></script>
 <script src="js/metas-aporte-imposto.js"></script>
 <script src="js/inicio-meta.js"></script>
 <script src="js/evolucao.js"></script>

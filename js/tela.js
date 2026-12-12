@@ -74,7 +74,8 @@ function startEdit(id){
 $('tr-q').addEventListener('input',function(){renderTrades()});
 $('apotab').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='apo-v'){e.preventDefault();apoCalc()}});
 $('f-cancel').addEventListener('click',function(){endEdit();$('f-ticker').value='';$('f-qty').value='';$('f-price').value='';$('f-taxa').value='';$('f-pct').value='';fxCustom=false;$('f-fx').value='';syncForm()});
-function syncForm(){
+function syncForm(){syncForm0();if(typeof nlSync==='function')nlSync()}
+function syncForm0(){
   var mk=$('f-market').value,isRF=mk==='RF';
   $('o-div').disabled=isRF;if(isRF&&$('f-side').value==='div')$('f-side').value='buy';
   var side=$('f-side').value,rf=isRF&&side==='buy',rs=isRF&&side==='sell',ot=side==='out',dv=side==='div'||ot||isRF;
@@ -82,7 +83,7 @@ function syncForm(){
   $('w-fx').hidden=!us;$('w-qty').hidden=dv;$('w-taxa').hidden=dv||us;
   ['w-pct','w-venc','w-isento','w-semiof','w-rfhint'].forEach(function(k){$(k).hidden=!rf});$('w-isento').style.display=rf?'flex':'none';$('w-semiof').style.display=rf?'flex':'none';
   $('w-rfsel').hidden=!rs;
-  $('l-ticker').textContent=rf?'Nome do investimento':'Ticker';$('f-ticker').placeholder=rf?'CDB Banco X':'AAPL ou PETR4';$('f-ticker').autocapitalize=rf?'sentences':'characters';
+  $('l-ticker').textContent=rf?'Nome do investimento':'Ativo';$('f-ticker').placeholder=rf?'CDB Banco X':'AAPL ou PETR4';$('f-ticker').autocapitalize=rf?'sentences':'characters';
   var tl=$('f-ticker').closest('label');tl.hidden=ot||rs;$('f-ticker').required=!(ot||rs);$('f-price').required=!rs;
   if(rf){$('l-price').textContent='Valor aplicado (R$)';return}
   if(rs){
