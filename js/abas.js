@@ -20,6 +20,7 @@ n='ativos'}/* Imposto saiu do Mais para a Carteira (1.138.0) */else if(n==='ativ
   try{cvBar()}catch(e){}
   if(n==='mercado'){loadMkt();loadMD()}
   for(var lk in LZ)if(LZ[lk]){render();break}/* a aba que estava escondida chega atualizada */
+  if(n==='mercado'){try{mkFit();requestAnimationFrame(function(){mkFit()})}catch(e){}}/* 1.166.1: a conta das colunas precisa da tela visível (escondida não tem tamanho) */
 }
 BOOT=true;
 Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.addEventListener('click',function(){if(b.dataset.go==='mais'){AJV='home';try{ajApply()}catch(e){}}try{vlHash(b.dataset.go)}catch(e){}showTab(b.dataset.go)})});
