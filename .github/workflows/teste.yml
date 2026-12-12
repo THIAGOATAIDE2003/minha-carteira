@@ -83,4 +83,5 @@ jobs:
       - run: node tests/simular-acoes.js
       - run: node tests/inflacao-uso.js
       - run: node tests/idb.js
+      - run: node tests/zoom-lado.js
       - run: node tests/erros.js

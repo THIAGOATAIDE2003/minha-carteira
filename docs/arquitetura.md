@@ -770,3 +770,6 @@ O TIO=F do Yahoo parou (último negócio de 2021 na faixa), por isso o minério 
 
 ### 1.158.4 — Topo das telas da Carteira
 `#cvbar` (Evolução, Lucro, Saúde, Câmbio, Extrato, Imposto): a pílula "‹ Ativos" virou uma bolinha de voltar (`.cvbr`, 42 px, só a seta, aria-label "Voltar para a Carteira") e o título ficou grande (21 px) com "Carteira" pequeno em cima (`.cvtt`). Só CSS com `#cvbar`, então o "‹ Mercado" (`.mkvb .cvbk`) não mudou.
+
+### 1.158.5 — Sem zoom e nada passando da tela
+Viewport com `maximum-scale=1,user-scalable=no`; `html,body{touch-action:pan-x pan-y}` (sem pinça nem toque duplo; os gráficos continuam com o seu `pan-y`); no iPhone, que ignora o `user-scalable`, `gesturestart/gesturechange` com `preventDefault` (ui.js). `html{overflow-x:hidden}`. Varredura de 36 telas a 360 px (letra normal e 130%, carteira real): só passavam da tela as abas de cima dos Rankings (o `.seg.anseg` de style-extras forçava `overflow:visible!important`; agora `#anseg` rola de lado) e, com letra grande, a linha do Extrato (`.tr` com `minmax(0,1fr)` e detalhes que quebram linha). Teste: `tests/zoom-lado.js` (CI).

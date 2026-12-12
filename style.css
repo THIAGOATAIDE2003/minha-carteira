@@ -235,3 +235,8 @@ details.info>summary::after{width:6px;height:6px;border-width:1.5px}
 
 
 .evb{border-color:var(--accent);margin-bottom:12px}.evb p{margin:6px 0 10px}.evbb{display:flex;gap:8px;flex-wrap:wrap}.evtr{margin-top:14px}.evtr summary{cursor:pointer}.evtr form{margin-top:10px}
+/* 1.158.5: sem zoom de pinça nem de toque duplo (app, não site); a tela nunca rola de lado */
+html{touch-action:pan-x pan-y;overflow-x:hidden}
+body{touch-action:pan-x pan-y}
+/* 1.158.5: Extrato com letra grande do celular: o meio encolhe e os detalhes quebram linha em vez de passar da tela */
+.tr{grid-template-columns:auto minmax(0,1fr) auto}.tr>span:nth-child(2){min-width:0;overflow-wrap:anywhere}.tr .x{flex-wrap:wrap;row-gap:2px}.tr .x>.num{min-width:0;overflow-wrap:anywhere}
