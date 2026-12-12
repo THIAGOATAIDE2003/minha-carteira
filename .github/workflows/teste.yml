@@ -28,6 +28,7 @@ jobs:
       - run: node tests/variacao.js --sem-dados
       - run: node tests/linha-hora.js
       - run: node tests/periodo.js
+      - run: node tests/backup-semanal.js
       - run: node tests/grafico-inicio.js
       - run: node tests/lucro-real.js
       - run: node tests/rolo.js

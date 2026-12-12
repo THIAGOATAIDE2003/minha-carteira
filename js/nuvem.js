@@ -33,12 +33,16 @@ function ghAdopt(d){
 function ghGrande(r){if(!r.ok||!r.j||r.j.content||!(r.j.size>0))return r;var c=new AbortController(),to=setTimeout(function(){c.abort()},30000);
   return fetch('https://api.github.com/repos/'+ghRepo()+'/contents/carteira.json?ref=main&_='+Date.now(),{signal:c.signal,cache:'no-store',headers:{'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'}})
     .then(function(x){clearTimeout(to);if(!x.ok)throw {status:x.status};return x.text()}).then(function(t){r.txt=t;return r})}
+/* Cópia semanal (1.158.0): 1 vez por semana grava backups/carteira-AAAA-MM-DD.json no repositório de dados, com o conteúdo que acabou de ler. Arquivo novo, nunca mexe no carteira.json; qualquer falha é ignorada */
+function ghBackup(r){try{var wk=String(Math.floor(Date.now()/6048e5)),kk=LS+'-bkw';if(localStorage.getItem(kk)===wk)return;
+  var d=new Date(),dd=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),c=r.txt!=null?b64enc(r.txt):String(r.j.content||'').replace(/\s/g,'');if(!c)return;
+  ghReq('PUT',{message:'Cópia semanal da carteira',content:c,branch:'main'},'backups/carteira-'+dd+'.json').then(function(x){if(x.ok||x.status===422)try{localStorage.setItem(kk,wk)}catch(e){}},function(){})}catch(e){}}
 function ghRound(attempt){
   return ghReq('GET').then(ghGrande).then(function(r){
     var remote,sha=null;
     if(!r.ok)throw {status:r.status};
     GH.readOk=true;
-    remote=JSON.parse(r.txt!=null?r.txt:b64dec(r.j.content||''));sha=r.j.sha;
+    remote=JSON.parse(r.txt!=null?r.txt:b64dec(r.j.content||''));sha=r.j.sha;ghBackup(r);
     if(!S.ghInit){
       var ids={};(remote.trades||[]).forEach(function(x){ids[x.id]=1});
       S.trades.forEach(function(x){if(!ids[x.id]&&!/^n\d{3}$/.test(x.id)&&!S.pend.some(function(o){return o.tr&&o.tr.id===x.id}))S.pend.push({t:'add',tr:x})});
