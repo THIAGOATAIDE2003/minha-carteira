@@ -118,6 +118,12 @@ async function principal(b) {
     else if (fs.existsSync(ESP)) { const e = JSON.parse(fs.readFileSync(ESP, 'utf8')); Object.keys(e).forEach(k => ok('C8 ' + k + ' idêntico à 1.83.7', res[k] === e[k], [k, res[k], e[k]])); }
     else ok('snapshot tests/esperado-commodities.json existe', false);
   });
+  /* M-ferro (1.158.3): com o futuro de Singapura do robô (idx.iron.sym 'SGX:FEF1!', faixa a cada 15 min), o minério mostra a variação do dia e não "fechamento de dd/mm" */
+  const fe = await p.evaluate(() => { const I = MD.d.idx.iron, ant = [I.sym, MD.d.tape.it.slice()]; const agora = Math.floor(Date.now() / 1000);
+    I.sym = 'SGX:FEF1!'; MD.d.tape.it = MD.d.tape.it.filter(x => x[0] !== 'MINÉRIO').concat([['MINÉRIO', 101.5, 100, 'USD', 'i', 'iron', agora]]); MD.d.tape.ts = agora; try { TPC = null } catch (e) {}
+    const e = idxVal(idxDef('iron')); const r = { v: e && e.v, p: e && e.p, sub: e && e.sub, lista: CMDL.indexOf('TIO=F') };
+    I.sym = 'TIO=F'; const e2 = idxVal(idxDef('iron')); r.sub2 = e2 && e2.sub; I.sym = ant[0]; MD.d.tape.it = ant[1]; return r });
+  ok('M-ferro minério de Singapura: preço e variação do dia, sem "fechamento de"; com o TIO=F antigo continua "fechamento de"; não pede mais o TIO=F parado ao servidor', fe.v === 101.5 && Math.abs(fe.p - 1.5) < 1e-9 && !/fechamento/.test(fe.sub || '') && /fechamento de/.test(fe.sub2 || '') && fe.lista === -1, fe);
   ok('sem erro de JavaScript na página', p.__erros.length === 0, p.__erros);
   await p.context().close();
 }

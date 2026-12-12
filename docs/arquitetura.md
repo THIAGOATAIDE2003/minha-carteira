@@ -764,3 +764,6 @@ Medido com a CPU 6× mais lenta (perfil do Chrome na abertura com a carteira rea
 
 ### 1.158.2 — Início com 4 atalhos (Hoje e Câmbio maiores)
 `.iat.iat4`, 2 colunas: Valorização e Lucro total em cima, Hoje e Câmbio embaixo e maiores (132 px, número 24 px). Proventos 12m e Evolução saíram dos atalhos (a Evolução continua em Carteira; `iniProv` não é mais chamado no Início). Sem ativo nos EUA não há Câmbio e o Hoje ocupa a linha toda (`.iat3`). Snapshots regravados só na chave da tela do Início (variacao, periodo, grafico-inicio, cambio-c).
+
+### 1.158.3 — Minério de ferro do futuro de Singapura (robô) em vez do TIO=F parado do Yahoo
+O TIO=F do Yahoo parou (último negócio de 2021 na faixa), por isso o minério ficava em 0,00%. O robô (`scripts/minerio.py` no repositório de dados) pega o SGX:FEF1! (minério 62% Fe, Singapura; plano B COMEX:TIO1!) na busca pública do TradingView, aceita só preço entre 40 e 300 e variação abaixo de 15%, e põe na faixa (`na_faixa`, a cada 15 min no pregão) e no `idx.iron` (`no_indice`: último, anterior e o ponto do dia; o histórico antigo do Yahoo fica). App: com `idx.iron.sym` contendo ":" o minério aparece como os outros (variação do dia), sem "fechamento de dd/mm"; `TIO=F` saiu do `CMDL` (não pede mais o preço parado ao servidor). Teste: M-ferro em `tests/commodities.js`.
