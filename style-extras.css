@@ -274,3 +274,9 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 #nd .ndi .ndm{display:flex}#nd .ndi .ndm>span{display:inline-block;margin:0}#nd .ndi .ndm>span:last-child{color:var(--muted)}#nd .ndmv>b{display:block}#nd .ndmv .ndpc{display:inline-block;justify-self:end}
 #nd .ndi .ndm .ndtk{color:var(--accent)}#nd .ndi .ndm .ndhot{color:var(--c2)}#nd .ndlg{display:grid;place-items:center;line-height:1}
 #syncbar:empty{display:none}
+/* 1.162.0: sininho no fim de semana (js/sininho.js: ndAt, ndSem, ndAgd) */
+.ndold{color:var(--c2);font-weight:600}
+.ndwkb{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.ndwk{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}.ndwk b{white-space:nowrap}
+.ndwkh{margin-top:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.ndag{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:baseline;font-size:13.5px}.ndag small{color:var(--muted);font-weight:600}

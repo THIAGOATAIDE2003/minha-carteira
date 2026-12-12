@@ -44,7 +44,13 @@ function mvAlerts(){var o=[],d=MD&&MD.d,tp=d&&d.tape,w=(d&&d.why&&d.why.it)||{},
   Object.keys(st).forEach(function(k){if(k.split('|')[1]!==day){delete st[k];ch=1}});if(ch)try{localStorage.setItem(MVSK,JSON.stringify(st))}catch(e){}
   o.sort(function(a,c){return Math.abs(c.p)-Math.abs(a.p)});return o}
 /* sininho: só notícia das suas ações/da sua lista ou notícia grande (3+ jornais, ou muito importante: movimento forte, guerra, juros...); o resto fica no ícone de jornal */
-function ntBell(x,M){return x.n>=3||x.sc>=13||!!ntWho(x,M)}
+/* 1.162.0: no sábado e no domingo (sem pregão) o sininho fica mais exigente: notícia grande = 3+ jornais, ou importância 9+ E um assunto que mexe no mercado (NTFDS);
+   em dia útil continua 3+ jornais ou importância 13+. O "ao vivo" do dia (mesma página todo dia) nunca entra. */
+var NTFDS=/(guerra|sancoes|militar|opep|china|chines|tarifa| fed |federal reserve|juros|selic|copom|petrobras|reajuste|combustive|gasolina|diesel|bitcoin|cripto|petroleo|minerio|dolar|ibovespa|recessao|banco central)/;
+function ntFds(){var d=new Date().getDay();return d===0||d===6}
+function ntAoVivo(x){return /(^|[^a-z0-9])ao vivo([^a-z0-9]|$)/.test(ntNorm(x.t))}
+function ntBig(x){if(ntAoVivo(x))return false;if(x.n>=3)return true;return ntFds()?(x.sc>=9&&NTFDS.test(' '+ntNorm(x.t)+' ')):x.sc>=13}
+function ntBell(x,M){return !ntAoVivo(x)&&(ntBig(x)||!!ntWho(x,M))}
 /* Avisos de proventos das suas ações: anúncio novo, data-com chegando (até 3 dias) e pagamento chegando; guarda o que já viu para só avisar de novo anúncio */
 var DVSK=LS+'-dvseen';
 function dvAlerts(){var o=[],it;try{it=pvItems().filter(function(x){return x.st!=='rec'&&x.tk})}catch(e){return o}
