@@ -57,11 +57,12 @@ function qHtml(tk){var q=cvmQ(tk);if(!q||q.length<2)return '';var l=q[q.length-1
   return '<div class="panel"><h2>Resultados trimestrais '+bal('Receita e lucro de cada trimestre, tirados dos balanços oficiais que a empresa entrega à CVM. Mostra se ela está crescendo ou piorando.')+'</h2><p class="anv" style="margin:4px 0 0">No '+l[1]+'º tri de '+l[0]+': '+(l[2]!=null?'receita de <b>'+qfmt(l[2])+'</b>'+(gr!=null?' ('+sg(gr)+' no ano)':'')+' e ':'')+'lucro de <b>'+qfmt(l[3])+'</b>'+(gl!=null?' ('+sg(gl)+' no ano)':'')+'.'+(t?' Lucro dos últimos 12 meses: <b>'+qfmt(t.a)+'</b>'+(t.g!=null?' ('+sg(t.g)+' contra os 12 meses anteriores)':'')+'.':'')+'</p>'+
     qChart(q,2,'Receita')+qChart(q,3,'Lucro')+'<p class="note">Balanços entregues à CVM (consolidado). O 4º trimestre é o ano inteiro menos os 9 primeiros meses. Toque nas barras para ver cada trimestre.</p></div>'}
 
-var ANV='opp';try{var av0=localStorage.getItem(LS+'-anv');if(av0==='cmp'||av0==='rank')ANV=av0}catch(e){}
+var ANV='opp';try{var av0=localStorage.getItem(LS+'-anv');if(av0==='rank')ANV=av0}catch(e){}
 function anSeg(){var r=null;try{r=opData()}catch(e){}/* o cálculo e o registro diário das ideias continuam como antes */
   /* 1.150.0: cada área do Analisar tem só as opções dela: Comprar agora = Sua lista | Sua carteira; Rankings = Maiores do Brasil | Altas e baixas; Descobrir e Comparar sem barra */
   var b=function(L){return '<div class="seg anseg" id="anseg">'+L.map(function(v){return '<button type="button" '+v[0]+' aria-pressed="'+v[2]+'">'+v[1]+'</button>'}).join('')+'</div>'};
-  if(ANV==='opp'&&OPV!=='gar')return b([['data-anv="opp:lst"','Sua lista'+(r&&r.W?' ('+r.W.length+')':''),OPV!=='car'],['data-anv="opp:car"','Sua carteira',OPV==='car']]);
+  /* 1.156.0: Ideias = Sua lista | Sua carteira | Novas (o antigo Descobrir) */
+  if(ANV==='opp')return b([['data-anv="opp:lst"','Sua lista'+(r&&r.W?' ('+r.W.length+')':''),OPV!=='car'&&OPV!=='gar'],['data-anv="opp:car"','Sua carteira',OPV==='car'],['data-anv="opp:gar"','Novas',OPV==='gar']]);
   if(ANV==='rank')return b([['data-rkt="br"','Maiores do Brasil',RKS!=='dia'&&RKS!=='mundo'],['data-rkt="mundo"','Maiores do mundo',RKS==='mundo'],['data-rkt="dia"','Altas e baixas',RKS==='dia']]);
   return ''}
 /* Relatório da carteira (IA): aba própria, sempre aberta, com a data de quando foi escrito logo no topo; o texto de economia (macro) não aparece mais */

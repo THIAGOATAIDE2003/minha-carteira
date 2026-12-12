@@ -36,7 +36,7 @@ async function principal(b) {
   });
   ok('U1 Carteira: sem "Próximo aporte" (1.106.7); Plano dentro do Risco e Câmbio na Carteira (1.126.0)', r.car.join() === 'Ativos,Evolução,Desempenho,Risco,Câmbio,Extrato', r.car);
   ok('U1 barra de baixo: ícone de 3 pontos e rótulo "Mais"', r.mais === '3/Mais', r.mais);
-  ok('U1 Mercado (1.150.0): 5 áreas no Analisar: Comprar agora, Descobrir, Rankings, Comparar, Cenário', JSON.stringify(r.mk) === JSON.stringify(['Comprar agora', 'Descobrir', 'Rankings', 'Comparar', 'Cenário']), r.mk);
+  ok('U1 Mercado (1.156.0): 3 áreas no Analisar: Ideias, Rankings, Cenário', JSON.stringify(r.mk) === JSON.stringify(['Ideias', 'Rankings', 'Cenário']), r.mk);
   ok('U1 botões do Mercado com pelo menos 44 px de altura', r.mkh.every(h => h >= 44), r.mkh);
   ok('U1 nada cortado nem estourando a largura a 360 px', r.estouro === false, r);
   ok('U1 Mercado (1.149.0): filtros Todos…Na carteira; títulos: Minha lista (Destaques e o título Analisar saíram)', r.ix[0] === 'Todos' && r.ix[r.ix.length - 1] === 'Na carteira' && ['Minha lista'].every(x => r.h2.some(t => t.indexOf(x) === 0)), [r.ix, r.h2]);

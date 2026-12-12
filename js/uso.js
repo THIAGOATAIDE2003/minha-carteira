@@ -4,13 +4,13 @@
 var USK=LS+'-uso',USO=null,USA='',USN=0;
 function usoLoad(){if(!USO){try{USO=JSON.parse(localStorage.getItem(USK)||'null')}catch(e){USO=null}if(!USO||!USO.t)USO={d0:Date.now(),t:{}}}return USO}
 function usoSalva(){try{localStorage.setItem(USK,JSON.stringify(USO))}catch(e){}}
-var USMK={ana:'Análise',opp:'Comprar agora',gar:'Descobrir',cmp:'Comparar',rank:'Rankings',cen:'Cenário econômico',mundo:'Maiores do mundo',fg:'Medo e ganância',bc:'Banco Central'};
+var USMK={ana:'Análise',opp:'Ideias',gar:'Ideias › Novas',rank:'Rankings',cen:'Cenário econômico',mundo:'Maiores do mundo',fg:'Medo e ganância',bc:'Banco Central'};
 var USCV={pos:'Carteira',evo:'Evolução',perf:'Lucro',risk:'Saúde da carteira',cx:'Câmbio',ext:'Extrato',ir:'Imposto'};
 var USLU={res:'Resumo',ori:'Origem',atv:'Por ativo',tmp:'No tempo',ven:'Vender hoje'};
 /* qual tela está na frente agora (a de cima ganha: janela aberta > aba) */
 function usoKey(){var v=function(id){var e=document.getElementById(id);return e&&!e.hidden};
   if(v('assist'))return 'Assistente';if(v('alocsh'))return 'Alocação'+(typeof SMOPEN!=='undefined'&&SMOPEN?' › Simular ações':'');
-  var nd=document.getElementById('nd');if(nd&&!nd.hidden)return 'Notificações (sininho)';if(v('nt'))return 'Notícias';if(v('rfsh'))return 'Renda fixa (detalhe)';
+  var nd=document.getElementById('nd');if(nd&&!nd.hidden)return 'Notificações (sininho)';if(v('rfsh'))return 'Renda fixa (detalhe)';
   if(v('stk')&&typeof STK!=='undefined'){if(STK.hero)return 'Gráfico: '+((typeof HERON!=='undefined'&&HERON[STK.hero])||STK.hero);if(STK.idx)return 'Página de índice';
     var sk='Página da ação';if(typeof STKD!=='undefined'&&STKD&&typeof SKV!=='undefined')sk+=' › '+(SKV[STV]||STV);if(typeof THE!=='undefined'&&THE)sk+=' › Tese';return sk}
   if(v('tp'))return 'Faixa de cotações';if(v('mk'))return 'Mercados (lista)';
@@ -23,7 +23,7 @@ function usoKey(){var v=function(id){var e=document.getElementById(id);return e&
 function usoTick(){if(document.hidden)return;var k='';try{k=usoKey()}catch(e){return}if(!k)return;
   if(k===USA){if(USN===1){var U=usoLoad(),o=U.t[k]||(U.t[k]={n:0,l:0});o.n++;o.l=Date.now();usoSalva()}USN++;return}USA=k;USN=1}
 /* telas que o app tem, para mostrar as nunca abertas */
-var USLISTA=['Início','Carteira','Carteira › Evolução','Carteira › Lucro › Resumo','Carteira › Lucro › Origem','Carteira › Lucro › Por ativo','Carteira › Lucro › No tempo','Carteira › Lucro › Vender hoje','Carteira › Saúde da carteira','Carteira › Câmbio','Carteira › Extrato','Carteira › Imposto','Alocação','Alocação › Simular ações','Proventos','Mercado','Mercado › Comprar agora','Mercado › Descobrir','Mercado › Rankings','Mercado › Comparar','Mercado › Cenário econômico','Mercado › Maiores do mundo','Página da ação','Página da ação › Tese','Notificações (sininho)','Notícias','Assistente','Mais'];
+var USLISTA=['Início','Carteira','Carteira › Evolução','Carteira › Lucro › Resumo','Carteira › Lucro › Origem','Carteira › Lucro › Por ativo','Carteira › Lucro › No tempo','Carteira › Lucro › Vender hoje','Carteira › Saúde da carteira','Carteira › Câmbio','Carteira › Extrato','Carteira › Imposto','Alocação','Alocação › Simular ações','Proventos','Mercado','Mercado › Ideias','Mercado › Ideias › Novas','Mercado › Rankings','Mercado › Cenário econômico','Mercado › Maiores do mundo','Página da ação','Página da ação › Tese','Notificações (sininho)','Assistente','Mais'];
 function usoHtml(){var U=usoLoad(),ks=Object.keys(U.t).sort(function(a,b){return U.t[b].n-U.t[a].n}),dd=Math.max(1,Math.round((Date.now()-U.d0)/864e5)),nunca=USLISTA.filter(function(k){return !U.t[k]});
   var dt=function(ms){var d=new Date(ms);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)};
   return '<h2>Uso das telas '+bal('Conta quantas vezes cada tela foi aberta, só neste celular (não vai para a nuvem). Serve para ver o que você usa e o que dá para tirar do app.')+'</h2>'+
