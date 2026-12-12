@@ -11,7 +11,7 @@ function irTopo(D,cur,cm,mn){var va=cur.acao.v,st=va>20000?'l':va>=15000?'m':'g'
     '<div class="ipils"><span class="ipil irst">'+(st==='l'?'paga IR':st==='m'?'perto do limite':'isento')+'</span><span class="ipil ig">de R$ 20.000,00 isentos</span></div>'+
     '<p class="irtx">'+(st==='l'?'Passou de R$ 20 mil: o lucro das vendas deste mês paga 15% de IR (DARF código 6015 até '+fmtDate(cur.venc||today())+').':'Ainda pode vender '+brl.format(20000-va)+' em ações este mês sem pagar IR sobre o lucro.')+(cur.fii.v?' FIIs não têm isenção: o lucro paga 20%.':'')+'</p></section>';
   var due=D.rows.filter(function(r){return r.imp>0.005}),tImp=due.reduce(function(a,r){return a+r.imp},0),nx=due.slice().sort(function(a,b){return a.venc<b.venc?-1:1})[0];
-  var lucY=D.rows.filter(function(r){return r.m.slice(0,4)===y}).reduce(function(a,r){return a+r.acao.g+r.fii.g},0);
+  var lucY=D.rows.filter(function(r){return r.m.slice(0,4)===y}).reduce(function(a,r){return a+r.acao.g+(r.etf?r.etf.g:0)+r.fii.g},0);
   var t=function(k,tit,v,sub){return '<div class="iti iri-'+k+'"><svg class="atic" viewBox="0 0 24 24" aria-hidden="true">'+IRIC[k]+'</svg><span class="atn">'+tit+'</span><span class="atvv">'+v+'</span><small class="atsb">'+sub+'</small></div>'};
   h+='<div class="iat ir4">'+t('darf','DARF a pagar',tImp>0.005?'<b class="loss">'+brl.format(tImp)+'</b>':'<b class="gain">Nenhum</b>',due.length?due.length+(due.length>1?' guias':' guia'):'tudo em dia')+
     (nx?t('nx','Próximo DARF','<b>'+fmtDate(nx.venc)+'</b>',mn(nx.m).toLowerCase()+' de '+nx.m.slice(0,4)):t('luc','Lucro no ano','<b class="'+cls(lucY)+'">'+sgn(lucY)+'</b>','vendas de '+y))+
@@ -21,10 +21,10 @@ function irTopo(D,cur,cm,mn){var va=cur.acao.v,st=va>20000?'l':va>=15000?'m':'g'
   return h}
 /* mês a mês em linhas: mês em pílula, quanto vendeu e o lucro, situação em pílula */
 function irMeses(D,mn){if(!D.rows.length)return '';
-  return '<div class="panel"><h2 class="ih2"><svg viewBox="0 0 24 24" aria-hidden="true">'+IRIC.mes+'</svg>Mês a mês</h2><div class="ibk">'+D.rows.slice().reverse().map(function(r){var v=r.acao.v+r.fii.v,g=r.acao.g+r.fii.g;
-      var s=r.imp>0.005?['l','DARF '+brl.format(r.imp)]:r.isento&&r.acao.g>0?['g','Isento']:g<0?['m','Prejuízo']:['n','Sem imposto'];
+  return '<div class="panel"><h2 class="ih2"><svg viewBox="0 0 24 24" aria-hidden="true">'+IRIC.mes+'</svg>Mês a mês</h2><div class="ibk">'+D.rows.slice().reverse().map(function(r){var v=r.acao.v+r.etf.v+r.fii.v,g=r.acao.g+r.etf.g+r.fii.g;
+      var s=r.imp>0.005?['l','DARF '+brl.format(r.imp)]:r.acum>0.005?['m','Abaixo de R$ 10,00: soma no próximo']:r.isento&&r.acao.g>0?['g','Isento']:g<0?['m','Prejuízo']:['n','Sem imposto'];
       return '<div class="irm"><span class="idt ok">'+mn(r.m).slice(0,3).toLowerCase()+'/'+r.m.slice(2,4)+'</span><span class="ihn"><b>vendeu '+brl.format(v)+'</b><small>'+(g<0?'prejuízo ':'lucro ')+'<span class="'+cls(g)+'">'+sgn(g)+'</span></small></span><em class="irp irp-'+s[0]+'">'+s[1]+'</em></div>'}).join('')+'</div>'+
-    '<details><summary>Ver cada venda</summary><ul class="calc small" style="margin-top:12px">'+D.rows.slice().reverse().map(function(r){return r.acao.it.concat(r.fii.it).map(function(x){return '<li><span><b>'+esc(x.tk)+'</b> <span class="muted">'+fmtDate(x.d)+', '+num(x.q)+' un., '+brl.format(x.v)+'</span></span><span class="num '+cls(x.g)+'">'+sgn(x.g)+'</span></li>'}).join('')}).join('')+'</ul></details></div>'}
+    '<details><summary>Ver cada venda</summary><ul class="calc small" style="margin-top:12px">'+D.rows.slice().reverse().map(function(r){return r.acao.it.concat(r.etf?r.etf.it:[],r.fii.it).map(function(x){return '<li><span><b>'+esc(x.tk)+'</b> <span class="muted">'+fmtDate(x.d)+', '+num(x.q)+' un., '+brl.format(x.v)+'</span></span><span class="num '+cls(x.g)+'">'+sgn(x.g)+'</span></li>'}).join('')}).join('')+'</ul></details></div>'}
 /* a declaração fica fechada numa linha; escolher o ano (refaz a tela) mantém aberta */
 var IRDOP=0;
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.id==='irdec')IRDOP=d.open?1:0},true);

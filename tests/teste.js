@@ -155,8 +155,8 @@ function contasAMao(F, P) {
   const m = k => F.ir.meses.find(x => x.m === k) || {};
   confere('IR maio/25: vendas isentas (até 20 mil)', m('2025-05').isento, true);
   confere('IR maio/25: ganho com taxas', m('2025-05').ganhoAcao, 60 * ((36 - 0.015) - (100 * 30.015 + 50 * 33) / 150));
-  confere('IR ago/25: FII paga 20%', m('2025-08').imposto, 20);
-  confere('IR set/25: venda acima de 20 mil paga 15%', m('2025-09').imposto, 300);
+  confere('IR ago/25: FII paga 20%, menos o IRRF de 0,005% das vendas (1.700 × 0,005% = R$ 0,09)', m('2025-08').imposto, 20 - 0.09);
+  confere('IR set/25: venda acima de 20 mil paga 15%, menos o IRRF (32.000 × 0,005% = R$ 1,60)', m('2025-09').imposto, 300 - 1.6);
   confere('IR set/25: vencimento do DARF', m('2025-09').venc, '2025-10-31');
   confere('IR out/25: prejuízo fica guardado', F.ir.prejAcao, 1000);
   /* Bens e Direitos em 31/12/2025 (com taxas no custo, regra da Receita) */
@@ -184,6 +184,30 @@ function contasAMao(F, P) {
     const { pg, erros } = await abrir(b, fx);
     const F = await pg.evaluate(foto);
     /* versão única: o app mostra em Ajustes e o sw.js usa no nome do cache; todo arquivo local do index.html precisa estar no cache offline */
+    /* IR 1.158.12: ETF 15% sem isenção e prejuízo junto com ações; FII só com FII; IRRF 0,005% descontado (sobra vai para os meses seguintes do ano);
+       DARF abaixo de R$ 10,00 acumula; vencimento pula feriado (31/12/2026). Contas à mão ao lado de cada linha. */
+    if (!REAL) { const ir = await pg.evaluate(() => { const ant = S.trades, B = (id, d, tk, q, p) => ({ id: id, date: d, ticker: tk, market: 'BR', side: 'buy', qty: q, price: p, fx: 1 }), V = (id, d, tk, q, p) => ({ id: id, date: d, ticker: tk, market: 'BR', side: 'sell', qty: q, price: p, fx: 1 });
+      S.trades = [B('a1', '2026-01-05', 'BOVA11', 100, 100), V('a2', '2026-01-20', 'BOVA11', 100, 110),
+        B('b1', '2026-02-02', 'ALFA3', 100, 50), V('b2', '2026-02-10', 'ALFA3', 100, 40),
+        B('c1', '2026-03-02', 'BOVA11', 100, 100), V('c2', '2026-03-10', 'BOVA11', 100, 106),
+        B('d1', '2026-04-01', 'XPML11', 100, 100), V('d2', '2026-04-10', 'XPML11', 100, 90),
+        B('e1', '2026-05-04', 'ALFA3', 1000, 30), V('e2', '2026-05-20', 'ALFA3', 1000, 30.4),
+        B('f1', '2026-06-01', 'BOVA11', 20, 98), V('f2', '2026-06-10', 'BOVA11', 20, 100),
+        B('g1', '2026-07-01', 'BOVA11', 20, 95), V('g2', '2026-07-10', 'BOVA11', 20, 100),
+        B('h1', '2026-08-03', 'XPML11', 100, 100), V('h2', '2026-08-10', 'XPML11', 100, 106),
+        B('k1', '2026-11-03', 'BOVA11', 10, 100), V('k2', '2026-11-10', 'BOVA11', 10, 200)];
+      let D; try { D = irData() } finally { S.trades = ant; CMEMO = null }
+      const o = {}; D.rows.forEach(r => { o[r.m] = { imp: +r.imp.toFixed(2), acum: +(r.acum || 0).toFixed(2), pa: +r.pa.toFixed(2), pf: +r.pf.toFixed(2), venc: r.venc, isento: r.isento } }); o.tipos = [brTipo('BOVA11'), brTipo('XPML11'), brTipo('ALFA3'), brTipo('HGLG11')].join(); return o });
+      confere('IR tipos: BOVA11 = ETF, XPML11 = FII (11 fora da base de ações), ALFA3 = ação', ir.tipos, 'etf,fii,acao,fii');
+      confere('IR jan/26 ETF: 15% de 1.000 sem isenção mesmo vendendo 11 mil, menos IRRF 0,55 = 149,45', ir['2026-01'].imp, 149.45);
+      confere('IR fev/26 ação isenta com prejuízo: guarda 1.000', [ir['2026-02'].imp, ir['2026-02'].pa], [0, 1000]);
+      confere('IR mar/26 ETF +600 usa o prejuízo de ações: sobra 400, sem imposto', [ir['2026-03'].imp, ir['2026-03'].pa], [0, 400]);
+      confere('IR abr/26 FII −1.000 vai para o prejuízo de FII (o de ações continua 400)', [ir['2026-04'].pf, ir['2026-04'].pa], [1000, 400]);
+      confere('IR mai/26 ações acima de 20 mil +400 − 400 guardado = 0', [ir['2026-05'].imp, ir['2026-05'].pa, ir['2026-05'].isento], [0, 0, false]);
+      confere('IR jun/26 ETF +40 → 6,00 − IRRF acumulado 2,60 (0,53 + 0,45 + 1,52 + 0,10) = 3,40: abaixo de R$ 10, acumula', [ir['2026-06'].imp, ir['2026-06'].acum], [0, 3.4]);
+      confere('IR jul/26 ETF +100 → 15,00 − 0,10 = 14,90 + 3,40 acumulado = DARF 18,30', ir['2026-07'].imp, 18.3);
+      confere('IR ago/26 FII +600 só compensa com FII: 1.000 − 600 = 400 guardado, sem imposto', [ir['2026-08'].imp, ir['2026-08'].pf], [0, 400]);
+      confere('IR nov/26 ETF +1.000 → 150 − IRRF (0,53 de ago + 0,10) = 149,37; DARF vence 30/12/2026 (31/12 não tem expediente)', [ir['2026-11'].imp, ir['2026-11'].venc], [149.37, '2026-12-30']); }
     confere('versão do app (formato e texto em Ajustes)', await pg.evaluate(() => /^\d+\.\d+\.\d+$/.test(window.__aporte.VERSAO) && document.getElementById('ver').textContent === window.__aporte.VERSAO), true);
     /* por que subiu/caiu hoje: aparece na página do índice e no sino, só com movimento forte e dentro do dia */
     await pg.clock.setFixedTime(new Date('2026-11-19T18:00:00Z'));

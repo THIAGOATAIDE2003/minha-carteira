@@ -107,7 +107,7 @@
     "vendasFii": 1700,
     "ganhoFii": 100,
     "isento": true,
-    "imposto": 20,
+    "imposto": 19.91,
     "venc": "2025-09-30"
    },
    {
@@ -117,7 +117,7 @@
     "vendasFii": 0,
     "ganhoFii": 0,
     "isento": false,
-    "imposto": 300,
+    "imposto": 298.4,
     "venc": "2025-10-31"
    },
    {

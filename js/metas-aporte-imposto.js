@@ -2,25 +2,36 @@
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* imposto de renda: ações e FIIs no Brasil (swing trade), proventos e bens para a declaração */
 var FIIS={HGLG11:1},IRY=null;
-function isFII(tk){return !!FIIS[tk]}
+/* 1.158.12: tipo para o IR de cada ticker do Brasil. Terminado em 11: se a base de ações do robô (MD.d.fund.d, ~1.000 ações do Fundamentus, ou MD.d.sect) tem ele, é unit (ação);
+   UNITS é a mesma lista de units da base (para quando a cópia do robô ainda não chegou); se está na lista de ETFs (CKETF), é ETF; senão é FII. FIIS força FII. */
+var UNITS={};'AEDU11,ALLL11,ALUP11,BAHI11,BBTG11,BIDI11,BMGB11,BPAC11,BRBI11,BRGE11,CPLE11,DUFB11,ENGI11,ESTC11,IDVL11,IGTI11,KLBN11,KROT11,LATM11,MODL11,PALF11,RNEW11,SANB11,SAPR11,SEBB11,STBP11,SULA11,TAEE11,TARP11,TEFC11,TIET11,TMGC11,UBBR11,VVAR11'.split(',').forEach(function(k){UNITS[k]=1});
+function brTipo(tk){tk=String(tk||'');if(FIIS[tk])return 'fii';if(!/11$/.test(tk))return 'acao';var M=typeof MD!=='undefined'&&MD.d;if(UNITS[tk]||M&&(M.fund&&M.fund.d&&M.fund.d[tk]||M.sect&&M.sect[tk]))return 'acao';if(typeof CKETF!=='undefined'&&CKETF[tk])return 'etf';return 'fii'}
+function isFII(tk){return brTipo(tk)==='fii'}
 function irData(){
   var ts=S.trades.filter(function(t){return t.market==='BR'&&(t.side==='buy'||t.side==='sell')}).sort(trOrd);/* mesma ordem do computeRaw (1.158.9) */
   var pos={},mo={},dts={},warn=[];
   ts.forEach(function(t){
     var p=pos[t.ticker]||(pos[t.ticker]={q:0,c:0});(dts[t.ticker+'|'+t.date]=dts[t.ticker+'|'+t.date]||{})[t.side]=1;
     if(t.side==='buy'){p.q+=t.qty;p.c+=t.qty*ePx(t);return}
-    var q=Math.min(t.qty,p.q);if(q<=0)return;var avg=p.c/p.q,g=q*(ePx(t)-avg),m=t.date.slice(0,7),k=isFII(t.ticker)?'fii':'acao';
-    var r=mo[m]||(mo[m]={m:m,acao:{v:0,g:0,it:[]},fii:{v:0,g:0,it:[]}});r[k].v+=q*t.price;r[k].g+=g;r[k].it.push({tk:t.ticker,d:t.date,q:q,v:q*t.price,g:g});
+    var q=Math.min(t.qty,p.q);if(q<=0)return;var avg=p.c/p.q,g=q*(ePx(t)-avg),m=t.date.slice(0,7),k=brTipo(t.ticker);
+    var r=mo[m]||(mo[m]={m:m,acao:{v:0,g:0,it:[]},etf:{v:0,g:0,it:[]},fii:{v:0,g:0,it:[]}});r[k].v+=q*t.price;r[k].g+=g;r[k].it.push({tk:t.ticker,d:t.date,q:q,v:q*t.price,g:g});
     p.c-=avg*q;p.q-=q;if(p.q<1e-9){p.q=0;p.c=0}
   });
   Object.keys(dts).forEach(function(k){if(dts[k].buy&&dts[k].sell)warn.push(k.split('|')[0]+' em '+fmtDate(k.split('|')[1]))});
-  var pa=0,pf=0,rows=Object.keys(mo).sort().map(function(m){
-    var r=mo[m],a=r.acao,f=r.fii;
+  /* 1.158.12: ações (15%, isentas até R$ 20 mil de vendas de ações no mês) e ETFs (15%, sem isenção) dividem o mesmo prejuízo guardado (pa); FII (20%) só com FII (pf).
+     IRRF "dedo-duro" de 0,005% sobre as vendas tributáveis do mês é descontado do imposto (o que sobrar desconta nos meses seguintes do mesmo ano).
+     DARF abaixo de R$ 10,00 não é pago: acumula para o mês seguinte até chegar a R$ 10,00 (r.imp = o que pagar no mês; r.impMes = imposto do mês; r.acum = o que ficou para o próximo).
+     Vencimento: último dia útil do mês seguinte, pulando fim de semana e feriados (b3Hol). */
+  var pa=0,pf=0,irrfS=0,acum=0,ano='',rows=Object.keys(mo).sort().map(function(m){
+    var r=mo[m],a=r.acao,e=r.etf,f=r.fii;if(m.slice(0,4)!==ano){ano=m.slice(0,4);irrfS=0}
     r.isento=a.v<=20000;
-    if(r.isento){if(a.g<0)pa+=-a.g;r.baseA=0}else{var b=a.g-pa;if(b>0){r.baseA=b;pa=0}else{r.baseA=0;pa=-b}}
+    var g15=(r.isento?Math.min(0,a.g):a.g)+e.g,b=g15-pa;if(b>0){r.baseA=b;pa=0}else{r.baseA=0;pa=-b}
     var bf=f.g-pf;if(f.v>0||f.g){if(bf>0){r.baseF=bf;pf=0}else{r.baseF=0;pf=-bf}}else r.baseF=0;
-    r.imp=r.baseA*0.15+r.baseF*0.20;r.pa=pa;r.pf=pf;
-    var y=+m.slice(0,4),mm=+m.slice(5,7)+1;if(mm>12){mm=1;y++}var ld=new Date(Date.UTC(y,mm,0));while(ld.getUTCDay()===0||ld.getUTCDay()===6)ld.setUTCDate(ld.getUTCDate()-1);r.venc=ld.toISOString().slice(0,10);
+    r.vTrib=(r.isento?0:a.v)+e.v+f.v;r.irrf=Math.round(r.vTrib*0.00005*100)/100;irrfS+=r.irrf;
+    var bruto=r.baseA*0.15+r.baseF*0.20,usa=Math.min(bruto,irrfS);irrfS-=usa;r.impMes=bruto-usa;r.pa=pa;r.pf=pf;
+    var tot=r.impMes+acum;if(tot>=10-1e-9){r.imp=tot;r.acum=0;acum=0}else{r.imp=0;r.acum=tot;acum=tot}
+    var y=+m.slice(0,4),mm=+m.slice(5,7)+1;if(mm>12){mm=1;y++}var ld=new Date(Date.UTC(y,mm,0));
+    while(ld.getUTCDay()===0||ld.getUTCDay()===6||(typeof b3Hol==='function'&&b3Hol(ld.toISOString().slice(0,10))))ld.setUTCDate(ld.getUTCDate()-1);r.venc=ld.toISOString().slice(0,10);
     return r});
   return {rows:rows,pa:pa,pf:pf,warn:warn};
 }
@@ -154,7 +165,7 @@ function metasSave(reset){
 }
 function renderIR(){
   var el=$('irtab');if(!el)return;
-  var D=irData(),cm=today().slice(0,7),cur=D.rows.filter(function(r){return r.m===cm})[0]||{acao:{v:0,g:0},fii:{v:0,g:0},isento:true};
+  var D=irData(),cm=today().slice(0,7),cur=D.rows.filter(function(r){return r.m===cm})[0]||{acao:{v:0,g:0},etf:{v:0,g:0},fii:{v:0,g:0},isento:true};
   var mn=function(m){var x=MESL[+m.slice(5,7)-1];return x.charAt(0).toUpperCase()+x.slice(1)};
   var h=irTopo(D,cur,cm,mn)+irMeses(D,mn);
   var ys={};S.trades.forEach(function(t){ys[t.date.slice(0,4)]=1});var years=Object.keys(ys).sort();if(!IRY||!ys[IRY])IRY=years[years.length-1]||today().slice(0,4);
