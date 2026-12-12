@@ -31,6 +31,9 @@ function renderTrades(){
 
 function renderBanner(){var h='';try{h=evBanner()}catch(e){}setHtml($('banner'),h)}
 
+/* 1.159.0: Câmbio novo (esboço 3): Dólar hoje (variação do dia; digitar outro valor fica atrás de "Usar outro valor"), Seus dólares (média paga e ganho com o dólar),
+   Quanto custou trocar (barra referência/spread/IOF) e Suas compras (toque abre detalhe e Excluir; "+ Nova" abre o formulário #cx-box) */
+var CXOV=false,CXOP={};
 function renderFx(){
   var el=$('fxtab');if(!el)return;
   var T={usd:0,tot:0,nac:0,ref:0,iof:0,spread:0,okUsd:0},rows=(S.cambio||[]).map(function(c){
@@ -38,38 +41,45 @@ function renderFx(){
     T.usd+=r.usd;T.tot+=r.tot;T.nac+=r.nac;T.iof+=r.iof;
     if(ref){r.refBrl=r.usd*ref;r.spread=r.nac-r.refBrl;T.ref+=r.refBrl;T.spread+=r.spread;T.okUsd+=r.usd}
     return r});
-  var h='';
-  var cost=T.spread+T.iof;
-  h+='<div class="panel hero"><h2>Custo do câmbio</h2><div class="big loss">'+brl.format(cost)+'</div><div class="sub"><span class="num">'+pf.format(T.ref?cost/T.ref*100:0)+'%</span><span class="muted small">a mais do que o dólar de referência custaria</span></div>';/* um quadro só: total, a conta e as médias (antes eram 3 quadros e um aviso solto) */
-  h+='<ul class="calc cxsec" style="font-size:15px">'+
-    '<li><span>Dólar de referência (sem spread)</span><span class="num">'+brl.format(T.ref)+'</span></li>'+
-    '<li><span>+ Spread do Inter (estimado)</span><span class="num loss">'+brl.format(T.spread)+'</span></li>'+
-    '<li><span>+ IOF (1,1%, exato)</span><span class="num loss">'+brl.format(T.iof)+'</span></li>'+
-    '<li class="tot"><span>= Total que saiu do bolso</span><span class="num">'+brl.format(T.tot)+'</span></li></ul>';
-  var avgPaid=T.tot/T.usd,avgRef=T.okUsd?T.ref/T.okUsd:null,ft=fxToday();
-  h+='<div class="split cxsec">'+
-    '<div><span class="lbl">Dólares comprados</span><span class="num">'+usd.format(T.usd)+'</span></div>'+
-    '<div><span class="lbl">Média paga (com custos)</span><span class="num">'+brl.format(avgPaid)+'</span></div>'+
-    '<div><span class="lbl">Média de referência</span><span class="num">'+(avgRef?brl.format(avgRef):'—')+'</span></div>'+
-    '<div><span class="lbl">Dólar de hoje</span><span class="num">'+(ft?'R$ '+num(ft.rate,4):'—')+'</span></div></div>';
-  if(!(S.cambio||[]).length){setHtml(el,'<div class="panel"><p class="muted" style="margin:0">Nenhuma compra de dólar registrada. Use "Nova compra de dólar" acima.</p></div>');return}
+  var ft=fxToday(),man=!!(S.fx&&S.fx.rate&&S.fx.src!=='auto'),dv=null;try{var uv=idxVal(idxDef('usd'));if(uv&&isFinite(uv.p))dv=uv.p}catch(e){}
+  var col=el.closest&&el.closest('.col');if(col)col.classList.toggle('cxov',CXOV||man);
+  var ic=function(k,e){return '<span class="cxic cx'+k+'">'+e+'</span>'},hd=function(k,e,t,r){return '<div class="cxhd">'+ic(k,e)+'<b>'+t+'</b>'+(r||'')+'</div>'};
+  var h='<div class="panel cxc cxa">'+hd('a','💵','Dólar hoje','<button type="button" class="cxob" data-cxov="1">'+(CXOV||man?'Fechar':'Usar outro valor')+'</button>')+
+    '<div class="cxbig"><span class="num">'+(ft?'R$ '+num(ft.rate,4):'—')+'</span>'+(dv!=null&&!man?'<span class="cxpl '+(Math.abs(dv)<0.005?'z':dv>0?'g':'l')+' num">'+(Math.abs(dv)<0.005?'0,00%':(dv>0?'+':'−')+pf.format(Math.abs(dv))+'% '+(dv>0?'▲':'▼'))+'</span>':'')+'</div>'+
+    '<small class="muted">'+(man?'digitado por você (apague para usar o automático)':ft&&ft.at?'automático · atualizado '+new Date(ft.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'automático')+'</small></div>';
+  if(!rows.length){setHtml(el,h+'<div class="panel"><p class="muted" style="margin:0">Nenhuma compra de dólar registrada.</p><button type="button" class="cxnova" data-cxnova="1" style="margin-top:12px">+ Nova compra de dólar</button></div>');return}
+  var hoje=ft?ft.rate:null,med=T.tot/T.usd,vale=hoje?T.usd*hoje:null,gan=hoje?vale-T.tot:null,cost=T.spread+T.iof;
+  h+='<div class="panel cxc cxb">'+hd('b','🌎','Seus dólares')+'<div class="cxusd"><b class="num">'+usd.format(T.usd)+'</b>'+(vale!=null?'<span class="muted">= '+brl.format(vale)+' hoje</span>':'')+'</div>'+
+    '<div class="cxkp"><div><small class="muted">Média que você pagou</small><b class="num">R$ '+num(med,4)+'</b><small class="muted">com spread e IOF</small></div>'+
+    (gan!=null?'<div class="'+(gan>=0?'g':'l')+'"><small class="muted">Ganho com o dólar '+bal('Quanto os dólares que você comprou valem hoje a mais (ou a menos) do que você pagou por eles, já contando spread e IOF: dólares × dólar de hoje − o que saiu do bolso. É só o efeito do dólar, sem a variação das ações.')+'</small><b class="num '+cls(gan)+'">'+sgn(gan)+'</b><small class="'+cls(gan)+'">'+pct(hoje/med-1)+' sobre a média</small></div>':'')+'</div></div>';
+  var w=function(v){return (T.tot?v/T.tot*100:0).toFixed(2)+'%'};
+  h+='<div class="panel cxc cxd">'+hd('d','🧾','Quanto custou trocar','<b class="num cxct">'+brl.format(cost)+'</b>')+'<small class="muted">'+pf.format(T.ref?cost/T.ref*100:0)+'% a mais que o dólar de referência '+bal('Quanto você pagou a mais do que o dólar de referência custaria, somando todas as compras: spread do Inter (estimado) + IOF (exato, do comprovante).')+'</small>'+
+    '<div class="cxbar"><i class="r" style="width:'+w(T.ref)+'"></i><i class="s" style="width:'+w(T.spread)+'"></i><i class="o" style="width:'+w(T.iof)+'"></i></div>'+
+    '<div class="cxlin"><div><span><i class="r"></i>Dólar de referência</span><b class="num r">'+brl.format(T.ref)+'</b></div><div><span><i class="s"></i>Spread do Inter <small class="muted">estimado</small></span><b class="num s">'+brl.format(T.spread)+'</b></div>'+
+    '<div><span><i class="o"></i>IOF 1,1% <small class="muted">exato</small></span><b class="num o">'+brl.format(T.iof)+'</b></div><div class="t"><span>Saiu do seu bolso</span><b class="num">'+brl.format(T.tot)+'</b></div></div></div>';
   var buys=0,dvu=0;S.trades.forEach(function(t){if(t.market==='US'){if(t.side==='div'){dvu+=t.price;return}var c=t.qty*t.price;buys+=t.side==='buy'?c:-c}});
   if(T.estTot)h+='<p class="note cxsec">Duas compras de dólar de 05/06 ('+usd.format(461)+') estão no extrato do Inter Global, mas sem comprovante. Usei a taxa do comprovante de US$ 1 do mesmo dia, então esses '+brl.format(T.estTot)+' são estimados. Se mandar o comprovante, eu troco pelo valor exato.</p>';
   if(buys-T.usd-dvu>5)h+='<p class="note cxsec">Suas compras nos EUA somam '+usd.format(buys)+(dvu>0.005?' ('+usd.format(dvu)+' vieram de dividendos)':'')+', mas os comprovantes somam '+usd.format(T.usd)+'. Faltam cerca de '+usd.format(buys-T.usd-dvu)+' sem comprovante (esses dólares usam o dólar de mercado do dia).</p>';
-  h+='</div><div class="panel" style="margin-top:16px"><h2 style="margin-bottom:12px">Cada compra de dólar</h2>';
-  rows.slice().reverse().forEach(function(r,i){
-    h+='<div class="pos"'+(i>=5&&!CXALL?' hidden':'')+'><div class="row"><span><strong>'+fmtDate(r.d)+'</strong> <span class="muted small">'+usd.format(r.usd)+(r.est?' · estimado, sem comprovante':'')+'</span></span><span class="val">'+brl.format(r.tot)+'</span></div>'+
-      '<div class="det">Inter cobrou '+num(r.taxa,4)+(r.ref?' · referência '+num(r.ref,4):'')+'</div>'+
-      '<div class="parts">'+(r.ref?'<span>Spread <span class="num loss">'+brl.format(r.spread)+'</span></span>':'')+'<span>IOF <span class="num loss">'+brl.format(r.iof)+'</span></span><button class="link" type="button" data-camdel="'+esc(r.d+'|'+r.usd)+'">Excluir</button></div></div>'});
-  if(rows.length>5)h+='<div style="text-align:center;margin-top:10px"><button type="button" class="evfbtn" data-cxall="1">'+(CXALL?'Mostrar só as 5 últimas':'Ver todas ('+rows.length+')')+'</button></div>';  /* lista longa: as 5 mais novas, o resto num toque */
+  var cores=['c1','c4','c6','c2','c3'];
+  h+='<div class="panel cxc cxe">'+hd('e','🧾','Suas compras de dólar','<button type="button" class="cxnova" data-cxnova="1">+ Nova</button>');
+  rows.slice().reverse().forEach(function(r,i){var sp=r.ref?r.taxa/r.ref-1:null;
+    var ck=r.d+'|'+r.usd;h+='<details class="cxr" data-cxk="'+esc(ck)+'"'+(CXOP[ck]?' open':'')+(i>=5&&!CXALL?' hidden':'')+' style="--k:var(--'+cores[i%cores.length]+')"><summary><span class="cxdt"><b>'+r.d.slice(8,10)+'/'+r.d.slice(5,7)+'</b><small>'+r.d.slice(0,4)+'</small></span>'+
+      '<span class="cxmd"><b class="num">'+usd.format(r.usd)+'</b><small class="muted">a R$ '+num(r.taxa,4)+(r.est?' · estimado':'')+'</small>'+(sp!=null?'<small class="cxsp num">'+pct(sp)+' acima</small>':'')+'</span>'+
+      '<span class="cxvl num"><b>'+brl.format(r.tot)+'</b><small class="muted">custo '+brl.format((r.spread||0)+r.iof)+'</small></span></summary>'+
+      '<div class="cxdet small"><span>Inter cobrou '+num(r.taxa,4)+(r.ref?' · referência '+num(r.ref,4):'')+'</span><span>'+(r.ref?'Spread <b class="num loss">'+brl.format(r.spread)+'</b> · ':'')+'IOF <b class="num loss">'+brl.format(r.iof)+'</b></span><button class="link" type="button" data-camdel="'+esc(r.d+'|'+r.usd)+'">Excluir</button></div></details>'});
+  if(rows.length>5)h+='<button type="button" class="cxall" data-cxall="1">'+(CXALL?'Mostrar só as 5 últimas':'Ver todas ('+rows.length+') ›')+'</button>';
   h+='</div>';
   h+='<details class="panel" style="margin-top:16px"><summary>Como esses números são calculados</summary><div class="small" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">'+
     '<p>Cada comprovante do Inter traz o valor em dólar, a taxa cambial cobrada, o valor em reais e o IOF.</p>'+
     '<p><b>IOF</b> é exato, vem direto do comprovante.</p>'+
     '<p><b>Spread</b> = (taxa cobrada pelo Inter − dólar de referência do dia) × dólares comprados. O dólar de referência é o fechamento diário do mercado. Como o Inter cota durante o dia, o spread é uma estimativa, pode variar um pouco para mais ou para menos.</p>'+
-    '<p><b>Total</b> = dólar de referência + spread + IOF, e bate com o valor debitado na sua conta.</p></div></details>';
+    '<p><b>Total</b> = dólar de referência + spread + IOF, e bate com o valor debitado na sua conta.</p>'+
+    '<p><b>Ganho com o dólar</b> = dólares comprados × dólar de hoje − total que saiu do bolso.</p></div></details>';
   setHtml(el,h);
 }
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cxov],[data-cxnova]');if(!b)return;
+  if(b.hasAttribute('data-cxov')){CXOV=!CXOV;renderFx();if(CXOV){var i=$('c-fx');if(i)i.focus()}return}
+  var x=$('cx-box');if(!x)return;var c=x.closest('.col');if(c)c.classList.add('cxnv');x.open=true;try{x.scrollIntoView({block:'start',behavior:'smooth'})}catch(y){}var d=$('cx-date');if(d)setTimeout(function(){try{d.focus()}catch(z){}},250)});
 
 var RFAOK=null;
 /* Acertar pelo saldo do banco: acha o % do CDI que faz o líquido de hoje bater com o saldo que o banco mostra (busca binária de 1% a 300%) e grava como edição da aplicação */
@@ -88,3 +98,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 /* carteira vazia: "Lançar uma compra" leva ao Extrato com o formulário já aberto */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-novo]');if(!b)return;CARV='ext';try{vlHash('extrato')}catch(x){}showTab('extrato');
   var nb=$('newbox');if(nb){nb.open=true;setTimeout(function(){try{nb.scrollIntoView({block:'start'});var i=nb.querySelector('input,select');if(i)i.focus({preventScroll:true})}catch(x){}},60)}});
+
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||!d.getAttribute)return;var k=d.getAttribute('data-cxk');if(k!=null){if(d.open)CXOP[k]=1;else delete CXOP[k];return}if(d.id==='cx-box'&&!d.open){var c=d.closest('.col');if(c)c.classList.remove('cxnv')}},true);

@@ -1,0 +1,27 @@
+/* 1.159.0: aba Câmbio nova (cartões coloridos). Uso: node tests/cambio-novo.js */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(); let f = 0; const ok = (m, c, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++ };
+  const p = await (await b.newContext({ viewport: { width: 360, height: 760 } })).newPage(); const er = []; p.on('pageerror', e => er.push(e.message));
+  await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = 1 });
+  await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(300);
+  await p.evaluate(() => { try { __aporte.loadExample && __aporte.loadExample() } catch (e) {} S.fx = null; S.cambio = [['2026-05-10', 1000, 5.6, 5.5, 61.6, 5661.6], ['2026-04-02', 500, 5.4, 5.3, 29.7, 2729.7]]; showTab('cambio'); });
+  const abre = () => p.evaluate(() => { try { render() } catch (e) {} });
+  await abre(); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const q = s => document.querySelector(s), vis = e => !!e && e.getClientRects().length > 0;
+    return { cards: ['.cxa', '.cxb', '.cxd', '.cxe'].map(s => vis(q(s))), fxbar: vis(q('.fxbar')), box: vis(q('#cx-box')), rows: document.querySelectorAll('.cxr').length, txt: (q('.cxb') || {}).textContent || '' } });
+  ok('C1 os 4 cartões aparecem (Dólar hoje, Seus dólares, Custo, Compras)', r.cards.every(Boolean), r.cards);
+  ok('C2 painel manual e formulário escondidos de início', !r.fxbar && !r.box, r);
+  ok('C3 compras listadas', r.rows > 0, r.rows);
+  ok('C4 Seus dólares: US$ 1.500,00 e média R$ 5,5942 (8.391,30 / 1.500)', /US\$\s1\.500,00/.test(r.txt) && /5,5942/.test(r.txt), r.txt.slice(0, 120));
+  const g = await p.evaluate(() => { S.fx = { rate: 5.8, src: 'manual' }; render(); return document.querySelector('.cxb').textContent });
+  ok('C4b Ganho com o dólar = 1.500 × 5,80 − 8.391,30 = R$ 308,70', /Ganho com o dólar/.test(g) && /308,70/.test(g), g.slice(0, 200));
+  await p.evaluate(() => { S.fx = null; CXOV = false; render() });
+  await p.click('[data-cxov]'); await p.waitForTimeout(150);
+  ok('C5 "Usar outro valor" mostra o campo do dólar', await p.evaluate(() => document.querySelector('.fxbar').getClientRects().length > 0));
+  await p.click('[data-cxnova]'); await p.waitForTimeout(150);
+  ok('C6 "+ Nova" abre o formulário', await p.evaluate(() => { const b = document.querySelector('#cx-box'); return b.open && b.getClientRects().length > 0 }));
+  await p.click('.cxr > summary'); await p.waitForTimeout(150);
+  ok('C7 tocar numa compra mostra Excluir', await p.evaluate(() => { const e = document.querySelector('.cxr[open] [data-camdel]'); return !!e && e.getClientRects().length > 0 }));
+  ok('sem erro de JavaScript', er.length === 0, er);
+  console.log(f ? '✗ Câmbio novo: ' + f + ' falha(s)' : '✓ Câmbio novo: tudo certo'); await b.close(); process.exit(f ? 1 : 0) })();

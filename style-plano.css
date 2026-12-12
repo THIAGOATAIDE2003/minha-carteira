@@ -200,3 +200,30 @@ body.carmain .asfab{display:none!important}
 .evmr{text-align:right;font-weight:700}.evmr small{color:inherit;font-weight:500}
 /* 1.158.10: "sem cotação" embaixo do valor na tabela da Carteira */
 .avw{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.avsq{font-size:10.5px;color:var(--muted);white-space:nowrap}
+/* 1.159.0: Câmbio novo */
+[data-sub2="cx"]:not(.cxov) .fxbar{display:none}[data-sub2="cx"]:not(.cxnv) #cx-box{display:none}
+.cxc{padding:18px 16px;background:linear-gradient(145deg,color-mix(in srgb,var(--k) 11%,var(--surface,var(--bg))),color-mix(in srgb,var(--k) 2%,var(--surface,var(--bg))));border-color:color-mix(in srgb,var(--k) 22%,var(--line))}
+.cxa{--k:var(--c1)}.cxb{--k:var(--gain)}.cxd{--k:var(--c5)}.cxe{--k:var(--c4)}
+.cxhd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.cxhd>b{flex:1;font-size:16px;min-width:0}
+.cxic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--k) 20%,transparent)}
+.cxob{flex:none;font:700 12.5px var(--sans);color:var(--c1);background:transparent;padding:6px 10px;border:1px solid color-mix(in srgb,var(--c1) 55%,transparent);border-radius:999px;white-space:nowrap;cursor:pointer}
+.cxbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.cxbig>.num{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.cxpl{font-weight:800;padding:4px 10px;border-radius:999px}.cxpl.g{color:var(--gain);background:color-mix(in srgb,var(--gain) 22%,transparent)}.cxpl.l{color:var(--loss);background:color-mix(in srgb,var(--loss) 22%,transparent)}.cxpl.z{color:var(--muted);background:color-mix(in srgb,var(--muted) 16%,transparent)}
+.cxusd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.cxusd b{font-size:28px}
+.cxkp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.cxkp>div{padding:11px 12px;border-radius:14px;background:color-mix(in srgb,var(--muted) 10%,transparent);min-width:0}.cxkp>div.g{background:color-mix(in srgb,var(--gain) 14%,transparent)}.cxkp>div.l{background:color-mix(in srgb,var(--loss) 14%,transparent)}
+.cxkp small,.cxkp b{display:block}.cxkp b{font-size:17px}
+.cxct{font-size:18px;color:var(--c5)}
+.cxbar{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:14px 0 12px;gap:3px}.cxbar i{display:block}.cxbar .s,.cxbar .o{min-width:10px}
+.cxbar .r,.cxlin i.r{background:var(--c1)}.cxbar .s,.cxlin i.s{background:var(--c5)}.cxbar .o,.cxlin i.o{background:var(--c2)}
+.cxlin{display:grid;gap:8px;font-size:14px}.cxlin>div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.cxlin i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.cxlin b.r{color:var(--c1)}.cxlin b.s{color:var(--c5)}.cxlin b.o{color:var(--c2)}.cxlin .t{border-top:1px solid var(--line);padding-top:8px;font-weight:800}
+.cxnova{flex:none;font:800 13px var(--sans);color:var(--bg);background:var(--c4);border:0;padding:7px 12px;border-radius:999px;cursor:pointer}
+.cxr{margin-top:8px;border-radius:14px;background:color-mix(in srgb,var(--muted) 7%,transparent);border-left:3px solid var(--k)}
+.cxr>summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;cursor:pointer}.cxr>summary::-webkit-details-marker{display:none}
+.cxdt{text-align:center;min-width:44px;padding:6px 4px;border-radius:10px;background:color-mix(in srgb,var(--muted) 12%,transparent)}.cxdt b{display:block;font-size:15px}.cxdt small{font-size:12px}
+.cxmd{min-width:0}.cxmd small{display:block}.cxsp{display:inline-block!important;white-space:nowrap;margin-top:3px;padding:1px 8px;border-radius:99px;font-weight:700;color:var(--c5);background:color-mix(in srgb,var(--c5) 18%,transparent)}
+.cxvl{text-align:right}.cxvl b,.cxvl small{display:block}
+.cxdet{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:0 12px 12px 12px;color:var(--muted)}.cxdet .link{margin-left:auto}
+.cxall{display:block;margin:12px 0 0;background:none;border:0;padding:0;color:var(--c4);font:700 14px var(--sans);cursor:pointer}
+#fxtab{display:flex;flex-direction:column;gap:var(--gap,14px)}#fxtab>.note{margin:0 4px}
+.cxr>summary{color:var(--fg)!important;font-weight:400}.cxr>summary::after,.cxr>summary::before{display:none!important;content:none!important}.cxr[open]>summary{padding-bottom:6px}.cxr>summary .cxdt{color:var(--fg)}
