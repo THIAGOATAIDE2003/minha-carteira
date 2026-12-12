@@ -123,6 +123,10 @@ function irRate(d){return d<=180?22.5:d<=360?20:d<=720?17.5:15}
    Esses dias rendem pela última taxa oficial (o CDI só muda em dia de Copom) e são trocados pelo valor oficial assim que ele chega. No máximo 5 dias. */
 function cdiEst(end){var o=[];if(!CDI.dates.length)return o;var lst=CDI.dates[CDI.dates.length-1],t=Date.parse(lst)+864e5;
   for(var k=0;k<10&&o.length<5;k++,t+=864e5){var d=new Date(t).toISOString().slice(0,10),wd=new Date(t).getUTCDay();if(d>=end)break;if(wd>0&&wd<6&&!b3Hol(d))o.push(d)}return o}
+/* 1.164.1: rendimento "de hoje" da renda fixa só em dia útil. Sábado, domingo e feriado da B3 não rendem nada no dia (zero cinza);
+   na segunda (ou no dia útil depois do feriado) entra o rendimento do último dia útil, como no banco. */
+function rfDiaUtil(){var d=today(),w=new Date(d+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!b3Hol(d)}
+function rfUltUtil(){var t=Date.parse(today())-864e5;for(var k=0;k<10;k++,t-=864e5){var d=new Date(t).toISOString().slice(0,10),w=new Date(t).getUTCDay();if(w>0&&w<6&&!b3Hol(d))return d}return ''}
 function rfCalc(t,rs){
   var end=rs?rs.date:today(),f=1,n=0,last='',lastR=0,est=0;
   CDI.dates.forEach(function(d){if(d>=t.date&&d<end){var r=CDI.s[d]/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r}});

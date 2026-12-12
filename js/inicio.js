@@ -111,7 +111,7 @@ function heroInv(b){
     lineChart(hist,'BRL',null,null,{intra:1,d1:rg==='1d',prev:rg==='1d'?prev:null})+
     '<p class="note">Custo dos ativos: quanto você pagou pelo que ainda tem. No dia, só o custo do VT se mexe, porque ele é contado pelo dólar. O que você pagou em reais nas ações do Brasil e na renda fixa fica parado. Pontos de 5 minutos do dólar.</p>')}
 /* renda fixa no dia: o rendimento creditado hoje (do último dia útil) e o valor aplicado; o mesmo no atalho Hoje e no gráfico "Variação de hoje" (1.138.2) */
-function iniRF(R){var dRF=0,vRF=0,ud=(function(){var t=Date.parse(today())-864e5;for(var k=0;k<10;k++,t-=864e5){var d=new Date(t).toISOString().slice(0,10),w=new Date(t).getUTCDay();if(w>0&&w<6&&!b3Hol(d))return d}return ''})();
+function iniRF(R){var dRF=0,vRF=0,ud=rfDiaUtil()?rfUltUtil():'';/* sábado, domingo e feriado: nada rende no dia */
   (R.rfs||[]).forEach(function(c){if(c.rs)return;vRF+=c.liq;if(c.n&&c.last===ud){var r=c.gain>0?(c.liq-c.t.price)/c.gain:1;dRF+=c.lastGain*r}});return {d:dRF,v:vRF}}
 function heroIntra(b,k){
   var R=compute(),T=R.tot,rg=STK.rng,hs=R.held.filter(function(x){return x.p.qty>0}),lista=[],falta=0,sem=0,nb=0,C=rg==='1d'?vdCart(hs,T.fxNow):null,vr=null;

@@ -53,7 +53,7 @@ function renderPositions(R){
 }
 
 /* tabela de ativos (estilo Investidor10): logo, quantidade, variação total e do dia; toque no % mostra o valor, toque na linha abre a análise */
-var RFSH='';function rfHoje(c){return c&&c.n?c.lastGain:null}
+var RFSH='';function rfHoje(c){return c&&c.n?(rfDiaUtil()&&c.last===rfUltUtil()?c.lastGain:0):null}
 var ATF='all',ASRT={k:'v',d:-1},CXALL=false,ATBRL=false,ATG={};try{ATG=JSON.parse(localStorage.getItem(LS+'-atg')||'{}')||{}}catch(e){}
 var ATN={BR:'Ações',US:'Exterior',RF:'Renda fixa'},ATI={BR:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10m14 11V10M9 21v-7m6 7v-7M3 10l9-6 9 6z"/></svg>',US:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',RF:'<svg viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 13-2l2-1v4l-1 1v3h-3v2h-3v-2H9v2H6v-3a6 6 0 0 1-1-4z"/><circle cx="15" cy="10" r=".6"/></svg>'};
 var ATSV={mais:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',alvo:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg>'};
