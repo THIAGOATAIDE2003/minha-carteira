@@ -26,9 +26,9 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   let e = await st();
   ok('M1 (1.152.2) tela principal: os 3 botões do Analisar (sem título) em cima e Minha lista; sem Destaques e sem a chave Acompanhar | Analisar', /ação, ETF, índice ou moeda/.test(e.ph) && e.h2.join() === 'Minha lista' && e.cards.length === 0 && e.ord.semChave, [e.ph, e.h2, e.cards, e.ord]);
   ok('M2 (1.156.0) ordem: Analisar (3 áreas) → bloco com colunas → Minha lista e filtros → busca, tudo no mesmo bloco', e.ord.ok, e.ord);
-  ok('M3 (1.166.0) painéis na ordem: Brasil, Moedas (meio), Índices e Exterior (direita)', e.grp[0] === '🇧🇷Brasil' && e.grp[1] === '💱Moedas' && /Índices/.test(e.grp[2]) && e.grp[3] === '🌎Exterior', e.grp);
+  ok('M3 (1.167.0) painéis na ordem: Brasil, Exterior e Moedas (meio), Índices (direita)', e.grp[0] === '🇧🇷Brasil' && e.grp[1] === '🌎Exterior' && e.grp[2] === '💱Moedas' && /Índices/.test(e.grp[3]), e.grp);
   ok('M4 "na carteira" só na que você tem', e.rows[0] === 'ALFA3 na carteira' && e.rows.indexOf('IVVB11') > 0 && e.rows.indexOf('AAPL') > 0 && e.rows.filter(r => / na carteira$/.test(r)).length === 1, e.rows);
-  ok('M5 (1.166.0) 3 colunas: Brasil | Commodities e Moedas | Índices e Exterior', e.ord.meio === 'Moedas' && e.ord.dir === 'Índices|Exterior' && e.ord.cols === 3, e.ord);
+  ok('M5 (1.167.0) 3 colunas: Brasil | Exterior, Commodities e Moedas | Índices', e.ord.meio === 'Exterior|Moedas' && /^Índices/.test(e.ord.dir) && e.ord.cols === 3, e.ord);
   const m6 = await p.evaluate(() => [...document.querySelectorAll('#mkbody .mka5 .mkal[data-mkgo] b')].map(x => x.textContent));
   ok('M6 (1.156.0) três áreas no Analisar', m6.join() === 'Ideias,Rankings,Cenário', m6);
   ok('M7 sem NaN, nada mais largo que a tela', !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);

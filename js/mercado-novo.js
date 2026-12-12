@@ -79,9 +79,9 @@ function mkPnItem(r,mine){var tk=r[1],o,nm,sp,val,pc,at;
 function mkPaineis(g,mine,ok){var P=MKPN.map(function(p){var l=[];p[3].forEach(function(k){if(g[k]&&ok(k))l=l.concat(g[k])});return {p:p,l:l}}).filter(function(x){return x.l.length});if(!P.length)return '';
   var pnl=function(x){var p=x.p,ab=!!MKPX[p[0]],n=ab?x.l.length:p[4];return '<section class="pnl pn-'+p[0]+'"><button type="button" class="pnh" data-mkpx="'+p[0]+'" aria-expanded="'+ab+'"><span class="fl">'+p[1]+'</span><b>'+p[2]+'</b><i aria-hidden="true">'+(x.l.length>p[4]?(ab?'⌃':'›'):'')+'</i></button><div class="pnb">'+x.l.slice(0,n).map(function(r){return mkPnItem(r,mine)}).join('')+'</div>'+(x.l.length>p[4]?'<button type="button" class="pnm" data-mkpx="'+p[0]+'">'+(ab?'Ver menos':'Ver mais ('+(x.l.length-p[4])+')')+' '+(ab?'⌃':'›')+'</button>':'')+'</section>'};
   /* 1.149.0: 3 colunas: Brasil | Exterior, Commodities e Moedas empilhados, cada um no seu espaço | Índices. A do meio é um pouco mais larga para os nomes caberem */
-  /* 1.166.0: Brasil | Commodities e Moedas | Índices e Exterior. Cada coluna é um .pncol (mkFit ajusta o tamanho das linhas para caber na tela) */
-  var by=function(re){return P.filter(function(x){return re.test(x.p[0])})},C=[],c1=by(/^br$/),c2=by(/^(cm|mo)$/),c3=by(/^ix$/).concat(by(/^ex$/));
-  if(c1.length)C.push(['c1',c1.map(pnl).join(''),'1fr']);if(c2.length)C.push(['c2',c2.map(pnl).join(''),'1.05fr']);if(c3.length)C.push(['c3',c3.map(pnl).join(''),'1.1fr']);
+  /* 1.167.0: Brasil | Exterior, Commodities e Moedas | Índices. Cada coluna é um .pncol (mkFit ajusta o tamanho das linhas para caber na tela) */
+  var by=function(re){return P.filter(function(x){return re.test(x.p[0])})},C=[],c1=by(/^br$/),c2=by(/^ex$/).concat(by(/^(cm|mo)$/)),c3=by(/^ix$/);
+  if(c1.length)C.push(['c1',c1.map(pnl).join(''),'1fr']);if(c2.length)C.push(['c2',c2.map(pnl).join(''),'1.1fr']);if(c3.length)C.push(['c3',c3.map(pnl).join(''),'1fr']);
   return '<div class="pn3" style="grid-template-columns:'+C.map(function(c){return 'minmax(0,'+c[2]+')'}).join(' ')+'">'+C.map(function(c){return '<div class="pncol pnc-'+c[0]+'" data-pnc="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div>'}
 /* mais do mercado: as telas que eram as abas Análise, Índices e Banco Central */
 /* 1.150.0: o Analisar tem 5 áreas, cada uma com tela própria (antes 4 dos 6 atalhos abriam a mesma tela com a mesma barra em cima) */

@@ -792,6 +792,9 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.167.0 — Mercado: Exterior de volta ao meio e compacto médio com o tracinho normal
+Colunas: Brasil (12) | Exterior, Commodities e Moedas (8 juntos) | Índices (10, sozinho, quase sempre no tamanho normal). `mkFit`: linha de 72 px ou mais = normal; 52 a 71 = `.pnm3` (3 linhas: nome, preço, tracinho de 42 px e variação; só some o logo); abaixo de 52 = `.pnm2` (2 linhas, tracinho pequeno). Testes: mercado-colunas.js C1/C3/C9, mercado-novo.js M3/M5.
+
 ### 1.166.1 — Mercado: colunas inteiras e o ajuste que não rodava
 O ajuste das colunas (`mkFit`) só rodava no fim de `renderMkt`; quando a tela era desenhada com a aba escondida (sem tamanho), ele pulava e, ao abrir o Mercado, as linhas ficavam no tamanho cheio e cortavam embaixo. Agora roda também em `showTab('mercado')` (na hora e no quadro seguinte) e num `MutationObserver` do `#mkttab` (qualquer redesenho), medindo como se a tela estivesse no topo (`scrollY`). Cada coluna tem a altura toda (`.pncol` com `height`; o último painel estica até embaixo), mesmo com poucas ações. Teste C8 em tests/mercado-colunas.js (abre pelo botão Mercado depois de desenhar escondido).
 
