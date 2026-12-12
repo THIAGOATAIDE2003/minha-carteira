@@ -50,7 +50,9 @@ function ghRound(attempt){
     }
     var pend=(S.pend||[]).slice();
     if(!pend.length){ghAdopt(remote);return}
-    var data=Object.assign({},remote,{versao:1,atualizadoEm:new Date().toISOString(),trades:applyOps(remote.trades||[],pend),fechamentos:applyPx(remote.fechamentos,pend),cambio:applyCam(remote.cambio,pend)});delete data.alvos;/* a divisão antiga das Metas saiu (1.140.2): some da nuvem na próxima gravação */var m2=applyCfg(remote,pend,'metas');if(m2)data.metas=m2;var w2=applyCfg(remote,pend,'watch');if(w2)data.watch=w2;var i2=applyCfg(remote,pend,'idx');if(i2)data.idx=i2;var p2=applyCfg(remote,pend,'perfil');if(p2)data.perfil=p2;var t3=applyCfg(remote,pend,'teses');if(t3)data.teses=t3;var e3=applyCfg(remote,pend,'eventos');if(e3)data.eventos=e3;if(pend.some(function(x){return x.t==='cfg'&&x.k==='plano'}))data.plano=applyCfg(remote,pend,'plano');
+    var data=Object.assign({},remote,{versao:1,atualizadoEm:new Date().toISOString(),trades:applyOps(remote.trades||[],pend),fechamentos:applyPx(remote.fechamentos,pend),cambio:applyCam(remote.cambio,pend)});delete data.alvos;/* a divisão antiga das Metas saiu (1.140.2): some da nuvem na próxima gravação */var m2=applyCfg(remote,
+pend,'metas');if(m2)data.metas=m2;var w2=applyCfg(remote,pend,'watch');if(w2)data.watch=w2;var i2=applyCfg(remote,pend,'idx');if(i2)data.idx=i2;var p2=applyCfg(remote,pend,'perfil');if(p2)data.perfil=p2;var t3=applyCfg(remote,pend,'teses');if(t3)data.teses=t3;
+var e3=applyCfg(remote,pend,'eventos');if(e3)data.eventos=e3;if(pend.some(function(x){return x.t==='cfg'&&x.k==='plano'}))data.plano=applyCfg(remote,pend,'plano');
     var body={message:'App: '+pend.length+(pend.length>1?' alterações':' alteração'),content:b64enc(JSON.stringify(data,null,1)+'\n'),sha:sha,branch:'main'};
     return ghReq('PUT',body).then(function(w){
       if((w.status===409||w.status===422)&&attempt<3)return new Promise(function(r){setTimeout(r,1500*(attempt+1))}).then(function(){return ghRound(attempt+1)});

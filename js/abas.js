@@ -4,7 +4,9 @@ var TABS=['resumo','ativos','proventos','mercado','mais'],MAISV='ajustes',CARV='
 function showTab(n){
   if(n==='ajustes'){n='mais'}MAISV='ajustes';
 
-  if(n==='evolucao'){CARV='evo';n='ativos'}else if(n==='aporte'){CARV='pos';n='ativos'}/* a aba Próximo aporte saiu (1.106.7): link antigo cai em Ativos */else if(n==='desempenho'){CARV='perf';n='ativos'}else if(n==='risco'){CARV='risk';n='ativos'}else if(n==='plano'){CARV='risk';n='ativos'}else if(n==='cambio'){CARV='cx';n='ativos'}/* Câmbio saiu do Mais para a Carteira (1.126.0) *//* o Plano fica no fim do Risco (1.126.0) */else if(n==='lancamentos'||n==='extrato'){CARV='ext';n='ativos'}else if(n==='imposto'){CARV='ir';n='ativos'}/* Imposto saiu do Mais para a Carteira (1.138.0) */else if(n==='ativos')CARV='pos';
+  if(n==='evolucao'){CARV='evo';n='ativos'}else if(n==='aporte'){CARV='pos';n='ativos'}/* a aba Próximo aporte saiu (1.106.7): link antigo cai em Ativos */else if(n==='desempenho'){CARV='perf';n='ativos'}else if(n==='risco'){CARV='risk';n='ativos'}else if(n===
+'plano'){CARV='risk';n='ativos'}else if(n==='cambio'){CARV='cx';n='ativos'}/* Câmbio saiu do Mais para a Carteira (1.126.0) *//* o Plano fica no fim do Risco (1.126.0) */else if(n==='lancamentos'||n==='extrato'){CARV='ext';n='ativos'}else if(n==='imposto'){CARV='ir';
+n='ativos'}/* Imposto saiu do Mais para a Carteira (1.138.0) */else if(n==='ativos')CARV='pos';
   if(TABS.indexOf(n)<0)n='resumo';
   if(n!=='mercado'&&typeof MKAN!=='undefined')MKAN=0;/* 1.142.0: o Mercado sempre abre no Acompanhar */
   if(n!=='mercado'&&typeof MKV!=='undefined'&&MKV!=='home'){MKV='home';try{MKDL=0;$('mkvb').hidden=true;$('mkvb2').hidden=true}catch(e){}}/* sair do Mercado fecha a tela de detalhe (a barra ‹ Mercado é camada do Voltar) */
@@ -27,7 +29,12 @@ var fixedMsg=sanitize();
 render();
 if(fixedMsg)warnIn(fixedMsg);
 /* só para os testes automáticos (tests/teste.js): expõe as contas, sem mudar nada no app */
-if(window.__APORTE_TESTE__)window.__aporte={VERSAO:VERSAO,PL:PL,plHtml:plHtml,plGat:plGat,plSnap:plSnap,plMsgs:plMsgs,plMundo:plMundo,plAportes:plAportes,mkSug:mkSug,thOf:thOf,thRF:thRF,thPapeis:thPapeis,thHtml:thHtml,thChk:thChk,thCtx:thCtx,thLn:thLn,thLembra:thLembra,garRec:garRec,garRes:garRes,garHist:garHist,opQual:opQual,trLeit:trLeit,resHtml:resHtml,csRec:csRec,csSup:csSup,csEsp:csEsp,mkSearch:mkSearch,emDiv:emDiv,emRec:emRec,emSobre:emSobre,emAnual:emAnual,emDivs:emDivs,sobOf:sobOf,sobSetor:sobSetor,sobHtml:sobHtml,vtSetor:vtSetor,vtHtml:vtHtml,vtCart:vtCart,vtCtx:vtCtx,vtF:vtF,riAlerts:riAlerts,riHtml:riHtml,riCtx:riCtx,riTemas:riTemas,riPanel:riPanel,BC:BC,bcIngest:bcIngest,bcLeitura:bcLeitura,bcMudou:bcMudou,bcHtml:bcHtml,bcCtx:bcCtx,rpMsgs:rpMsgs,rpHtml:rpHtml,rpExtra:rpExtra,RPSYS:RPSYS,heroOpen:heroOpen,heroRender:heroRender,setRng:function(r){STK.rng=r},dzero:dzero,cls:cls,renderTape:renderTape,sibHtml:sibHtml,dvAlerts:dvAlerts,DV:DV,vpill:vpill,pct:pct,sgn:sgn,S:S,CDI:CDI,compute:compute,valoriz:valoriz,xirr:xirr,ePx:ePx,irData:irData,bensEm:bensEm,splitNeed:splitNeed,rfCalc:rfCalc,cdiBench:cdiBench,pvItems:pvItems,b3Hol:b3Hol,annRets:annRets,evoData:evoData,dayDiff:dayDiff,irRate:irRate,catSetores:catSetores,stkAna:stkAna,anMom:anMom,catTickers:catTickers,catNovo:catNovo,catSaiu:catSaiu,MD:MD,vendaCalc:vendaCalc,renderApo:renderApo,entInfo:entInfo,ENT:ENT,concFor:concFor,vendaHtml:vendaHtml,VND:VND,avCalc:avCalc,avPos:avPos,avCiclo:avCiclo,avAlertas:avAlertas,avLer:avLer,AV:AV};
+if(window.__APORTE_TESTE__)window.__aporte={VERSAO:VERSAO,PL:PL,plHtml:plHtml,plGat:plGat,plSnap:plSnap,plMsgs:plMsgs,plMundo:plMundo,plAportes:plAportes,mkSug:mkSug,thOf:thOf,thRF:thRF,thPapeis:thPapeis,thHtml:thHtml,thChk:thChk,thCtx:thCtx,thLn:thLn,
+thLembra:thLembra,garRec:garRec,garRes:garRes,garHist:garHist,opQual:opQual,trLeit:trLeit,resHtml:resHtml,csRec:csRec,csSup:csSup,csEsp:csEsp,mkSearch:mkSearch,emDiv:emDiv,emRec:emRec,emSobre:emSobre,emAnual:emAnual,emDivs:emDivs,sobOf:sobOf,sobSetor:sobSetor,
+sobHtml:sobHtml,vtSetor:vtSetor,vtHtml:vtHtml,vtCart:vtCart,vtCtx:vtCtx,vtF:vtF,riAlerts:riAlerts,riHtml:riHtml,riCtx:riCtx,riTemas:riTemas,riPanel:riPanel,BC:BC,bcIngest:bcIngest,bcLeitura:bcLeitura,bcMudou:bcMudou,bcHtml:bcHtml,bcCtx:bcCtx,rpMsgs:rpMsgs,
+rpHtml:rpHtml,rpExtra:rpExtra,RPSYS:RPSYS,heroOpen:heroOpen,heroRender:heroRender,setRng:function(r){STK.rng=r},dzero:dzero,cls:cls,renderTape:renderTape,sibHtml:sibHtml,dvAlerts:dvAlerts,DV:DV,vpill:vpill,pct:pct,sgn:sgn,S:S,CDI:CDI,compute:compute,
+valoriz:valoriz,xirr:xirr,ePx:ePx,irData:irData,bensEm:bensEm,splitNeed:splitNeed,rfCalc:rfCalc,cdiBench:cdiBench,pvItems:pvItems,b3Hol:b3Hol,annRets:annRets,evoData:evoData,dayDiff:dayDiff,irRate:irRate,catSetores:catSetores,stkAna:stkAna,anMom:anMom,
+catTickers:catTickers,catNovo:catNovo,catSaiu:catSaiu,MD:MD,vendaCalc:vendaCalc,renderApo:renderApo,entInfo:entInfo,ENT:ENT,concFor:concFor,vendaHtml:vendaHtml,VND:VND,avCalc:avCalc,avPos:avPos,avCiclo:avCiclo,avAlertas:avAlertas,avLer:avLer,AV:AV};
 
 /* Arranque dos temporizadores: ficam aqui, no último arquivo, para nenhum deles disparar antes de todos os js/ terem carregado
    (lá atrás eles estavam dentro de um arquivo só). Mesma ordem de antes. */
@@ -46,7 +53,9 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)try{s
 setTimeout(function(){loadCDI()},900);
 setTimeout(function(){loadDivs()},2500);
 setTimeout(function(){loadDivsUS()},4200);
-try{tapeStart()}catch(e){}setTimeout(function(){loadMD().then(function(){AV.md=1;setTimeout(function(){try{avCiclo()}catch(e){}try{if(OPC&&OPC.r){garRec(OPC.r.D);fotoSalvar(OPC.r)}}catch(e){}},2500)})/* 1.145.0: o cálculo dos avisos (pesado) espera a tela assentar */},350);setTimeout(function(){loadNews()},1500);setInterval(function(){if(!document.hidden)loadNews()},10*60000);setTimeout(ntBadge,1700);setInterval(ntBadge,60000);setInterval(function(){if(!document.hidden)loadMD()},60*60000);setInterval(function(){var b=brt();if(!document.hidden&&bDay(b.d)&&b.min>=540&&b.min<1380)loadMD(true)},5*60000);
+try{tapeStart()}catch(e){}setTimeout(function(){loadMD().then(function(){AV.md=1;setTimeout(function(){try{avCiclo()}catch(e){}try{if(OPC&&OPC.r){garRec(OPC.r.D);fotoSalvar(OPC.r)}}catch(e){}},2500)})/* 1.145.0: o cálculo dos avisos (pesado) espera a tela assentar */},
+350);setTimeout(function(){loadNews()},1500);setInterval(function(){if(!document.hidden)loadNews()},10*60000);setTimeout(ntBadge,1700);setInterval(ntBadge,60000);setInterval(function(){if(!document.hidden)loadMD()},60*60000);setInterval(function(){var b=brt();
+if(!document.hidden&&bDay(b.d)&&b.min>=540&&b.min<1380)loadMD(true)},5*60000);
 setTimeout(function(){loadHist()},5000);
 setTimeout(function(){loadBench()},3500);
 setInterval(function(){if(!document.hidden){loadDivs();loadDivsUS()}},60*60000);
