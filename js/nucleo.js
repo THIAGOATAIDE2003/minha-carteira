@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.158.8';
+var VERSAO='1.158.9';
 /* diferença de Brasília para UTC num instante (ms; −3 h hoje), pelo fuso oficial: se o horário de verão voltar, datas e horários de corte continuam certos. Guardada por hora (é usada em laços) */
 var BRO={},BRF=null;function brOff(ms){var h=Math.floor((ms==null?Date.now():ms)/3600000);if(BRO[h]!=null)return BRO[h];var o=-10800000;
   try{BRF=BRF||new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});var p={};BRF.formatToParts(new Date(h*3600000)).forEach(function(x){p[x.type]=x.value});
@@ -126,9 +126,12 @@ function ePx(t){var x=(t.taxa||0)/(t.qty||1);return t.side==='buy'?t.price+x:t.s
 /* compute() é caro e o render() chama ele ~11 vezes: durante um render, todos recebem o mesmo resultado (CMEMO, zerado no fim) */
 var CMEMO=null;
 function compute(){if(CMEMO)return CMEMO;return computeRaw()}
+/* ordem das operações (1.158.9): data; no mesmo dia, compra antes do resto; depois id. Usada por todas as contas que refazem a carteira em ordem */
+function trOrd(a,b){var ra=a.side==='buy'?0:1,rb=b.side==='buy'?0:1;return a.date<b.date?-1:a.date>b.date?1:ra!==rb?ra-rb:(a.id<b.id?-1:a.id>b.id?1:0)}
 function computeRaw(){
   var by={},warns=[],flows=[],bought=0,proceeds=0,divs=0,cash=0,contrib=0;
-  var ts=S.trades.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)});
+  /* 1.158.9: no mesmo dia, compra antes de venda (e do resto), depois id — mesma regra do irData; antes era só id, e uma venda lançada antes da compra do dia dava outro preço médio */
+  var ts=S.trades.slice().sort(trOrd);
   var outs=0,fees=0;
   ts.forEach(function(t){
     if(t.side==='out'){var am=t.price*(t.market==='US'?t.fx:1);outs+=am;cash-=am;contrib-=am;if(cash<0){contrib-=cash;cash=0}return}

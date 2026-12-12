@@ -4,7 +4,7 @@
 var FIIS={HGLG11:1},IRY=null;
 function isFII(tk){return !!FIIS[tk]}
 function irData(){
-  var ts=S.trades.filter(function(t){return t.market==='BR'&&(t.side==='buy'||t.side==='sell')}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.side==='buy'?-1:1)});
+  var ts=S.trades.filter(function(t){return t.market==='BR'&&(t.side==='buy'||t.side==='sell')}).sort(trOrd);/* mesma ordem do computeRaw (1.158.9) */
   var pos={},mo={},dts={},warn=[];
   ts.forEach(function(t){
     var p=pos[t.ticker]||(pos[t.ticker]={q:0,c:0});(dts[t.ticker+'|'+t.date]=dts[t.ticker+'|'+t.date]||{})[t.side]=1;

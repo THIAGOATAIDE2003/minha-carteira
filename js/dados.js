@@ -174,7 +174,7 @@ function cdiBench(){
   var ds=CDI.dates,n=ds.length,suf=new Array(n+1);suf[n]=1;for(var i=n-1;i>=0;i--)suf[i]=suf[i+1]*(1+CDI.s[ds[i]]/100);
   var fac=function(d){var lo=0,hi=n;while(lo<hi){var mid=(lo+hi)>>1;if(ds[mid]<d)lo=mid+1;else hi=mid}return suf[lo]};
   if(S.trades.some(function(t){return t.date<ds[0]}))return null;
-  var ts=S.trades.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)}),cash=0,contrib=0,val=0,apl=0;
+  var ts=S.trades.slice().sort(trOrd),cash=0,contrib=0,val=0,apl=0;
   var put=function(d,v){val+=v*fac(d);apl+=v};
   ts.forEach(function(t){var F=t.market==='US'?t.fx:1,c0=contrib;
     if(t.side==='out'){var am=t.price*F;cash-=am;contrib-=am;if(cash<0){contrib-=cash;cash=0}}

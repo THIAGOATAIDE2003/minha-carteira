@@ -13,7 +13,7 @@ function ipcLoad(){if(IPC.d===null){try{var o=JSON.parse(localStorage.getItem(IP
 function ipcFator(d,M){var ks=Object.keys(M).sort(),m0=String(d).slice(0,7),f=1;
   ks.forEach(function(k){if(k>m0)f*=1+M[k]/100;else if(k===m0){var y=+m0.slice(0,4),mo=+m0.slice(5,7),dim=new Date(Date.UTC(y,mo,0)).getUTCDate(),dia=+String(d).slice(8,10)||1;f*=1+M[k]/100*Math.max(0,(dim-dia)/dim)}});return f}
 /* o dinheiro do seu bolso, com a data: refaz só o caixa do computeRaw (mesma ordem, mesma regra), sem mexer nele */
-function ipcAportes(){var ev=[],cash=0,qt={},ts=S.trades.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)});
+function ipcAportes(){var ev=[],cash=0,qt={},ts=S.trades.slice().sort(trOrd);
   var tira=function(d,v){cash-=v;if(cash<0){ev.push([d,-cash]);cash=0}};
   ts.forEach(function(t){var F=t.market==='US'?t.fx:1;
     if(t.side==='out'){var am=t.price*F;ev.push([t.date,-am]);tira(t.date,am);return}

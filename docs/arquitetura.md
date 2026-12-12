@@ -782,3 +782,6 @@ Com a cópia do mercado.json vindo do IndexedDB (assíncrona), o `provMD()` do b
 
 ### 1.158.8 — Comparação com BOVA11/IVVB11 sem preço de data posterior (`js/dados.js`)
 `loadBench` pede o histórico do brapi em `5y`, depois `2y`, `1y`, `6mo`, `3mo` (antes começava em `1y`). `pxOn`: antes do 1º dia do histórico só aceita o 1º preço se ele for até 5 dias corridos depois da data (fim de semana/feriado); senão devolve null e o `benchSeg` esconde a comparação (`miss`), como o `cdiBench`. Antes usava o preço do 1º dia mesmo que fosse até 1 ano depois. Teste: I1 em `tests/contas-itens.js` (CI).
+
+### 1.158.9 — Mesma ordem das operações em todas as contas (`trOrd` em nucleo.js)
+`trOrd`: data; no mesmo dia, compra antes de qualquer outra operação; depois id. Usada pelo `computeRaw`, `irData` (que antes punha compra antes de venda mas sem desempate), Evolução, CDI/renda fixa (dados.js), `ipcAportes` e o câmbio do Início. Antes o `computeRaw` ordenava só por id: uma venda lançada antes da compra do mesmo dia dava outro preço médio na Carteira do que no Imposto. Teste: I2 em `tests/contas-itens.js`. Snapshot do exemplo e da carteira real sem mudança.

@@ -45,7 +45,7 @@ function evoData(){var R0=CMEMO;if(R0&&EVOC.r===R0)return EVOC.v;
   var v=evoData0();EVOC.k=k;EVOC.v=v;if(R0)EVOC.r=R0;return v}
 function evoData0(){
   var ms=evoMonths(),cur=today().slice(0,7),R=compute(),rows=[];
-  var ts=S.trades.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)});
+  var ts=S.trades.slice().sort(trOrd);
   ms.forEach(function(m){
     var e=m===cur?today():monthEnd(m),pos={},cash=0,contrib=0,divs=0,rfo={},approx=[];
     ts.forEach(function(t){if(t.date>e)return;

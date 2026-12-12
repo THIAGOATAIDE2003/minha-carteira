@@ -135,7 +135,7 @@ function heroIntra(b,k){
 
 /* Câmbio: seu lucro (custo em dólar × dólar do dia − reais que você pagou) dia a dia e, no 1D/5D, ponto a ponto com o dólar de 5 minutos */
 function cambioSer(dates){
-  var ts=S.trades.filter(function(t){return t.market==='US'&&(t.side==='buy'||t.side==='sell')}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)}),i=0,pos={},out=[];
+  var ts=S.trades.filter(function(t){return t.market==='US'&&(t.side==='buy'||t.side==='sell')}).sort(trOrd),i=0,pos={},out=[];
   dates.forEach(function(d){
     while(i<ts.length&&ts[i].date<=d){var t=ts[i++],p=pos[t.ticker]||(pos[t.ticker]={q:0,u:0,b:0});
       if(t.side==='buy'){p.q+=t.qty;p.u+=t.qty*t.price;p.b+=t.qty*t.price*(t.fx||1)}
