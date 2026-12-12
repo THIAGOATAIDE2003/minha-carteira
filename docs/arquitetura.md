@@ -779,3 +779,6 @@ Viewport com `maximum-scale=1,user-scalable=no`; `html,body{touch-action:pan-x p
 
 ### 1.158.7 — Proventos anunciados sumiam ao abrir (efeito da 1.157.0)
 Com a cópia do mercado.json vindo do IndexedDB (assíncrona), o `provMD()` do boot (abas.js) rodava com `MD.d` vazio, e a resposta 304 do GitHub não refaz nada: os anunciados de ações vendidas depois da data-com (SBSP3, CMIG4) e o "A receber" sumiam. Agora o `mdReady()`, quando lê do IndexedDB, chama `provMD()` e `cdiRoboTarde()` antes do `renderSoon`. Teste: D5 em `tests/idb.js`.
+
+### 1.158.8 — Comparação com BOVA11/IVVB11 sem preço de data posterior (`js/dados.js`)
+`loadBench` pede o histórico do brapi em `5y`, depois `2y`, `1y`, `6mo`, `3mo` (antes começava em `1y`). `pxOn`: antes do 1º dia do histórico só aceita o 1º preço se ele for até 5 dias corridos depois da data (fim de semana/feriado); senão devolve null e o `benchSeg` esconde a comparação (`miss`), como o `cdiBench`. Antes usava o preço do 1º dia mesmo que fosse até 1 ano depois. Teste: I1 em `tests/contas-itens.js` (CI).

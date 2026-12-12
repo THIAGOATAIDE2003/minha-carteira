@@ -149,12 +149,14 @@ function loadBench(force){
       a.forEach(function(x){if(x.close>0)px[new Date((x.date>1e12?x.date:x.date*1000)+brOff(x.date>1e12?x.date:x.date*1000)).toISOString().slice(0,10)]=x.close});
       if(r.regularMarketPrice>0)px[today()]=r.regularMarketPrice;BX.px[tk]=px;
     }).catch(function(){return wait(800).then(function(){return one(tk,ranges.slice(1))})})};
-  return one('BOVA11',['1y','6mo','3mo']).then(function(){return wait(700)}).then(function(){return one('IVVB11',['1y','6mo','3mo'])}).then(function(){
+  return one('BOVA11',['5y','2y','1y','6mo','3mo']).then(function(){return wait(700)}).then(function(){return one('IVVB11',['5y','2y','1y','6mo','3mo'])})/* 1.158.8: histórico de até 5 anos (antes 1 ano: compra mais antiga ficava sem preço) */.then(function(){
     BX.at=Date.now();BX.err=fails?'Sem histórico do '+(fails>1?'BOVA11 e do IVVB11':'índice')+' no brapi.':'';BX.busy=false;
     try{localStorage.setItem(LS+'-bench',JSON.stringify({px:BX.px,at:BX.at}))}catch(e){}render();
   });
 }
-function pxOn(tk,d){var px=BX.px[tk];if(!px)return null;var ks=Object.keys(px).sort(),best=null;for(var i=0;i<ks.length;i++){if(ks[i]<=d)best=px[ks[i]];else break}return best||(ks.length&&ks[0]>d?px[ks[0]]:null)}
+/* preço do índice no dia d (ou no último pregão antes). 1.158.8: antes do 1º dia do histórico não usa mais o preço de um dia posterior (até 1 ano depois, errado):
+   só aceita o 1º dia se ele vier até 5 dias corridos depois de d (fim de semana/feriado); senão null, e o benchSeg esconde a comparação (como o CDI) */
+function pxOn(tk,d){var px=BX.px[tk];if(!px)return null;var ks=Object.keys(px).sort(),best=null;for(var i=0;i<ks.length;i++){if(ks[i]<=d)best=px[ks[i]];else break}if(best)return best;return ks.length&&dayDiff(d,ks[0])<=5?px[ks[0]]:null}
 function benchSeg(mk,etf){
   var px=BX.px[etf];if(!px)return null;var ks=Object.keys(px).sort(),pT=px[ks[ks.length-1]];
   var units=0,buys=0,proc=0,divs=0,miss=false;

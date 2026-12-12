@@ -85,4 +85,5 @@ jobs:
       - run: node tests/idb.js
       - run: node tests/zoom-lado.js
       - run: node tests/evolucao-nova.js
+      - run: node tests/contas-itens.js
       - run: node tests/erros.js
