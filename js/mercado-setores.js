@@ -75,13 +75,17 @@ function renderMkt0(){
 }
 /* dados prontos do robô diário (mercado.json no repositório de dados): indicadores do Fundamentus e históricos do Yahoo */
 var MD={d:null,etag:'',at:0,busy:false,err:''};
-try{var md0=JSON.parse(localStorage.getItem(LS+'-md')||'null');if(md0&&md0.d){MD.d=md0.d;MD.etag=md0.etag||'';MD.at=md0.at||0}}catch(e){}
-function loadMD0(force){
+/* 1.157.0: a cópia do mercado.json (~1,3 MB) mora no IndexedDB; a antiga do localStorage é usada na hora, migrada e apagada. mdReady(): o loadMD0 espera a leitura (ETag → 304). */
+var MDRD=null;try{var mdc0=JSON.parse(localStorage.getItem(LS+'-md')||'null');if(mdc0&&mdc0.d){MD.d=mdc0.d;MD.etag=mdc0.etag||'';MD.at=mdc0.at||0;MDRD=mdc0}}catch(e){}
+function mdReady(){if(MDRD&&MDRD.then)return MDRD;var m=MDRD;MDRD=m?idbSet('md',m).then(function(ok){if(ok)try{localStorage.removeItem(LS+'-md')}catch(e){}}):idbGet('md').then(function(o){if(o&&o.d&&!MD.d){MD.d=o.d;MD.etag=o.etag||'';MD.at=o.at||0;try{renderSoon()}catch(e){}}});return MDRD}
+function mdGuarda(o){idbSet('md',o).then(function(ok){if(!ok)try{localStorage.setItem(LS+'-md',JSON.stringify(o))}catch(e){}})}
+function loadMD0(force){return mdReady().then(function(){return loadMD1(force)})}
+function loadMD1(force){
   if(!S.keys.gh||MD.busy)return Promise.resolve();if(!force&&Date.now()-MD.at<30*60000&&MD.d&&MD.d.prov&&(MD.ok||!MD.d.tape||Date.now()/1000-MD.d.tape.ts<20*60))return Promise.resolve();/* cópia guardada com faixa de mais de 20 min: a 1ª abertura sempre confere no robô (o 304 é barato) */
   MD.busy=true;var c=new AbortController(),to=setTimeout(function(){c.abort()},15000),h={'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'};if(MD.etag&&MD.d)h['If-None-Match']=MD.etag;
   return fetch('https://api.github.com/repos/'+ghRepo()+'/contents/mercado.json?ref=main',{headers:h,signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(to);
 if(r.status===304){MD.at=Date.now();MD.ok=true;if(MD.d)MD.err='';return null}if(r.status===404){MD.err='O robô ainda não rodou.';return null}if(!r.ok)throw new Error(r.status);
-var et=r.headers.get('ETag')||'';return r.json().then(function(j){MD.d=j;MD.etag=et;MD.at=Date.now();MD.ok=true;MD.err='';STKC={};try{provMD()}catch(e){}try{cdiRoboTarde()}catch(e){}if(!USR.tape||Date.now()-USR.at>4*60000)usRefresh().then(function(){renderSoon()});try{localStorage.setItem(LS+'-md',JSON.stringify({d:j,etag:et,at:MD.at}))}catch(e){}render();if(!$('stk').hidden&&(STK.tk||STK.idx))stkLoad()})})
+var et=r.headers.get('ETag')||'';return r.json().then(function(j){MD.d=j;MD.etag=et;MD.at=Date.now();MD.ok=true;MD.err='';STKC={};try{provMD()}catch(e){}try{cdiRoboTarde()}catch(e){}if(!USR.tape||Date.now()-USR.at>4*60000)usRefresh().then(function(){renderSoon()});mdGuarda({d:j,etag:et,at:MD.at});render();if(!$('stk').hidden&&(STK.tk||STK.idx))stkLoad()})})
 .catch(function(e){MD.err='Não consegui ler os dados do robô agora'+(e&&e.message&&e.message!=='The user aborted a request.'?' ('+e.message+')':'')+'.'}).then(function(){MD.busy=false;MD.at=MD.at||Date.now()});
 }
 /* ===== Catálogo da B3 por setor (robô, MD.d.cat); pouca liquidez escondida ===== */

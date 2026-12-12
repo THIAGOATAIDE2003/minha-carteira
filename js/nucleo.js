@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.156.0';
+var VERSAO='1.157.0';
 /* diferença de Brasília para UTC num instante (ms; −3 h hoje), pelo fuso oficial: se o horário de verão voltar, datas e horários de corte continuam certos. Guardada por hora (é usada em laços) */
 var BRO={},BRF=null;function brOff(ms){var h=Math.floor((ms==null?Date.now():ms)/3600000);if(BRO[h]!=null)return BRO[h];var o=-10800000;
   try{BRF=BRF||new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});var p={};BRF.formatToParts(new Date(h*3600000)).forEach(function(x){p[x.type]=x.value});
@@ -47,6 +47,12 @@ try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);S=Object.assi
 if(S.asia!=='groq'&&S.asia!=='gem')S.asia='gem';/* Gemini responde primeiro (aguenta o contexto inteiro); Groq fica de reserva, a menos que o Ajustes diga o contrário */
 /* gravar a carteira nunca pode falhar calado: se o espaço do navegador acabar (as cópias guardadas do robô crescem com o tempo), apaga só cópias que se baixam de novo e tenta outra vez; se ainda assim não der, avisa */
 var LSCACHE=['md','vivo','hist','fxh','bench','divs','divus','cdi','mkt','nt','rprel','bcai','parecer','asperf','erros','tempos'];
+/* 1.157.0: caixa grande do navegador (IndexedDB, sem o limite de ~5 MB do localStorage) para as cópias pesadas (mercado.json do robô).
+   idbGet/idbSet devolvem promessa e nunca falham (sem IndexedDB: get dá null e set dá false; quem chama cai no localStorage). */
+var IDBP=null;
+function idbDb(){if(IDBP)return IDBP;IDBP=new Promise(function(ok){var t=setTimeout(function(){ok(null)},2500);try{var r=window.indexedDB.open('aporte',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=function(){clearTimeout(t);ok(r.result)};r.onerror=r.onblocked=function(){clearTimeout(t);ok(null)}}catch(e){clearTimeout(t);ok(null)}});return IDBP}
+function idbGet(k){return idbDb().then(function(db){if(!db)return null;return new Promise(function(ok){try{var q=db.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=function(){ok(q.result==null?null:q.result)};q.onerror=function(){ok(null)}}catch(e){ok(null)}})})}
+function idbSet(k,v){return idbDb().then(function(db){if(!db)return false;return new Promise(function(ok){try{var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){ok(true)};tx.onerror=tx.onabort=function(){ok(false)}}catch(e){ok(false)}})})}
 function lsLivra(){var n=0;LSCACHE.forEach(function(k){try{if(localStorage.getItem(LS+'-'+k)!=null){localStorage.removeItem(LS+'-'+k);n++}}catch(e){}});try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(LS+'-asm')===0&&k!==LS+'-asmem'){localStorage.removeItem(k);n++}}}catch(e){}return n}
 function save(){var j=JSON.stringify(S);try{localStorage.setItem(LS,j);SAVEERR=0;return true}catch(e){}
   if(lsLivra())try{localStorage.setItem(LS,j);SAVEERR=0;return true}catch(e){}

@@ -81,4 +81,5 @@ jobs:
       - run: node tests/plano-carteira.js
       - run: node tests/simular-acoes.js
       - run: node tests/inflacao-uso.js
+      - run: node tests/idb.js
       - run: node tests/erros.js
