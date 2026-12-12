@@ -26,10 +26,11 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
       hid: document.body.classList.contains('hidev'), blur: getComputedStyle(s.querySelector('.ipv .pv')).filter, fab: getComputedStyle(document.querySelector('.asfab')).display,
       R: (function () { var R = compute(); return { v: R.tot.value + R.tot.cash, g: R.tot.gain } })() } });
   let e = await st();
-  ok('I1 seis atalhos: Hoje, Valorização, Lucro total, Câmbio, Proventos 12m, Evolução', e.tiles.map(x => x.split('=')[0]).join() === 'Hoje,Valorização,Lucro total,Câmbio,Proventos 12m,Evolução', e.tiles);
+  ok('I1 (1.158.0) quatro atalhos: Valorização, Lucro total em cima; Hoje e Câmbio maiores embaixo', e.tiles.map(x => x.split('=')[0]).join() === 'Valorização,Lucro total,Hoje,Câmbio', e.tiles);
   const dia = await p.evaluate(() => { var R = compute(), T = R.tot, dn = 0, dp = 0; R.held.forEach(function (x) { var q = S.quotes[x.p.ticker], us = x.p.market === 'US', F = us ? T.fxNow : 1; dn += x.p.qty * q.price * F; dp += x.p.qty * q.prev * F }); return { pc: pct((dn - dp) / dp), rs: sgn(dn - dp) } });
-  ok('I2 Hoje mostra a % e os R$ do dia (mesma conta do cartão antigo)', e.tiles[0] === 'Hoje=' + dia.pc + (dia.pc.charAt(0) === '+' ? ' ▲' : dia.pc.charAt(0) === '−' ? ' ▼' : '') + '|' + dia.rs, [e.tiles[0], dia]);
-  ok('I3 Proventos 12m = só o que caiu na conta nos últimos 12 meses (40 + 25)', e.tiles[4] === 'Proventos 12m=R$\u00a065,00', e.tiles[4]);
+  ok('I2 Hoje mostra a % e os R$ do dia (mesma conta do cartão antigo)', e.tiles[2] === 'Hoje=' + dia.pc + (dia.pc.charAt(0) === '+' ? ' ▲' : dia.pc.charAt(0) === '−' ? ' ▼' : '') + '|' + dia.rs, [e.tiles[2], dia]);
+  const hh = await p.evaluate(() => { showTab('resumo'); var h = s => { var e = document.querySelector('.iat ' + s); return e ? Math.round(e.getBoundingClientRect().height) : -1 }; return [h('.iti-dia'), h('.iti-val'), h('.iti-cam'), h('.iti-luc')] });
+  ok('I3 (1.158.0) sem Proventos 12m e sem Evolução nos atalhos; Hoje e Câmbio maiores que os outros', !e.tiles.some(x => /Proventos|Evolução/.test(x)) && hh[0] > hh[1] + 10 && hh[2] > hh[3] + 10, e.tiles);
   ok('I4 Sua carteira hoje (1.138.1): todos os ativos da maior alta à maior queda, com o R$ do dia', /Sua carteira hoje/.test(e.hoje) && /ALFA3 maior alta · \+R\$ 50,00 \+4,76% GA GAMA3 subindo · \+R\$ 3,00 \+1,00% VT VT parado 0,00% BE BETA3 maior queda · −R\$ 40,00 −4,04%/.test(e.hoje) && /Brasil [+−][\d,]+% · VT 0,00%/.test(e.hoje), e.hoje);
   ok('I5 (1.145.1) Próximos proventos não aparece mais no Início', !/Próximos proventos/.test(e.txt) && e.blocos.indexOf('Próximos proventos') < 0, e.blocos);
   ok('I6 ordem (1.146.1): patrimônio, meta do ano grudada, atalhos, carteira hoje, distribuição; sem o quadro de Metas no fim', /^Patrimônio/.test(e.blocos[0]) && /^Meta/.test(e.blocos[1]) && e.blocos[3] === 'Sua carteira hoje' && e.blocos[4] === 'Distribuição' && !e.blocos.some(b => /^Metas/.test(b)), e.blocos);
@@ -46,13 +47,13 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   await p.click('[data-hidev]'); await p.waitForTimeout(100); e = await st(); ok('I12 👁 de novo mostra', !e.hid && !/blur/.test(e.blur), [e.hid, e.blur]);
   await p.click('.iti[data-hero="dia"]'); await p.waitForTimeout(300); ok('I13 Hoje abre o gráfico do dia', await p.evaluate(() => !document.getElementById('stk').hidden && /Variação de hoje/.test(document.getElementById('stk-h').textContent)), 0);
   await p.evaluate(() => stkClose());
-  for (const [k, aba] of [['desempenho', 'perf'], ['proventos', null], ['evolucao', 'evo']]) { await p.evaluate(() => showTab('resumo')); await p.click('.iti[data-igo="' + k + '"] .atvv'); await p.waitForTimeout(250);
+  for (const [k, aba] of [['desempenho', 'perf']]) { await p.evaluate(() => showTab('resumo')); await p.click('.iti[data-igo="' + k + '"] .atvv'); await p.waitForTimeout(250);
     const v = await p.evaluate(([k, aba]) => aba ? !document.querySelector('[data-tab="ativos"][data-sub2="' + aba + '"]').hidden : !document.querySelector('[data-tab="proventos"]').hidden, [k, aba]); ok('I14 atalho ' + k + ' abre a tela certa', v, k) }
   await p.evaluate(() => showTab('resumo')); e = await st(); ok('I15 botão ✦ escondido por padrão', e.fab === 'none', e.fab);
   await p.evaluate(() => { showTab('ajustes'); var c = document.getElementById('k-asfab'); c.click() }); await p.waitForTimeout(200); e = await st(); ok('I16 chave em Ajustes › Assistente mostra o ✦', e.fab !== 'none' && await p.evaluate(() => S.asfab === true), e.fab);
   ok('I16b (1.157.2) o ✦ começa escondido no HTML (enquanto o app atualiza ou abre, antes do render)', /<body class="asoff">/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 0);
   await p.reload(); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(600); await p.evaluate(() => showTab("resumo")); e = await st(); ok('I17 o ✦ continua ligado depois de reabrir', e.fab !== 'none', e.fab);
-  await p.evaluate(() => { S.trades = S.trades.filter(t => t.market !== 'US'); render() }); e = await st(); ok('I18 sem ativo nos EUA: 5 atalhos (sem Câmbio)', e.tiles.length === 5 && e.tiles.every(x => !/^Câmbio/.test(x)), e.tiles);
+  await p.evaluate(() => { S.trades = S.trades.filter(t => t.market !== 'US'); render() }); e = await st(); ok('I18 sem ativo nos EUA: 3 atalhos (sem Câmbio; o Hoje ocupa a linha toda)', e.tiles.length === 3 && await p.evaluate(() => !!document.querySelector('.iat.iat3')) && e.tiles.every(x => !/^Câmbio/.test(x)), e.tiles);
   const ipr = await p.evaluate(() => { var R = compute(), T = R.tot, c = 0, v = 0; R.held.forEach(function (x) { if (x.p.market === 'US') { c += x.p.cN * T.fxNow; v += x.p.qty * x.P1 * T.fxNow } else { c += x.p.cB; v += x.v } }); c += T.rfC; v += T.rfV; return { t: document.querySelector('#summary .ipr').textContent, e: sgn(v - c) + ' ' + (v - c > 0 ? 'acima' : 'abaixo') + ' do que você pagou' + (T.cash > 0.005 ? ' nos ativos' : '') } });
   ok('I19 embaixo da % sobre o custo: os reais (só preço) e se está acima ou abaixo do que pagou', ipr.t === ipr.e, ipr);
   ok('sem erro de JavaScript', er.length === 0, er);

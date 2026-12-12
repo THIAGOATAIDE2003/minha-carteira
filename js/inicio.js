@@ -51,19 +51,19 @@ function renderSummary(R){
   /* Início novo (1.135.0, js/inicio-novo.js): Patrimônio com 👁 + 6 atalhos no lugar do carrossel; mesmos números de antes */
   var nUSh=R.held.some(function(x){return x.p.market==='US'&&x.p.qty>0}),dcx=null,fxr=0,fp=0;
   if(nUSh){fxr=(fxToday()||{}).rate;var cc=fxr&&cxVar('usd',fxr),vUh=0;R.held.forEach(function(x){if(x.p.market==='US')vUh+=x.p.qty*x.P1});fp=cc&&S.fx&&S.fx.src==='auto'?(cc.pct===0?fxr:cc.pct==null?0:cc.base):0;dcx=fp&&fxr?vUh*(fxr-fp):null}
-  var P=iniProv(),W=function(v){return BOOTW?'<span class="atv0">…</span>':v},AR=function(v){return Math.abs(v)<0.005?'':v>0?' ▲':' ▼'};
+  var W=function(v){return BOOTW?'<span class="atv0">…</span>':v},AR=function(v){return Math.abs(v)<0.005?'':v>0?' ▲':' ▼'};
   var h='<section class="ipat"><div class="ipt"><span class="hci">'+ICP+'</span><span>Patrimônio total</span>'+bal('Quanto vale tudo o que você tem hoje: os ativos mais o saldo parado, que é o dinheiro de vendas e proventos que ainda não foi reaplicado. A porcentagem mede só os ativos, só pelo preço: compara o valor de hoje com o que você pagou por eles. Ela não conta o saldo parado, as vendas já feitas, os proventos, nem o que o dólar mexeu no VT desde a compra. Tudo isso entra no Lucro total. Para ver as vendas e o saldo parado: Carteira → Desempenho.')+
 '<button type="button" class="ieye" data-hidev></button></div>'+
     '<div class="ipv" data-hero="pat" role="button" tabindex="0"><b class="num pv">'+(BOOTW?'Atualizando…':brl.format(T.value+T.cash))+'</b></div>'+
     '<div class="ipx">'+(ctp&&!BOOTW?'<div class="ipx1"><div class="ipils">'+iniPill(pv,(T.cash>0.005?'<span class="hcq">ativos</span> ':'')+pct(pv/ctp))+'</div><div class="ipr '+cls(pv)+'"><b class="num pv">'+sgn(pv)+'</b> <span>'+(Math.abs(pv)<0.005?'igual ao':pv>
 0?'acima do':'abaixo do')+' que você pagou'+(T.cash>0.005?' nos ativos':'')+'</span></div></div>':'')+'<div class="ipils">'+(T.cash>0.005?'<span class="ipil ig"><small>Ativos</small> <span class="num pv">'+brl.format(T.value)+'</span></span><span class="ipil ig"><small>Saldo parado</small> <span class="num pv">'+
 brl.format(T.cash)+'</span></span>':'')+'<button type="button" class="ipil ig" data-hero="inv"><small>Custo dos ativos ›</small> <span class="num pv">'+brl.format(ctp)+'</span></button></div></div></section>'+mtTopo(R)+mtAjuste(R);/* 1.146.0: meta do ano grudada embaixo do Patrimônio; 1.146.1: o Ajustar abre logo embaixo dela */
-  var tl=[iniTile('dia',dl.t==='hoje'?'Hoje':'Último pregão',W(dok&&dp>0?'<b class="'+cls(dn-dp)+'">'+pct((dn-dp)/dp)+AR(dn-dp)+'</b>':'<span class="atv0">—</span>'),'data-hero="dia"',dok&&dp>0&&!BOOTW?sgn(dn-dp):''),
-    iniTile('val','Valorização',W('<b class="'+cls(VZ.g)+'">'+pct(VZ.p)+AR(VZ.g)+'</b>'),'data-hero="val"',BOOTW?'':sgn(VZ.g)),
-    iniTile('luc',T.gain>=0?'Lucro total':'Prejuízo total',W('<b class="pv '+cls(T.gain)+'">'+iniK(T.gain)+'</b>'),'data-igo="desempenho"',BOOTW||T.simple==null?'':pct(T.simple))];
+  /* 1.158.0: 4 atalhos em 2 colunas: Valorização e Lucro total em cima; Hoje e Câmbio maiores embaixo (Proventos 12m e Evolução saíram) */
+  var tl=[iniTile('val','Valorização',W('<b class="'+cls(VZ.g)+'">'+pct(VZ.p)+AR(VZ.g)+'</b>'),'data-hero="val"',BOOTW?'':sgn(VZ.g)),
+    iniTile('luc',T.gain>=0?'Lucro total':'Prejuízo total',W('<b class="pv '+cls(T.gain)+'">'+iniK(T.gain)+'</b>'),'data-igo="desempenho"',BOOTW||T.simple==null?'':pct(T.simple)),
+    iniTile('dia',dl.t==='hoje'?'Hoje':'Último pregão',W(dok&&dp>0?'<b class="'+cls(dn-dp)+'">'+pct((dn-dp)/dp)+AR(dn-dp)+'</b>':'<span class="atv0">—</span>'),'data-hero="dia"',dok&&dp>0&&!BOOTW?sgn(dn-dp):'')];
   if(nUSh)tl.push(iniTile('cam','Câmbio',W(dcx!=null?'<b class="'+cls(dcx)+'">'+pct(fxr/fp-1)+AR(dcx)+'</b>':'<span class="atv0">—</span>'),'data-hero="cam"',dcx!=null&&!BOOTW?sgn(dcx):''));
-  tl.push(iniTile('prov','Proventos 12m',W('<b class="pv">'+iniK(P.s).replace(/^\+/,'')+'</b>'),'data-igo="proventos"'),iniTile('evo','Evolução',W('<b>ver gráfico</b>'),'data-igo="evolucao"'));
-  h+='<nav class="iat" aria-label="Resumo da carteira">'+tl.join('')+'</nav>';
+  h+='<nav class="iat iat4'+(nUSh?'':' iat3')+'" aria-label="Resumo da carteira">'+tl.join('')+'</nav>';
   if(R.warns.length)h+=R.warns.map(function(w){return '<p class="warn">'+esc(w)+'</p>'}).join('');
   if(T.missing.length)h+='<p class="warn">Sem preço atual para '+esc(T.missing.join(', '))+'. Usei o preço médio até a cotação chegar.</p>';
 

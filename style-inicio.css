@@ -112,3 +112,9 @@ body.hidev #divtab .pv{filter:blur(9px);user-select:none}
 #metasbox.mtaj{margin-top:-12px;border-top:1px dashed var(--line);border-radius:0 0 18px 18px;padding-top:12px}
 .mtaj>h2,.mtaj>.mt:first-of-type>.mth,.mtaj>.mt:first-of-type>.meta-bar,.mtaj>.mt:first-of-type>.mtc,.mtaj>.mt:first-of-type>.mtks,.mtaj>.mt:first-of-type>p,.mtaj details>summary{display:none}
 .mtaj details{border-top:0;margin-top:4px;padding-top:0}
+/* 1.158.0: 4 atalhos, 2 colunas; Hoje e Câmbio maiores (sem dólar na carteira, o Hoje ocupa a linha toda) */
+.iat.iat4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.iat4 .iti-dia,.iat4 .iti-cam{min-height:132px;justify-content:center}
+.iat4 .iti-dia .atn,.iat4 .iti-cam .atn{font-size:14px}.iat4 .iti-dia .atic,.iat4 .iti-cam .atic{width:24px;height:24px}
+.iat4 .iti-dia .atvv,.iat4 .iti-cam .atvv{font-size:24px}.iat4 .iti-dia .atsb,.iat4 .iti-cam .atsb{font-size:14px}
+.iat4.iat3 .iti-dia{grid-column:span 2}

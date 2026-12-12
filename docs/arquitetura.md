@@ -761,3 +761,6 @@ Medido com a CPU 6× mais lenta (perfil do Chrome na abertura com a carteira rea
 - **Linhas quebradas (1.158.1)**: as linhas de js/*.js com mais de 600 caracteres foram quebradas só entre instruções, argumentos, itens de lista/objeto e operadores (+, &&, ||), sem mudar nada do código (conferido comparando a árvore do programa antes e depois). A função `lineChart` ficou de fora porque `tests/periodo.js` guarda o texto dela. Sobraram 8 linhas longas (textos e listas grandes de uma instrução só, como o prompt do assistente).
 ### 1.158.2 (era 1.157.2) — O ✦ do assistente não aparece mais enquanto o app abre ou atualiza
 `<body class="asoff">` no index.html: o botão começa escondido e o `render()` (tela.js/inicio-novo.js) tira a classe só se `S.asfab` estiver ligado. Antes, na tela vazia da atualização, o ✦ aparecia por um instante. Teste: I16b em `tests/inicio-novo.js`.
+
+### 1.158.2 — Início com 4 atalhos (Hoje e Câmbio maiores)
+`.iat.iat4`, 2 colunas: Valorização e Lucro total em cima, Hoje e Câmbio embaixo e maiores (132 px, número 24 px). Proventos 12m e Evolução saíram dos atalhos (a Evolução continua em Carteira; `iniProv` não é mais chamado no Início). Sem ativo nos EUA não há Câmbio e o Hoje ocupa a linha toda (`.iat3`). Snapshots regravados só na chave da tela do Início (variacao, periodo, grafico-inicio, cambio-c).
