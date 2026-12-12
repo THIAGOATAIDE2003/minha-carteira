@@ -79,7 +79,7 @@ function renderMkt0(){
 var MD={d:null,etag:'',at:0,busy:false,err:''};
 /* 1.157.0: a cópia do mercado.json (~1,3 MB) mora no IndexedDB; a antiga do localStorage é usada na hora, migrada e apagada. mdReady(): o loadMD0 espera a leitura (ETag → 304). */
 var MDRD=null;try{var mdc0=JSON.parse(localStorage.getItem(LS+'-md')||'null');if(mdc0&&mdc0.d){MD.d=mdc0.d;MD.etag=mdc0.etag||'';MD.at=mdc0.at||0;MDRD=mdc0}}catch(e){}
-function mdReady(){if(MDRD&&MDRD.then)return MDRD;var m=MDRD;MDRD=m?idbSet('md',m).then(function(ok){if(ok)try{localStorage.removeItem(LS+'-md')}catch(e){}}):idbGet('md').then(function(o){if(o&&o.d&&!MD.d){MD.d=o.d;MD.etag=o.etag||'';MD.at=o.at||0;try{renderSoon()}catch(e){}}});return MDRD}
+function mdReady(){if(MDRD&&MDRD.then)return MDRD;var m=MDRD;MDRD=m?idbSet('md',m).then(function(ok){if(ok)try{localStorage.removeItem(LS+'-md')}catch(e){}}):idbGet('md').then(function(o){if(o&&o.d&&!MD.d){MD.d=o.d;MD.etag=o.etag||'';MD.at=o.at||0;STKC={};try{provMD()}catch(e){}try{cdiRoboTarde()}catch(e){}try{renderSoon()}catch(e){}}})/* 1.158.7: chega depois do boot, então refaz o que o boot fazia com a cópia (proventos anunciados, CDI) */;return MDRD}
 function mdGuarda(o){idbSet('md',o).then(function(ok){if(!ok)try{localStorage.setItem(LS+'-md',JSON.stringify(o))}catch(e){}})}
 function loadMD0(force){return mdReady().then(function(){return loadMD1(force)})}
 function loadMD1(force){
