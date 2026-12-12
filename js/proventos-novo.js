@@ -17,23 +17,34 @@ function pvTopo(items){var N=pvNums(items),fx=0;try{fx=compute().tot.fxNow||(fxT
   var h='<section class="ipat pvtop"><div class="ipt"><span class="hci"><svg viewBox="0 0 24 24">'+PVIC2.tot+'</svg></span><span>Total de proventos recebidos</span>'+bal('Tudo que já caiu na conta desde a primeira compra, líquido de IR. No total, o VT entra em reais pelo dólar do dia em que pagou. Na pílula do VT, toque para ver em dólar (o que caiu na conta) ou em reais pelo dólar de hoje.')+'<button type="button" class="ieye" data-hidev></button></div>'+
     '<div class="ipv"><b class="num pv">'+brl.format(N.tot)+'</b></div><div class="ipils"><span class="ipil pvbr">🇧🇷 Brasil <span class="num pv">'+brl.format(N.tot-N.tUS)+'</span></span>'+vt+'<span class="ipil ig">'+N.rec.length+' pagamento'+(N.rec.length===1?'':'s')+'</span></div></section>';
   var t=function(k,tit,v,sub,go){return '<button type="button" class="iti pvi-'+k+'" data-pvgo="'+go+'"><svg class="atic" viewBox="0 0 24 24" aria-hidden="true">'+PVIC2[k]+'</svg><span class="atn">'+tit+'</span><span class="atvv">'+v+'</span>'+(sub?'<small class="atsb">'+sub+'</small>':'')+'</button>'};
-  var pc=N.meta?Math.round(Math.min(1,N.med/N.meta)*100):0;
-  h+='<nav class="iat pvat" aria-label="Resumo dos proventos">'+
-    t('y12','12 meses','<b class="pv">'+brl.format(N.r12)+'</b>','<span class="pv">'+brl.format(N.med)+'</span>/mês','evo')+
-    t('mes','Este mês','<b class="pv">'+brl.format(N.mes)+'</b>',N.mesF>0.005?'+<span class="pv">'+brl.format(N.mesF)+'</span> a receber':'recebido','evo')+
-    t('rec','A receber','<b class="pv">'+brl.format(N.aRec)+'</b>',N.nDef?N.nDef+' sem data':'anunciados','prox')+
-    t('nx','Próximo',N.nx?'<b>'+esc(N.nx.tk)+'</b>':'<span class="atv0">—</span>',N.nx?fmtDate(N.nx.pay):'nenhum anunciado','prox')+
-    t('med','Média '+(N.nM<12?N.nM+(N.nM>1?' meses':' mês'):'12 meses'),'<b class="pv">'+brl.format(N.med)+'</b>','por mês','evo')+
-    t('meta','Meta de renda',N.meta?'<b>'+pc+'%</b>':'<b>definir</b>',N.meta?'de <span class="pv">'+brl.format(N.meta)+'</span>/mês':'em Início › Metas','meta')+'</nav>';
+  /* 1.165.0: 5 quadrados; cada um abre a sua tela (PVV) com o botão de voltar (#pvbar). A meta abre a meta de renda de Início › Metas */
+  var pc=N.meta?Math.round(Math.min(1,N.med/N.meta)*100):0,yc=pvYoc();
+  h+='<nav class="iat pvat pvat5" aria-label="Proventos">'+
+    t('med','Evolução','<b class="pv">'+brl.format(N.med)+'</b>','média por mês','v:evo')+
+    t('y12','Histórico','<b>'+N.rec.length+'</b>',N.rec.length===1?'pagamento':'pagamentos','v:hist')+
+    t('rec','A receber','<b class="pv">'+brl.format(N.aRec)+'</b>',N.fut.length?N.fut.length+(N.fut.length>1?' pagamentos':' pagamento'):'nada anunciado','v:rec')+
+    t('mes','Quanto rende',yc!=null?'<b>'+pf.format(yc*100)+'%</b>':'<span class="atv0">—</span>','sobre o que pagou','v:rende')+
+    t('meta','Meta de renda',N.meta?'<b>'+pc+'%</b>':'<b>Definir</b>',N.meta?'de <span class="pv">'+brl.format(N.meta)+'</span>/mês':'quanto quer por mês','meta')+'</nav>';
   return h}
 /* próximos pagamentos: os 4 primeiros por data, depois os sem data */
-function pvProx(items){var f=items.filter(function(i){return i.st!=='rec'}).sort(function(a,b){return !a.pay?1:!b.pay?-1:a.pay<b.pay?-1:a.pay>b.pay?1:0});if(!f.length)return '';
-  var fd=function(d){return d?d.slice(8,10)+'/'+d.slice(5,7):'sem data'};
-  return '<section class="panel ibk" id="pvprox"><h2 class="ih2 ig"><svg viewBox="0 0 24 24" aria-hidden="true">'+IIC.agenda+'</svg>Próximos pagamentos</h2>'+f.slice(0,4).map(function(x){return '<div class="ihr pvpr"><span class="idt'+(x.pay?'':' sd')+'">'+fd(x.pay)+'</span>'+tkLogo(x.tk,x.us)+'<span class="ihn"><b>'+esc(x.tk)+'</b><small>'+esc(x.st==='def'?'provisionado':x.tipo||'Provento')+'</small></span><b class="num pv">'+brl.format(x.liq)+'</b></div>'}).join('')+
-    (f.length>4?'<p class="muted small" style="margin:6px 0 0">+'+(f.length-4)+' na lista completa</p>':'')+'<button type="button" class="ilink" data-pvgo="lista">Ver todos os meus proventos ›</button></section>'}
+function pvFut(items){return items.filter(function(i){return i.st!=='rec'}).sort(function(a,b){return !a.pay?1:!b.pay?-1:a.pay<b.pay?-1:a.pay>b.pay?1:0})}
+function pvPRow(x){var fd=function(d){return d?d.slice(8,10)+'/'+d.slice(5,7):'sem data'};return '<div class="ihr pvpr"><span class="idt'+(x.pay?'':' sd')+'">'+fd(x.pay)+'</span>'+tkLogo(x.tk,x.us)+'<span class="ihn"><b>'+esc(x.tk)+'</b><small>'+esc(x.st==='def'?'provisionado':x.tipo||'Provento')+(x.dc?' · data-com '+fmtDate(x.dc).slice(0,5):'')+'</small></span><b class="num pv">'+brl.format(x.liq)+'</b></div>'}
+function pvProx(items){var f=pvFut(items);if(!f.length)return '';
+  return '<section class="panel ibk" id="pvprox"><h2 class="ih2 ig"><svg viewBox="0 0 24 24" aria-hidden="true">'+IIC.agenda+'</svg>Próximos pagamentos</h2>'+f.slice(0,4).map(pvPRow).join('')+
+    (f.length>4?'<button type="button" class="ilink" data-pvv="rec">Ver todos a receber ('+f.length+') ›</button>':'')+'</section>'}
+/* tela A receber: tudo que ainda vai cair, com o total */
+function pvRecTudo(items){var f=pvFut(items);if(!f.length)return '<div class="panel"><p class="muted">Nenhum provento anunciado para as suas ações agora.</p></div>';
+  return '<section class="panel ibk">'+f.map(pvPRow).join('')+'<div class="ihr pvpr pvtt"><span class="ihn"><b>Total a receber</b></span><b class="num pv gain">'+brl.format(sum0(f))+'</b></div></section>'}
+/* rendimento sobre o que pagou dos ativos que você tem (12 meses), igual à linha "Carteira toda" de divPorAtivo */
+function pvYoc(){try{var R=compute(),from=new Date(Date.now()-365*864e5).toISOString().slice(0,10),rec={},tr=0,tc=0;S.trades.forEach(function(t){if(t.side==='div'&&t.date>=from)rec[t.ticker]=(rec[t.ticker]||0)+t.price*(t.market==='US'?t.fx:1)});
+  R.held.forEach(function(x){tr+=rec[x.p.ticker]||0;tc+=x.p.cB});return tc>0?tr/tc:null}catch(e){return null}}
+var PVV='',PVVT={evo:'Evolução',hist:'Histórico',rec:'A receber',rende:'Quanto rende'};
+function pvBar(){var b=$('pvbar');if(!b)return;var on=CURT==='proventos'&&!!PVVT[PVV];if(on&&$('pvtit'))$('pvtit').textContent=PVVT[PVV];if(b.hidden===on)b.hidden=!on}
+function pvVai(v){PVV=PVVT[v]?v:'';try{pvRedraw()}catch(x){}pvBar();window.scrollTo(0,0)}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-pvusd]')){PVUSD=PVUSD?0:1;try{pvRedraw()}catch(x){}return}
+  var vv=t.closest('[data-pvv]');if(vv){pvVai(vv.getAttribute('data-pvv'));return}
   var g=t.closest('[data-pvgo]');if(!g)return;var k=g.getAttribute('data-pvgo');
-  if(k==='meta'){mtAbrir();return}
+  if(k==='meta'){mtAbrir();return}if(k.indexOf('v:')===0){pvVai(k.slice(2));return}if(k==='lista'||k==='prox'){pvVai(k==='lista'?'hist':'rec');return}
   var el=k==='prox'?$('pvprox'):k==='lista'?$('pvmeus'):[].filter.call(document.querySelectorAll('#divtab .panel h2'),function(h){return /Evolução de proventos/.test(h.textContent)})[0];
   if(el)(el.closest('.panel,section')||el).scrollIntoView({behavior:'smooth',block:'start'})});

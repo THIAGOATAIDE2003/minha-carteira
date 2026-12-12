@@ -50,3 +50,11 @@
 .exbd{padding:0 12px 12px;border-top:1px solid var(--line);margin:0 12px;padding:10px 0 12px}.exbd p{margin:0 0 10px;color:var(--muted);font-size:13px}
 .exbt{display:flex;gap:8px}.exbt button{flex:1;padding:9px;border-radius:10px;border:0;font:700 13.5px/1.2 var(--sans,inherit);cursor:pointer}
 .exed{background:color-mix(in srgb,var(--c1) 16%,transparent);color:var(--c1)}.exdl{background:color-mix(in srgb,var(--loss) 14%,transparent);color:var(--loss)}
+/* 1.165.0: Proventos com 5 quadrados (3 em cima, 2 embaixo) e a barra de voltar das telas de cada um */
+.pvat5{grid-template-columns:repeat(6,minmax(0,1fr))!important}.pvat5>.iti{grid-column:span 2}.pvat5>.iti:nth-child(n+4){grid-column:span 3}
+#pvbar{gap:12px;margin:2px 2px 12px}#pvbar[hidden]{display:none}
+.pvtt{border-top:1px solid var(--line);margin-top:4px}
+#pvbar .cvbr{flex:none;width:42px;height:42px;min-height:0;padding:0;justify-content:center;border-radius:50%;border:0;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--fg)}
+#pvbar .cvbr svg{width:22px;height:22px}#pvbar .cvbr:active{background:color-mix(in srgb,var(--muted) 24%,transparent)}
+#pvbar .cvtt{display:flex;flex-direction:column;line-height:1.15;min-width:0}#pvbar .cvtt small{font-size:12px;color:var(--muted)}
+#pvbar .cvtt b{font-size:21px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

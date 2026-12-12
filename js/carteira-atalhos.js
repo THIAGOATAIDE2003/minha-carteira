@@ -34,7 +34,7 @@ var CVT={evo:'Evolução',perf:'Lucro',risk:'Saúde da carteira',cx:'Câmbio',ex
 function cvBar(){var b=$('cvbar');if(!b)return;var on=CURT==='ativos'&&CARV!=='pos'&&!!CVT[CARV];
   if(on){var t=$('cvtit');if(t)t.textContent=CVT[CARV]}if(b.hidden===on)b.hidden=!on;
   /* na tela principal da Carteira o botão do assistente (flutuante) cobriria o atalho Imposto: some só aqui; nas outras telas continua */
-  document.body.classList.toggle('carmain',CURT==='ativos'&&CARV==='pos');try{ajBar()}catch(e){}}
+  document.body.classList.toggle('carmain',CURT==='ativos'&&CARV==='pos');try{ajBar()}catch(e){}try{pvBar()}catch(e){}}
 /* resultado das vendas: agora mora no Lucro */
 function vendasPanel(R){var rfc=(R.rfs||[]).filter(function(c){return c.rs}),VR=null;try{VR=vendasRes(R,rfc)}catch(e){}if(!VR)return '';
   return '<details class="panel gbox" data-g="enc"'+(GOPEN.enc?' open':'')+'><summary><div class="grp"><div><h2>Resultado das vendas</h2>'+(VR.sub?'<span class="det">'+VR.sub+'</span>':'')+'</div><div class="gr"><span class="num '+cls(VR.tot)+'" style="font-weight:700">'+sgn(VR.tot)+'</span></div></div></summary>'+VR.body+'</details>'}

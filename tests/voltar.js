@@ -84,8 +84,8 @@ async function principal(b) {
     const abre = await p.evaluate(() => { var b = document.querySelector('[data-evf="open"]'); if (!b) return false; b.click(); return true; }); await esp(p, 350); const m = await est(p); await volta(p, 600); const d = await est(p); return [abre, m.ab.join(), d.ab.length, d.i === a.i]; })();
   ok('U6 (1.158.6) Evolução sem a janela Filtros (período e tipo viraram botões na tela)', !pe[0], pe);
   const pv = await (async () => { await p.evaluate(() => showTab('proventos')); await esp(p, 400); const a = await est(p);
-    const abre = await p.evaluate(() => { var b = document.querySelector('[data-pvo]'); if (!b) return false; b.click(); return true; }); await esp(p, 350); const m = await est(p); await volta(p, 600); const d = await est(p); return [abre, m.ab.join(), d.ab.length, d.i === a.i]; })();
-  ok('U6 Proventos (painel redesenhado): abre e Voltar fecha', pv[0] && pv[1] === 'pv' && pv[2] === 0 && pv[3], pv);
+    const abre = await p.evaluate(() => { var b = document.querySelector('[data-pvgo="v:evo"]'); if (!b) return false; b.click(); return true; }); await esp(p, 350); const m = await est(p); await volta(p, 600); const d = await est(p); return [abre, m.ab.join(), d.ab.length, d.i === a.i, await p.evaluate(() => PVV)]; })();
+  ok('U6 (1.165.0) Proventos: tocar em Evolução abre a tela dela e Voltar volta para Proventos', pv[0] && pv[1] === 'pvbar' && pv[2] === 0 && pv[3] && pv[4] === '', pv);
   /* 7 fundo */
   await p.evaluate(() => showTab('resumo')); await esp(p, 200); const f0 = await est(p); await camadas.assist(p); await esp(p, 300);
   await p.evaluate(() => { document.getElementById('assist').click(); }); await esp(p, 600); const f1 = await est(p);
@@ -185,10 +185,10 @@ async function segunda(b) {
   p = await novo(b); await p.evaluate(() => { history.back = function () { }; VL.Q.push('b'); VL.D = 1; vlRun(); }); await esp(p, 700);
   await p.evaluate(() => stkOpen('ITUB4')); await esp(p, 500); const t0 = await est(p);
   ok('R4 se o histórico não responde, a trava solta em 400 ms e o app volta a empilhar', t0.ab.join() === 'stk' && t0.st && t0.st.ap === 1 && t0.D === 1, t0); await p.__ctx.close();
-  p = await novo(b, { antes: 1 }); await p.evaluate(() => { showTab('proventos'); }); await esp(p, 300); const o0 = await est(p);
+  p = await novo(b, { antes: 1 }); await p.evaluate(() => { showTab('proventos'); pvVai('hist'); }); await esp(p, 400); const o0 = await est(p);
   await p.evaluate(() => { var b = document.querySelector('[data-pvo]'); b.click(); }); await esp(p, 350); const o1 = await est(p);
   await p.evaluate(() => { setHtml(document.getElementById('divtab'), '<div class="panel">novo</div>'); }); await esp(p, 700); const o2 = await est(p);
-  ok('R5 painel de Proventos aberto e a tela trocada por baixo: a camada some e a entrada é devolvida (observador do #divtab)', o1.ab.join() === 'pv' && o2.ab.length === 0 && o2.i === o0.i && o2.D === 0, [o0, o1, o2]);
+  ok('R5 (1.165.0: dentro de Histórico) painel de Proventos aberto e a tela trocada por baixo: a camada some e a entrada é devolvida (observador do #divtab)', o1.ab.indexOf('pv') >= 0 && o2.ab.join() === o0.ab.join() && o2.i === o0.i && o2.D === o0.D, [o0, o1, o2]);
   { await tab(p, 'ativos'); await esp(p, 200); const c0 = await est(p); await p.evaluate(() => document.querySelector('[data-atl="desempenho"]').click()); await esp(p, 300); const c1 = await est(p);
     await volta(p, 600); const c2 = await est(p); const v2 = await p.evaluate(() => [CURT, CARV, document.getElementById('cvbar').hidden]);
     ok('B3b atalho Lucro abre a tela com "‹ Ativos"; o Voltar do celular volta para Ativos (não sai da Carteira)', c1.ab.join() === 'cvbar' && c2.ab.length === 0 && c2.i === c0.i && v2[0] === 'ativos' && v2[1] === 'pos' && v2[2] === true, [c0, c1, c2, v2]); }
