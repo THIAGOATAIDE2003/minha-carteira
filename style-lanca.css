@@ -26,3 +26,27 @@
 .nlrr>span:first-child{color:var(--muted)}
 .nlr1 .num b{font-size:20px}
 #addform #f-submit{flex:1;min-height:50px;border-radius:14px;background:var(--nk);border-color:var(--nk);color:#0b0f14;font-weight:800;font-size:16px}
+/* 1.161.0: Extrato novo (renderTrades / renderExMes em js/carteira-extrato.js) */
+.exmes{background:linear-gradient(145deg,color-mix(in srgb,var(--c1) 11%,var(--surface)),color-mix(in srgb,var(--c1) 2%,var(--surface)));border-color:color-mix(in srgb,var(--c1) 22%,var(--line))}
+.exhd{display:flex;align-items:center;gap:10px;margin-bottom:12px}.exhd>b{flex:1;font-size:16px;min-width:0}
+.exic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c1) 20%,transparent);font-size:18px}
+.exnav{display:flex;gap:6px}.exnav button{width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--fg);font:700 18px/1 var(--sans,inherit);cursor:pointer}.exnav button:disabled{opacity:.35;cursor:default}
+.exts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exti{--c:var(--gain);min-width:0;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.exti small{display:block;color:var(--c);font-weight:700;font-size:12px}.exti b{display:block;font-weight:800;font-size:14.5px;margin-top:2px;overflow-wrap:anywhere}
+.exti.exbig{grid-column:1/-1}.exti.exbig b{font-size:22px}
+.ext-sell{--c:var(--loss)}.ext-div{--c:#e6b450}
+.exqt{display:block;margin-top:10px}
+#trades .exch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}#trades .exch::-webkit-scrollbar{display:none}
+#trades .exch button{flex:none}
+.exdia{color:var(--muted);font-size:12.5px;font-weight:600;margin:12px 2px 6px}
+.exr{--c:var(--gain);border-radius:14px;margin-bottom:8px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--c)}
+.ek-sell,.ek-out{--c:var(--loss)}.ek-div{--c:#e6b450}.ek-rf{--c:var(--c1)}.ek-rfo{--c:var(--c5)}
+.exr>summary{display:flex;align-items:center;gap:11px;padding:11px 12px;color:var(--fg);font-weight:400;font-size:inherit}
+.exr>summary::after,.exr>summary::before{display:none!important;content:none!important}
+.exi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.exn{flex:1;min-width:0}.exn b{font-size:15px;overflow-wrap:anywhere}.exn small{display:block;color:var(--muted);font-size:12.5px}.exl{color:var(--c);font-weight:600}
+.exv{flex:none;font-weight:800;font-size:15px;white-space:nowrap}.ek-div .exv{color:var(--gain)}
+.exbd{padding:0 12px 12px;border-top:1px solid var(--line);margin:0 12px;padding:10px 0 12px}.exbd p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.exbt{display:flex;gap:8px}.exbt button{flex:1;padding:9px;border-radius:10px;border:0;font:700 13.5px/1.2 var(--sans,inherit);cursor:pointer}
+.exed{background:color-mix(in srgb,var(--c1) 16%,transparent);color:var(--c1)}.exdl{background:color-mix(in srgb,var(--loss) 14%,transparent);color:var(--loss)}

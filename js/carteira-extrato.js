@@ -2,32 +2,51 @@
 var TRF='all',GOPEN={};
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.g){GOPEN[d.dataset.g]=d.open;if(d.open&&d.querySelector('.trlz'))renderTrades()}},true);/* mês do Extrato aberto pela 1ª vez: monta as linhas agora */
 function trKind(t){return t.side==='div'?'div':(t.side==='rf'||t.side==='rfout')?'rf':t.side==='buy'?'buy':t.side==='sell'?'sell':'out'}
+/* 1.161.0: Extrato novo. Resumo do mês no topo (#exmes, setas ‹ › mudam o mês, EXM), filtros numa linha que rola, lançamentos agrupados por dia,
+   cada um num cartão com ícone e cor do tipo; Editar/Excluir só aparecem ao tocar no lançamento (<details class="exr">, aberto guardado em EXOP). */
+var EXM=null,EXOP={},EXK={buy:['buy','↓','Compra'],sell:['sell','↑','Venda'],div:['div','$','Provento'],rf:['rf','🏦','Aplicação'],rfout:['rfo','🏦','Resgate'],out:['out','↑','Retirada']};
+function exVal(t){return t.qty*ePx(t)*(t.market==='US'?t.fx:1)}
+function exMesNome(m){var s=MESL[+m.slice(5)-1];return s.charAt(0).toUpperCase()+s.slice(1)+' de '+m.slice(0,4)}
+function exMesAdd(m,n){var y=+m.slice(0,4),k=+m.slice(5)-1+n;y+=Math.floor(k/12);k=((k%12)+12)%12;return y+'-'+(k<9?'0':'')+(k+1)}
+function renderExMes(){
+  var el=$('exmes');if(!el)return;if(!S.trades.length){el.hidden=true;return}
+  var ms=S.trades.map(function(t){return t.date.slice(0,7)}).sort(),lo=ms[0],hi=today().slice(0,7);if(ms[ms.length-1]>hi)hi=ms[ms.length-1];
+  if(!EXM||EXM>hi||EXM<lo)EXM=ms[ms.length-1];
+  var mt=S.trades.filter(function(t){return t.date.slice(0,7)===EXM}),sm=function(ks){return mt.reduce(function(a,t){return a+(ks.indexOf(t.side)>-1?exVal(t):0)},0)};
+  var tile=function(k,l,v,big){return '<div class="exti ext-'+k+(big?' exbig':'')+'"><small>'+l+'</small><b class="num">'+brl.format(v)+'</b></div>'};
+  setHtml(el,'<div class="exhd"><span class="exic">📒</span><b>'+exMesNome(EXM)+'</b><span class="exnav"><button type="button" data-exm="-1" aria-label="Mês anterior"'+(EXM<=lo?' disabled':'')+'>‹</button><button type="button" data-exm="1" aria-label="Próximo mês"'+(EXM>=hi?' disabled':'')+'>›</button></span></div>'+
+    '<div class="exts">'+tile('buy','Investiu',sm(['buy','rf']),1)+tile('sell','Vendeu',sm(['sell','rfout']))+tile('div','Proventos',sm(['div']))+'</div>'+
+    '<small class="muted exqt">'+(mt.length?mt.length+(mt.length>1?' lançamentos no mês':' lançamento no mês'):'Nenhum lançamento no mês')+'</small>');
+}
 function renderTrades(){
-  var el=$('trades');
+  var el=$('trades');renderExMes();
   if(!S.trades.length){setHtml(el,'<p class="muted">Nada lançado ainda.</p>');return}
   var fs=[['all','Tudo'],['buy','Compras'],['sell','Vendas'],['div','Proventos'],['rf','Renda fixa']];
-  var h='<div class="yrs">'+fs.map(function(f){return '<button type="button" data-trf="'+f[0]+'" aria-pressed="'+(TRF===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>';
+  var h='<div class="yrs exch">'+fs.map(function(f){return '<button type="button" data-trf="'+f[0]+'" aria-pressed="'+(TRF===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>';
   var q=($('tr-q').value||'').trim().toUpperCase();
   var ts=S.trades.filter(function(t){return (TRF==='all'||trKind(t)===TRF)&&(!q||String(t.ticker).toUpperCase().indexOf(q)>-1||String(t.note||'').toUpperCase().indexOf(q)>-1)}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)});
   if(!ts.length)h+='<p class="muted" style="margin-top:14px">'+(q?'Nada encontrado para "'+esc(q)+'".':'Nenhum lançamento desse tipo.')+'</p>';
-  else if(q){var sb=0,ss=0,sd=0;ts.forEach(function(t){var v=t.qty*ePx(t)*(t.market==='US'?t.fx:1);if(t.side==='buy'||t.side==='rf')sb+=v;else if(t.side==='sell'||t.side==='rfout')ss+=v;else if(t.side==='div')sd+=v});
+  else if(q){var sb=0,ss=0,sd=0;ts.forEach(function(t){var v=exVal(t);if(t.side==='buy'||t.side==='rf')sb+=v;else if(t.side==='sell'||t.side==='rfout')ss+=v;else if(t.side==='div')sd+=v});
     h+='<p class="det" style="margin:12px 0 0">'+ts.length+(ts.length>1?' lançamentos':' lançamento')+(sb?' · comprou '+brl.format(sb):'')+(ss?' · vendeu '+brl.format(ss):'')+(sd?' · proventos '+brl.format(sd):'')+'</p>'}
-  var cm='',CMO=true,nowm=today().slice(0,7),mcnt={};ts.forEach(function(t){var m=t.date.slice(0,7);mcnt[m]=(mcnt[m]||0)+1});
+  var cm='',cd='',CMO=true,nowm=today().slice(0,7),mcnt={},DW=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];ts.forEach(function(t){var m=t.date.slice(0,7);mcnt[m]=(mcnt[m]||0)+1});
   var first=ts.length?ts[0].date.slice(0,7):'';
   ts.forEach(function(t){
-    var m=t.date.slice(0,7);if(m!==cm){if(cm)h+='</details>';cm=m;var mn=MESL[+m.slice(5)-1],gk='m'+m,op=q||(GOPEN[gk]!=null?GOPEN[gk]:(m===nowm||m===first));
-      h+='<details class="mbox" data-g="'+gk+'"'+(op?' open':'')+'><summary>'+mn.charAt(0).toUpperCase()+mn.slice(1)+' de '+m.slice(0,4)+'<span class="mc">'+mcnt[m]+(mcnt[m]>1?' lançamentos':' lançamento')+'</span></summary>'+(op?'':'<div class="trlz"></div>');CMO=op}
+    var m=t.date.slice(0,7);if(m!==cm){if(cm)h+='</details>';cm=m;cd='';var gk='m'+m,op=q||(GOPEN[gk]!=null?GOPEN[gk]:(m===nowm||m===first));
+      h+='<details class="mbox" data-g="'+gk+'"'+(op?' open':'')+'><summary>'+exMesNome(m)+'<span class="mc">'+mcnt[m]+(mcnt[m]>1?' lançamentos':' lançamento')+'</span></summary>'+(op?'':'<div class="trlz"></div>');CMO=op}
     if(!CMO)return;/* eficiência: mês fechado não monta as linhas (com anos de lançamentos eram milhares); monta ao abrir */
-    var us=t.market==='US',cur=us?usd:brl,tot=t.qty*ePx(t)*(us?t.fx:1),k=t.side;
-    var lab=k==='buy'?'Compra':k==='sell'?'Venda':k==='out'?'Retirada':k==='rf'?'Aplicação':k==='rfout'?'Resgate':'Provento';
-    var sc=k==='sell'||k==='out'||k==='rfout'?' s':k==='div'?' p':'';
-    var det=[(t.auto?'automático':''),(k==='rf'?num(t.pct,2)+'% do CDI'+(t.isento?', isento':''):k==='div'||k==='out'||k==='rfout'?(us?cur.format(t.price)+' a R$ '+num(t.fx,4):''):num(t.qty)+' × '+cur.format(t.price)+(us?' a R$ '+num(t.fx,4):'')+(t.taxa?(k==='sell'?' − ':' + ')+brl.format(t.taxa)+' de taxas':''))].filter(Boolean).join(', ');
-    h+='<div class="tr"><span class="side'+sc+'">'+lab+'</span><span><b>'+esc(k==='out'?(t.note||'Dinheiro retirado'):t.ticker)+'</b> <span class="d">'+fmtDate(t.date).slice(0,5)+'</span></span><span class="num">'+brl.format(tot)+'</span>'+
-      '<div class="x"><span class="num">'+det+'</span><span style="display:flex;gap:14px">'+(k==='rfout'||k==='out'?'':'<button class="link" type="button" data-edit="'+esc(t.id)+'">Editar</button>')+'<button class="link" type="button" data-del="'+esc(t.id)+'">Excluir</button></span></div></div>';
+    if(t.date!==cd){cd=t.date;h+='<div class="exdia">'+fmtDate(t.date).slice(0,5)+' · '+DW[new Date(t.date+'T12:00:00').getDay()]+'</div>'}
+    var us=t.market==='US',cur=us?usd:brl,tot=exVal(t),k=t.side,K=EXK[k]||EXK.buy;
+    var sub=k==='rf'?num(t.pct,2)+'% do CDI'+(t.isento?', isento':''):k==='div'?(t.auto?'automático':us?cur.format(t.price)+' a R$ '+num(t.fx,4):''):k==='out'||k==='rfout'?'':num(t.qty)+' × '+cur.format(t.price);
+    var det=[(t.auto?'automático':''),(k==='rf'?num(t.pct,2)+'% do CDI'+(t.isento?', isento':'')+(t.venc?', vence '+fmtDate(t.venc):''):k==='div'||k==='out'||k==='rfout'?(us?cur.format(t.price)+' a R$ '+num(t.fx,4):''):num(t.qty)+' × '+cur.format(t.price)+(us?' a R$ '+num(t.fx,4):'')+(t.taxa?(k==='sell'?' − ':' + ')+brl.format(t.taxa)+' de taxas':''))].filter(Boolean).join(', ');
+    h+='<details class="exr ek-'+K[0]+'" data-exk="'+esc(t.id)+'"'+(EXOP[t.id]?' open':'')+'><summary><i class="exi">'+K[1]+'</i><span class="exn"><b>'+esc(k==='out'?(t.note||'Dinheiro retirado'):t.ticker)+'</b><small><span class="exl">'+K[2]+'</span>'+(sub?' · '+sub:'')+'</small></span><span class="num exv">'+(k==='div'?'+':'')+brl.format(tot)+'</span></summary>'+
+      '<div class="exbd">'+(det?'<p class="num">'+fmtDate(t.date)+' · '+det+'</p>':'<p class="num">'+fmtDate(t.date)+'</p>')+'<div class="exbt">'+(k==='rfout'||k==='out'?'':'<button class="exed" type="button" data-edit="'+esc(t.id)+'">Editar</button>')+'<button class="exdl" type="button" data-del="'+esc(t.id)+'">Excluir</button></div></div></details>';
   });
   if(cm)h+='</details>';
   setHtml(el,h);
 }
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.exk)EXOP[d.dataset.exk]=d.open},true);
+document.addEventListener('click',function(e){var sm=e.target.closest&&e.target.closest('.exr>summary');if(sm){var d=sm.parentNode;EXOP[d.dataset.exk]=!d.open}},true);/* o toggle chega depois; se a tela atualizar antes, o aberto não se perde */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-exm]');if(!b)return;EXM=exMesAdd(EXM,+b.dataset.exm);renderExMes()});
 
 function renderBanner(){var h='';try{h=evBanner()}catch(e){}setHtml($('banner'),h)}
 

@@ -1,0 +1,30 @@
+/* 1.161.0: Extrato novo (resumo do mês com setas, dias, cartões que abrem Editar/Excluir). Uso: node tests/extrato-novo.js */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 360, height: 800 } })).newPage(); let f = 0; const ok = (m, c, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++ };
+  const er = []; p.on('pageerror', e => er.push(e.message));
+  await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.clock.setFixedTime(new Date('2026-12-10T12:00:00-03:00'));
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = 1; localStorage.clear();
+    const T = [{ id: 'a1', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 100, price: 10, date: '2026-11-03' }, { id: 'a2', side: 'sell', market: 'BR', ticker: 'ALFA3', qty: 20, price: 15, date: '2026-12-02' },
+      { id: 'a3', side: 'div', market: 'BR', ticker: 'ALFA3', qty: 1, price: 12.34, date: '2026-12-02' }, { id: 'a4', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 10, price: 16, date: '2026-12-08' }];
+    localStorage.setItem('minha-carteira-v1', JSON.stringify({ keys: {}, pend: [], trades: T, fx: { rate: 5, src: 'manual' }, quotes: { ALFA3: { price: 16, prev: 16, at: Date.now(), src: 'auto' } } })) });
+  await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(300);
+  const mes = () => p.evaluate(() => { const el = document.getElementById('exmes'); return { vis: el.getClientRects().length > 0, t: el.textContent, prev: el.querySelector('[data-exm="-1"]').disabled, next: el.querySelector('[data-exm="1"]').disabled } });
+  await p.evaluate(() => { showTab('extrato') }); await p.waitForTimeout(200);
+  let m = await mes();
+  ok('E1 resumo de dezembro: investiu 160,00, vendeu 300,00, proventos 12,34, 3 lançamentos', m.vis && /Dezembro de 2026/.test(m.t) && /Investiu\s*R\$\s160,00/.test(m.t) && /Vendeu\s*R\$\s300,00/.test(m.t) && /Proventos\s*R\$\s12,34/.test(m.t) && /3 lançamentos no mês/.test(m.t), m.t);
+  ok('E2 seta › travada no mês atual', m.next && !m.prev, m);
+  await p.click('[data-exm="-1"]'); m = await mes();
+  ok('E3 ‹ vai para novembro: investiu 1.000,00', /Novembro de 2026/.test(m.t) && /Investiu\s*R\$\s1\.000,00/.test(m.t) && m.prev, m.t);
+  const l = await p.evaluate(() => ({ dias: [...document.querySelectorAll('#trades .exdia')].map(e => e.textContent), rows: document.querySelectorAll('#trades .exr').length, div: (document.querySelector('.exr.ek-div .exv') || {}).textContent, btn: [...document.querySelectorAll('#trades .exr')].some(d => d.open) }));
+  ok('E4 dezembro agrupado por dia (08/12 · terça, 02/12 · quarta)', l.dias.join('|') === '08/12 · terça|02/12 · quarta', l.dias);
+  ok('E5 provento com +, botões escondidos até tocar', /^\+R\$\s12,34$/.test(l.div) && !l.btn && l.rows === 3, l);
+  await p.click('.exr[data-exk="a2"] > summary');
+  const o = await p.evaluate(() => { const d = document.querySelector('.exr[data-exk="a2"]'); return { ed: !!d.querySelector('[data-edit="a2"]').getClientRects().length, dl: !!d.querySelector('[data-del="a2"]').getClientRects().length, tx: d.querySelector('.exbd').textContent } });
+  ok('E6 tocar abre Editar e Excluir', o.ed && o.dl && /20 × R\$\s15,00/.test(o.tx), o);
+  await p.evaluate(() => render()); ok('E7 continua aberto depois de atualizar a tela', await p.evaluate(() => document.querySelector('.exr[data-exk="a2"]').open));
+  await p.click('[data-del="a2"]'); await p.click('[data-del="a2"]'); await p.waitForTimeout(100);
+  ok('E8 Excluir (com confirmação) apaga o lançamento', await p.evaluate(() => !S.trades.some(t => t.id === 'a2')));
+  await p.click('[data-trf="div"]'); ok('E9 filtro Proventos mostra só o provento', await p.evaluate(() => document.querySelectorAll('#trades .exr').length === 1 && !!document.querySelector('#trades .ek-div')));
+  ok('sem erro de JavaScript', er.length === 0, er);
+  console.log(f ? '✗ Extrato novo: ' + f + ' falha(s)' : '✓ Extrato novo: tudo certo'); await b.close(); process.exit(f ? 1 : 0) })();
