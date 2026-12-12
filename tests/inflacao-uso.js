@@ -30,5 +30,8 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(u.k.join('|') === 'Início|Carteira › Lucro › Origem|Gráfico: Lucro total', 'U1 nome de cada tela (aba, Lucro › aba, gráfico por cima)', u.k);
   ok(u.t['Início'] === 2 && u.t['Carteira › Lucro › Origem'] === 1 && !u.t['Gráfico: Lucro total'], 'U2 conta quando a tela fica (2 tiques); passada rápida não conta', u.t);
   ok(/Uso das telas/.test(u.h) && /Início 2×/.test(u.h) && /Nunca abertas/.test(u.h) && u.mais === 'Mais › Uso das telas', 'U3 Ajustes › Uso das telas mostra a contagem e as nunca abertas', u);
+  /* U4 (1.157.1): fora da tela Uso das telas, o usoRender não faz nada (antes medía a tela a cada render e deixava o app lento) */
+  const u4 = await p.evaluate(() => { showTab('resumo'); AJV = 'home'; const b = document.getElementById('usobox'); setHtml(b, '<i>x</i>'); let mediu = 0; const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent'); Object.defineProperty(b, 'offsetParent', { get() { mediu++; return d.get.call(this) } }); usoRender(); return { mediu: mediu, igual: b.innerHTML === '<i>x</i>' } });
+  ok(u4.mediu === 0 && u4.igual, 'U4 fora da tela Uso das telas, o usoRender não mede nem redesenha nada', u4);
   ok(er.length === 0, 'sem erro de JavaScript', er);
   console.log(f ? '✗ Inflação e uso: ' + f + ' falha(s)' : '✓ Inflação e uso: tudo certo'); await b.close(); process.exit(f ? 1 : 0) })();

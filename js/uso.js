@@ -31,5 +31,5 @@ function usoHtml(){var U=usoLoad(),ks=Object.keys(U.t).sort(function(a,b){return
     (ks.length?'<ul class="calc usol">'+ks.map(function(k){return '<li><span>'+esc(k)+'</span><span class="num">'+U.t[k].n+'× <small class="muted">· '+dt(U.t[k].l)+'</small></span></li>'}).join('')+'</ul>':'<p class="muted">Ainda sem contagem. Use o app normalmente.</p>')+
     (nunca.length?'<h3 style="margin:14px 0 6px">Nunca abertas</h3><p class="muted small" style="margin:0">'+nunca.map(esc).join(' · ')+'</p>':'')+
     '<button type="button" class="btn ghost small" data-usozera="1" style="margin-top:12px">Zerar contagem</button>'}
-function usoRender(){var b=document.getElementById('usobox');if(!b||b.offsetParent===null)return;setHtml(b,usoHtml())}
+function usoRender(){if(typeof CURT==='undefined'||CURT!=='mais'||typeof AJV==='undefined'||AJV!=='uso')return;/* sem offsetParent: ele força o navegador a medir a tela toda a cada render (1.157.1) */var b=document.getElementById('usobox');if(b)setHtml(b,usoHtml())}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-usozera]');if(!b)return;if(b.getAttribute('data-usozera')==='1'){b.setAttribute('data-usozera','2');b.textContent='Toque de novo para zerar';return}USO={d0:Date.now(),t:{}};usoSalva();usoRender()});
