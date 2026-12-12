@@ -76,7 +76,14 @@ function entAlerts(){
     if(E.z==='conf'&&now-s0.ts<7*864e5&&!avFaixaOk(tk))o.push({tk:tk,ts:s0.ts,tx:'Entrou na faixa confortável',sub:tk+' · preço '+E.F.format(E.P)+', '+pf.format(E.mg*100)+'% abaixo do preço justo ('+E.F.format(E.V.med)+')'+(E.lu&&E.lu[0]==='al'?' · atenção: '+E.lu[1]:'')})});
   if(ch)try{localStorage.setItem(ENTSK,JSON.stringify(st))}catch(e){}
   o.sort(function(a,c){return c.ts-a.ts});ENC={k:key,r:o};return o}
-function ntUnread(){var n=0,M=ntTermMap();ntItems().forEach(function(x){if(x.d*1000>NT.seen&&x.d*1000>Date.now()-36*3600000&&ntBell(x,M))n++});try{mvAlerts().forEach(function(m){if(m.ts>NT.seen)n++})}catch(e){}try{dvAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{entAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{riAlerts().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}try{avAlertas().forEach(function(a){if(a.ts>NT.seen)n++})}catch(e){}return n}
+/* 1.163.0: lido por item. Uma notícia ou aviso só deixa de ser novo quando você toca nele (ntLer) ou em "Marcar lidas" (NT.seen = agora).
+   Abrir e fechar o sininho não marca mais nada como lido (antes marcava tudo depois de 2,5 s). NTR = {id: quando leu}, limpo depois de 5 dias. */
+var NTRK=LS+'-ntlido',NTR={};try{NTR=JSON.parse(localStorage.getItem(NTRK)||'{}')||{}}catch(e){NTR={}}
+function ntNova(id,ts){return ts>NT.seen&&!NTR[id]}
+function ntLer(id){if(!id||NTR[id])return;var now=Date.now(),c=now-5*864e5;NTR[id]=now;Object.keys(NTR).forEach(function(k){if(NTR[k]<c)delete NTR[k]});try{localStorage.setItem(NTRK,JSON.stringify(NTR))}catch(e){}}
+function mvId(m){return 'mv:'+m.k+(m.p>0?'+':'-')+new Date(m.ts).toDateString()}
+function alId(a){return 'al:'+(a.tk||'')+'|'+a.tx+'|'+a.ts}
+function ntUnread(){var n=0,M=ntTermMap();ntItems().forEach(function(x){if(ntNova(x.id,x.d*1000)&&x.d*1000>Date.now()-36*3600000&&ntBell(x,M))n++});try{mvAlerts().forEach(function(m){if(ntNova(mvId(m),m.ts))n++})}catch(e){}try{dvAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{entAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{riAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{avAlertas().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}return n}
 function ntBadge(){var b=$('bellb');if(!b)return;var n=ntUnread();b.hidden=!n;b.textContent=n>99?'99+':String(n)}
 function loadNews(force){
   if(!S.keys.gh||NT.busy)return Promise.resolve();if(!force&&Date.now()-NT.at<8*60000&&NT.d)return Promise.resolve();
@@ -104,8 +111,7 @@ function ntClose(){$('nt').hidden=true;document.body.style.overflow='';ntBadge()
 var ND={tab:'all'};
 function ndN(h){return (h.match(/class="ndi[^"]*\bnw\b/g)||[]).length}
 /* ndRender (a gaveta) mora em js/sininho.js desde a 1.148.0 */
-function ndOpen(){var u=ntUnread();ndRender();$('nd').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(function(){$('nd').classList.add('on')});loadNews(true);
-  if(u){setTimeout(function(){NT.seen=Date.now();try{localStorage.setItem(NTS,String(NT.seen))}catch(e){}ntBadge()},2500)}}
+function ndOpen(){var u=ntUnread();ndRender();$('nd').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(function(){$('nd').classList.add('on')});loadNews(true);}
 function ndClose(){var d=$('nd');if(!d||d.hidden)return;d.classList.remove('on');document.body.style.overflow='';setTimeout(function(){d.hidden=true},250);if(NT.seen){ntBadge();ndRender()}}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   var o=t.closest('[data-nt]');if(o){if(o.getAttribute('data-nt')==='close')ntClose();else ntOpen();return}

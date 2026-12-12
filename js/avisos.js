@@ -92,8 +92,8 @@ function avAlertas(){var s=avLer(),now=Date.now(),L,real;if(!s)return [];
   L=s.log.filter(function(x){return now-x.ts<(x.ty==='ini'?3*864e5:AVJAN)});real=L.filter(function(x){return x.ty!=='ini'});if(real.length)L=real;
   L.sort(function(a,b){return b.ts-a.ts});L=L.slice(0,AVMAXL);L.sort(function(a,b){return a.g-b.g||a.gv-b.gv||b.ts-a.ts});return L}
 function avHtml(){var L=[],h='';try{L=avAlertas()}catch(e){return ''}if(!L.length)return '';
-  L.forEach(function(a){var nw=a.ts>NT.seen,t=a.ty==='ini'?a.tx:a.tx+(a.tk?' · '+a.tk:''),lb=(nw?'Novo: ':'')+t+(a.sub?'. '+a.sub:''),at=a.ty==='ini'?'':a.tk?' data-ndw="'+esc(a.tk)+'" role="button" tabindex="0"':' data-ndi="1" role="button" tabindex="0"';
-    h+='<div class="ndi'+(a.tk||a.tks.length?' ndw':'')+(nw?' nw':'')+'"'+at+' aria-label="'+esc(lb)+'"><b>'+esc(t)+'</b>'+(a.sub?'<span class="muted">'+esc(a.sub)+'</span>':'')+'</div>'});
+  L.forEach(function(a){var nw=ntNova(alId(a),a.ts),t=a.ty==='ini'?a.tx:a.tx+(a.tk?' · '+a.tk:''),lb=(nw?'Novo: ':'')+t+(a.sub?'. '+a.sub:''),at=a.ty==='ini'?'':a.tk?' data-ndw="'+esc(a.tk)+'" role="button" tabindex="0"':' data-ndi="1" role="button" tabindex="0"';
+    h+='<div class="ndi'+(a.tk||a.tks.length?' ndw':'')+(nw?' nw':'')+'" data-nid="'+esc(alId(a))+'"'+at+' aria-label="'+esc(lb)+'"><b>'+esc(t)+'</b>'+(a.sub?'<span class="muted">'+esc(a.sub)+'</span>':'')+'</div>'});
   return '<p class="muted small ntn">Ideias e balanços das suas ações. Os novos têm a barrinha colorida.</p><div role="group" aria-label="Ideias e balanços das suas ações">'+h+'</div>'}
 /* verdadeiro se a ação já tem faixa nova pronta (entAlerts então não repete o aviso antigo de "faixa confortável") */
 function avFaixaOk(tk){var r=OPC&&OPC.r,i,L,j;if(!r)return false;L=['W','M','D'];for(i=0;i<3;i++)for(j=0;j<(r[L[i]]||[]).length;j++){var o=r[L[i]][j];if(o&&o.tk===tk&&o.fx&&o.fx.ok)return true}return false}
