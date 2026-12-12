@@ -19,7 +19,7 @@ function tapeItems(){
   if(!seen['DÓLAR']&&S.fx&&S.fx.prev)add('DÓLAR',S.fx.rate,cxTape('DÓLAR',S.fx.rate),'BRL',0,'usd');
   return it}
 function tapeVal(x){if(/^JUROS/.test(x.l))return pf.format(x.v)+'%';if(TPIX[x.l])return num(x.v,x.v>=1000?0:2);if(x.l==='DÓLAR'||x.l==='EURO')return 'R$ '+num(x.v,4);if(x.c==='USD')return usd.format(x.v);return brl.format(x.v)}
-function tapeIn(x){if(x.p===null)return [tapeVal(x),'z',''];var c=Math.abs(x.p)<0.005?'z':x.p>0?'g':'l';return [tapeVal(x),c,(c==='z'?'':x.p>0?'▲ ':'▼ ')+pf.format(Math.abs(x.p))+'%']}
+function tapeIn(x){if(x.st){var pr=null;try{pr=mkPre(x.l)}catch(e){}if(pr)return [usd.format(pr.p),'o',(Math.abs(pr.pct)<0.005?'':pr.pct>0?'▲ ':'▼ ')+pf.format(Math.abs(pr.pct))+'%']}/* 1.166.0: pré-mercado dos EUA em laranja */if(x.p===null)return [tapeVal(x),'z',''];var c=Math.abs(x.p)<0.005?'z':x.p>0?'g':'l';return [tapeVal(x),c,(c==='z'?'':x.p>0?'▲ ':'▼ ')+pf.format(Math.abs(x.p))+'%']}
 /* Faixa personalizável: o usuário escolhe o que aparece (guardado no aparelho); por padrão fora as commodities menores (prata, soja, café) */
 var TPOFFK=LS+'-tapeoff',TPOFF=['PRATA','SOJA','CAFÉ'];
 try{var tf0=JSON.parse(localStorage.getItem(TPOFFK)||'null');if(Array.isArray(tf0))TPOFF=tf0}catch(e){}
@@ -157,7 +157,7 @@ function pxBase(){var u=(S.keys.proxy||'').replace(/\/+$/,'');return /^https:\/\
 /* pré-mercado / após o fechamento dos EUA (Worker /x), igual ao Google; cache de 60 s */
 var EXT={};
 function extOf(tk){var c=EXT[tk],px=pxBase();if(isBR(tk)||tk.charAt(0)==='^'||!px)return null;
-  if(!c||Date.now()-c.at>60000){if(!c||!c.busy){EXT[tk]={d:c&&c.d,at:c?c.at:0,busy:1};getJSON(px+'/x?s='+encodeURIComponent(tk)).then(function(j){EXT[tk]={d:j&&j[tk]||null,at:Date.now()};try{if(STK.tk===tk)stkRender()}catch(e){}}).catch(function(){EXT[tk]={d:null,at:Date.now()}})}}
+  if(!c||Date.now()-c.at>60000){if(!c||!c.busy){EXT[tk]={d:c&&c.d,at:c?c.at:0,busy:1};getJSON(px+'/x?s='+encodeURIComponent(tk)).then(function(j){EXT[tk]={d:j&&j[tk]||null,at:Date.now()};try{if(STK.tk===tk)stkRender()}catch(e){}try{extDepois()}catch(e){}}).catch(function(){EXT[tk]={d:null,at:Date.now()}})}}
   var d=c&&c.d;return d&&Date.now()/1000-d.t<5*3600?d:null}
 /* base do pré-mercado = último fechamento regular. O servidor às vezes manda o fechamento de DOIS pregões atrás (ex.: segunda cedo, depois de sexta com meio expediente); o último preço regular que o app já tem, mais antigo que o pré, é a base certa */
 function extRef(tk,x){if(x.fase!=='pre')return x.ref;var r=null;try{r=livePx(tk)}catch(e){}return r&&r.p>0&&r.at&&r.at<x.t*1000&&r.fase!=='ao-vivo'?r.p:x.ref}

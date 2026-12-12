@@ -22,13 +22,13 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
       mv: q('.mkm').map(x => x.innerText.replace(/\s+/g, ' ').trim()), mais: q('.mkmais [data-mkgo] .atn').map(x => x.textContent), ph: (document.getElementById('mk-q') || {}).placeholder,
       bar: !document.getElementById('mkvb').hidden, bar2: !document.getElementById('mkvb2').hidden, tit: document.getElementById('mkvt').textContent, mkv: MKV, tab: CURT, txt: m.innerText, w: document.documentElement.scrollWidth,
       ord: (function () { var an = m.querySelector('.mka5'), bx = m.querySelector('.mkbox'), p3 = bx && bx.querySelector('.pn3'), ml = bx && bx.querySelector('.mkl'), sr = bx && bx.querySelector('.srch'), F = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & 4));
-        return { ok: F(an, bx) && F(p3, ml) && F(ml, sr) && an.querySelectorAll('.mkal').length === 3, semChave: !m.querySelector('.mktg,[data-mkan]'), cols: p3 ? p3.children.length : 0, meio: p3 && p3.querySelector('.pncol') ? [...p3.querySelector('.pncol').querySelectorAll('.pnh b')].map(x => x.textContent).join('|') : '' } })() } });
+        return { ok: F(an, bx) && F(p3, ml) && F(ml, sr) && an.querySelectorAll('.mkal').length === 3, semChave: !m.querySelector('.mktg,[data-mkan]'), cols: p3 ? p3.children.length : 0, meio: p3 && p3.children[1] ? [...p3.children[1].querySelectorAll('.pnh b')].map(x => x.textContent).join('|') : '', dir: p3 && p3.children[2] ? [...p3.children[2].querySelectorAll('.pnh b')].map(x => x.textContent).join('|') : '' } })() } });
   let e = await st();
   ok('M1 (1.152.2) tela principal: os 3 botões do Analisar (sem título) em cima e Minha lista; sem Destaques e sem a chave Acompanhar | Analisar', /ação, ETF, índice ou moeda/.test(e.ph) && e.h2.join() === 'Minha lista' && e.cards.length === 0 && e.ord.semChave, [e.ph, e.h2, e.cards, e.ord]);
   ok('M2 (1.156.0) ordem: Analisar (3 áreas) → bloco com colunas → Minha lista e filtros → busca, tudo no mesmo bloco', e.ord.ok, e.ord);
-  ok('M3 (1.144.0) painéis na ordem: Brasil, Exterior, Índices, Moedas', e.grp[0] === '🇧🇷Brasil' && e.grp[1] === '🌎Exterior' && e.grp.some(g => /Índices/.test(g)) && e.grp.some(g => /Moedas/.test(g)), e.grp);
-  ok('M4 "na carteira" só na que você tem', e.rows[0] === 'ALFA3 na carteira' && e.rows[1] === 'IVVB11' && e.rows[2] === 'AAPL', e.rows.slice(0, 3));
-  ok('M5 (1.149.0) coluna do meio: Exterior e Moedas empilhados, cada um no seu espaço; Brasil e Índices nas pontas', e.ord.meio === 'Exterior|Moedas' && e.ord.cols === 3, e.ord);
+  ok('M3 (1.166.0) painéis na ordem: Brasil, Moedas (meio), Índices e Exterior (direita)', e.grp[0] === '🇧🇷Brasil' && e.grp[1] === '💱Moedas' && /Índices/.test(e.grp[2]) && e.grp[3] === '🌎Exterior', e.grp);
+  ok('M4 "na carteira" só na que você tem', e.rows[0] === 'ALFA3 na carteira' && e.rows.indexOf('IVVB11') > 0 && e.rows.indexOf('AAPL') > 0 && e.rows.filter(r => / na carteira$/.test(r)).length === 1, e.rows);
+  ok('M5 (1.166.0) 3 colunas: Brasil | Commodities e Moedas | Índices e Exterior', e.ord.meio === 'Moedas' && e.ord.dir === 'Índices|Exterior' && e.ord.cols === 3, e.ord);
   const m6 = await p.evaluate(() => [...document.querySelectorAll('#mkbody .mka5 .mkal[data-mkgo] b')].map(x => x.textContent));
   ok('M6 (1.156.0) três áreas no Analisar', m6.join() === 'Ideias,Rankings,Cenário', m6);
   ok('M7 sem NaN, nada mais largo que a tela', !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);

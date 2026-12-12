@@ -161,3 +161,17 @@
 .mka5{grid-template-columns:repeat(3,minmax(0,1fr))}.mka5 .mkal{flex-direction:row;justify-content:center;gap:6px;padding:10px 4px}.mka5 .mkal i{flex:none;width:34px;height:34px;font-size:18px;border-radius:11px}.mka5 .mkal b{font-size:13px}
 /* 1.158.5: as abas de cima das áreas do Mercado (ex.: Rankings: Brasil · Mundo · Altas e baixas) rolam de lado dentro delas, sem alargar a tela */
 #anseg,#anseg.seg.anseg:not([hidden]){max-width:100%;min-width:0;overflow-x:auto!important;scrollbar-width:none;flex-wrap:nowrap}#anseg::-webkit-scrollbar{display:none}#anseg button{flex:none;white-space:nowrap}
+/* 1.166.0: colunas que cabem na tela (js/mercado-colunas.js) e pré-mercado em laranja */
+.pn3>.pncol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pncol .pni{box-sizing:border-box;height:var(--rh);min-height:0;overflow:hidden}
+.pncol.pnrola{overflow-y:auto}
+.pnm2 .pni{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;grid-template-rows:auto auto;column-gap:4px;row-gap:1px;align-items:center;align-content:center;padding-block:3px!important;padding-inline:3px!important}
+.pnm2 .pni>.tlg,.pnm2 .pni>.pe,.pnm2 .pncur{display:none!important}
+.pnm2 .pni>b{grid-row:1!important;grid-column:1!important;font-size:12px;min-width:0}
+.pnm2 .pni.pnln>b{grid-column:1/3!important}.pnm2 .pni.pnln .mksp{display:none!important}
+.pnm2 .pni>.pnr{display:contents}
+.pnm2 .pni .mksp{grid-row:1!important;grid-column:2!important;width:22px;height:13px;justify-self:end}
+.pnm2 .pni .pnpc{grid-row:2!important;grid-column:2!important;font-size:10px;padding:0!important;background:none!important;justify-self:end}
+.pnm2 .pni>.pnv{grid-row:2!important;grid-column:1!important;font-size:11.5px;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pnpre{color:#ff9f43!important;background:color-mix(in srgb,#ff9f43 18%,transparent)!important}
+.tpi em.o{color:#ff9f43}

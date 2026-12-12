@@ -58,7 +58,8 @@ row('Cotação','cot',function(v){return brl.format(v)},0)+row('P/L','pl',n1,-1)
 function renderMkt(){
   var a=document.activeElement,k=a&&a.id&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest&&a.closest('#mkttab')?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null;
   try{renderMkt0()}finally{
-if(k){var n=document.getElementById(k.id);if(n&&n!==a&&document.activeElement!==n){try{n.focus();if(k.s!=null)n.setSelectionRange(k.s,k.e)}catch(e){}}}}
+if(k){var n=document.getElementById(k.id);if(n&&n!==a&&document.activeElement!==n){try{n.focus();if(k.s!=null)n.setSelectionRange(k.s,k.e)}catch(e){}}}
+  try{if(typeof mkFit==='function')mkFit()}catch(e){}}
 }
 function renderMkt0(){
   var el=$('mkbody')||$('mkttab');if(!el)return;if(MKV==='idx')MKV='home';/* 1.136.0: Índices virou a tela principal */

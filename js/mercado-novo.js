@@ -67,20 +67,22 @@ function mkLista(){var W=wlist(),mine={},R=null;try{R=compute();R.held.forEach(f
   if(!any)h+='<p class="muted small" style="margin:6px 0">'+(MKF==='car'?'Nenhuma ação na carteira.':'Nada aqui ainda. Use a busca abaixo para acompanhar ações, ETFs, índices e moedas.')+'</p>';
   return h+'<p class="note">Toque no ✕ para tirar. Para pôr outro, use a busca abaixo.</p>'+mkBusca()+'</section>'}
 /* 1.144.0: a lista em painéis: Brasil, Exterior e Índices em 3 colunas; Commodities e Moedas embaixo. Poucos itens por painel e "Ver mais" (MKPX) abre o resto ali mesmo. Editar volta para a lista de linhas (com ✕) */
-var MKPX={},MKPN=[['br','🇧🇷','Brasil',['acao','fii'],5],['ex','🌎','Exterior',['eua'],5],['ix','📊','Índices',['idx','jur'],4],['cm','🛢️','Commodities',['cmd'],3],['mo','💱','Moedas',['moe','cri'],3]];
+/* 1.166.0: sem limite por painel (o que manda é o limite da coluna, MKCOL em mercado-colunas.js) */
+var MKPX={},MKPN=[['br','🇧🇷','Brasil',['acao','fii'],99],['ex','🌎','Exterior',['eua'],99],['ix','📊','Índices',['idx','jur'],99],['cm','🛢️','Commodities',['cmd'],99],['mo','💱','Moedas',['moe','cri'],99]];
 var MKPNM={brent:'Brent',wti:'Petróleo WTI',iron:'Minério',GLD:'Ouro',DIA:'Dow Jones',silver:'Prata',copper:'Cobre'};
 function mkPnItem(r,mine){var tk=r[1],o,nm,sp,val,pc,at;
-  if(r[0]==='t'){var lv=livePx(tk),F=isBR(tk)?brl:usd,q0=S.quotes[tk];if(!lv&&q0&&q0.price>0)lv={p:q0.price,pct:null};nm=tk;sp=mkSpk(mkSerTk(tk),42,18);val=lv&&lv.p>0?F.format(lv.p).replace(/US\$\s*/,'$'):'—';pc=lv&&lv.pct;o=tkLogo(tk,!isBR(tk));at=' data-stk="'+esc(tk)+'"'}
+  var pre=null;if(r[0]==='t'){var lv=livePx(tk),F=isBR(tk)?brl:usd,q0=S.quotes[tk];if(!lv&&q0&&q0.price>0)lv={p:q0.price,pct:null};try{pre=mkPre(tk)}catch(e){}if(pre)lv={p:pre.p,pct:pre.pct};nm=tk;sp=mkSpk(mkSerTk(tk),42,18);val=lv&&lv.p>0?F.format(lv.p).replace(/US\$\s*/,'$'):'—';pc=lv&&lv.pct;o=tkLogo(tk,!isBR(tk));at=' data-stk="'+esc(tk)+'"'}
   else{var x=idxDef(tk),v=null;try{v=idxVal(x)}catch(e){}nm=MKPNM[tk]||x.n;sp=mkSpk(mkSer(tk),42,18);
-    val=v&&isFinite(v.v)?idxFmt(x,v.v).replace(' pts',''):'—';pc=v&&v.p;o='<span class="pe">'+(MKEM[tk]||'•')+'</span>';at=' data-idxo="'+esc(tk)+'"'}
-  var pl='<span class="pnpc '+(pc==null||!isFinite(pc)?'':cls(pc))+'">'+(pc==null||!isFinite(pc)?(r[0]==='i'&&v&&v.sub?esc(String(v.sub).slice(0,10)):'—'):sg0(pc)+pf.format(Math.abs(pc))+'%')+'</span>';
-  return '<div class="pni"'+at+' role="button" tabindex="0">'+o+'<b>'+esc(nm)+(mine&&mine[tk]?'<i class="pncar" title="na carteira" aria-label="na carteira"></i>':'')+'</b><span class="pnv num'+(String(val).length>11?' pnlg':'')+'">'+val+'</span><span class="pnr">'+sp+pl+'</span></div>'}
+    val=v&&isFinite(v.v)?idxFmt(x,v.v).replace(' pts','').replace(/US\$\s*/,'$'):'—';pc=v&&v.p;o='<span class="pe">'+(MKEM[tk]||'•')+'</span>';at=' data-idxo="'+esc(tk)+'"'}
+  var pl='<span class="pnpc '+(pc==null||!isFinite(pc)?'':pre?'pnpre':cls(pc))+'"'+(pre?' title="Pré-mercado"':'')+'>'+(pc==null||!isFinite(pc)?(r[0]==='i'&&v&&v.sub?esc(String(v.sub).slice(0,10)):'—'):sg0(pc)+pf.format(Math.abs(pc))+'%')+'</span>';
+  return '<div class="pni'+(String(nm).length>5?' pnln':'')+'"'+at+' role="button" tabindex="0">'+o+'<b>'+esc(nm)+(mine&&mine[tk]?'<i class="pncar" title="na carteira" aria-label="na carteira"></i>':'')+'</b><span class="pnv num'+(String(val).length>11?' pnlg':'')+'">'+String(val).replace(/^(R\$|US\$|\$)(\s|\u00a0)?/,'<span class="pncur">$1$2</span>')+'</span><span class="pnr">'+sp+pl+'</span></div>'}
 function mkPaineis(g,mine,ok){var P=MKPN.map(function(p){var l=[];p[3].forEach(function(k){if(g[k]&&ok(k))l=l.concat(g[k])});return {p:p,l:l}}).filter(function(x){return x.l.length});if(!P.length)return '';
   var pnl=function(x){var p=x.p,ab=!!MKPX[p[0]],n=ab?x.l.length:p[4];return '<section class="pnl pn-'+p[0]+'"><button type="button" class="pnh" data-mkpx="'+p[0]+'" aria-expanded="'+ab+'"><span class="fl">'+p[1]+'</span><b>'+p[2]+'</b><i aria-hidden="true">'+(x.l.length>p[4]?(ab?'⌃':'›'):'')+'</i></button><div class="pnb">'+x.l.slice(0,n).map(function(r){return mkPnItem(r,mine)}).join('')+'</div>'+(x.l.length>p[4]?'<button type="button" class="pnm" data-mkpx="'+p[0]+'">'+(ab?'Ver menos':'Ver mais ('+(x.l.length-p[4])+')')+' '+(ab?'⌃':'›')+'</button>':'')+'</section>'};
   /* 1.149.0: 3 colunas: Brasil | Exterior, Commodities e Moedas empilhados, cada um no seu espaço | Índices. A do meio é um pouco mais larga para os nomes caberem */
-  var by=function(re){return P.filter(function(x){return re.test(x.p[0])})},C=[],c1=by(/^br$/),c2=by(/^(ex|cm|mo)$/),c3=by(/^ix$/);
-  if(c1.length)C.push(['',pnl(c1[0]),'1fr']);if(c2.length)C.push([c2.length>1?'pncol':'',c2.map(pnl).join(''),c1.length&&c3.length?'1.1fr':'1fr']);if(c3.length)C.push(['',pnl(c3[0]),'1fr']);
-  return '<div class="pn3" style="grid-template-columns:'+C.map(function(c){return 'minmax(0,'+c[2]+')'}).join(' ')+'">'+C.map(function(c){return c[0]?'<div class="'+c[0]+'">'+c[1]+'</div>':c[1]}).join('')+'</div>'}
+  /* 1.166.0: Brasil | Commodities e Moedas | Índices e Exterior. Cada coluna é um .pncol (mkFit ajusta o tamanho das linhas para caber na tela) */
+  var by=function(re){return P.filter(function(x){return re.test(x.p[0])})},C=[],c1=by(/^br$/),c2=by(/^(cm|mo)$/),c3=by(/^ix$/).concat(by(/^ex$/));
+  if(c1.length)C.push(['c1',c1.map(pnl).join(''),'1fr']);if(c2.length)C.push(['c2',c2.map(pnl).join(''),'1.05fr']);if(c3.length)C.push(['c3',c3.map(pnl).join(''),'1.1fr']);
+  return '<div class="pn3" style="grid-template-columns:'+C.map(function(c){return 'minmax(0,'+c[2]+')'}).join(' ')+'">'+C.map(function(c){return '<div class="pncol pnc-'+c[0]+'" data-pnc="'+c[0]+'">'+c[1]+'</div>'}).join('')+'</div>'}
 /* mais do mercado: as telas que eram as abas Análise, Índices e Banco Central */
 /* 1.150.0: o Analisar tem 5 áreas, cada uma com tela própria (antes 4 dos 6 atalhos abriam a mesma tela com a mesma barra em cima) */
 var MKMAIS=[['comp','Ideias','🎯','gain'],['rank','Rankings','🏆','c4'],['cen','Cenário','🌎','c1']];/* 1.156.0: Comprar agora + Descobrir viraram Ideias (abas Sua lista | Sua carteira | Novas); Comparar saiu */

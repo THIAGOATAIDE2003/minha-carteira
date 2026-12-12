@@ -88,6 +88,7 @@ jobs:
       - run: node tests/lanca-novo.js
       - run: node tests/extrato-novo.js
       - run: node tests/sininho-fds.js
+      - run: node tests/mercado-colunas.js
       - run: node tests/evolucao-nova.js
       - run: node tests/contas-itens.js
       - run: node tests/erros.js
