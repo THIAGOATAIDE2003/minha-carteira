@@ -49,7 +49,9 @@ function mvAlerts(){var o=[],d=MD&&MD.d,tp=d&&d.tape,w=(d&&d.why&&d.why.it)||{},
 var NTFDS=/(guerra|sancoes|militar|opep|china|chines|tarifa| fed |federal reserve|juros|selic|copom|petrobras|reajuste|combustive|gasolina|diesel|bitcoin|cripto|petroleo|minerio|dolar|ibovespa|recessao|banco central)/;
 function ntFds(){var d=new Date().getDay();return d===0||d===6}
 function ntAoVivo(x){return /(^|[^a-z0-9])ao vivo([^a-z0-9]|$)/.test(ntNorm(x.t))}
-function ntBig(x){if(ntAoVivo(x))return false;if(x.n>=3)return true;return ntFds()?(x.sc>=9&&NTFDS.test(' '+ntNorm(x.t)+' ')):x.sc>=13}
+/* 1.164.0: troca de CEO/presidente (NTCEO) entra com importância 7+; assunto de mercado/macro (NTFDS + PIB, inflação, eleição...) com 10+ em dia útil */
+var NTCEO=/( ceo |presidente-executivo|presidente executivo|deixa o cargo|deixa o comando|renuncia|renunciou|demitido|afastado do cargo)/,NTMAC=/(pib|inflacao|eleic|calote|default|crise)/;
+function ntBig(x){if(ntAoVivo(x))return false;if(x.n>=3)return true;var t=' '+ntNorm(x.t)+' ';if(x.sc>=7&&NTCEO.test(t))return true;var mk=NTFDS.test(t)||NTMAC.test(t);return ntFds()?(x.sc>=9&&mk):(x.sc>=13||(x.sc>=10&&mk))}
 function ntBell(x,M){return !ntAoVivo(x)&&(ntBig(x)||!!ntWho(x,M))}
 /* Avisos de proventos das suas ações: anúncio novo, data-com chegando (até 3 dias) e pagamento chegando; guarda o que já viu para só avisar de novo anúncio */
 var DVSK=LS+'-dvseen';
@@ -83,7 +85,7 @@ function ntNova(id,ts){return ts>NT.seen&&!NTR[id]}
 function ntLer(id){if(!id||NTR[id])return;var now=Date.now(),c=now-5*864e5;NTR[id]=now;Object.keys(NTR).forEach(function(k){if(NTR[k]<c)delete NTR[k]});try{localStorage.setItem(NTRK,JSON.stringify(NTR))}catch(e){}}
 function mvId(m){return 'mv:'+m.k+(m.p>0?'+':'-')+new Date(m.ts).toDateString()}
 function alId(a){return 'al:'+(a.tk||'')+'|'+a.tx+'|'+a.ts}
-function ntUnread(){var n=0,M=ntTermMap();ntItems().forEach(function(x){if(ntNova(x.id,x.d*1000)&&x.d*1000>Date.now()-36*3600000&&ntBell(x,M))n++});try{mvAlerts().forEach(function(m){if(ntNova(mvId(m),m.ts))n++})}catch(e){}try{dvAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{entAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{riAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{avAlertas().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}return n}
+function ntUnread(){if(typeof ndItems==='function'){try{return ndItems().filter(function(z){return z.nw}).length}catch(e){}}var n=0,M=ntTermMap();ntItems().forEach(function(x){if(ntNova(x.id,x.d*1000)&&x.d*1000>Date.now()-36*3600000&&ntBell(x,M))n++});try{mvAlerts().forEach(function(m){if(ntNova(mvId(m),m.ts))n++})}catch(e){}try{dvAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{entAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{riAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{avAlertas().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}return n}
 function ntBadge(){var b=$('bellb');if(!b)return;var n=ntUnread();b.hidden=!n;b.textContent=n>99?'99+':String(n)}
 function loadNews(force){
   if(!S.keys.gh||NT.busy)return Promise.resolve();if(!force&&Date.now()-NT.at<8*60000&&NT.d)return Promise.resolve();

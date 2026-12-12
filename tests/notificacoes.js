@@ -25,7 +25,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
   ok('N3 o mesmo movimento não vira aviso novo a cada atualização (1 por dia e direção)', r.same, r.same);
   ok('N4 quando a IA explica, o motivo entra no aviso', r.why, r.why);
   ok('N5 Notícias no sininho: das suas ações (Itaú) e grandes (3 jornais, ou Fed com juros); a comum fica só no ícone de jornal', /Itaú anuncia/.test(r.hn) && /Petróleo despenca/.test(r.hn) && /Fed corta juros/.test(r.hn) && !/Varejo tem semana/.test(r.hn), r.hn.slice(0, 300));
-  ok('N6 Mercado vem logo depois de Tudo nas abas', r.first === 'data-ndt="mov"', r.first);
+  ok('N6 (1.164.0) só dois botões em cima: Todas e Suas ações', r.first === 'data-ndt="mine"', r.first);
   ok('N7 (1.148.0) notícia sua tem a etiqueta do código (ITUB4); grande mostra quantos jornais', r.tk.indexOf('ITUB4') >= 0 && r.big.indexOf('3 jornais') >= 0, [r.tk, r.big]);
   const al = await p.evaluate(() => { DV.up = [{ tk: 'ITUB4', tipo: 'JCP', dc: '2026-11-30', pay: '2027-01-04', val: 2.28, q: 100, r: 0.0228 }]; localStorage.setItem(LS + '-dvseen', JSON.stringify({})); ND.tab = 'all'; ndRender(); var it = document.querySelector('#nd-b .ndal'), d = document.querySelector('#nd .ndb'); return it ? [getComputedStyle(it).position, Math.round(it.getBoundingClientRect().height), Math.round(d.getBoundingClientRect().height)] : null });
   ok('N8 (1.148.1) aviso de dividendo é um item normal da lista, não ocupa a tela inteira', al && al[0] !== 'fixed' && al[1] < 140, al);
@@ -35,6 +35,6 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
       el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [mk(x0)], changedTouches: [mk(x0)] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [mk(x1)] })) };
     const ch = document.querySelector('#nd .ndt'), rola = ch.scrollWidth > ch.clientWidth; sw(ch.querySelector('button:last-child'), 300, 100); await new Promise(r => setTimeout(r, 300)); const aberta = !document.getElementById('nd').hidden;
     sw(document.querySelector('#nd h2, #nd .ndhd, #nd') , 300, 100); await new Promise(r => setTimeout(r, 400)); return { rola: rola, aberta: aberta, fechou: document.getElementById('nd').hidden } });
-  ok('N-lado arrastar as abas para o lado não fecha a gaveta; fora delas fecha', nl.rola && nl.aberta && nl.fechou, nl);
+  ok('N-lado (1.164.0: os 2 botões não rolam de lado) arrastar para o lado fecha a gaveta', nl.fechou, nl);
   ok('sem erro de JavaScript', er.length === 0, er);
   await b.close(); if (f) { console.log('✗ ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Notificações: tudo certo') })();

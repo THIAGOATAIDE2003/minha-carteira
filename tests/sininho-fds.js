@@ -19,8 +19,7 @@ const roda = async (b, quando, fn) => { const p = await (await b.newContext({ vi
   let [s, e1] = await roda(b, '2027-01-23T15:00:00-03:00', prep); ers = ers.concat(e1);
   ok('F1 sábado: só entra a de assunto de mercado (petróleo) e a de 5 jornais; "ao vivo" e a fraca de 14 pontos saem', s.big === '2,4' && s.bell === '2,4', s);
   ok('F2 topo: "Notícias de" com a hora do robô (recente, sem laranja)', /Notícias de \d\d:\d\d/.test(s.txt) && !s.old, s.txt.slice(0, 120));
-  ok('F3 Resumo da semana: Ibovespa −5,00%, S&P +10,00%, ALFA3 +20,00%', s.cards && /Ibovespa\s*−5,00%/.test(s.txt) && /Resumo da semana/.test(s.sem) && /S&P 500\s*\+10,00%/.test(s.sem) && /ALFA3\s*\+20,00%/.test(s.sem) && !/Dólar\s*[+−]/.test(s.sem), s.sem);
-  ok('F4 Agenda da semana: Copom e Fed de 27/01', /2 compromissos em 7 dias/.test(s.txt) && /Agenda da semana/.test(s.agd) && /qua 27\/01.*Copom decide a Selic/.test(s.agd) && /Fed decide os juros/.test(s.agd), s.agd);
+  ok('F3 (1.164.0) sábado: sem cartões de Semana/Agenda e sem Resumo da semana no sininho (só notícias)', !s.cards && !s.sem && !/Resumo da semana|Agenda da semana/.test(s.txt), s.txt.slice(0, 300));
   [s, e1] = await roda(b, '2027-01-25T15:00:00-03:00', prep); ers = ers.concat(e1);
   ok('F5 segunda: regra de dia útil (14 pontos entra, 9 não), "ao vivo" nunca', s.big === '3,4', s.big);
   ok('F6 segunda: sem os cartões de Semana e Agenda', !s.cards, s.txt.slice(0, 200));
@@ -33,7 +32,15 @@ const roda = async (b, quando, fn) => { const p = await (await b.newContext({ vi
     NT.seen = 1; document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault() }); const o = {};
     ndOpen(); await w(3000); o.aberto = ntUnread(); ndClose(); await w(300); o.fechou = ntUnread(); ndOpen(); await w(300);
     document.querySelector('#nd [data-nid="a"]').click(); await w(500); o.tocou = ntUnread(); o.aNova = !!document.querySelector('#nd .nw[data-nid="a"]'); o.bNova = !!document.querySelector('#nd .nw[data-nid="b"]'); o.badge = document.getElementById('bellb').textContent;
-    document.querySelector('#nd [data-ndlido]').click(); o.marcou = ntUnread(); o.vazio = /Você já viu tudo/.test(document.getElementById('nd-b').textContent); return o }); ers = ers.concat(e1);
+    document.querySelector('#nd [data-ndlido]').click(); o.marcou = ntUnread(); o.vazio = !document.querySelector('#nd .nw') && /Últimas 24 horas/.test(document.getElementById('nd-b').textContent); return o }); ers = ers.concat(e1);
   ok('F9 abrir 3 s e fechar não marca como lida; tocar marca só a tocada; "Marcar lidas" zera', s.aberto === 2 && s.fechou === 2 && s.tocou === 1 && !s.aNova && s.bNova && s.badge === '1' && s.marcou === 0 && s.vazio, s);
+  [s, e1] = await roda(b, '2027-01-25T15:00:00-03:00', () => { const now = Date.now() / 1000, it = [], mk = (id, t, n, sc, ago) => ({ id: id, t: t, s: 'J' + id, d: now - ago * 60, l: 'https://a/' + id, c: 'BR', sc: sc, n: n });
+    it.push(mk('i1', 'Ibovespa cai 3% na semana e fecha aos 165 mil pontos', 5, 16, 30), mk('i2', 'B3 registra queda semanal de 3% no Ibovespa', 2, 12, 40), mk('ceo', 'CEO da Vale deixa o cargo após três anos', 1, 8, 50), mk('fraca', 'Empresa de calçados abre loja nova', 1, 8, 55));
+    for (let k = 0; k < 14; k++) it.push(mk('x' + k, ['Votorantim', 'Embraer', 'Natura', 'Gerdau', 'Suzano', 'Klabin', 'Cosan', 'Raia', 'Localiza', 'Eletrobras', 'Sabesp', 'Copel', 'Cemig', 'Braskem'][k] + ' anuncia ' + ['fusão', 'aquisição', 'recompra', 'emissão', 'venda', 'parceria', 'investimento', 'demissões', 'balanço', 'plano', 'oferta', 'cisão', 'acordo', 'reestruturação'][k], 3, 14, 60 + k));
+    NT.d = { at: now - 60, itens: it }; NT.seen = 1; DV.up = [{ tk: 'ALFA3', tipo: 'Dividendo', dc: '2027-01-27', pay: '2027-02-10', val: 5, q: 10, r: 0.5 }]; localStorage.setItem(LS + '-dvseen', JSON.stringify({}));
+    dvAlerts(); DV.up = DV.up; const st = JSON.parse(localStorage.getItem(LS + '-dvseen')); Object.keys(st).forEach(k => st[k] = Date.now() - 1000); localStorage.setItem(LS + '-dvseen', JSON.stringify(st));
+    document.getElementById('bell').click(); const b = document.getElementById('nd-b'), rows = [...b.querySelectorAll('.ndi')];
+    return { n: rows.length, ids: rows.map(r => r.getAttribute('data-nid')), prov: rows.some(r => /Provento/.test(r.textContent) && /ALFA3/.test(r.textContent)), badge: document.getElementById('bellb').textContent, total: ndItems().length } }); ers = ers.concat(e1);
+  ok('F10 no máximo 10 na lista; Ibovespa repetido vira 1; troca de CEO entra; a fraca não; provento entra como item com etiqueta', s.n === 10 && s.ids.indexOf('i1') >= 0 && s.ids.indexOf('i2') < 0 && s.ids.indexOf('ceo') >= 0 && s.ids.indexOf('fraca') < 0 && s.prov && s.total > 10, s);
   ok('sem erro de JavaScript', ers.length === 0, ers);
   console.log(f ? '✗ Sininho 7 dias: ' + f + ' falha(s)' : '✓ Sininho 7 dias: tudo certo'); await b.close(); process.exit(f ? 1 : 0) })();

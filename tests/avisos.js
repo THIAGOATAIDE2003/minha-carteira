@@ -203,13 +203,13 @@ async function sintetico(b) {
     const g = $('nd-b').querySelector('[data-ndi]'); o.grupo = !!g; if (g) { g.click(); await esperar(400); o.ideias = [MKV, ANV, OPV, !$('mkttab').hidden]; }
     ndOpen(); await esperar(3000); o.lidoDepois = [ntUnread() - base, $('bellb').hidden]; $('nd-b').querySelector('[data-ndlido]').click(); o.marcou = [ntUnread() - base, $('bellb').hidden]; window.opData = so; return o; }, { t0: T0 });
   ok('A6 sininho: número = linhas não lidas (linha agrupada conta 1); tocar marca só a tocada; aberto 3 s não zera (1.163.0); "Marcar lidas" zera', A11.badge === String(A11.nao) && A11.nao === A11.linhas.length && A11.badgeVisivel && A11.lidoDepois[0] === 1 && A11.lidoDepois[1] === false && A11.marcou[0] === 0 && A11.marcou[1] === true, A11);
-  ok('A6/A9 gaveta: seção "Ideias e balanços das suas ações", linhas com role=button, aria-label, alvo ≥ 44 px e barra de "novo" de 3 px', A11.secao && A11.aria && A11.alvo >= 44 && A11.barra && A11.novas >= 3, A11);
+  ok('A6/A9 gaveta (1.164.0: ideias entram na lista com a etiqueta Ideia): linhas com role=button, aria-label, alvo ≥ 44 px e barra de "novo" de 3 px', A11.aria && A11.alvo >= 44 && A11.barra && A11.novas >= 3, A11);
   ok('Ajuste 4 e A6: ordem na gaveta (carteira antes de lista e de ideias); toque na ação abre a ação; toque na linha agrupada abre Mercado → Análise → Ideias novas', A11.ordem[0] && /^Nota subiu/.test(A11.ordem[0]) && /^Passou para Abaixo/.test(A11.ordem[1]) && /^5 ações são novas ideias/.test(A11.ordem[2]) && A11.abriu.join() === 'CART3' && A11.ideias && A11.ideias.slice(0, 3).join() === 'ana,opp,gar' && A11.ideias[3] === true, A11);
   const A12 = await E(async () => {
     const esperar = ms => new Promise(r => setTimeout(r, ms)), mk = (ty, tx, sub) => ({ k: ty + tx, ty: ty, tk: 'XSS3', g: 2, gv: 5, ts: Date.now(), tx: tx, sub: sub, n: 0, tks: [] });
     avGravar({ v: 1, ini: '', at: Date.now(), cand: 1, t: {}, log: [mk('nova', '<img src=x onerror="window.__xss=1">', '<b>negrito</b><script>window.__xss=2<\/script>')], ck: {} }); ndRender(); const b = $('nd-b');
-    const o = { img: b.querySelectorAll('img').length, xss: window.__xss === undefined, texto: /<img src=x/.test(b.textContent) && /<b>negrito<\/b>/.test(b.textContent) };
-    avGravar({ v: 1, ini: '', at: Date.now(), cand: 1, t: {}, log: [], ck: {} }); ndRender(); o.vazia = !/Ideias e balanços das suas ações/.test($('nd-b').textContent); return o; });
+    const o = { img: b.querySelectorAll('img[src="x"]').length, xss: window.__xss === undefined, texto: /<img src=x/.test(b.textContent) && /<b>negrito<\/b>/.test(b.textContent) };
+    avGravar({ v: 1, ini: '', at: Date.now(), cand: 1, t: {}, log: [], ck: {} }); ndRender(); o.vazia = !/<img src=x/.test($('nd-b').textContent); return o; });
   ok('A6 sem HTML injetável (esc em texto e ticker) e a seção some quando não há avisos', A12.img === 0 && A12.xss && A12.texto && A12.vazia, A12);
   /* ---------- A7 uma só bolinha vermelha ---------- */
   const A13 = await E(() => {
