@@ -198,3 +198,5 @@ body.carmain .asfab{display:none!important}
 .evm{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .evmn{text-transform:capitalize}.evmn small,.evm>span small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;text-transform:none}
 .evmr{text-align:right;font-weight:700}.evmr small{color:inherit;font-weight:500}
+/* 1.158.10: "sem cotação" embaixo do valor na tabela da Carteira */
+.avw{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.avsq{font-size:10.5px;color:var(--muted);white-space:nowrap}

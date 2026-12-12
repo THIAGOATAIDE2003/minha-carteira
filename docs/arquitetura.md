@@ -785,3 +785,6 @@ Com a cópia do mercado.json vindo do IndexedDB (assíncrona), o `provMD()` do b
 
 ### 1.158.9 — Mesma ordem das operações em todas as contas (`trOrd` em nucleo.js)
 `trOrd`: data; no mesmo dia, compra antes de qualquer outra operação; depois id. Usada pelo `computeRaw`, `irData` (que antes punha compra antes de venda mas sem desempate), Evolução, CDI/renda fixa (dados.js), `ipcAportes` e o câmbio do Início. Antes o `computeRaw` ordenava só por id: uma venda lançada antes da compra do mesmo dia dava outro preço médio na Carteira do que no Imposto. Teste: I2 em `tests/contas-itens.js`. Snapshot do exemplo e da carteira real sem mudança.
+
+### 1.158.10 — Ativo sem cotação e desdobramento
+Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa o preço médio e o ganho fica zero) mostra "sem cotação" pequeno embaixo do valor (`.avw .avsq`), com ⓘ no mesmo texto do aviso do Início. `sanitize()`: antes de apagar cotação 5× acima/abaixo do preço médio, vê se a razão fica a até 15% de 2, 3, 4, 5, 10, 20, 100 ou do inverso; se fica, mantém e avisa "possível desdobramento/grupamento de TICKER, confira" (mensagem do boot, `fixedMsg`). Teste: I3 em `tests/contas-itens.js`.

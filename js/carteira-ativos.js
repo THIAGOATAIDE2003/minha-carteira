@@ -68,7 +68,7 @@ function atvTable(R){
      filtros Todos/Ações/Exterior/Renda fixa, colunas Ativo | Total | Hoje | Valor visíveis e, arrastando, Quant. | Ganho R$ | Preço médio | Preço atual */
   var T=R.tot,fx=T.fxNow||1,dl=dayLbl(),rows=R.held.map(function(x){var us=x.p.market==='US',F=us?fx:1,pm=x.p.cN/x.p.qty,q=S.quotes[x.p.ticker];
     var tg=(x.P1-pm)*x.p.qty*F,dd=q&&q.prev&&q.src==='auto'?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty*F):null;
-    return {x:x,c:us?'US':'BR',tk:x.p.ticker,us:us,q:x.p.qty,v:x.p.qty*x.P1*F,vU:us?x.p.qty*x.P1:null,pm:pm,px:x.P1,t:pm?x.P1/pm-1:null,tg:tg,tgU:us?(x.P1-pm)*x.p.qty:null,dgU:us&&dd!=null?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty):null,d:dd!=null?(dzero(us,q.at)?0:q.price/q.prev-1):null,dg:dd,prev:q&&q.prev}});
+    return {x:x,c:us?'US':'BR',tk:x.p.ticker,us:us,q:x.p.qty,v:x.p.qty*x.P1*F,vU:us?x.p.qty*x.P1:null,pm:pm,px:x.P1,t:pm?x.P1/pm-1:null,tg:tg,tgU:us?(x.P1-pm)*x.p.qty:null,dgU:us&&dd!=null?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty):null,d:dd!=null?(dzero(us,q.at)?0:q.price/q.prev-1):null,dg:dd,prev:q&&q.prev,sq:!x.hasQuote}});
   (R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){var liq=CDI.dates.length?c.liq:c.t.price,ap=c.t.price,dg=null;try{dg=rfHoje(c)}catch(e){}
     rows.push({rf:c,c:'RF',tk:c.t.ticker,q:null,v:liq,pm:ap,px:null,t:ap?liq/ap-1:null,tg:liq-ap,d:dg!=null&&liq?dg/(liq-dg):null,dg:dg})});
   var has={BR:0,US:0,RF:0};rows.forEach(function(r){has[r.c]++});if(ATF!=='all'&&!has[ATF])ATF='all';
@@ -84,6 +84,8 @@ function atvTable(R){
     g.forEach(function(r){var F=r.us?usd:brl,qt=r.rf?'1 aplicação':num(r.q,r.us?4:0),qs=r.rf?'1 aplic.':num(r.q,r.us?2:0);
       var nm=r.rf?'<button type="button" class="a1" data-rfsh="1" aria-label="Ver a aplicação '+esc(r.tk)+'"><span class="an"><b>'+esc(r.tk)+'</b></span></button>':'<button type="button" class="a1" data-stk="'+esc(r.tk)+'" aria-label="Abrir análise de '+esc(r.tk)+'">'+tkLogo(r.tk,r.us)+'<span class="an"><b>'+esc(r.tk)+'</b></span></button>';
       var val=r.us&&!ATBRL&&isFinite(r.vU)?'<button type="button" class="av avb" data-atbrl="1" aria-label="Ver em reais">'+atVal(r.vU,usd)+'</button>':r.us?'<button type="button" class="av avb" data-atbrl="1" aria-label="Ver em dólar">'+atVal(r.v,brl)+'</button>':'<span class="av">'+atVal(r.v,brl)+'</span>';
+      /* 1.158.10: sem cotação o app usa o preço médio (lucro zero); marca discreta embaixo do valor, com o mesmo aviso do Início */
+      if(r.sq)val='<span class="avw">'+val+bal('Sem preço atual para '+r.tk+'. Usei o preço médio até a cotação chegar, então o ganho aparece zerado.','<small class="avsq">sem cotação</small>')+'</span>';
       h+='<div class="atr'+(r.rf?' arf':'')+'">'+nm+
         vpill(r.t,r.tk+': '+sgn(r.tg)+(r.rf?' de rendimento líquido desde a aplicação (aplicado '+brl.format(r.pm)+')':' desde a compra ('+qt+(r.us?' cotas':' ações')+', preço médio '+F.format(r.pm)+', agora '+F.format(r.px)+(r.us?'; em reais pelo dólar de hoje, sem câmbio. Em dólar: '+sgU(r.tgU):'')+')')+'.')+
         vpill(r.d,r.tk+(r.rf?' rendeu no último dia útil':dl.t==='hoje'?' hoje':' no último pregão ('+dl.d+')')+': '+(r.dg!=null?sgn(r.dg)+(r.us&&r.dgU!=null?' · em dólar '+sgU(r.dgU):'')+(r.rf?'':' (de '+F.format(r.prev)+' para '+F.format(r.px)+')'):'sem dado')+'.')+

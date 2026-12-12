@@ -28,5 +28,16 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   ok('I2c sem aviso de "venda maior que a quantidade"', !/maior/i.test(i2.avisos), i2);
   await p.context().close();
 
+  /* ITEM 3: sem cotação e desdobramento. ALFA3 PM 100, cotação 10,10 (razão 0,101 ≈ 1/10: desdobramento) fica; BETA3 PM 10, cotação 1,37 (razão 0,137: nada perto de 1/5, 1/10...) é apagada; GAMA3 sem cotação */
+  p = await abre({ trades: [{ id: 'a', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 10, price: 100, taxa: 0, date: '2026-01-05' }, { id: 'b', side: 'buy', market: 'BR', ticker: 'BETA3', qty: 10, price: 10, taxa: 0, date: '2026-01-05' }, { id: 'c', side: 'buy', market: 'BR', ticker: 'GAMA3', qty: 10, price: 20, taxa: 0, date: '2026-01-05' }] }, '2026-06-01T12:00:00-03:00');
+  const i3 = await p.evaluate(() => { S.quotes = { ALFA3: { price: 10.1, prev: 10.1, at: Date.now(), src: 'auto' }, BETA3: { price: 1.37, prev: 1.37, at: Date.now(), src: 'auto' } }; CMEMO = null;
+    const msg = sanitize(); CMEMO = null; showTab('ativos'); render();
+    const linha = tk => { const b = [...document.querySelectorAll('.atr [data-stk]')].filter(x => x.getAttribute('data-stk') === tk)[0]; return b ? b.closest('.atr').innerText.replace(/\s+/g, ' ') : '' };
+    return { msg: msg, alfa: !!S.quotes.ALFA3, beta: !!S.quotes.BETA3, gama: linha('GAMA3'), alfaL: linha('ALFA3') } });
+  ok('I3a razão perto de 1/10: não apaga a cotação e avisa "possível desdobramento de ALFA3"', i3.alfa && /possível desdobramento de ALFA3, confira/.test(i3.msg), i3);
+  ok('I3b razão sem fator de evento: apaga como antes (BETA3)', !i3.beta && /Apaguei valores.*BETA3 a 1,37/.test(i3.msg), i3);
+  ok('I3c linha do ativo sem cotação mostra "sem cotação" (e a com cotação não)', /sem cotação/.test(i3.gama) && !/sem cotação/.test(i3.alfaL), i3);
+  await p.context().close();
+
   ok('sem erro de JavaScript', er.length === 0, er);
   console.log(f ? '✗ Contas (itens): ' + f + ' falha(s)' : '✓ Contas (itens): tudo certo'); await b.close(); process.exit(f ? 1 : 0) })();

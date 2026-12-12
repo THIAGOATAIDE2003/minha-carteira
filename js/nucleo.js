@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.158.9';
+var VERSAO='1.158.10';
 /* diferença de Brasília para UTC num instante (ms; −3 h hoje), pelo fuso oficial: se o horário de verão voltar, datas e horários de corte continuam certos. Guardada por hora (é usada em laços) */
 var BRO={},BRF=null;function brOff(ms){var h=Math.floor((ms==null?Date.now():ms)/3600000);if(BRO[h]!=null)return BRO[h];var o=-10800000;
   try{BRF=BRF||new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});var p={};BRF.formatToParts(new Date(h*3600000)).forEach(function(x){p[x.type]=x.value});
@@ -62,10 +62,13 @@ function warnIn(m){var s=document.getElementById('status');if(s){s.className='ms
 function sanitize(){
   var msgs=[];
   if(S.fx&&S.fx.rate&&(S.fx.rate<3||S.fx.rate>10)){msgs.push('dólar de '+num(S.fx.rate,2));S.fx=null}
-  compute().held.forEach(function(x){var m=S.quotes[x.p.ticker];if(m&&(m.price>x.P0*5||m.price<x.P0/5)){msgs.push(x.p.ticker+' a '+num(m.price,2));delete S.quotes[x.p.ticker]}});
-  if(!msgs.length)return '';
+  /* 1.158.10: preço 5× acima ou abaixo do preço médio costuma ser vírgula errada, mas pode ser desdobramento/grupamento: se a razão fica a até 15% de 2, 3, 4, 5, 10, 20 ou 100 (ou do inverso), não apaga e avisa */
+  var ev=[];compute().held.forEach(function(x){var m=S.quotes[x.p.ticker];if(!m||!(m.price>x.P0*5||m.price<x.P0/5))return;var r=m.price/x.P0;
+    if([2,3,4,5,10,20,100].some(function(f){return Math.abs(r/f-1)<=0.15||Math.abs(r*f-1)<=0.15})){ev.push('possível '+(r<1?'desdobramento':'grupamento')+' de '+x.p.ticker+', confira');return}
+    msgs.push(x.p.ticker+' a '+num(m.price,2));delete S.quotes[x.p.ticker]});
+  if(!msgs.length)return ev.length?ev.join('; ').replace(/^./,function(c){return c.toUpperCase()})+'.':'';
   save();
-  return 'Apaguei valores digitados que pareciam errados ('+msgs.join(', ')+'). Se quiser, digite de novo com a vírgula.';
+  return 'Apaguei valores digitados que pareciam errados ('+msgs.join(', ')+'). Se quiser, digite de novo com a vírgula.'+(ev.length?' Também: '+ev.join('; ')+'.':'');
 }
 var MK={fxSeries:{},fxDates:[],fxLatest:null,fxLatestDate:'',fxMeta:null};
 function ingestFx(d){MK.fxMeta=d||null;MK.fxSeries=(d&&d.series)||{};MK.fxDates=Object.keys(MK.fxSeries).sort();var n=MK.fxDates.length;MK.fxLatestDate=n?MK.fxDates[n-1]:'';MK.fxLatest=n?MK.fxSeries[MK.fxLatestDate]:null}
