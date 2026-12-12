@@ -1,0 +1,25 @@
+/* 1.158.6: Evolução nova (Patrimônio, Valor aplicado, Resultado; 6M · 1A · Tudo; tipos; linha; Mês a mês). Uso: node tests/evolucao-nova.js */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 360, height: 800 } })).newPage(); let f = 0; const ok = (m, c, x) => { console.log((c ? '✓ ' : '✗ ') + m + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++ };
+  const er = []; p.on('pageerror', e => er.push(e.message));
+  await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+  await p.clock.setFixedTime(new Date('2026-12-12T12:00:00-03:00'));
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = 1; localStorage.clear(); const T = [];
+    ['2026-01-10', '2026-03-10', '2026-05-10', '2026-07-10', '2026-09-10', '2026-11-10'].forEach((d, i) => T.push({ id: 'b' + i, side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 10, price: 10 + i, taxa: 0, date: d }));
+    T.push({ id: 'u', side: 'buy', market: 'US', ticker: 'VT', qty: 2, price: 100, fx: 5, taxa: 0, date: '2026-06-10' });
+    localStorage.setItem('minha-carteira-v1', JSON.stringify({ keys: {}, pend: [], trades: T, fx: { rate: 5, src: 'manual' }, quotes: { ALFA3: { price: 16, prev: 16, at: Date.now(), src: 'auto' }, VT: { price: 110, prev: 110, at: Date.now(), src: 'auto' } } })) });
+  await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(300);
+  const a = await p.evaluate(() => { showTab('evolucao'); const el = document.getElementById('evotab'), tx = s => (el.querySelector(s) || {}).textContent || '';
+    const all = evoData(), L = all[all.length - 1], v = ['BR', 'US', 'RF'].reduce((s, k) => s + L.seg[k].v, 0), c = ['BR', 'US', 'RF'].reduce((s, k) => s + L.seg[k].c, 0);
+    const meses = el.querySelectorAll('.evm').length, rs = [...el.querySelectorAll('.evmr')].map(e => e.firstChild.textContent);
+    return { n: all.length, meses: meses, big: tx('.evbig'), esp: brl.format(v), apl: tx('.evkp b'), espc: brl.format(c), res: tx('.evres b'), espg: sgn(v - c), rs: rs, q: [...el.querySelectorAll('[data-evq]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(), tp: [...el.querySelectorAll('[data-evt2]')].map(b => b.textContent).join(), filtros: !!el.querySelector('[data-evf="open"]'), svg: !!el.querySelector('.evpl2 svg path') } });
+  ok('E1 topo: Patrimônio, Valor aplicado e Resultado do último mês', a.big === a.esp && a.apl === a.espc && a.res.indexOf(a.espg) === 0, a);
+  ok('E2 6M · 1A · Tudo e os tipos em botões (sem a janela Filtros); gráfico de linha', a.q === '6M,1A,Tudo*' && a.tp === 'Tudo,Ações,Exterior' && !a.filtros && a.svg, a);
+  ok('E3 Mês a mês: uma linha por mês, a mais nova em cima', a.meses === a.n && a.n >= 12, a);
+  const soma = await p.evaluate(() => { const P = evoData().map(r => ['BR', 'US', 'RF'].reduce((o, k) => (o.v += r.seg[k].v, o.c += r.seg[k].c, o), { v: 0, c: 0 })); let s = 0; P.forEach((o, i) => { s += (o.v - o.c) - (i ? P[i - 1].v - P[i - 1].c : 0) }); const L = P[P.length - 1]; return [s, L.v - L.c] });
+  ok('E4 a soma dos resultados de todos os meses é o resultado de hoje', Math.abs(soma[0] - soma[1]) < 1e-6, soma);
+  const b6 = await p.evaluate(() => { document.querySelector('[data-evq="6"]').click(); const el = document.getElementById('evotab'); const r = { m: el.querySelectorAll('.evm').length, on: el.querySelector('[data-evq="6"]').getAttribute('aria-pressed'), ls: JSON.parse(localStorage.getItem('minha-carteira-v1-evof')).p };
+    document.querySelector('[data-evt2="US"]').click(); r.us = (el.querySelector('.evhd .lbl') || {}).textContent; r.t = EVF.t; document.querySelector('[data-evq="all"]').click(); document.querySelector('[data-evt2="all"]').click(); return r });
+  ok('E5 6M mostra 6 meses e fica salvo; tipo Exterior filtra (título "Patrimônio · Exterior")', b6.m === 6 && b6.on === 'true' && b6.ls === '6' && b6.t === 'US' && /Exterior/.test(b6.us), b6);
+  ok('sem erro de JavaScript', er.length === 0, er);
+  console.log(f ? '✗ Evolução nova: ' + f + ' falha(s)' : '✓ Evolução nova: tudo certo'); await b.close(); process.exit(f ? 1 : 0) })();

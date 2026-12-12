@@ -82,7 +82,7 @@ async function principal(b) {
   ok('U6 Perfil, Assistente, Notícias, Faixa, Organizar abas e Sino: abrem e fecham com Voltar', Object.values(r6).every(v => v[0] && v[1]), r6);
   const pe = await (async () => { await p.evaluate(() => { showTab('ativos'); document.querySelector('[data-cv="evo"]') && document.querySelector('[data-cv="evo"]').click(); }); await esp(p, 400); const a = await est(p);
     const abre = await p.evaluate(() => { var b = document.querySelector('[data-evf="open"]'); if (!b) return false; b.click(); return true; }); await esp(p, 350); const m = await est(p); await volta(p, 600); const d = await est(p); return [abre, m.ab.join(), d.ab.length, d.i === a.i]; })();
-  ok('U6 filtro de Evolução: abre e Voltar fecha (a tela de detalhe da Carteira segue como camada "cvbar")', pe[0] && pe[1] === 'evsheet,cvbar' && pe[2] === 1 && pe[3], pe);
+  ok('U6 (1.158.6) Evolução sem a janela Filtros (período e tipo viraram botões na tela)', !pe[0], pe);
   const pv = await (async () => { await p.evaluate(() => showTab('proventos')); await esp(p, 400); const a = await est(p);
     const abre = await p.evaluate(() => { var b = document.querySelector('[data-pvo]'); if (!b) return false; b.click(); return true; }); await esp(p, 350); const m = await est(p); await volta(p, 600); const d = await est(p); return [abre, m.ab.join(), d.ab.length, d.i === a.i]; })();
   ok('U6 Proventos (painel redesenhado): abre e Voltar fecha', pv[0] && pv[1] === 'pv' && pv[2] === 0 && pv[3], pv);
@@ -194,8 +194,8 @@ async function segunda(b) {
     ok('B3b atalho Lucro abre a tela com "‹ Ativos"; o Voltar do celular volta para Ativos (não sai da Carteira)', c1.ab.join() === 'cvbar' && c2.ab.length === 0 && c2.i === c0.i && v2[0] === 'ativos' && v2[1] === 'pos' && v2[2] === true, [c0, c1, c2, v2]); }
   await p.__ctx.close(); p = await novo(b, { antes: 1 });
   await p.evaluate(() => { showTab('ativos'); document.querySelector('[data-cv="evo"]').click(); }); await esp(p, 400); const e0 = await est(p);
-  await p.evaluate(() => document.querySelector('[data-evf="open"]').click()); await esp(p, 350); const e1 = await est(p); await p.evaluate(() => { setHtml(document.getElementById('evotab'), '<div class="panel">novo</div>'); }); await esp(p, 700); const e2 = await est(p);
-  ok('R5 filtro de Evolução aberto e a tela trocada por baixo: idem (observador do #evotab)', e1.ab.join() === 'evsheet,cvbar' && e2.ab.join() === 'cvbar' && e2.i === e0.i && e2.D === e0.D, [e0, e1, e2]);
+  await esp(p, 350); const e1 = await est(p);/* 1.158.6: a Evolução não tem mais a janela Filtros: só confere que trocar a tela por baixo mantém a camada */ await p.evaluate(() => { setHtml(document.getElementById('evotab'), '<div class="panel">novo</div>'); }); await esp(p, 700); const e2 = await est(p);
+  ok('R5 (1.158.6) Evolução trocada por baixo: idem (observador do #evotab)', e1.ab.join() === 'cvbar' && e2.ab.join() === 'cvbar' && e2.i === e0.i && e2.D === e0.D, [e0, e1, e2]);
   await p.__ctx.close();
   p = await novo(b, { antes: 1 }); await p.evaluate(() => { window.__mkc = 0; document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-mk="close"]')) window.__mkc++; }, true); });
   await camadas.mercados(p); await esp(p, 300); await volta(p); const q = await p.evaluate(() => window.__mkc);
