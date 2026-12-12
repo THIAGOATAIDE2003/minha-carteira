@@ -39,7 +39,7 @@ function lucroHtml(R){var T=R.tot,base=perfHtml(R),P=PERFP||{};if(!P.A)return ba
   var h='';
   if(LUV==='res'){var det=(P.A.match(/<details>[\s\S]*<\/details>/)||[''])[0];
     h='<div class="panel luhero"><div class="lugrid">'+luTile('luc',T.gain>=0?'var(--gain)':'var(--loss)','Lucro total',sgn(T.gain),pct(T.simple)+' sobre o que você colocou','luc')+
-      luTile('rit','var(--c1)','Ritmo ao ano',T.xirr==null?'—':pct(T.xirr),'considera as datas')+
+      (T.days<365&&xirrPer(T)!=null?luTile('rit','var(--c1)','No período',pct(xirrPer(T)),'ao ano: '+pct(T.xirr),null,'Quanto a carteira rendeu desde a 1ª compra ('+T.days+' dias), levando em conta a data de cada compra e venda (TIR do período). Embaixo, o mesmo ritmo esticado para 1 ano inteiro: com menos de 1 ano de carteira ele exagera.'):luTile('rit','var(--c1)','Ritmo ao ano',T.xirr==null?'—':pct(T.xirr),'considera as datas'))+/* 1.158.11 */
       luTile('col','var(--c4)','Você colocou',brl.format(T.contrib),'do seu bolso')+luTile('val','var(--c6,var(--gain))','Vale hoje',brl.format(T.value+T.cash),T.cash>0.5?'com '+brl.format(T.cash)+' parado':'tudo aplicado','pat')+
       luTile('mes','var(--c2)','Este mês',mes?sgn(mes.v):'—',mes&&mes.n?pct(mes.v/(mes.b/mes.n))+' em '+PDMN[+hj.slice(5,7)-1]:'')+luTile('ano','var(--c5,var(--loss))','Este ano',M.length?sgn(ano):'—',hj.slice(0,4)+(M.length&&M[0].k.slice(0,4)===hj.slice(0,4)?' · desde a 1ª compra':''))+
       luTile('hoj','var(--gain)','O que você tem hoje rendeu',sgn(pz),T.cost>0?pct(pz/T.cost)+' sobre o que pagou':'')+luTile('bol','var(--c4)','Já no seu bolso',sgn(bol),'vendas e proventos, menos taxas')+(typeof ipcTiles==='function'?ipcTiles(R):'')+'</div>'+(det?det.replace('<details>','<details class="ludet">'):'')+'</div>'+

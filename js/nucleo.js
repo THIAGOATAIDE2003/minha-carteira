@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.158.10';
+var VERSAO='1.158.11';
 /* diferença de Brasília para UTC num instante (ms; −3 h hoje), pelo fuso oficial: se o horário de verão voltar, datas e horários de corte continuam certos. Guardada por hora (é usada em laços) */
 var BRO={},BRF=null;function brOff(ms){var h=Math.floor((ms==null?Date.now():ms)/3600000);if(BRO[h]!=null)return BRO[h];var o=-10800000;
   try{BRF=BRF||new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});var p={};BRF.formatToParts(new Date(h*3600000)).forEach(function(x){p[x.type]=x.value});
@@ -131,6 +131,9 @@ var CMEMO=null;
 function compute(){if(CMEMO)return CMEMO;return computeRaw()}
 /* ordem das operações (1.158.9): data; no mesmo dia, compra antes do resto; depois id. Usada por todas as contas que refazem a carteira em ordem */
 function trOrd(a,b){var ra=a.side==='buy'?0:1,rb=b.side==='buy'?0:1;return a.date<b.date?-1:a.date>b.date?1:ra!==rb?ra-rb:(a.id<b.id?-1:a.id>b.id?1:0)}
+/* 1.158.11: rentabilidade do período ponderada pelo dinheiro (a TIR anual trazida para os dias da carteira, mesmos dias de calendário que o xirr usa); com menos de 1 ano é ela que aparece em destaque.
+   Fica fora do compute() de propósito: o resultado do compute é conferido byte a byte pelos testes (V14, P11, G7, K9, C6, C8, V1) */
+function xirrPer(T){if(!T||T.xirr==null||!isFinite(T.xirr))return null;var f=null;S.trades.forEach(function(t){if(!f||t.date<f)f=t.date});if(!f)return null;return Math.pow(1+T.xirr,Math.round((Date.parse(today())-Date.parse(f))/864e5)/365)-1}
 function computeRaw(){
   var by={},warns=[],flows=[],bought=0,proceeds=0,divs=0,cash=0,contrib=0;
   /* 1.158.9: no mesmo dia, compra antes de venda (e do resto), depois id — mesma regra do irData; antes era só id, e uma venda lançada antes da compra do dia dava outro preço médio */

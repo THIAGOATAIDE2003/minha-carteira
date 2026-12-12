@@ -788,3 +788,6 @@ Com a cópia do mercado.json vindo do IndexedDB (assíncrona), o `provMD()` do b
 
 ### 1.158.10 — Ativo sem cotação e desdobramento
 Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa o preço médio e o ganho fica zero) mostra "sem cotação" pequeno embaixo do valor (`.avw .avsq`), com ⓘ no mesmo texto do aviso do Início. `sanitize()`: antes de apagar cotação 5× acima/abaixo do preço médio, vê se a razão fica a até 15% de 2, 3, 4, 5, 10, 20, 100 ou do inverso; se fica, mantém e avisa "possível desdobramento/grupamento de TICKER, confira" (mensagem do boot, `fixedMsg`). Teste: I3 em `tests/contas-itens.js`.
+
+### 1.158.11 — Rentabilidade no período com menos de 1 ano
+`xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
