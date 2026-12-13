@@ -4,7 +4,7 @@
 var USK=LS+'-uso',USO=null,USA='',USN=0;
 function usoLoad(){if(!USO){try{USO=JSON.parse(localStorage.getItem(USK)||'null')}catch(e){USO=null}if(!USO||!USO.t)USO={d0:Date.now(),t:{}}}return USO}
 function usoSalva(){try{localStorage.setItem(USK,JSON.stringify(USO))}catch(e){}}
-var USMK={ana:'Análise',opp:'Ideias',gar:'Ideias › Novas',rank:'Rankings',cen:'Cenário econômico',mundo:'Maiores do mundo',fg:'Medo e ganância',bc:'Banco Central'};
+var USMK={ana:'Análise',opp:'Radar',gar:'Radar',rank:'Rankings',cen:'Cenário econômico',mundo:'Maiores do mundo',fg:'Medo e ganância',bc:'Banco Central'};
 var USCV={pos:'Carteira',evo:'Evolução',perf:'Lucro',risk:'Saúde da carteira',cx:'Câmbio',ext:'Extrato',ir:'Imposto'};
 var USLU={res:'Resumo',ori:'Origem',atv:'Por ativo',tmp:'No tempo',ven:'Vender hoje'};
 /* qual tela está na frente agora (a de cima ganha: janela aberta > aba) */

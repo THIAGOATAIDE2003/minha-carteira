@@ -300,7 +300,7 @@ async function real(b) {
   console.log('   fotos reais 24→26/11 sem estrela:', JSON.stringify(R4.semEstrela), '· com estrela:', JSON.stringify(R4.comEstrela), '· Ideias 24:', R4.d24, '· 26:', R4.d26);
   /* A7 com dados reais: sem número nos botões, mesmo com opData().n > 0 */
   const R5 = await E(() => { MKV = 'home'; MKAN = 1; OPC = { k: '', r: null }; const n = opData().n; renderMkt(); var t = [].slice.call(document.querySelectorAll('.mkal[data-mkgo] b')).map(b => b.textContent.trim()); MKAN = 0; MKV = 'ana'; ANV = 'opp'; renderMkt(); return { n: n, mkb: document.querySelectorAll('.mkb').length, btn: '|' + t.join('|') + '|' + [].slice.call(document.querySelectorAll('#anseg button')).map(b => b.textContent.trim()).join('|') }; });
-  ok('A7 dados reais: opData().n > 0 e mesmo assim nenhum número vermelho nos botões Análise e Ideias', R5.n > 0 && R5.mkb === 0 && /\|Ideias\|Rankings\|/.test(R5.btn) && /\|Sua lista[^|]*\|Sua carteira\|Novas$/.test(R5.btn), R5);
+  ok('A7 dados reais (1.168.0: Radar, sem as abas): opData().n > 0 e mesmo assim nenhum número vermelho nos botões', R5.n > 0 && R5.mkb === 0 && /\|Radar\|Rankings\|/.test(R5.btn) && !/Sua lista|Sua carteira|Novas/.test(R5.btn), R5);
   ok('Dados reais: nenhum erro de JavaScript', pg.__erros.length === 0, pg.__erros.slice(0, 3));
   await pg.context().close();
 }
