@@ -49,32 +49,53 @@ function vendaCalc(R){
   return out.segs.length?out:null}
 function vendaHtml(R){
   var V=vendaCalc(R);if(!V)return '';
-  var fm=function(n){return String(n).replace('.',',')},T=R.tot;
-  var row=function(l,n,o){o=o||{};return '<li'+(o.tot?' class="tot"':'')+'><span>'+l+'</span><span class="num '+(o.cl===undefined?'':o.cl)+'">'+(o.sg?sgn(n):brl.format(n))+'</span></li>'};
+  var fm=function(n){return String(n).replace('.',',')},T=R.tot,X=function(n){return brl.format(Math.abs(n))};
+  /* 1.176.0: cada valor na sua linha, com de onde vem e o que desconta (mesmo visual do Lucro › Resumo: .lur/.lubox) */
+  var ln=function(rot,sub,v,cl,tot){return '<div class="lur'+(tot?' tot':'')+'"><span class="lurt"><span>'+rot+'</span>'+(sub||[]).map(function(x){return '<small>'+x+'</small>'}).join('')+'</span><b class="num pv '+(cl||'')+'">'+v+'</b></div>'};
+  var box=function(t,inner,ex){return '<div class="panel lubox"><h2>'+t+(ex?' '+bal(ex):'')+'</h2>'+inner+'</div>'};
   var br=V.segs.filter(function(x){return x.k==='br'})[0],us=V.segs.filter(function(x){return x.k==='us'})[0],rf=V.segs.filter(function(x){return x.k==='rf'})[0];
-  var liqSeg=function(x){return '<div class="vsr"><div class="vsh"><span>'+x.n+'</span><b class="num">'+brl.format(x.v-x.custo)+'</b></div><small>Vale '+brl.format(x.v)+' hoje'+(x.custo>0.005?' · custos de venda −'+brl.format(x.custo):' · sem custos de venda')+'</small></div>'};
-  var h='<div class="panel"><h2>Se vendesse tudo hoje '+bal('Quanto você teria em reais e quanto as posições de hoje ainda te dariam de lucro se vendesse tudo agora e trouxesse o dinheiro para a conta brasileira, já descontando os custos e os impostos. O que você já ganhou antes com vendas e proventos aparece à parte, porque esse dinheiro já está no seu bolso. É uma estimativa: o spread muda a cada dia e o IR final é fechado na declaração anual.')+'</h2>'+
-    '<p class="note" style="margin:-6px 0 4px">Você ficaria com</p><div class="num" style="font-size:30px;font-weight:700">'+brl.format(V.valor)+'</div>'+
-    '<p style="margin:6px 0 0">Lucro se vender hoje: <b class="num '+cls(V.hoje)+'">'+sgn(V.hoje)+'</b> <span class="muted small">(depois dos custos e impostos)</span></p>'+
-    '<h3 style="margin:18px 0 0;font-size:15px">1. O que você teria</h3><div style="padding-top:2px">'+V.segs.map(liqSeg).join('')+
-    (V.cash>0.005?'<div class="vsr"><div class="vsh"><span>Saldo parado na carteira</span><b class="num">'+brl.format(V.cash)+'</b></div><small>Dinheiro de proventos e vendas que você ainda não reinvestiu</small></div>':'')+
-    '<div class="vsr tot"><div class="vsh"><span>Total que você teria</span><b class="num">'+brl.format(V.valor)+'</b></div></div></div>'+
-    '<h3 style="margin:14px 0 0;font-size:15px">2. Lucro se vender hoje</h3><ul class="calc" style="margin-top:6px">'+
-    (br?row('Ações e FIIs do Brasil (preço)',br.luc,{sg:1,cl:cls(br.luc)}):'')+(us?row('Dólares (VT e câmbio)',us.luc,{sg:1,cl:cls(us.luc)}):'')+(rf?row('Renda fixa',rf.luc,{sg:1,cl:cls(rf.luc)}):'')+
-    row('Custos para vender (IR, IOF e spread)',-V.custo,{sg:1,cl:cls(-V.custo)})+
-    row('Lucro se vender hoje',V.hoje,{sg:1,cl:cls(V.hoje),tot:1})+'</ul>'+
-    '<p class="note" style="margin:8px 0 0">Só o que as posições de hoje te dariam: você pagou <b>'+brl.format(V.pago)+'</b> e elas valem <b>'+brl.format(V.pos)+'</b> ('+sgn(V.posLuc)+'), menos os custos para vender.</p>'+
-    (Math.abs(V.bolso)>0.005?'<ul class="calc" style="margin-top:10px"><li><span>Já ganho antes <span class="muted small">(vendas e proventos, menos taxas da B3) — já está no seu bolso e foi reinvestido, por isso não entra acima</span></span><span class="num muted">'+sgn(V.bolso)+'</span></li>'+
-      row('Lucro total, já sem os custos de venda',V.lucro,{sg:1,cl:cls(V.lucro),tot:1})+'</ul>':'')+
-    '<h3 style="margin:14px 0 0;font-size:15px">3. Conferindo</h3><ul class="calc" style="margin-top:6px">'+row('Você colocou do seu bolso',V.contrib)+row('Você ficaria com',V.valor)+row('Diferença (lucro total, já sem os custos de venda)',V.valor-V.contrib,{sg:1,cl:cls(V.valor-V.contrib),tot:1})+'</ul>'+
-    '<details><summary>Ver os impostos e ajustar</summary><ul class="calc small" style="margin-top:10px">'+
-    (br?'<li><span>IR nas ações do Brasil '+(br.isento?'(vendas até R$ 20 mil no mês: isento)':'(15% sobre o lucro)')+'</span><span class="num">'+brl.format(br.iA)+'</span></li>'+(br.iF>0.005?'<li><span>IR nos FIIs (20% sobre o lucro)</span><span class="num">'+brl.format(br.iF)+'</span></li>':''):'')+
-    (us?'<li><span>Spread do Inter ('+fm(VND.spr)+'%)</span><span class="num">'+brl.format(us.spr)+'</span></li><li><span>IOF dólar para real ('+fm(VND.iof)+'%)</span><span class="num">'+brl.format(us.iof)+'</span></li><li><span>IR no exterior ('+fm(VND.ir)+'% do lucro em reais)</span><span class="num">'+brl.format(us.ir)+'</span></li>':'')+
-    '</ul>'+(us?'<div class="keys" style="margin-top:10px">'+
+  var uh=R.held.filter(function(x){return x.p.market==='US'}),cam=uh.reduce(function(a,x){return a+x.p.cN*x.F1-x.p.cB},0),ini=V.posLuc-cam;
+  var pl=function(n){return n>=0.005?'lucro':n<=-0.005?'prejuízo':''},frase=Math.abs(V.hoje)<0.005?'Você sairia <b>no zero a zero</b>: as posições de hoje valem o que você pagou por elas, já contando custos e impostos.':
+    'Você teria <b class="'+cls(V.hoje)+'">'+pl(V.hoje)+' de '+X(V.hoje)+'</b>: as posições de hoje valem '+(V.hoje>0?'mais':'menos')+' do que você pagou por elas, já descontando os custos e impostos da venda.';
+  var h='<div class="panel luhero2"><small>Se vendesse tudo agora '+bal('Quanto você teria em reais se vendesse tudo agora e trouxesse o dinheiro para a conta brasileira, já descontando custos e impostos. A conta refaz sozinha a cada atualização de preço (ações do Brasil a cada 15 minutos, VT e dólar a cada 5). É uma estimativa: o spread muda a cada dia e o IR final é fechado na declaração anual.')+'</small><span class="muted small">Você ficaria com</span><b class="num pv">'+brl.format(V.valor)+'</b><p>'+frase+'</p></div>';
+  /* 1. o que você teria */
+  var b1='';
+  if(br)b1+=ln('Ações e FIIs do Brasil',['Valem '+brl.format(br.v)+' hoje (quantidade × preço de agora).',br.custo>0.005?'Desconta o IR: '+(br.iA>0.005?brl.format(br.iA)+' das ações (15% do lucro, vendas acima de R$ 20 mil no mês)':'')+(br.iA>0.005&&br.iF>0.005?' + ':'')+(br.iF>0.005?brl.format(br.iF)+' dos FIIs (20% do lucro)':'')+'.':
+    (br.luc<0?'Nada a descontar: está no prejuízo, e sem lucro não tem IR.':'Nada a descontar: vendas de ações até R$ 20 mil no mês não pagam IR.')],brl.format(br.v-br.custo));
+  if(us){var u0=uh[0],un=uh.length===1?'VT':'Ações dos EUA';
+    b1+=ln(un+' (em dólar)',[uh.length===1?num(u0.p.qty,4).replace(/,?0+$/,'')+' cotas × '+usd.format(u0.P1)+' × dólar de R$ '+num(u0.F1,4)+' = <b>'+brl.format(us.v)+'</b>':'Valem <b>'+brl.format(us.v)+'</b> hoje, no dólar de R$ '+num(T.fxNow,2)+'.',
+      '− Spread do câmbio ('+fm(VND.spr)+'%, a diferença que a corretora cobra para trocar dólar por real): −'+brl.format(us.spr),
+      '− IOF ('+fm(VND.iof)+'%, imposto da remessa de volta): −'+brl.format(us.iof),
+      us.ir>0.005?'− IR ('+fm(VND.ir)+'% só sobre o lucro de '+brl.format(us.luc)+'): −'+brl.format(us.ir):'− IR: zero, porque o '+un+' está no prejuízo (o IR só existe quando tem lucro)'],brl.format(us.v-us.custo))}
+  if(rf)b1+=ln('Renda fixa',['Vale '+brl.format(rf.v)+' hoje. Já vem sem IR e IOF: o banco desconta na hora do resgate.'],brl.format(rf.v));
+  if(V.cash>0.005)b1+=ln('Saldo parado na carteira',['Dinheiro de proventos e vendas que você ainda não reinvestiu.'],brl.format(V.cash));
+  b1+=ln('= Total que você teria',null,brl.format(V.valor),'',1);
+  h+=box('1. O que você teria',b1);
+  /* 2. lucro ou prejuízo */
+  var b2='',sgx=function(n){return '<span class="'+cls(n)+'">'+sgn(n)+'</span>'};
+  if(br)b2+=ln('Ações e FIIs do Brasil',['Pagou '+brl.format(br.v-br.luc)+', valem '+brl.format(br.v)+'.'],sgn(br.luc),cls(br.luc));
+  if(us)b2+=ln(uh.length===1?'VT':'Ações dos EUA',['Pagou '+brl.format(us.c)+' em reais (no dólar do dia da compra), vale '+brl.format(us.v)+'.','Preço em dólar: '+sgx(us.luc-cam)+' · alta do dólar desde a compra: '+sgx(cam)],sgn(us.luc),cls(us.luc));
+  if(rf)b2+=ln('Renda fixa',['Rendimento até hoje.'],sgn(rf.luc),cls(rf.luc));
+  if(V.custo>0.005)b2+=ln('− Custos para vender',[[us&&us.spr>0.005?'spread '+brl.format(us.spr):'',us&&us.iof>0.005?'IOF '+brl.format(us.iof):'',us&&us.ir>0.005?'IR do exterior '+brl.format(us.ir):'',br&&br.custo>0.005?'IR no Brasil '+brl.format(br.custo):''].filter(Boolean).join(' + ')+'.'],'−'+brl.format(V.custo),'loss');
+  b2+=ln('= '+(V.hoje<0?'Prejuízo':'Lucro')+' se vender agora',null,sgn(V.hoje),cls(V.hoje),1);
+  h+=box('2. Lucro ou prejuízo se vender agora',b2,'Só o que você ainda tem. O que já ganhou antes com vendas e proventos está mais abaixo, porque esse dinheiro já está no seu bolso.');
+  /* 3. por que o Início mostra outro número */
+  if(us&&Math.abs(cam)>=1){
+    h+=box('3. Por que no Início aparece outro número',
+      ln('No Início (sem o dólar)',['O Início conta o VT pelo dólar de hoje, para mostrar só o sobe e desce dos preços.'],sgn(ini),cls(ini))+
+      ln((cam>=0?'+ Ganho':'− Perda')+' com o dólar',[cam>=0?'Você comprou dólar mais barato do que ele está hoje. Na venda, esse ganho entra.':'Você comprou dólar mais caro do que ele está hoje. Na venda, essa perda entra.'],sgn(cam),cls(cam))+
+      (V.custo>0.005?ln('− Custos para vender',['Spread, IOF e IR, como na parte 1.'],'−'+brl.format(V.custo),'loss'):'')+
+      ln('= '+(V.hoje<0?'Prejuízo':'Lucro')+' se vender agora',null,sgn(V.hoje),cls(V.hoje),1))}
+  /* 4. lucro total e conferência */
+  var b4=ln((V.hoje<0?'Prejuízo':'Lucro')+' se vender agora',['O resultado da parte 2.'],sgn(V.hoje),cls(V.hoje));
+  if(Math.abs(V.bolso)>0.005)b4+=ln((V.bolso>=0?'+ ':'− ')+'Já ganho antes',['Proventos e vendas que você já fez, menos as taxas da B3. Esse dinheiro já está no seu bolso (e foi reinvestido).'],sgn(V.bolso),cls(V.bolso));
+  b4+=ln('= Lucro total, já sem os custos de venda',['Conferindo: você colocou '+brl.format(V.contrib)+' do seu bolso e ficaria com '+brl.format(V.valor)+'. A diferença é esse lucro.'],sgn(V.valor-V.contrib),cls(V.valor-V.contrib),1);
+  h+=box(String(us&&Math.abs(cam)>=1?4:3)+'. Somando o que você já ganhou',b4);
+  h+='<details class="panel"><summary>Ajustar spread, IOF e IR</summary>'+(us?'<div class="keys" style="margin-top:10px">'+
     '<label class="small muted" for="vn-spr">Spread do Inter (%), confira na tela de conversão</label><input id="vn-spr" data-vnd="spr" inputmode="decimal" value="'+fm(VND.spr)+'" autocomplete="off">'+
     '<label class="small muted" for="vn-iof">IOF dólar para real (%)</label><input id="vn-iof" data-vnd="iof" inputmode="decimal" value="'+fm(VND.iof)+'" autocomplete="off">'+
     '<label class="small muted" for="vn-ir">IR sobre o lucro no exterior (%)</label><input id="vn-ir" data-vnd="ir" inputmode="decimal" value="'+fm(VND.ir)+'" autocomplete="off"></div>':'')+
-    '<p class="note" style="margin:10px 0 0">Brasil: ações têm isenção se você vender até R$ 20 mil no mês (senão 15% do lucro) e FIIs pagam 20% do lucro, sem contar prejuízos de meses anteriores nem outras vendas do mês. Dólares: spread de 0,99% (o Inter mostra o seu na hora da conversão), IOF de 0,38% na volta e IR de 15% sobre o lucro em reais (Lei 14.754/2023). Renda fixa já está líquida de IR e IOF. Estimativa para estudo: confirme com seu contador.</p></details></div>'
+    '<p class="note" style="margin:10px 0 0">Brasil: ações têm isenção se você vender até R$ 20 mil no mês (senão 15% do lucro) e FIIs pagam 20% do lucro, sem contar prejuízos de meses anteriores nem outras vendas do mês. Dólares: spread de 0,99% (o Inter mostra o seu na hora da conversão), IOF de 0,38% na volta e IR de 15% sobre o lucro em reais (Lei 14.754/2023). Renda fixa já está líquida de IR e IOF. Estimativa para estudo: confirme com seu contador.</p></details>';
   return h}
 document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-vnd');if(!k)return;
   var n=parseFloat(String(t.value).replace(',','.'));if(isNaN(n)||n<0||n>100)n=VND[k];VND[k]=n;try{localStorage.setItem(LS+'-vnd',JSON.stringify(VND))}catch(er){}render()});

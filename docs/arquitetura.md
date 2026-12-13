@@ -792,6 +792,14 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.176.0 — Lucro › Vender hoje explicado linha por linha (`js/carteira.js`, `vendaHtml`)
+- Mesma conta de antes (`vendaCalc` sem mudança); só a apresentação, no visual do Lucro › Resumo (`.luhero2`, `.lubox`, `.lur`).
+- Destaque "Se vendesse tudo agora": valor + frase que vira lucro/prejuízo/zero a zero sozinha.
+- 1. O que você teria: cada parte com de onde vem; VT = cotas × preço em US$ × dólar (4 casas) e cada custo numa linha (spread, IOF, IR — IR zero quando está no prejuízo).
+- 2. Lucro ou prejuízo: pagou × vale por parte; no VT separa preço em dólar e alta do dólar (`cam` = Σ cN·F1 − cB).
+- 3. Por que no Início aparece outro número (só com VT e câmbio ≥ R$ 1): Início (posLuc − cam, igual a patrimônio − custo dos ativos do Início) + câmbio − custos = lucro se vender agora.
+- 4. Somando o que você já ganhou: lucro se vender + já ganho antes = lucro total (com a conferência colocou × ficaria).
+
 ### 1.175.0 — Análise: cartões de setor, subsetores e Filtrar › Monte o seu (`js/analise.js`)
 - Cartão de setor: ícone (`ANEM`) + nº de ações no topo, nome, DY e P/L medianos numa linha própria, 3 mais negociadas e "N na carteira" (`anMine()`).
 - Setor aberto: "Você tem X deste setor" e chips de subsetor (`MD.d.cat.a[tk][2]`, `anSub()`, estado `ANSUB`, só aparecem com 2+ subsetores).
