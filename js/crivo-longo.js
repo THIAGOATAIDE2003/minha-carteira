@@ -74,7 +74,8 @@ function crFreItens(L,tk,x){var F=crFre(tk),o={cli:0,pre:0,pro:0,doc:F};if(!F||!
     else if(S.cli_conj)crItem(L,'fato',fon+'1.5: '+(S.cli_conj.n?S.cli_conj.n+' clientes somam ':'clientes com 10% ou mais somam ')+num(S.cli_conj.pct,1)+'% da receita'+(S.cli_conj.pct>=50?': concentração alta.':'.')+(S.cli_frase?' (“'+tr(S.cli_frase,220)+'”)':''),S.cli_conj.pct>=50?1:0);
     else if(S.cli_ind&&S.cli_ind.length){var mx=S.cli_ind[0];crItem(L,'fato',fon+'1.5: clientes com '+S.cli_ind.slice(0,4).map(function(v){return num(v,1)+'%'}).join(', ')+' da receita'+(S.cli_frase==='tabela de clientes do item 1.5'?' (tabela do item; pode trazer mais de um ano)':'')+(mx>=30?': concentração alta num cliente.':'.'),mx>=30?1:0)}
     else {o.cli=0.5;crItem(L,'fato',fon+'1.5 (sem número claro): “'+tr(I['1.5'],260)+'”',0)}}
-  if(S.merc&&S.merc.length){o.pre=x.gm?1:0.5;crItem(L,'fato',fon+'1.4, sobre concorrência e mercado: “'+tr(S.merc[0],300)+'”',0)}else if(x.gm)o.pre=0.5;
+  if(S.merc&&S.merc.length){o.pre=x.gm?1:0.5;var m0=String(S.merc[0]).replace(/\s+/g,' '),k=m0.search(/[.:;] [A-ZÀ-Ú]/);m0=k>=0&&k<140?m0.slice(k+2):m0.replace(/^\S*\s/,'');/* começa numa frase, não no meio de uma palavra */
+    crItem(L,'fato',fon+'1.4, sobre concorrência e mercado: “…'+tr(m0,300)+'”',0)}else if(x.gm)o.pre=0.5;
   if(I['4.4']||I['4.5']){o.pro=1;var pv=S.prov_max,pl=x.pl;
     crItem(L,'fato',fon+'4.4/4.5: '+(S.proc_n?S.proc_n+' processos relevantes não sigilosos listados':'processos relevantes descritos no documento')+(pv?'; maior valor citado em frase sobre provisão: '+crF(pv)+(pl>0?' ('+pf.format(pv/pl*100)+'% do patrimônio)':''):'; sem valor provisionado claro no texto')+'.',pv&&pl>0&&pv/pl>0.2?1:0)}
   return o}
