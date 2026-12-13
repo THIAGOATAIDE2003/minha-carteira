@@ -792,6 +792,11 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.177.1 — Pequenos acertos (Vender hoje, Comparar, Simular)
+- `js/carteira.js` (`vendaHtml`): o texto agora diz "efeito do dólar desde a compra" (antes "alta do dólar", errado quando o dólar caía).
+- `js/analise.js` (`ANBK`) + `mkVolta`: Comparar aberto de dentro de um setor volta para o setor, não para o início da Análise.
+- `js/plano-carteira.js` (`plEditor`): o quadro Simular Exterior/Renda fixa começa fechado toda vez que o editor abre.
+
 ### 1.177.0 — Alocação › Editar metas › Simular Exterior e Renda fixa (`js/simular-tipos.js`, `style-plano.css`)
 - Igual ao Simular ações (`js/simular-acoes.js`), mas para o tipo inteiro. `plEditor` (`js/plano-carteira.js`) põe `stHtml(F,q)` em `#st-US` / `#st-RF` abaixo do campo de % de Exterior e Renda fixa.
 - Por %: "quero ter X%" (começa na meta do campo) → quanto vender ou comprar trocando com os outros tipos, quanto aportar só de dinheiro novo e a tabela Hoje → Depois dos 3 tipos. No Exterior, cotas (quando é um ativo só) e os custos para trazer o dinheiro (spread, IOF e IR proporcional, reaproveitando `vendaCalc`).

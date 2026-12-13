@@ -62,13 +62,14 @@ function anEst(){var W=wlist(),mine={};try{compute().held.forEach(function(x){mi
   return '<p class="antx">As empresas que você marcou com ☆ Acompanhar, estando ou não na carteira. Para tirar uma, abra a ação e toque de novo na estrela.</p><div class="panel mkl">'+W.map(function(tk){return mkRowTk(tk,!!mine[tk],false)}).join('')+'</div>'}
 function anTit(){if(ANV==='rank')return RKS==='dia'?'Altas e baixas':RKS==='mundo'?'Maiores do mundo':'Maiores do Brasil';
   if(ANV==='set'){var g=ANG.filter(function(x){return x[0]===ANSET})[0];return g?g[1]:'Setor'}return {scr:'Filtrar',cmp:'Comparar',est:'Para estudar'}[ANV]||'Análise'}
+var ANBK='';/* 1.177.1: Comparar aberto de dentro de um setor volta para o setor */
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ango],[data-anset],[data-anso],[data-ancmp],[data-ansub],[data-anfm]');if(!t)return;
   if(t.hasAttribute('data-ansub')){ANSUB=t.getAttribute('data-ansub');renderMkt();return}
   if(t.hasAttribute('data-anfm')){ANFM=t.getAttribute('data-anfm')==='1';try{localStorage.setItem(LS+'-anfm',ANFM?'1':'0')}catch(x){}renderMkt();return}
   if(t.hasAttribute('data-ango')){var k=t.getAttribute('data-ango');if(k==='br'||k==='dia'||k==='mundo'){ANV='rank';RKS=k==='br'?(RKS==='dia'||RKS==='mundo'?'mc':RKS):k;try{localStorage.setItem(LS+'-rks',RKS)}catch(x){}}else ANV=k}
   else if(t.hasAttribute('data-anset')){ANV='set';ANSET=t.getAttribute('data-anset');ANSO='liq';ANSUB=''}
   else if(t.hasAttribute('data-anso')){ANSO=t.getAttribute('data-anso');renderMkt();return}
-  else{CMP=t.getAttribute('data-ancmp').split(',');ANV='cmp'}
+  else{CMP=t.getAttribute('data-ancmp').split(',');ANBK=ANV==='set'?'set':'';ANV='cmp'}
   try{$('mk-q').value=''}catch(x){}renderMkt();try{window.scrollTo(0,0)}catch(x){}});
 /* Filtrar › Monte o seu (1.175.0): junta critérios (DY mínimo, P/L máximo, ROE mínimo, P/VP máximo, setor); fica salvo no aparelho. Só ações com mais de R$ 1 milhão negociados por dia, uma por empresa. */
 var ANFM=false,ANF={dy:'6',pl:'12',roe:'12',pvp:'',g:''};try{ANFM=localStorage.getItem(LS+'-anfm')==='1';var anf0=JSON.parse(localStorage.getItem(LS+'-anf')||'null');if(anf0)ANF=anf0}catch(e){}

@@ -30,8 +30,9 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.click('[data-ancmp]'); await p.waitForTimeout(150);
   ok('A7 "Comparar" do setor abre o comparador com as 2 primeiras', (await p.evaluate(() => [ANV, CMP.join()])).join() === 'cmp,BBDC4,BBAS3' && (await v())[2] === 'Comparar', await p.evaluate(() => [ANV, CMP]));
   await p.click('[data-mkback]'); await p.waitForTimeout(100); const vb = await v();
+  await p.click('[data-mkback]'); await p.waitForTimeout(100); const vb1 = await v();
   await p.click('[data-mkback]'); await p.waitForTimeout(100); const vb2 = await v();
-  ok('A8 voltar: primeiro para a Análise, depois para o Mercado', vb.slice(0, 2).join() === 'ana,ini' && vb2[0] === 'home', [vb, vb2]);
+  ok('A8 voltar: do comparador para o setor, depois Análise, depois Mercado', vb.slice(0, 2).join() === 'ana,set' && vb1.slice(0, 2).join() === 'ana,ini' && vb2[0] === 'home', [vb, vb1, vb2]);
   await p.click('[data-mkgo="rank"]'); await p.waitForTimeout(100);
   const at = {}; for (const k of ['br', 'dia', 'mundo']) { await p.click('[data-ango="' + k + '"]'); await p.waitForTimeout(100); at[k] = (await p.evaluate(() => ANV + ':' + RKS + ':' + document.getElementById('mkvt').textContent + ':' + document.querySelectorAll('#anseg button').length)); await p.click('[data-mkback]'); await p.waitForTimeout(80) }
   ok('A9 os atalhos levam às telas de sempre (Maiores do Brasil, Altas e baixas, Maiores do mundo, com as 3 abas)', at.br === 'rank:mc:Maiores do Brasil:3' && at.dia === 'rank:dia:Altas e baixas:3' && at.mundo === 'rank:mundo:Maiores do mundo:3', at);

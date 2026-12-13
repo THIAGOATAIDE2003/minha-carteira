@@ -74,7 +74,7 @@ function vendaHtml(R){
   /* 2. lucro ou prejuízo */
   var b2='',sgx=function(n){return '<span class="'+cls(n)+'">'+sgn(n)+'</span>'};
   if(br)b2+=ln('Ações e FIIs do Brasil',['Pagou '+brl.format(br.v-br.luc)+', valem '+brl.format(br.v)+'.'],sgn(br.luc),cls(br.luc));
-  if(us)b2+=ln(uh.length===1?'VT':'Ações dos EUA',['Pagou '+brl.format(us.c)+' em reais (no dólar do dia da compra), vale '+brl.format(us.v)+'.','Preço em dólar: '+sgx(us.luc-cam)+' · alta do dólar desde a compra: '+sgx(cam)],sgn(us.luc),cls(us.luc));
+  if(us)b2+=ln(uh.length===1?'VT':'Ações dos EUA',['Pagou '+brl.format(us.c)+' em reais (no dólar do dia da compra), vale '+brl.format(us.v)+'.','Preço em dólar: '+sgx(us.luc-cam)+' · efeito do dólar desde a compra: '+sgx(cam)],sgn(us.luc),cls(us.luc));
   if(rf)b2+=ln('Renda fixa',['Rendimento até hoje.'],sgn(rf.luc),cls(rf.luc));
   if(V.custo>0.005)b2+=ln('− Custos para vender',[[us&&us.spr>0.005?'spread '+brl.format(us.spr):'',us&&us.iof>0.005?'IOF '+brl.format(us.iof):'',us&&us.ir>0.005?'IR do exterior '+brl.format(us.ir):'',br&&br.custo>0.005?'IR no Brasil '+brl.format(br.custo):''].filter(Boolean).join(' + ')+'.'],'−'+brl.format(V.custo),'loss');
   b2+=ln('= '+(V.hoje<0?'Prejuízo':'Lucro')+' se vender agora',null,sgn(V.hoje),cls(V.hoje),1);

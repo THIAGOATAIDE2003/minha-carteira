@@ -36,7 +36,7 @@ function plAporte(F,P,val){var alvo=[],T2=F.T+val;
     if(its.length&&Math.abs(ma-tq)<0.6)its.forEach(function(x){alvo.push({n:x.k,v:x.v,m:+P.a[x.k]})});else alvo.push({n:PLN[q],v:F.t[q].v,m:tq})});
   var fal=alvo.map(function(x){return {n:x.n,f:Math.max(0,x.m/100*T2-x.v)}}).filter(function(x){return x.f>0.5}),sf=0;fal.forEach(function(x){sf+=x.f});
   if(!sf)return [];return fal.map(function(x){return {n:x.n,v:val*x.f/sf}}).filter(function(x){return x.v>=1}).sort(function(a,b){return b.v-a.v})}
-function plEditor(F,P){/* sem plano: começa pela divisão de hoje, arredondada de um jeito que soma 100 (maiores restos) */
+function plEditor(F,P){try{ST.US.o=false;ST.RF.o=false}catch(e){}/* sem plano: começa pela divisão de hoje, arredondada de um jeito que soma 100 (maiores restos) */
   var hj={};if(!P&&F.T){var r=['BR','US','RF'].map(function(q){var x=F.t[q].v/F.T*100;return {q:q,f:Math.floor(x),r:x-Math.floor(x)}}),falta=100;r.forEach(function(x){falta-=x.f});r.sort(function(a,b){return b.r-a.r}).forEach(function(x,i){hj[x.q]=x.f+(i<falta?1:0)})}
   var ini=function(q){return P?+(P.t[q]||0):(hj[q]||0)};
   var h='<div class="pled" id="pled"><p class="muted small" style="margin:0 0 10px">Quanto você quer de cada tipo, em % da carteira. Dentro de cada tipo, a meta de cada ativo é opcional.</p>';
