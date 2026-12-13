@@ -59,7 +59,7 @@ function qHtml(tk){var q=cvmQ(tk);if(!q||q.length<2)return '';var l=q[q.length-1
   return '<div class="panel"><h2>Resultados trimestrais '+bal('Receita e lucro de cada trimestre, tirados dos balanços oficiais que a empresa entrega à CVM. Mostra se ela está crescendo ou piorando.')+'</h2><p class="anv" style="margin:4px 0 0">No '+l[1]+'º tri de '+l[0]+': '+(l[2]!=null?'receita de <b>'+qfmt(l[2])+'</b>'+(gr!=null?' ('+sg(gr)+' no ano)':'')+' e ':'')+'lucro de <b>'+qfmt(l[3])+'</b>'+(gl!=null?' ('+sg(gl)+' no ano)':'')+'.'+(t?' Lucro dos últimos 12 meses: <b>'+qfmt(t.a)+'</b>'+(t.g!=null?' ('+sg(t.g)+' contra os 12 meses anteriores)':'')+'.':'')+'</p>'+
     qChart(q,2,'Receita')+qChart(q,3,'Lucro')+'<p class="note">Balanços entregues à CVM (consolidado). O 4º trimestre é o ano inteiro menos os 9 primeiros meses. Toque nas barras para ver cada trimestre.</p></div>'}
 
-var ANV='rank';/* 1.172.0: sem o Radar, o Analisar abre nos Rankings */
+var ANV='ini';/* 1.174.0: a Análise abre na tela inicial (atalhos + setores, js/analise.js) */
 function anSeg(){var r=null;try{r=opData()}catch(e){}/* o cálculo e o registro diário das ideias continuam como antes */
   /* 1.150.0: cada área do Analisar tem só as opções dela: Comprar agora = Sua lista | Sua carteira; Rankings = Maiores do Brasil | Altas e baixas; Descobrir e Comparar sem barra */
   var b=function(L){return '<div class="seg anseg" id="anseg">'+L.map(function(v){return '<button type="button" '+v[0]+' aria-pressed="'+v[2]+'">'+v[1]+'</button>'}).join('')+'</div>'};

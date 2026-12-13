@@ -34,8 +34,9 @@ function cmpSugHtml(id,v){v=String(v||'').trim();var u=v.toUpperCase().replace(/
   return sg.map(function(x){var nm=nomeEmp(x);return '<li><span><b>'+esc(x)+(nm?' <span style="font-weight:400;color:var(--muted)">· '+esc(nm)+'</span>':'')+'</b></span><button type="button" class="btn small ghost" data-cmps="'+id+':'+esc(x)+'">Usar</button></li>'}).join('')}
 function anaHtml(){
   var sg0=anSeg();
+  if(ANV==='ini')return anIni();if(ANV==='set')return anSetor();if(ANV==='est')return anEst();
   if(ANV==='rank')return rankHtml();
-  if(ANV==='opp'){ANV='rank';return rankHtml()}/* 1.172.0: o Radar saiu */
+  if(ANV==='opp'){ANV='ini';return anIni()}/* 1.172.0: o Radar saiu */
   var f=MD.d&&MD.d.fund;if(!f||!f.d)return sg0+'<div class="panel"><p class="muted">Os indicadores chegam com o robô diário. Volte em alguns minutos.</p></div>';
   var sc=SCRS.filter(function(x){return x.k===SCR})[0]||SCRS[0],W=wlist(),mine={};compute().held.forEach(function(x){mine[x.p.ticker]=1});
   var all=Object.keys(f.d).map(function(tk){var F=fundOf(tk);F.tk=tk;return F}).filter(function(F){return F.liq2m>=1e6&&sc.f(F)});
