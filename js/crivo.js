@@ -118,7 +118,11 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   if(at.k&&at.k!=='reg')crItem(L,'setor','Atividade principal (classificação do app): '+at.txt+'.',0);
   if(CRSET[sub]&&at.k!=='ge')crItem(L,'setor','O setor ('+sub+') costuma depender '+CRSET[sub]+'.',cic?1:0);else if(cic)crItem(L,'setor','Setor cíclico ('+sub+'): o lucro sobe e desce com a economia.',1);
   /* 8. não disponíveis */
-  ['Concentração de clientes','Poder de preço e vantagem competitiva','Processos judiciais, regulação e governança'].forEach(function(x){conf-=10;crItem(L,'nd',x+': não disponível (está no Formulário de Referência da CVM, em texto).')});
+  /* 9. Etapa 2 (js/crivo-longo.js): histórico anual e Formulário de Referência; o que faltar continua "não disponível" e só tira completude */
+  var da12=crSoma(t,'da',4),LG=crLongo(L,tk,{D:D,mg:mg,rec12:rec12,mc:mc,plr:mc&&lr12>0?mc/lr12:null,w:w,reg:reg,cic:cic,al:dl!=null&&eb12!=null&&da12!=null&&eb12+da12>0?dl/(eb12+da12):null}),
+    FR=crFreItens(L,tk,{gm:LG.gmN>=4,pl:last.pl}),falta=[];
+  [['cli','Concentração de clientes','concentração de clientes'],['pre','Poder de preço e vantagem competitiva','poder de preço'],['pro','Processos judiciais, regulação e governança','processos e governança']].forEach(function(b){var v=FR[b[0]];if(v>=1)return;
+    conf-=v>0?5:10;falta.push(b[2]+(v>0?' (parcial)':''));crItem(L,'nd',b[1]+': '+(v>0?(b[0]==='pre'?'evidência parcial ('+(FR.doc&&FR.doc.sinais&&FR.doc.sinais.merc?'só o texto do Formulário de Referência':'só a margem bruta do histórico')+').':'o Formulário de Referência não traz um número claro.'):'não disponível (Formulário de Referência da CVM ainda não lido para esta empresa).'))});
   conf=Math.max(0,conf);
   /* preço */
   var fx=o&&o.fx,plr=mc&&lr12>0?mc/lr12:null,caro=(fx&&fx.ok&&o.d&&o.d.price>fx.oti)||(plr!=null&&plr>20),ms=fx&&fx.ok&&isFinite(fx.ms)?fx.ms:null;
@@ -132,8 +136,8 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
       '. Dívida: '+(a0!=null&&a1!=null?'de '+num(a0,1)+'× para '+num(a1,1)+'× o EBIT de 12 meses ('+(a1>a0+0.3?'mais difícil de sustentar':'sem piora relevante')+')':'relação com o EBIT não disponível')+
       '. Explicação: '+(cic?'setor cíclico, pode ser conjuntural; confirmar no release de resultados':'não disponível nos números; confirmar no release de resultados')+'. Ressalva grave, não reprovação.',2)}
   /* completude dos dados × confiança da análise (não é probabilidade) */
-  var gap=(n<8?1:0)+(eb12==null?1:0)+(fco12==null?1:0)+(rf12==null?1:0)+(w&&F.roic?0:1),ev={fin:gap?gap>=2?'baixa':'média':'alta',qual:'limitada',reg:reg?'não verificado':null,
-    falta:['concentração de clientes','poder de preço','processos e governança'].concat(reg?['retorno regulatório e base de ativos']:[])};
+  var gap=(n<8?1:0)+(eb12==null?1:0)+(fco12==null?1:0)+(rf12==null?1:0)+(w&&F.roic?0:1),ev={fin:gap?gap>=2?'baixa':'média':'alta',qual:FR.doc?(falta.length?'parcial (Formulário de Referência)':'documento lido (Formulário de Referência)'):'limitada',reg:reg?'não verificado':null,
+    hist:LG.curto?'curto ('+LG.n+' anos)':LG.estr?LG.n+' anos, com mudança estrutural':LG.n+' anos',falta:falta.concat(reg?['retorno regulatório e base de ativos']:[])};
   /* classificação */
   var gr=L.filter(function(x){return x.s>=2}),re=L.filter(function(x){return x.s===1}),fa=L.filter(function(x){return x.s<0}),c,nn=null;try{nn=notaNova(tk)}catch(e){}
   var rej=L.some(function(x){return x.s>=3})||(es&&es.quebra&&dl!=null&&dl>0&&!(es.luS>0&&es.ebS>0));/* reprova só com prejuízo comprovado (recorrente ou no estresse, com dívida); o resto vira ressalva */
@@ -142,18 +146,4 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   if(rej)c='rej';else if(conf<50||gr.length>=2)c='obs';else if(nn&&nn.p&&nn.p.qual>=7&&!gr.length&&caro)c='boa';else if(re.length||gr.length)c='ress';else c='ok';
   /* calcanhar de Aquiles: a ressalva mais grave (grave > estresse > margem > recorrente > setor) */
   var pri=function(x){return x.s*10+(/^Combinação/.test(x.t)?6:/Estresse/.test(x.t)?5:/Margem EBIT/.test(x.t)?4:/Lucro de 12/.test(x.t)?3:/Dívida/.test(x.t)?2:x.tp==='setor'?1:0)},cal=L.filter(function(x){return x.s>=1}).sort(function(a,b){return pri(b)-pri(a)})[0]||null;
-  var r={v:CRV,tk:tk,c:c,conf:conf,comp:conf,ev:ev,reg:reg,T:T,it:L,cal:cal,es:es,w:w,lr12:lr12,lu12:lu12,plr:plr,ms:ms,cic:cic,mg:mg,mg0:mg0};r.r10=crRespostas(r,nn);return r}
-/* as 10 perguntas, respondidas só com o que o Crivo achou (o que não se sabe aparece como "não disponível") */
-function crRespostas(r,nn){var L=r.it,tem=function(re){return L.filter(function(x){return re.test(x.t)})[0]},sim=function(b){return b?'Sim':'Não'},q=nn&&nn.p&&nn.p.qual;
-  var luc=tem(/^Lucro de 12/),ws=tem(/WACC/),es=r.es,mg=tem(/^Margem EBIT/),cr=tem(/^Crescimento/);
-  return [['A empresa é boa?',q==null?'Sem dado de qualidade.':q>=7?'Sim pelos números: Qualidade '+num(q,1)+' nos 5 pilares.':q>=5?'Mediana: Qualidade '+num(q,1)+'.':'Fraca: Qualidade '+num(q,1)+'.'],
-    ['Os lucros são sustentáveis?',luc?(luc.s>=1?'Em parte: '+luc.t:'Sim, o lucro reportado está perto do recorrente.'):'Não disponível.'],
-    ['Existe vantagem competitiva duradoura?','Não disponível: depende de informação qualitativa (poder de preço, clientes, concorrência).'+(ws&&ws.s<0?' O retorno acima do custo de capital é um sinal a favor.':'')],
-    ['Qual é o maior risco estrutural?',r.cal?r.cal.t:'Nenhum dos testes do Crivo apontou fragilidade.'],
-    ['O que pode fazer a empresa piorar?',[mg&&mg.s>=1?'margem continuar caindo':'',r.cic?'virada do ciclo do setor':'',es&&!es.ok?'queda de receita (não resiste ao estresse)':''].filter(Boolean).join('; ')||'Nada específico nos números; ver as informações não disponíveis.'],
-    ['O que pode fazê-la melhorar?',mg&&mg.s>=1?'Recuperar a margem EBIT de '+pf.format((r.mg0||0)*100)+'%.':'Manter margens e crescer a receita.'],
-    ['O negócio é previsível?',r.cic?'Menos: setor cíclico.':'Mais: setor não cíclico.'],
-    ['O valuation é atrativo?',r.plr==null?'Não disponível.':(r.ms!=null?(r.ms>=0?'Sim: '+pf.format(r.ms*100)+'% de margem até o cenário conservador.':'Não: preço acima do cenário conservador.'):'P/L recorrente de '+num(r.plr,1)+'.')],
-    ['Principal argumento para NÃO comprar?',r.cal?r.cal.t:'Informações qualitativas não disponíveis: a análise só viu números.'],
-    ['Merece entrar na carteira de longo prazo?',{ok:'Passou no Crivo; para longo prazo, confira as informações não disponíveis.',ress:'Com ressalvas: só depois de entender o calcanhar de Aquiles.',obs:'Ainda não: faltam informações ou há ressalvas graves.',boa:'A empresa sim; o preço de hoje não.',rej:'Não pelos números.',na:'Não se aplica.'}[r.c]],
-    ['O crescimento da receita está criando valor?',cr?cr.t.replace(/^Crescimento: /,'')+(ws?(ws.s<0?' E o retorno sobre o capital supera o custo.':r.reg?' Retorno regulatório não verificado.':' Mas o retorno sobre o capital não supera o custo.'):''):'Não disponível: faltam 8 trimestres de receita e EBIT.']]}
+  var r={v:CRV,tk:tk,c:c,conf:conf,comp:conf,ev:ev,lg:LG,reg:reg,T:T,it:L,cal:cal,es:es,w:w,lr12:lr12,lu12:lu12,plr:plr,ms:ms,cic:cic,mg:mg,mg0:mg0};r.r10=crRespostas(r,nn);return r}
