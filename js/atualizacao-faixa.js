@@ -1,6 +1,13 @@
 /* Aporte · js/atualizacao-faixa.js — continuação de atualizacao.js (mesmo escopo global): faixa de cotações, variação zerada fora do pregão, saúde dos dados e a busca de preços (doRefresh). Separado em 12/2026 para cada arquivo ficar pequeno. */
-/* faixa de cotações no topo: índices e grandes empresas do robô (a cada 30 min no pregão), com os preços ao vivo do app por cima */
+/* faixa de cotações no topo: a lista vem do robô; os preços vêm do app (ações pelo livePx; índices, moedas, juros, commodities e bitcoin por tpLive, de 5 em 5 min
+   com o app aberto, no mesmo servidor de cotações das ações). O valor do robô (de hora em hora no pregão) só fica quando é mais novo ou quando o app não conseguiu buscar.
+   Minério só do robô: o Yahoo parou o TIO=F em 2021 e o robô usa o TradingView (scripts/minerio.py). */
 var TPK='';
+var TPSYM={IBOV:'^BVSP','S&P 500':'^GSPC',NASDAQ:'^IXIC',DOW:'^DJI','DÓLAR':'BRL=X',EURO:'EURBRL=X','JUROS EUA 10A':'^TNX','PETRÓLEO':'BZ=F',OURO:'GC=F',PRATA:'SI=F',SOJA:'ZS=F','CAFÉ':'KC=F',BITCOIN:'BTC-USD'};
+var TPL={at:0,q:{}};
+function tpLive(){var u=pxBase(),L=Object.keys(TPSYM);if(!u)return Promise.resolve(null);
+  return getJSON(u+'/q?s='+L.map(function(l){return encodeURIComponent(TPSYM[l])}).join(',')).then(function(j){if(!j)return null;var q={};
+    L.forEach(function(l){var x=j[TPSYM[l]];if(x&&x.p>0&&x.prev>0&&x.t>0)q[l]={p:x.p,prev:x.prev,t:x.t}});TPL={at:Date.now(),q:q};try{renderTape()}catch(e){}return q}).catch(function(){return null})}
 var TPIX={IBOV:1,'S&P 500':1,NASDAQ:1,DOW:1};
 function tpStk(x){return x[4]?x[4]==='s':/^[A-Z0-9]{2,6}$/.test(x[0])&&!TPIX[x[0]]}
 function tapeItems(){
@@ -8,7 +15,7 @@ function tapeItems(){
   var t=MD.d&&MD.d.tape&&MD.d.tape.it||[];
   t.forEach(function(x){var l=x[0],v=x[1],p=x[2],c=x[3],fs='';
     if(l==='DÓLAR'&&S.fx&&S.fx.src==='auto'&&S.fx.prev){v=S.fx.rate;p=S.fx.prev}
-    var st=tpStk(x),tat=(x[6]>0?Math.min(x[6],MD.d.tape.ts||x[6]):(MD.d.tape.ts||0))*1000;/* x[6] = hora do último negócio de cada item (robô 2026-12): logo na abertura o Yahoo ainda dá o fechamento de ontem como último, e a variação de ontem aparecia como se fosse de hoje */if(st){var lv=livePx(l);fs=lv&&lv.fase||'';if(lv&&lv.pct!=null){v=lv.p;p=lv.p/(1+lv.pct/100)}else if(dzero(!isBR(l),tat))p=v}else if(TPIX[l]&&dzero(l!=='IBOV',tat))p=v
+    var st=tpStk(x),tat=(x[6]>0?Math.min(x[6],MD.d.tape.ts||x[6]):(MD.d.tape.ts||0))*1000;/* x[6] = hora do último negócio de cada item (robô 2026-12): logo na abertura o Yahoo ainda dá o fechamento de ontem como último, e a variação de ontem aparecia como se fosse de hoje */if(st){var lv=livePx(l);fs=lv&&lv.fase||'';if(lv&&lv.pct!=null){v=lv.p;p=lv.p/(1+lv.pct/100)}else if(dzero(!isBR(l),tat))p=v}else{var lq=TPL.q[l];if(lq&&lq.t*1000>tat&&!(l==='DÓLAR'&&S.fx&&S.fx.src==='auto')){v=lq.p;p=lq.prev;tat=lq.t*1000}/* 12/2026: preço buscado pelo app, se for mais novo que o do robô */if(TPIX[l]&&dzero(l!=='IBOV',tat))p=v}
     var ik=l==='IBOV'?'ibov':l==='EURO'?'eur':'',pk=ik&&pxIdxPick(ik,l);if(pk&&pk.ap&&pk.p!=null&&pk.at>tat){v=pk.v;p=pk.v/(1+pk.p/100)}
     var dk=x[5]||(l==='DÓLAR'?'usd':l==='EURO'?'eur':''),dd=dk&&idxDef(dk);if(dd&&idxFechado(dd))p=v;
     if(cxK(l))p=cxTape(l,v);

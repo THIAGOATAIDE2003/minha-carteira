@@ -42,7 +42,7 @@ catTickers:catTickers,catNovo:catNovo,catSaiu:catSaiu,MD:MD,vendaCalc:vendaCalc,
 setTimeout(function(){try{provMD()}catch(e){}mergeUp();render()},0);
 setTimeout(function(){ghSync()},300);
 setInterval(function(){if(!document.hidden)ghSync()},5*60000);
-setInterval(function(){if(!document.hidden)try{renderTape()}catch(e){}},15000);
+setInterval(function(){if(!document.hidden)try{renderTape()}catch(e){}},15000);setTimeout(function(){try{tpLive()}catch(e){}},2500);setInterval(function(){if(!document.hidden)try{tpLive()}catch(e){}},5*60000);/* 12/2026: telão pelo app */
 setInterval(renderMktSt,60000);setInterval(renderSync,60000);setTimeout(renderMktSt,0);
 setInterval(function(){if(!document.hidden)doRefresh(true)},5*60000);
 try{mdReady()}catch(e){}/* cópia do mercado.json no IndexedDB (mercado-setores.js) */
