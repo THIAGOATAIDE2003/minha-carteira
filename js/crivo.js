@@ -77,7 +77,8 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
     if(lr12<=0)crItem(L,'calc','O lucro recorrente de 12 meses não é positivo.',3)}
   else crItem(L,'nd','Lucro recorrente: faltam EBIT ou resultado financeiro em algum dos últimos 4 trimestres.');
   /* 2. caixa */
-  if(fco12!=null&&lr12>0){var cv=fco12/lr12;crItem(L,'calc','Caixa da operação em 12 meses: '+crF(fco12)+' = '+num(cv,2)+'× o lucro recorrente.',cv<0.7?1:cv>=1?-1:0)}else crItem(L,'nd','Conversão em caixa: fluxo de caixa operacional incompleto.');
+  var CX=crCaixa(t),fop=CX.fop;/* locadora: compara o caixa antes da frota (a compra de carros está no operacional) */
+  if(fop!=null&&lr12>0){var cv=fop/lr12;crItem(L,'calc','Caixa da operação em 12 meses'+(CX.cl==='frota'?' antes da frota':'')+': '+crF(fop)+' = '+num(cv,2)+'× o lucro recorrente.'+(CX.cl==='ctr'?' Inclui obras de concessão misturadas (ativo de contrato).':''),cv<0.7&&CX.cl!=='ctr'?1:cv>=1?-1:0)}else crItem(L,'nd','Conversão em caixa: fluxo de caixa operacional incompleto.');
   /* 3. margens */
   var mg=null,mg0=null;if(eb12!=null&&rec12>0)mg=eb12/rec12;if(eb8!=null&&rec8>0)mg0=eb8/rec8;
   var inc=null;if(mg!=null&&mg0!=null){var dm=(mg-mg0)*100,rr=rec8>0?rec12/rec8-1:null,tm='Margem EBIT: '+pf.format(mg*100)+'% nos últimos 12 meses contra '+pf.format(mg0*100)+'% nos 12 anteriores ('+(dm>=0?'+':'−')+pf.format(Math.abs(dm))+' p.p.)'+(rr!=null?'; receita '+crPP(rr)+'%':'')+'.',sm=dm>=2?-1:0;
@@ -91,7 +92,8 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
       crItem(L,'calc','Crescimento: receita '+crPP(rr)+'%'+(eg!=null?', EBIT '+crPP(eg)+'%':'')+'. '+(rr>=0.03?'Cada R$ 100 a mais de receita '+(inc>=0?'trouxe R$ '+num(inc*100,0)+' de EBIT':'veio com R$ '+num(-inc*100,0)+' a menos de EBIT')+', contra margem anterior de '+pf.format(mg0*100)+'%: '+
         (inc>=mg0?'o crescimento mantém ou melhora a rentabilidade.':inc>0?'o crescimento traz mais volume com rentabilidade menor.':'o crescimento não trouxe EBIT a mais.'):rr>-0.03?'Receita praticamente estável: sem crescimento para medir.':'A receita caiu.'),0)}
     if(dm<=-2||(rr>=0.03&&inc!=null&&inc<mg0))crCausa(L,t,n,{rec12:rec12,rec8:rec8,at:at,cic:cic,sub:sub})}  /* 4. dívida */
-  crDivida(L,t,n,{dl:dl,dl4:dl4,eb12:eb12,eb8:eb8,fco12:fco12,lim:def||reg?5:3.5,at:at,sub:sub});
+  crDivida(L,t,n,{dl:dl,dl4:dl4,eb12:eb12,eb8:eb8,fco12:fco12,lim:def||reg?5:3.5,at:at,sub:sub,cx:CX});
+  if(CX.cl)crItem(L,CX.cl==='inv'||CX.cl==='frota'?'calc':'nd',crCaixaTxt(CX),0);
   /* 5. WACC × ROIC */
   var tx=null;try{tx=bkTaxa()}catch(e){}var rf=tx?(tx.medio!=null?tx.medio:tx.selic):13,mc=F.pvp>0&&F.pl_r>0?F.pvp*F.pl_r:null,dv=last.div,w=null;
   if(mc&&dv!=null){var bu=def?0.6:cic?1:0.8,de=dv/mc,lev=eb12>0&&dl!=null?dl/eb12:0,sp=lev<=1?1.5:lev<=3?2.5:4,kd=(rf+sp)*(1-CRT),wa=function(b,erp){var bl=b*(1+(1-CRT)*de),ke=rf+bl*erp;return (mc*ke+dv*kd)/(mc+dv)};
@@ -111,7 +113,7 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
     ok=luS>0&&ebS>0&&(cob==null||cob>=1.5)&&(alav==null||alav<=lim),quebra=luS<=0||ebS<=0||(cob!=null&&cob<1)||(alav!=null&&alav>lim*1.5);
     es={ok:ok,quebra:quebra,luS:luS,ebS:ebS,cob:cob,alav:alav,lim:lim,fixo:ebA!=null?-it0*4:null,ebA:ebA,ebB:ebB};
     crItem(L,'est','Estresse (receita −15%'+(es.fixo?', custo fixo estimado de '+crF(es.fixo)+' por ano':'')+', margem do quarto pior dos trimestres): EBIT de '+crF(ebS)+', lucro de '+crF(luS)+(cob!=null?', cobertura de juros '+num(cob,1)+'×':', sem despesa financeira líquida')+(alav!=null?', dívida líquida '+num(alav,1)+'× o EBIT':'')+(alav!=null?' (limite '+num(lim,1)+'×)':'')+'. '+(ok?'Resiste.':quebra?'Não resiste.':'Aperta: passa no lucro, mas fica no limite.'),ok?-1:quebra&&dl!=null&&dl>0?2:1)}
-  var cp12=crSoma(t,'capex',4);crItem(L,'nd','Capital de giro no estresse: não disponível. CAPEX: '+(cp12!=null?crF(cp12)+' em 12 meses (fora do estresse; usado na análise da dívida quando ela sobe).':'não disponível nos balanços deste aparelho ainda.'));
+  crItem(L,'nd','Capital de giro no estresse: não disponível.');
   /* 7. setor */
   if(at.k&&at.k!=='reg')crItem(L,'setor','Atividade principal (classificação do app): '+at.txt+'.',0);
   if(CRSET[sub]&&at.k!=='ge')crItem(L,'setor','O setor ('+sub+') costuma depender '+CRSET[sub]+'.',cic?1:0);else if(cic)crItem(L,'setor','Setor cíclico ('+sub+'): o lucro sobe e desce com a economia.',1);
