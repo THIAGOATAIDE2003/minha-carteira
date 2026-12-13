@@ -183,5 +183,7 @@
 .pnm3 .pni>b{grid-row:1!important;grid-column:1/3!important;font-size:12.5px;min-width:0}
 .pnm3 .pni>.pnv{grid-row:2!important;grid-column:1/3!important;font-size:12px;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pnm3 .pni>.pnr{display:contents}
-.pnm3 .pni .mksp{grid-row:3!important;grid-column:1!important;width:42px;height:16px}
+.pnm3 .pni .mksp{grid-row:3!important;grid-column:1!important;width:30px;height:16px}
 .pnm3 .pni .pnpc{grid-row:3!important;grid-column:2!important;justify-self:end}
+/* 1.167.1: tracinho do mesmo tamanho do Brasil (30 × 16) no normal e no compacto médio; só o compacto mínimo (.pnm2) usa o pequeno. Não muda a altura das linhas nem os limites */
+.pncol:not(.pnm2):not(.pnm3) .pni .mksp{width:30px;height:16px;flex:none}
