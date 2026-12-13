@@ -21,6 +21,7 @@ function ndItems(){
     o.push({id:id,imp:35,ts:a.ts,t:a.tx+(a.tk?' · '+a.tk:''),tag:tag,tc:tc,sub:(a.sub||'')+(a.sub?' · ':'')+ntAgo(a.ts/1000),at:at||(a.tk?' data-ndw="'+esc(a.tk)+'"':''),mine:mine,lg:a.tk})};
   try{mvAlerts().forEach(function(m){var p=m.p;o.push({id:mvId(m),imp:40,ts:m.ts,t:m.n+(p>0?' sobe ':' cai ')+pf.format(Math.abs(p))+'%',tag:'Mexeu forte hoje',tc:p>0?'ndtg ndtg-up':'ndtg ndtg-dn',sub:(m.e?m.e.t:(p>0?'Alta forte hoje.':'Queda forte hoje.'))+' · '+ntAgo(m.ts/1000),at:' data-ndw="'+esc(m.k)+'"',mine:!!held[m.k],lg:m.k})})}catch(e){}
   try{riAlerts().forEach(function(a){al(a,'CVM','ndtg ndtg-cvm',true)})}catch(e){}
+  try{crAlertas().forEach(function(a){al(a,'Crivo','ndtg ndtg-cvm',true)})}catch(e){}/* 1.170.0: ação sua que piorou no Crivo */
   try{dvAlerts().forEach(function(a){al(a,'Provento','ndtg ndtg-prov',true)})}catch(e){}
   try{avAlertas().forEach(function(a){if(a.ty==='ini')return;al(a,'Ideia','ndtg ndtg-ide',!!held[a.tk],a.tk?'':' data-ndi="1"')})}catch(e){}
   try{entAlerts().forEach(function(a){al(a,'Ideia','ndtg ndtg-ide',!!held[a.tk])})}catch(e){}

@@ -91,6 +91,7 @@ jobs:
       - run: node tests/mercado-colunas.js
       - run: node tests/radar.js
       - run: node tests/nota.js
+      - run: node tests/crivo.js
       - run: node tests/evolucao-nova.js
       - run: node tests/contas-itens.js
       - run: node tests/erros.js
