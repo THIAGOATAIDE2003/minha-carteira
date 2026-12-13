@@ -37,6 +37,7 @@ function anaHtml(){
   if(ANV==='ini')return anIni();if(ANV==='set')return anSetor();if(ANV==='est')return anEst();
   if(ANV==='rank')return rankHtml();
   if(ANV==='opp'){ANV='ini';return anIni()}/* 1.172.0: o Radar saiu */
+  if(ANV==='scr'&&ANFM)return anScrSeg()+anMonte();
   var f=MD.d&&MD.d.fund;if(!f||!f.d)return sg0+'<div class="panel"><p class="muted">Os indicadores chegam com o robô diário. Volte em alguns minutos.</p></div>';
   var sc=SCRS.filter(function(x){return x.k===SCR})[0]||SCRS[0],W=wlist(),mine={};compute().held.forEach(function(x){mine[x.p.ticker]=1});
   var all=Object.keys(f.d).map(function(tk){var F=fundOf(tk);F.tk=tk;return F}).filter(function(F){return F.liq2m>=1e6&&sc.f(F)});
@@ -54,7 +55,7 @@ esc(va!=null?va:CMP[0])+'" maxlength="30" placeholder="código ou nome" autocomp
 row('Cotação','cot',function(v){return brl.format(v)},0)+row('P/L','pl',n1,-1)+row('P/VP','pvp',n1,-1)+row('Dividendos (DY)','dy',pc,1)+row('ROE','roe',pc,1)+row('ROIC','roic',pc,1)+row('Margem líquida','ml',pc,1)+row('EV/EBITDA','evebitda',n1,-1)+row('Liquidez corrente','lc',n1,1)+row('Receita 5 anos','cr5',pc,1)+'</div>'+
 ((!A||!B)?'<p class="warn" style="margin-top:8px">'+(!A?esc(CMP[0]):esc(CMP[1]))+' não está no Fundamentus (só ações do Brasil).</p>':'')+
 '<p class="note" style="margin-top:8px">Em verde, o melhor dos dois em cada linha. Toque no código para abrir a análise completa.</p></div>';
-  return sg0+(ANV==='cmp'?hm:h);
+  return sg0+(ANV==='cmp'?hm:anScrSeg()+h);
 }
 function renderMkt(){
   var a=document.activeElement,k=a&&a.id&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest&&a.closest('#mkttab')?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null;
