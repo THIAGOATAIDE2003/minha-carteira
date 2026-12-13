@@ -792,6 +792,14 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.170.1 — Crivo: ajustes da revisão (setor regulado, completude, tendência)
+- Setor regulado (`CRREG`: saneamento, energia elétrica, gás, rodovias): o WACC continua o convencional (sem afrouxar), mas o ROIC é chamado de contábil e, abaixo do WACC, vira ressalva leve com a explicação regulatória ("não prova destruição de valor"); item `nd` para retorno regulatório e base de ativos (−10 de completude). Não entra na combinação de alerta.
+- `comp` (completude dos dados, ⓘ "não é probabilidade") separada de `ev` (confiança da análise: números financeiros alta/média/baixa pelo que falta nos balanços; qualitativa "limitada"; regulatório "não verificado"; lista do que não foi verificado). `conf` continua como sinônimo de `comp` para o Radar.
+- `crTend(t)`: margem de 12 meses móvel e cada trimestre contra o mesmo do ano anterior. Queda de margem ≥ 2 p.p. só vira ressalva quando é tendência (3 dos últimos 4 trimestres abaixo do ano anterior e sem recuperação no último); senão "pontual, acompanhar" (sem ressalva). Diz se a queda acelera.
+- Item "Crescimento" (margem incremental = ΔEBIT ÷ Δreceita, só com receita ±3% ou mais) e 11ª pergunta "O crescimento da receita está criando valor?".
+- ROIC abaixo da faixa do WACC + margem caindo + dívida subindo (fora de setor regulado) = item grave "Combinação de alerta" com há quanto tempo, se acelera, caixa, dívida ÷ EBIT antes e agora e explicação (cíclico = possivelmente conjuntural); nunca reprovação.
+- Painel e Vigia (`crivoHtml`, `crAlertas`) foram para `js/crivo-tela.js` (tamanho). Testes C15–C19.
+
 ### 1.170.0 — Crivo, segunda opinião independente (etapa 1, 3 anos de CVM) (`js/crivo.js`)
 - `crivoFor(tk,o)` lê só `ntDoc(tk)` (trimestres da CVM), `fund` e o catálogo; não chama nem altera `notaNova`/`stkAna` (teste C11). Bancos/seguradoras → `c:'na'`; sem documento → `obs` com confiança 0.
 - Cada item tem tipo `fato` / `calc` / `est` / `nd` / `setor` e severidade (−1 a favor, 0 info, 1 ressalva, 2 grave, 3 reprova). Item `nd` nunca é risco: só tira confiança (−10 cada; <8 trimestres −20).

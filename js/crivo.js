@@ -28,7 +28,13 @@
    aperta ou não resiste com lucro positivo viram ressalva grave. Cíclica nunca reprova sozinha: vira ressalva, compensada quando o estresse resiste e há margem de segurança.
    "Boa empresa, preço não atrativo" = Qualidade dos pilares ≥ 7, resultados sem ressalva grave e preço acima da faixa (ou P/L recorrente acima de 20).
    "Em observação" = confiança abaixo de 50% ou 2+ ressalvas graves. "Passou com ressalvas" = alguma ressalva. "Passou no crivo" = nenhuma.
-   Confiança: 100 − 10 por item fixo não disponível (clientes, preço, processos) − 20 se menos de 8 trimestres − 10 sem EBIT na CVM − 10 sem ROIC. */
+   Completude dos dados (não é probabilidade): 100 − 10 por item fixo não disponível (clientes, preço, processos) − 20 se menos de 8 trimestres − 10 sem EBIT na CVM
+   − 10 sem ROIC − 10 sem dados regulatórios (setor regulado). Separada da confiança da análise (ev): números financeiros alta/média/baixa pelo que falta nos
+   balanços; análise qualitativa limitada enquanto os 3 blocos de texto não existem; regulatório "não verificado" em setor regulado.
+   Ajustes 1.170.0 (revisão): setor regulado (CRREG) compara ROIC contábil com o WACC convencional só como indicação (nunca "destrói valor"; abaixo da faixa = ressalva
+   leve); queda de margem só vira ressalva quando é tendência (crTend: 3 dos últimos 4 trimestres abaixo do mesmo trimestre do ano anterior e margem de 12 meses
+   sem recuperação no último trimestre), senão é "pontual, acompanhar"; crescimento: margem incremental (ΔEBIT ÷ Δreceita, só com receita ±3% ou mais) contra a
+   margem anterior; ROIC abaixo do WACC + margem caindo + dívida subindo = ressalva grave explicada (há quanto tempo, acelera, caixa, dívida, explicação), nunca reprovação. */
 var CRERP=5,CRT=0.34,CRV=1;
 var CRDEF=['Energia Elétrica','Água e Saneamento','Gás','Seguradoras','Corretoras de Seguros','Exploração de Rodovias','Telecomunicações','Medicamentos e Outros Produtos','Serv.Méd.Hospit. Análises e Diagnósticos','Alimentos','Alimentos Diversos','Cervejas e Refrigerantes','Produtos de Uso Pessoal','Produtos de Limpeza'];
 var CRSET={'Transporte Rodoviário':'do volume de cargas e, no transporte de veículos, das vendas das montadoras','Material Rodoviário':'da produção de veículos e caminhões','Automóveis e Motocicletas':'das vendas de veículos, do crédito e dos juros',
@@ -45,15 +51,24 @@ function crItem(L,tp,txt,sev){L.push({tp:tp,t:txt,s:sev||0})}/* sev: 0 informati
 function crRecorrente(t){var tx=[];t.forEach(function(q){var b=q.ebit!=null&&q.rf!=null?q.ebit+q.rf:null;if(b!=null&&b>0&&q.luc!=null)tx.push(Math.max(0,Math.min(0.6,1-q.luc/b)))});
   var al=tx.length>=4?Math.max(0,Math.min(0.4,crMed(tx))):CRT,Q=t.map(function(q){var b=q.ebit!=null&&q.rf!=null?q.ebit+q.rf:null,r=b==null?null:b>0?b*(1-al):b,nr=r!=null&&q.luc!=null&&Math.abs(q.luc-r)>Math.max(0.15*Math.abs(r),0.01*Math.abs(q.rec||0));
     return {q:q.t+'T'+String(q.a).slice(2),luc:q.luc,rec:r,nr:nr}});return {al:al,Q:Q}}
+var CRREG=['Água e Saneamento','Energia Elétrica','Gás','Exploração de Rodovias'];/* concessões e tarifas reguladas */
+/* tendência: margem EBIT de 12 meses móvel e cada trimestre contra o mesmo do ano anterior */
+function crTend(t){var tm=[],yy=[];for(var i=3;i<t.length;i++){var a=t.slice(0,i+1),e=crSoma(a,'ebit',4),r=crSoma(a,'rec',4);tm.push(e!=null&&r>0?e/r:null);
+    if(i>=4)yy.push(t[i].rec>0&&t[i-4].rec>0&&t[i].ebit!=null&&t[i-4].ebit!=null?t[i].ebit/t[i].rec-t[i-4].ebit/t[i-4].rec:null)}
+  var k=0;for(var j=tm.length-1;j>0&&tm[j]!=null&&tm[j-1]!=null&&tm[j]<tm[j-1];j--)k++;
+  var u=yy.slice(-4).filter(function(x){return x!=null}),neg=u.filter(function(x){return x<0}).length,ult=yy.length?yy[yy.length-1]:null,ant=crMed(yy.slice(-4,-1)),n=tm.length,
+    rec=n>=2&&tm[n-1]!=null&&tm[n-2]!=null&&tm[n-1]>tm[n-2];
+  return {k:k,neg:neg,nu:u.length,ult:ult,ant:ant,acel:ult!=null&&ant!=null&&ult<0&&ult<ant-0.005,rec:rec,pers:u.length>=3&&neg>=3&&!rec}}
+function crPP(x){return (x>=0?'+':'−')+pf.format(Math.abs(x*100))}
 function crClassNome(c){return {ok:'Passou no crivo',ress:'Passou com ressalvas',obs:'Em observação',boa:'Boa empresa, preço não atrativo',rej:'Reprovada no crivo',na:'Crivo não se aplica'}[c]||c}
 /* ---------- o Crivo ---------- */
 function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fundOf(tk)}catch(e){}var fin=false;try{fin=bkIs(tk)||!!sgKind(tk)}catch(e){}
   var sub='';try{sub=setorOf(tk).s||''}catch(e){}
-  if(fin)return {v:CRV,tk:tk,c:'na',conf:0,it:[{tp:'nd',t:'Bancos e seguradoras têm outra contabilidade (sem EBIT e dívida operacional): o Crivo da etapa 1 não se aplica.',s:0}],calc:'',r10:[]};
-  if(!D||!D.t||D.t.length<4||!F)return {v:CRV,tk:tk,c:'obs',conf:0,it:[{tp:'nd',t:'Sem os balanços da CVM desta empresa no aparelho ainda: o Crivo precisa de pelo menos 4 trimestres.',s:0}],calc:'',r10:[]};
+  if(fin)return {v:CRV,tk:tk,c:'na',conf:0,comp:0,ev:null,it:[{tp:'nd',t:'Bancos e seguradoras têm outra contabilidade (sem EBIT e dívida operacional): o Crivo da etapa 1 não se aplica.',s:0}],calc:'',r10:[]};
+  if(!D||!D.t||D.t.length<4||!F)return {v:CRV,tk:tk,c:'obs',conf:0,comp:0,ev:null,it:[{tp:'nd',t:'Sem os balanços da CVM desta empresa no aparelho ainda: o Crivo precisa de pelo menos 4 trimestres.',s:0}],calc:'',r10:[]};
   var t=D.t,n=t.length,L=[],conf=100,R=crRecorrente(t),lr12=crSoma(R.Q,'rec',4),lu12=crSoma(t,'luc',4),rec12=crSoma(t,'rec',4),rec8=n>=8?crSoma(t.slice(0,n-4),'rec',4):null,
     eb12=crSoma(t,'ebit',4),eb8=n>=8?crSoma(t.slice(0,n-4),'ebit',4):null,rf12=crSoma(t,'rf',4),fco12=crSoma(t,'fco',4),last=t[n-1],dl=last.dl,dl4=n>=5?t[n-5].dl:null;
-  var cic=false;try{cic=ntCic(tk)}catch(e){}var def=CRDEF.indexOf(sub)>=0;
+  var cic=false;try{cic=ntCic(tk)}catch(e){}var def=CRDEF.indexOf(sub)>=0,reg=CRREG.indexOf(sub)>=0,T=crTend(t);
   if(n<8){conf-=20;crItem(L,'nd','Só '+n+' trimestres na CVM: comparações de 12 meses contra 12 meses ficam limitadas.')}
   if(eb12==null){conf-=10;crItem(L,'nd','Sem EBIT nos balanços da CVM: lucro recorrente, margens e estresse não calculados.')}
   /* 1. lucro recorrente */
@@ -66,16 +81,27 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   if(fco12!=null&&lr12>0){var cv=fco12/lr12;crItem(L,'calc','Caixa da operação em 12 meses: '+crF(fco12)+' = '+num(cv,2)+'× o lucro recorrente.',cv<0.7?1:cv>=1?-1:0)}else crItem(L,'nd','Conversão em caixa: fluxo de caixa operacional incompleto.');
   /* 3. margens */
   var mg=null,mg0=null;if(eb12!=null&&rec12>0)mg=eb12/rec12;if(eb8!=null&&rec8>0)mg0=eb8/rec8;
-  if(mg!=null&&mg0!=null){var dm=(mg-mg0)*100,rr=rec8>0?rec12/rec8-1:null;crItem(L,'fato','Margem EBIT: '+pf.format(mg*100)+'% nos últimos 12 meses contra '+pf.format(mg0*100)+'% nos 12 anteriores ('+(dm>=0?'+':'−')+pf.format(Math.abs(dm))+' p.p.)'+(rr!=null?'; receita '+(rr>=0?'+':'−')+pf.format(Math.abs(rr*100))+'%':'')+'.',dm<=-2?(rr>0?1:1):dm>=2?-1:0);
-    if(dm<=-2&&rr>0)L[L.length-1].t+=' A receita cresce e a margem cai: os custos sobem mais rápido.'}
-  /* 4. dívida */
+  if(mg!=null&&mg0!=null){var dm=(mg-mg0)*100,rr=rec8>0?rec12/rec8-1:null,tm='Margem EBIT: '+pf.format(mg*100)+'% nos últimos 12 meses contra '+pf.format(mg0*100)+'% nos 12 anteriores ('+(dm>=0?'+':'−')+pf.format(Math.abs(dm))+' p.p.)'+(rr!=null?'; receita '+crPP(rr)+'%':'')+'.',sm=dm>=2?-1:0;
+    if(dm<=-2){if(T.nu<3)tm+=' Tendência não verificável: poucos trimestres comparáveis.';
+      else if(T.pers){sm=1;tm+=' Tendência: '+T.neg+' dos últimos '+T.nu+' trimestres ficaram abaixo do mesmo trimestre do ano anterior e a margem de 12 meses '+(T.k>=2?'cai há '+T.k+' trimestres seguidos':'não voltou a subir')+(T.acel?'; a queda está acelerando':'')+'.'}
+      else tm+=' Parece pontual, não tendência: '+(T.neg<3?'só '+T.neg+' dos últimos '+T.nu+' trimestres ficaram abaixo do mesmo trimestre do ano anterior':'a margem de 12 meses voltou a subir no último trimestre')+'. Acompanhar.';
+      if(rr>=0.03)tm+=' A receita cresce e a margem cai'+(sm?': os custos sobem mais rápido.':'.')}
+    crItem(L,'fato',tm,sm);
+    /* crescimento cria valor? margem incremental = EBIT a mais ÷ receita a mais */
+    if(rr!=null&&eb8!=null&&rec12!==rec8){var inc=(eb12-eb8)/(rec12-rec8),eg=eb8>0?eb12/eb8-1:null;
+      crItem(L,'calc','Crescimento: receita '+crPP(rr)+'%'+(eg!=null?', EBIT '+crPP(eg)+'%':'')+'. '+(rr>=0.03?'Cada R$ 100 a mais de receita '+(inc>=0?'trouxe R$ '+num(inc*100,0)+' de EBIT':'veio com R$ '+num(-inc*100,0)+' a menos de EBIT')+', contra margem anterior de '+pf.format(mg0*100)+'%: '+
+        (inc>=mg0?'o crescimento mantém ou melhora a rentabilidade.':inc>0?'o crescimento traz mais volume com rentabilidade menor.':'o crescimento não trouxe EBIT a mais.'):rr>-0.03?'Receita praticamente estável: sem crescimento para medir.':'A receita caiu.'),0)}}  /* 4. dívida */
   if(dl!=null&&dl4!=null&&eb12>0){var dd=(dl-dl4)/eb12;crItem(L,'fato','Dívida líquida: '+crF(dl)+' hoje contra '+crF(dl4)+' há 4 trimestres ('+(dd>=0?'+':'−')+num(Math.abs(dd),1)+'× o EBIT de 12 meses).',dd>1?1:0)}
   /* 5. WACC × ROIC */
   var tx=null;try{tx=bkTaxa()}catch(e){}var rf=tx?(tx.medio!=null?tx.medio:tx.selic):13,mc=F.pvp>0&&F.pl_r>0?F.pvp*F.pl_r:null,dv=last.div,w=null;
   if(mc&&dv!=null){var bu=def?0.6:cic?1:0.8,de=dv/mc,lev=eb12>0&&dl!=null?dl/eb12:0,sp=lev<=1?1.5:lev<=3?2.5:4,kd=(rf+sp)*(1-CRT),wa=function(b,erp){var bl=b*(1+(1-CRT)*de),ke=rf+bl*erp;return (mc*ke+dv*kd)/(mc+dv)};
     w={c:wa(bu,CRERP),lo:wa(bu-0.2,CRERP-1),hi:wa(bu+0.2,CRERP+1),bu:bu,de:de,rf:rf,sp:sp}}
-  if(w&&F.roic!=null&&F.roic!==0){crItem(L,'est','Custo de capital (WACC estimado): '+pf.format(w.c)+'% (faixa '+pf.format(w.lo)+'% a '+pf.format(w.hi)+'%). ROIC do dia: '+pf.format(F.roic)+'%.'+(F.roic>w.hi?' Cria valor: o retorno sobre o capital supera o custo.':F.roic<w.lo?' Destrói valor: o retorno não paga o custo do capital.':' Empata com o custo do capital.'),F.roic<w.lo?2:F.roic<w.hi?1:-1)}
+  if(w&&F.roic!=null&&F.roic!==0){var wt='Custo de capital (WACC estimado'+(reg?', método geral':'')+'): '+pf.format(w.c)+'% (faixa '+pf.format(w.lo)+'% a '+pf.format(w.hi)+'%). ROIC '+(reg?'contábil ':'')+'do dia: '+pf.format(F.roic)+'%.';
+    if(F.roic>w.hi)crItem(L,'est',wt+' Cria valor: o retorno sobre o capital supera o custo.',-1);
+    else if(reg)crItem(L,'est',wt+' Abaixo do WACC convencional'+(F.roic>=w.lo?' (dentro da faixa)':'')+'. Em '+sub+' o retorno vem da regulação (base de ativos, revisões tarifárias, concessões e contratos), e o ROIC contábil pode não mostrar o retorno econômico: isso não prova destruição de valor.',F.roic<w.lo?1:0);
+    else crItem(L,'est',wt+(F.roic<w.lo?' Destrói valor: o retorno não paga o custo do capital.':' Empata com o custo do capital.'),F.roic<w.lo?2:1)}
   else{conf-=10;crItem(L,'nd','ROIC ou valor de mercado indisponível: não deu para comparar o retorno com o custo de capital.')}
+  if(reg){conf-=10;crItem(L,'nd','Retorno regulatório permitido (WACC regulatório), base de ativos regulatória e sua evolução: não disponíveis (notas técnicas da agência reguladora e Formulário de Referência). Sem eles, a comparação ROIC × WACC é só indicativa.')}
   /* 6. estresse */
   var es=null;if(rec12>0&&eb12!=null){var xs=[],ys=[];t.forEach(function(q){if(q.rec>0&&q.ebit!=null){xs.push(q.rec);ys.push(q.ebit)}});var mx=xs.reduce(function(a,b){return a+b},0)/xs.length,my=ys.reduce(function(a,b){return a+b},0)/ys.length,sxx=0,sxy=0;
     var syy=0;xs.forEach(function(x,i){sxx+=(x-mx)*(x-mx);sxy+=(x-mx)*(ys[i]-my);syy+=(ys[i]-my)*(ys[i]-my)});var sl=sxx>0?sxy/sxx:null,r2=sxx>0&&syy>0?sxy*sxy/(sxx*syy):0,it0=sl!=null?my-sl*mx:null,rs=rec12*0.85,
@@ -94,6 +120,17 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   /* preço */
   var fx=o&&o.fx,plr=mc&&lr12>0?mc/lr12:null,caro=(fx&&fx.ok&&o.d&&o.d.price>fx.oti)||(plr!=null&&plr>20),ms=fx&&fx.ok&&isFinite(fx.ms)?fx.ms:null;
   if(plr!=null)crItem(L,'calc','P/L sobre o lucro recorrente: '+num(plr,1)+'.'+(ms!=null?(ms<-1?' Preço muito acima do cenário conservador da faixa.':' Margem até o cenário conservador da faixa: '+(ms>=0?'':'−')+pf.format(Math.abs(ms*100))+'%.'):''),caro?1:0);
+  /* combinação ROIC < WACC + margem caindo + dívida subindo: ressalva grave explicada, nunca reprovação */
+  if(!reg&&w&&F.roic!=null&&F.roic<w.lo&&mg!=null&&mg0!=null&&mg<mg0-0.02&&dl!=null&&dl4!=null&&dl>dl4){var kd2=0;for(var j2=n-1;j2>0&&t[j2].dl!=null&&t[j2-1].dl!=null&&t[j2].dl>t[j2-1].dl;j2--)kd2++;
+    var a0=eb8>0&&dl4!=null?dl4/eb8:null,a1=eb12>0?dl/eb12:null;
+    crItem(L,'calc','Combinação de alerta: ROIC abaixo do custo de capital, margem caindo e dívida subindo ao mesmo tempo. Há quanto tempo: margem de 12 meses caindo há '+T.k+(T.k===1?' trimestre':' trimestres')+', dívida líquida subindo há '+kd2+(kd2===1?' trimestre':' trimestres')+'. Acelerando: '+
+      (T.ult==null||T.ant==null?'não dá para medir':T.acel?'sim (último trimestre '+crPP(T.ult)+' p.p. contra o mesmo do ano anterior; antes, '+crPP(T.ant)+' p.p.)':'não (último trimestre '+crPP(T.ult)+' p.p.; antes, '+crPP(T.ant)+' p.p.)')+
+      '. Caixa: '+(fco12==null?'não disponível':fco12>0?'a operação ainda gera caixa ('+crF(fco12)+' em 12 meses'+(lr12>0?', '+num(fco12/lr12,2)+'× o lucro recorrente':'')+')':'a operação não gerou caixa em 12 meses ('+crF(fco12)+')')+
+      '. Dívida: '+(a0!=null&&a1!=null?'de '+num(a0,1)+'× para '+num(a1,1)+'× o EBIT de 12 meses ('+(a1>a0+0.3?'mais difícil de sustentar':'sem piora relevante')+')':'relação com o EBIT não disponível')+
+      '. Explicação: '+(cic?'setor cíclico, pode ser conjuntural; confirmar no release de resultados':'não disponível nos números; confirmar no release de resultados')+'. Ressalva grave, não reprovação.',2)}
+  /* completude dos dados × confiança da análise (não é probabilidade) */
+  var gap=(n<8?1:0)+(eb12==null?1:0)+(fco12==null?1:0)+(rf12==null?1:0)+(w&&F.roic?0:1),ev={fin:gap?gap>=2?'baixa':'média':'alta',qual:'limitada',reg:reg?'não verificado':null,
+    falta:['concentração de clientes','poder de preço','processos e governança'].concat(reg?['retorno regulatório e base de ativos']:[])};
   /* classificação */
   var gr=L.filter(function(x){return x.s>=2}),re=L.filter(function(x){return x.s===1}),fa=L.filter(function(x){return x.s<0}),c,nn=null;try{nn=notaNova(tk)}catch(e){}
   var rej=L.some(function(x){return x.s>=3})||(es&&es.quebra&&dl!=null&&dl>0&&!(es.luS>0&&es.ebS>0));/* reprova só com prejuízo comprovado (recorrente ou no estresse, com dívida); o resto vira ressalva */
@@ -101,11 +138,11 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   re=L.filter(function(x){return x.s===1});
   if(rej)c='rej';else if(conf<50||gr.length>=2)c='obs';else if(nn&&nn.p&&nn.p.qual>=7&&!gr.length&&caro)c='boa';else if(re.length||gr.length)c='ress';else c='ok';
   /* calcanhar de Aquiles: a ressalva mais grave (grave > estresse > margem > recorrente > setor) */
-  var pri=function(x){return x.s*10+(/Estresse/.test(x.t)?5:/Margem EBIT/.test(x.t)?4:/Lucro de 12/.test(x.t)?3:/Dívida/.test(x.t)?2:x.tp==='setor'?1:0)},cal=L.filter(function(x){return x.s>=1}).sort(function(a,b){return pri(b)-pri(a)})[0]||null;
-  var r={v:CRV,tk:tk,c:c,conf:conf,it:L,cal:cal,es:es,w:w,lr12:lr12,lu12:lu12,plr:plr,ms:ms,cic:cic,mg:mg,mg0:mg0};r.r10=crRespostas(r,nn);return r}
+  var pri=function(x){return x.s*10+(/^Combinação/.test(x.t)?6:/Estresse/.test(x.t)?5:/Margem EBIT/.test(x.t)?4:/Lucro de 12/.test(x.t)?3:/Dívida/.test(x.t)?2:x.tp==='setor'?1:0)},cal=L.filter(function(x){return x.s>=1}).sort(function(a,b){return pri(b)-pri(a)})[0]||null;
+  var r={v:CRV,tk:tk,c:c,conf:conf,comp:conf,ev:ev,reg:reg,T:T,it:L,cal:cal,es:es,w:w,lr12:lr12,lu12:lu12,plr:plr,ms:ms,cic:cic,mg:mg,mg0:mg0};r.r10=crRespostas(r,nn);return r}
 /* as 10 perguntas, respondidas só com o que o Crivo achou (o que não se sabe aparece como "não disponível") */
 function crRespostas(r,nn){var L=r.it,tem=function(re){return L.filter(function(x){return re.test(x.t)})[0]},sim=function(b){return b?'Sim':'Não'},q=nn&&nn.p&&nn.p.qual;
-  var luc=tem(/^Lucro de 12/),ws=tem(/WACC/),es=r.es,mg=tem(/^Margem EBIT/);
+  var luc=tem(/^Lucro de 12/),ws=tem(/WACC/),es=r.es,mg=tem(/^Margem EBIT/),cr=tem(/^Crescimento/);
   return [['A empresa é boa?',q==null?'Sem dado de qualidade.':q>=7?'Sim pelos números: Qualidade '+num(q,1)+' nos 5 pilares.':q>=5?'Mediana: Qualidade '+num(q,1)+'.':'Fraca: Qualidade '+num(q,1)+'.'],
     ['Os lucros são sustentáveis?',luc?(luc.s>=1?'Em parte: '+luc.t:'Sim, o lucro reportado está perto do recorrente.'):'Não disponível.'],
     ['Existe vantagem competitiva duradoura?','Não disponível: depende de informação qualitativa (poder de preço, clientes, concorrência).'+(ws&&ws.s<0?' O retorno acima do custo de capital é um sinal a favor.':'')],
@@ -115,20 +152,5 @@ function crRespostas(r,nn){var L=r.it,tem=function(re){return L.filter(function(
     ['O negócio é previsível?',r.cic?'Menos: setor cíclico.':'Mais: setor não cíclico.'],
     ['O valuation é atrativo?',r.plr==null?'Não disponível.':(r.ms!=null?(r.ms>=0?'Sim: '+pf.format(r.ms*100)+'% de margem até o cenário conservador.':'Não: preço acima do cenário conservador.'):'P/L recorrente de '+num(r.plr,1)+'.')],
     ['Principal argumento para NÃO comprar?',r.cal?r.cal.t:'Informações qualitativas não disponíveis: a análise só viu números.'],
-    ['Merece entrar na carteira de longo prazo?',{ok:'Passou no Crivo; para longo prazo, confira as informações não disponíveis.',ress:'Com ressalvas: só depois de entender o calcanhar de Aquiles.',obs:'Ainda não: faltam informações ou há ressalvas graves.',boa:'A empresa sim; o preço de hoje não.',rej:'Não pelos números.',na:'Não se aplica.'}[r.c]]]}
-/* ---------- tela (Radar) ---------- */
-var CRTP={fato:['Fato','fato'],calc:['Cálculo','calc'],est:['Estimativa','est'],nd:['Não disponível','nd'],setor:['Setor','setor']};
-function crSelo(c){return '<span class="crsel crs-'+c+'">'+crClassNome(c)+'</span>'}
-function crivoHtml(r){if(!r)return '';var h='<div class="panel crv"><h2>🧪 Crivo <small>segunda opinião</small></h2><div class="crtop">'+crSelo(r.c)+'<span class="muted">confiança '+r.conf+'%</span></div>';
-  if(r.cal)h+='<div class="crcal"><b>Calcanhar de Aquiles</b><p>'+esc(r.cal.t)+'</p></div>';
-  h+='<div class="crit">'+r.it.map(function(x){var k=CRTP[x.tp]||CRTP.calc;return '<p class="cri'+(x.s>=2?' g':x.s===1?' r':x.s<0?' f':'')+'"><span class="crtp crt-'+k[1]+'">'+k[0]+'</span>'+esc(x.t)+'</p>'}).join('')+'</div>';
-  if(r.r10&&r.r10.length)h+='<details class="crr"><summary>As 10 perguntas</summary>'+r.r10.map(function(x,i){return '<p><b>'+(i+1)+'. '+esc(x[0])+'</b><br>'+esc(x[1])+'</p>'}).join('')+'</details>';
-  return h+'<p class="note">O Crivo tenta derrubar a tese antes de aprovar. Fato = número da empresa na CVM ou indicador do dia; Cálculo = conta do app com esses números; Estimativa = conta com premissas (escritas na frase); Não disponível = o app não sabe e isso só reduz a confiança, não conta como risco. Material para estudo, não é recomendação.</p></div>'}
-/* ---------- Vigia: aviso quando uma ação sua piora no Crivo ---------- */
-var CRVK=LS+'-crv',CRORD={ok:0,ress:1,boa:1,obs:2,rej:3,na:-1};
-function crAlertas(){var r=null;try{r=opData()}catch(e){}if(!r||!r.M)return [];var st={};try{st=JSON.parse(localStorage.getItem(CRVK)||'{}')||{}}catch(e){st={}}var now=Date.now(),ch=0,o=[];
-  r.M.forEach(function(x){var c=null;try{c=crivoFor(x.tk,x)}catch(e){}if(!c||c.c==='na'||c.conf===0)return;var e=st[x.tk];
-    if(!e){st[x.tk]={c:c.c,ts:0};ch=1;return}
-    if(e.c!==c.c){if(CRORD[c.c]>CRORD[e.c])e.w={de:e.c,para:c.c,ts:now,cal:c.cal?c.cal.t:''};else delete e.w;e.c=c.c;ch=1}});
-  if(ch)try{localStorage.setItem(CRVK,JSON.stringify(st))}catch(e){}
-  Object.keys(st).forEach(function(tk){var w=st[tk].w;if(w&&now-w.ts<7*864e5)o.push({tk:tk,ts:w.ts,tx:'Piorou no Crivo: '+crClassNome(w.para),sub:'Antes: '+crClassNome(w.de)+(w.cal?' · '+w.cal:'')})});return o}
+    ['Merece entrar na carteira de longo prazo?',{ok:'Passou no Crivo; para longo prazo, confira as informações não disponíveis.',ress:'Com ressalvas: só depois de entender o calcanhar de Aquiles.',obs:'Ainda não: faltam informações ou há ressalvas graves.',boa:'A empresa sim; o preço de hoje não.',rej:'Não pelos números.',na:'Não se aplica.'}[r.c]],
+    ['O crescimento da receita está criando valor?',cr?cr.t.replace(/^Crescimento: /,'')+(ws?(ws.s<0?' E o retorno sobre o capital supera o custo.':r.reg?' Retorno regulatório não verificado.':' Mas o retorno sobre o capital não supera o custo.'):''):'Não disponível: faltam 8 trimestres de receita e EBIT.']]}
