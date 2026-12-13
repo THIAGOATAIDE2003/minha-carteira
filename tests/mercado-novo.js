@@ -30,7 +30,7 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   ok('M4 "na carteira" só na que você tem', e.rows[0] === 'ALFA3 na carteira' && e.rows.indexOf('IVVB11') > 0 && e.rows.indexOf('AAPL') > 0 && e.rows.filter(r => / na carteira$/.test(r)).length === 1, e.rows);
   ok('M5 (1.167.0) 3 colunas: Brasil | Exterior, Commodities e Moedas | Índices', e.ord.meio === 'Exterior|Moedas' && /^Índices/.test(e.ord.dir) && e.ord.cols === 3, e.ord);
   const m6 = await p.evaluate(() => [...document.querySelectorAll('#mkbody .mka5 .mkal[data-mkgo] b')].map(x => x.textContent));
-  ok('M6 (1.172.0) duas áreas no Analisar: Rankings, Cenário (o Radar saiu)', m6.join() === 'Rankings,Cenário', m6);
+  ok('M6 (1.172.0) duas áreas no Analisar: Análise, Cenário (o Radar saiu)', m6.join() === 'Análise,Cenário', m6);
   ok('M7 sem NaN, nada mais largo que a tela', !/NaN|undefined|Infinity/.test(e.txt) && e.w <= 360, [e.w]);
   await p.click('[data-mkf="acao"]'); e = await st(); ok('M8 filtro Ações: só o painel Brasil, só com a ação', e.grp.length === 1 && /Brasil/.test(e.grp[0]) && e.rows.join() === 'ALFA3 na carteira' && e.fl[1] === 'Ações*', [e.grp, e.rows, e.fl]);
   await p.click('[data-mkf="ixm"]'); e = await st(); ok('M9 filtro Índices e moedas: sem ações, ETFs e EUA', e.grp.length >= 2 && e.grp.every(g => !/Brasil|Exterior/.test(g)), e.grp);
@@ -38,7 +38,7 @@ const fs = require('fs'), ROOT = path.join(__dirname, '..'), APP = 'http://aport
   await p.click('[data-mkf="all"]'); await p.click('[data-mked]'); const m11 = await p.evaluate(() => [document.querySelectorAll('#mkttab .mkr .mkx').length, document.querySelectorAll('#mkttab .pnl').length]); await p.click('[data-mked]'); e = await st();
   ok('M11 Editar mostra a lista com ✕ para tirar; Pronto volta aos painéis', m11[0] >= 2 && m11[1] === 0 && e.grp.length >= 3, [m11, e.grp]);
   ok('M12 (1.149.0) sem Destaques: sem cartões e sem o Editar dos destaques', e.cards.length === 0 && !(await p.evaluate(() => !!document.querySelector('#mkbody [data-dsed]'))), e.cards);
-  const T = { rank: 'Rankings', cen: 'Cenário econômico' };/* 1.156.0: 3 áreas, cada uma com tela própria */
+  const T = { rank: 'Análise', cen: 'Cenário econômico' };/* 1.156.0: 3 áreas, cada uma com tela própria */
   await p.evaluate(() => { MKAN = 1; renderMkt() });/* 1.142.1: os atalhos ficam no Analisar */
   for (const k of Object.keys(T)) { await p.click('[data-mkgo="' + k + '"]'); await p.waitForTimeout(200); e = await st();
     ok('M15 atalho ' + T[k] + ': abre com "‹ Mercado ' + T[k] + '"', e.bar && e.tit === T[k] && e.mkv !== 'home' && e.h2.indexOf('Destaques') < 0, [e.bar, e.tit, e.mkv]);

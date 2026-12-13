@@ -792,6 +792,9 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.172.2 — Mercado: "Análise" e "Cenário" lado a lado
+- Os dois botões do topo do Mercado (`.mka5`) ocupam a largura toda em 2 colunas; o antigo "Rankings" (`rank`) se chama "Análise" no botão e na barra "‹ Mercado".
+
 ### 1.172.1 — Telão pelo app (e o robô de cotações de hora em hora)
 - `tpLive()` (atualizacao-faixa.js) pede ao servidor de cotações (`pxBase()`, `/q`) os 13 itens não-ação do telão (`TPSYM`: índices, dólar, euro, juros dos EUA, petróleo, ouro, prata, soja, café, bitcoin) numa chamada só, no boot e de 5 em 5 min com o app aberto (timers no fim de `abas.js`). `tapeItems` usa o valor do app (`TPL.q`) quando a hora do último negócio é mais nova que a do robô; dólar automático (`S.fx`) e minério (TradingView, só no robô) continuam como antes. As ações do telão já vinham do `livePx`.
 - Robô (`mercado.yml`): a rodada de cotações disparada pelo Worker a cada 15 min só trabalha no começo da hora (minuto 0 a 12 UTC); as outras saem no primeiro passo (1 min de cota). O agendamento próprio `7,22,37,52 13-20` saiu. Ranking, medo e ganância e "por que mexeu" passam a atualizar de hora em hora no pregão. Teste: `tests/telao.js`.
