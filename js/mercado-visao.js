@@ -59,12 +59,11 @@ function qHtml(tk){var q=cvmQ(tk);if(!q||q.length<2)return '';var l=q[q.length-1
   return '<div class="panel"><h2>Resultados trimestrais '+bal('Receita e lucro de cada trimestre, tirados dos balanços oficiais que a empresa entrega à CVM. Mostra se ela está crescendo ou piorando.')+'</h2><p class="anv" style="margin:4px 0 0">No '+l[1]+'º tri de '+l[0]+': '+(l[2]!=null?'receita de <b>'+qfmt(l[2])+'</b>'+(gr!=null?' ('+sg(gr)+' no ano)':'')+' e ':'')+'lucro de <b>'+qfmt(l[3])+'</b>'+(gl!=null?' ('+sg(gl)+' no ano)':'')+'.'+(t?' Lucro dos últimos 12 meses: <b>'+qfmt(t.a)+'</b>'+(t.g!=null?' ('+sg(t.g)+' contra os 12 meses anteriores)':'')+'.':'')+'</p>'+
     qChart(q,2,'Receita')+qChart(q,3,'Lucro')+'<p class="note">Balanços entregues à CVM (consolidado). O 4º trimestre é o ano inteiro menos os 9 primeiros meses. Toque nas barras para ver cada trimestre.</p></div>'}
 
-var ANV='opp';try{var av0=localStorage.getItem(LS+'-anv');if(av0==='rank')ANV=av0}catch(e){}
+var ANV='rank';/* 1.172.0: sem o Radar, o Analisar abre nos Rankings */
 function anSeg(){var r=null;try{r=opData()}catch(e){}/* o cálculo e o registro diário das ideias continuam como antes */
   /* 1.150.0: cada área do Analisar tem só as opções dela: Comprar agora = Sua lista | Sua carteira; Rankings = Maiores do Brasil | Altas e baixas; Descobrir e Comparar sem barra */
   var b=function(L){return '<div class="seg anseg" id="anseg">'+L.map(function(v){return '<button type="button" '+v[0]+' aria-pressed="'+v[2]+'">'+v[1]+'</button>'}).join('')+'</div>'};
   /* 1.156.0: Ideias = Sua lista | Sua carteira | Novas (o antigo Descobrir) */
-  if(ANV==='opp')return b([['data-anv="opp:lst"','Sua lista'+(r&&r.W?' ('+r.W.length+')':''),OPV!=='car'&&OPV!=='gar'],['data-anv="opp:car"','Sua carteira',OPV==='car'],['data-anv="opp:gar"','Novas',OPV==='gar']]);
   if(ANV==='rank')return b([['data-rkt="br"','Maiores do Brasil',RKS!=='dia'&&RKS!=='mundo'],['data-rkt="mundo"','Maiores do mundo',RKS==='mundo'],['data-rkt="dia"','Altas e baixas',RKS==='dia']]);
   return ''}
 /* Relatório da carteira (IA): aba própria, sempre aberta, com a data de quando foi escrito logo no topo; o texto de economia (macro) não aparece mais */
@@ -73,7 +72,7 @@ function rsRel(){var c=MD.d&&MD.d.res&&MD.d.res.cart;if(!c||!c.ai)return '<div c
   return '<div class="panel rscart"><div class="grp"><h2>Relatório da IA '+bal('Uma vez por dia a IA junta as notícias das suas empresas e os números e escreve o que importa para a sua carteira: destaques, riscos e o que acompanhar.')+'</h2><span class="det">'+rsWhen(c.at)+'</span></div>'+
     '<p class="small muted" style="margin:2px 0 8px">Escrito pela IA ('+esc(c.mod||'Gemini')+') em '+rsWhen(c.at)+'. Pode errar e não é recomendação.</p>'+
     (a.titulo?'<b class="rstit">'+esc(a.titulo)+'</b>':'')+lst('Destaques',a.destaques,'ok')+lst('Riscos',a.riscos,'al')+lst('Para acompanhar',a.atencao,'at')+'</div>'}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-anv]');if(!b)return;ANV=b.getAttribute('data-anv');if(ANV.indexOf('opp:')===0){OPV=ANV.slice(4);ANV='opp';try{localStorage.setItem(LS+'-opv',OPV)}catch(x){}}try{localStorage.setItem(LS+'-anv',ANV)}catch(x){}renderMkt()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-anv]');if(!b)return;ANV=b.getAttribute('data-anv');if(ANV.indexOf('opp')===0)ANV='rank';try{localStorage.setItem(LS+'-anv',ANV)}catch(x){}renderMkt()});
 /* nomes e setores nas telas de classificação e setores */
 function nomeEmp(tk){var n=(MD.d&&MD.d.cvm&&MD.d.cvm.nomes&&MD.d.cvm.nomes[tk])||(MD.d&&MD.d.hist&&MD.d.hist[tk]&&MD.d.hist[tk].name)||'';if(!n)return '';
   n=n.replace(/\s+S\.?\s?\/?\s?A\.?.*$/i,'').replace(/\s+-\s+.*$/,'');var l=n.toLowerCase().replace(/(^|[\s.])(\S)/g,function(m,a,b){return a+b.toUpperCase()});return l.replace(/\b(Do|Da|De|Dos|Das|E)\b/g,function(x){return x.toLowerCase()})}

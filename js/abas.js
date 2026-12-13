@@ -35,7 +35,7 @@ thLembra:thLembra,garRec:garRec,garRes:garRes,garHist:garHist,opQual:opQual,trLe
 sobHtml:sobHtml,vtSetor:vtSetor,vtHtml:vtHtml,vtCart:vtCart,vtCtx:vtCtx,vtF:vtF,riAlerts:riAlerts,riHtml:riHtml,riCtx:riCtx,riTemas:riTemas,riPanel:riPanel,BC:BC,bcIngest:bcIngest,bcLeitura:bcLeitura,bcMudou:bcMudou,bcHtml:bcHtml,bcCtx:bcCtx,rpMsgs:rpMsgs,
 rpHtml:rpHtml,rpExtra:rpExtra,RPSYS:RPSYS,heroOpen:heroOpen,heroRender:heroRender,setRng:function(r){STK.rng=r},dzero:dzero,cls:cls,renderTape:renderTape,sibHtml:sibHtml,dvAlerts:dvAlerts,DV:DV,vpill:vpill,pct:pct,sgn:sgn,S:S,CDI:CDI,compute:compute,
 valoriz:valoriz,xirr:xirr,ePx:ePx,irData:irData,bensEm:bensEm,splitNeed:splitNeed,rfCalc:rfCalc,cdiBench:cdiBench,pvItems:pvItems,b3Hol:b3Hol,annRets:annRets,evoData:evoData,dayDiff:dayDiff,irRate:irRate,catSetores:catSetores,stkAna:stkAna,anMom:anMom,
-catTickers:catTickers,catNovo:catNovo,catSaiu:catSaiu,MD:MD,vendaCalc:vendaCalc,renderApo:renderApo,entInfo:entInfo,ENT:ENT,concFor:concFor,vendaHtml:vendaHtml,VND:VND,avCalc:avCalc,avPos:avPos,avCiclo:avCiclo,avAlertas:avAlertas,avLer:avLer,AV:AV};
+catTickers:catTickers,catNovo:catNovo,catSaiu:catSaiu,MD:MD,vendaCalc:vendaCalc,renderApo:renderApo,entInfo:entInfo,ENT:ENT,concFor:concFor,vendaHtml:vendaHtml,VND:VND};
 
 /* Arranque dos temporizadores: ficam aqui, no último arquivo, para nenhum deles disparar antes de todos os js/ terem carregado
    (lá atrás eles estavam dentro de um arquivo só). Mesma ordem de antes. */
@@ -54,7 +54,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)try{s
 setTimeout(function(){loadCDI()},900);
 setTimeout(function(){loadDivs()},2500);
 setTimeout(function(){loadDivsUS()},4200);
-try{tapeStart()}catch(e){}setTimeout(function(){loadMD().then(function(){AV.md=1;setTimeout(function(){try{avCiclo()}catch(e){}try{if(OPC&&OPC.r){garRec(OPC.r.D);fotoSalvar(OPC.r)}}catch(e){}},2500)})/* 1.145.0: o cálculo dos avisos (pesado) espera a tela assentar */},
+try{tapeStart()}catch(e){}setTimeout(function(){loadMD().then(function(){AV.md=1;setTimeout(function(){try{opData();if(OPC&&OPC.r){garRec(OPC.r.D);fotoSalvar(OPC.r)}}catch(e){}},2500)})/* 1.145.0: o cálculo dos avisos (pesado) espera a tela assentar */},
 350);setTimeout(function(){loadNews()},1500);setInterval(function(){if(!document.hidden)loadNews()},10*60000);setTimeout(ntBadge,1700);setInterval(ntBadge,60000);setInterval(function(){if(!document.hidden)loadMD()},60*60000);setInterval(function(){var b=brt();
 if(!document.hidden&&bDay(b.d)&&b.min>=540&&b.min<1380)loadMD(true)},5*60000);
 setTimeout(function(){loadHist()},5000);
@@ -77,6 +77,6 @@ function checkVersao(){if(document.hidden||!navigator.onLine)return;
     var b=document.createElement('button');b.id='vnova';b.type='button';b.className='vtoast vnova';b.textContent='Nova versão '+m[1]+' · toque para atualizar';
     b.addEventListener('click',function(){b.textContent='Atualizando...';go()});
     document.body.appendChild(b)}).catch(function(){})}
-setTimeout(function(){try{metCiclo()}catch(e){}},4000);setInterval(function(){if(!document.hidden)try{avCiclo()}catch(e){}},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)try{avCiclo()}catch(e){}});setTimeout(checkVersao,1500);setInterval(checkVersao,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){VIS0=Date.now();setTimeout(checkVersao,500)}});
+setTimeout(function(){try{metCiclo()}catch(e){}},4000);setTimeout(checkVersao,1500);setInterval(checkVersao,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){VIS0=Date.now();setTimeout(checkVersao,500)}});
 /* Organizar abas: aplica a ordem guardada e reaplica sempre que o app refaz uma barra */
 try{orgAplica();var orgRaf=0;new MutationObserver(function(){if(orgRaf)return;orgRaf=requestAnimationFrame(function(){orgRaf=0;try{orgAplica()}catch(e){}})}).observe(document.body,{childList:true,subtree:true})}catch(e){}

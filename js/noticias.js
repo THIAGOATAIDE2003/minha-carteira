@@ -66,18 +66,7 @@ function dvAlerts(){var o=[],it;try{it=pvItems().filter(function(x){return x.st!
   Object.keys(st).forEach(function(k){if(st[k]>0&&now-st[k]>400*864e5){delete st[k];ch=1}});/* proventos antigos saem do registro: ele não cresce para sempre */
   if(ch)try{localStorage.setItem(DVSK,JSON.stringify(st))}catch(e){}
   o.sort(function(a,c){return c.ts-a.ts});return o}
-/* avisos de entrada: ativos da carteira (Brasil) e da lista que entraram na faixa confortável (preço bem abaixo do justo) */
-var ENTSK=LS+'-entz',ENC={k:'',r:[]};
-function entAlerts(){
-  if(!(MD.d&&MD.d.fund&&MD.d.fund.d))return [];
-  var R=compute(),tks=wlist().slice();R.held.forEach(function(x){if(x.p.market!=='US'&&tks.indexOf(x.p.ticker)<0)tks.push(x.p.ticker)});
-  var key=MD.d.ts+'|'+tks.join(',')+'|'+ENT.mg+'|'+Math.floor(Date.now()/9e5)+'|'+OPC.k;if(ENC.k===key)return ENC.r;
-  var st={};try{st=JSON.parse(localStorage.getItem(ENTSK)||'{}')||{}}catch(e){}var now=Date.now(),ch=0,o=[];
-  tks.forEach(function(tk){var ev=null,E=null;try{ev=opEval(tk);E=ev&&ev.V?entInfo(tk,ev.d,ev.A,ev.V):null}catch(e){}if(!E)return;
-    var s0=st[tk];if(!s0||(s0.z==='conf')!==(E.z==='conf')){s0=st[tk]={z:E.z,ts:E.z==='conf'?now:0};ch=1}else if(s0.z!==E.z){s0.z=E.z;ch=1}
-    if(E.z==='conf'&&now-s0.ts<7*864e5&&!avFaixaOk(tk))o.push({tk:tk,ts:s0.ts,tx:'Entrou na faixa confortável',sub:tk+' · preço '+E.F.format(E.P)+', '+pf.format(E.mg*100)+'% abaixo do preço justo ('+E.F.format(E.V.med)+')'+(E.lu&&E.lu[0]==='al'?' · atenção: '+E.lu[1]:'')})});
-  if(ch)try{localStorage.setItem(ENTSK,JSON.stringify(st))}catch(e){}
-  o.sort(function(a,c){return c.ts-a.ts});ENC={k:key,r:o};return o}
+/* 1.172.0: o aviso "Entrou na faixa confortável" (Ideia) saiu com o Radar */
 /* 1.163.0: lido por item. Uma notícia ou aviso só deixa de ser novo quando você toca nele (ntLer) ou em "Marcar lidas" (NT.seen = agora).
    Abrir e fechar o sininho não marca mais nada como lido (antes marcava tudo depois de 2,5 s). NTR = {id: quando leu}, limpo depois de 5 dias. */
 var NTRK=LS+'-ntlido',NTR={};try{NTR=JSON.parse(localStorage.getItem(NTRK)||'{}')||{}}catch(e){NTR={}}
@@ -85,7 +74,7 @@ function ntNova(id,ts){return ts>NT.seen&&!NTR[id]}
 function ntLer(id){if(!id||NTR[id])return;var now=Date.now(),c=now-5*864e5;NTR[id]=now;Object.keys(NTR).forEach(function(k){if(NTR[k]<c)delete NTR[k]});try{localStorage.setItem(NTRK,JSON.stringify(NTR))}catch(e){}}
 function mvId(m){return 'mv:'+m.k+(m.p>0?'+':'-')+new Date(m.ts).toDateString()}
 function alId(a){return 'al:'+(a.tk||'')+'|'+a.tx+'|'+a.ts}
-function ntUnread(){if(typeof ndItems==='function'){try{return ndItems().filter(function(z){return z.nw}).length}catch(e){}}var n=0,M=ntTermMap();ntItems().forEach(function(x){if(ntNova(x.id,x.d*1000)&&x.d*1000>Date.now()-36*3600000&&ntBell(x,M))n++});try{mvAlerts().forEach(function(m){if(ntNova(mvId(m),m.ts))n++})}catch(e){}try{dvAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{entAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{riAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{avAlertas().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}return n}
+function ntUnread(){if(typeof ndItems==='function'){try{return ndItems().filter(function(z){return z.nw}).length}catch(e){}}var n=0,M=ntTermMap();ntItems().forEach(function(x){if(ntNova(x.id,x.d*1000)&&x.d*1000>Date.now()-36*3600000&&ntBell(x,M))n++});try{mvAlerts().forEach(function(m){if(ntNova(mvId(m),m.ts))n++})}catch(e){}try{dvAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}try{riAlerts().forEach(function(a){if(ntNova(alId(a),a.ts))n++})}catch(e){}return n}
 function ntBadge(){var b=$('bellb');if(!b)return;var n=ntUnread();b.hidden=!n;b.textContent=n>99?'99+':String(n)}
 function loadNews(force){
   if(!S.keys.gh||NT.busy)return Promise.resolve();if(!force&&Date.now()-NT.at<8*60000&&NT.d)return Promise.resolve();

@@ -35,7 +35,7 @@ function cmpSugHtml(id,v){v=String(v||'').trim();var u=v.toUpperCase().replace(/
 function anaHtml(){
   var sg0=anSeg();
   if(ANV==='rank')return rankHtml();
-  if(ANV==='opp')return radarHtml();/* 1.168.0: Radar (js/radar.js) no lugar das Ideias, sem as abas */
+  if(ANV==='opp'){ANV='rank';return rankHtml()}/* 1.172.0: o Radar saiu */
   var f=MD.d&&MD.d.fund;if(!f||!f.d)return sg0+'<div class="panel"><p class="muted">Os indicadores chegam com o robô diário. Volte em alguns minutos.</p></div>';
   var sc=SCRS.filter(function(x){return x.k===SCR})[0]||SCRS[0],W=wlist(),mine={};compute().held.forEach(function(x){mine[x.p.ticker]=1});
   var all=Object.keys(f.d).map(function(tk){var F=fundOf(tk);F.tk=tk;return F}).filter(function(F){return F.liq2m>=1e6&&sc.f(F)});

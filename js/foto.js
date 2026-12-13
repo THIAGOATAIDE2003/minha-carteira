@@ -15,6 +15,7 @@ function fotoFeita(){try{return localStorage.getItem(fotoKey())}catch(e){return 
 function fotoMarca(d){try{localStorage.setItem(fotoKey(),d)}catch(e){}}
 var fotoN=function(v){return v==null||!isFinite(v)?null:Math.round(v*100)/100};
 /* 1.83.0: a foto só sai com o dado do robô já lido (ou sem erro) e nunca guarda preço velho com a data de hoje */
+var AV={md:0};/* 1.172.0: os avisos de ideias (avisos.js) saíram com o Radar; AV.md (dados do mercado carregados) ficou aqui */
 function fotoGate(){return !!(AV.md&&MD.d&&!MD.err)}
 /* preço da foto: o do app se for de agora (ao vivo, fechamento ou atrasado de hoje); senão o último fechamento do robô com a data dele (até 5 dias); senão nada. pd = dia do preço */
 function fotoPx(tk){var lv=livePx(tk),ld=lv&&lv.at?new Date(lv.at-3*36e5).toISOString().slice(0,10):'';if(lv&&lv.p>0&&(lv.fase==='ao-vivo'||lv.fase==='fechamento'||(lv.fase==='atrasado'&&ld>=today())))return {p:lv.p,pd:ld};

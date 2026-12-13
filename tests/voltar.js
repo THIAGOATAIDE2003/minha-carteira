@@ -132,8 +132,7 @@ async function segunda(b) {
   await p.evaluate(() => { document.querySelector('#carseg [data-cv="evo"]').click(); }); await esp(p, 200); const s1 = await est(p);
   await p.evaluate(() => { document.querySelector('#carseg [data-cv="perf"]').click(); }); await esp(p, 200); const s2 = await est(p);
   await tab(p, 'mais'); await esp(p, 200); const s3 = await est(p);
-  await p.evaluate(() => { avIdeias(); }); await esp(p, 300); const s4 = await est(p);
-  ok('B3 telas de detalhe da Carteira (1.131.0) criam 1 entrada (Voltar volta para Ativos); trocar entre elas não cria outra; Mais e Ideias não criam', s1.i === s0.i + 1 && s2.i === s1.i && s1.h === '#evolucao' && s3.i === s0.i && s3.h === '#mais' && s4.i === s0.i && s4.h === '#mercado', [s0, s1, s2, s3, s4]);
+  ok('B3 telas de detalhe da Carteira (1.131.0) criam 1 entrada (Voltar volta para Ativos); trocar entre elas não cria outra; Mais não cria', s1.i === s0.i + 1 && s2.i === s1.i && s1.h === '#evolucao' && s3.i === s0.i && s3.h === '#mais', [s0, s1, s2, s3]);
   await volta(p); const s5 = await est(p);
   ok('B3 depois de várias sub-abas, 1 Voltar = Início', s5.vis === 'resumo' && s5.TD === 0, s5);
   await tab(p, 'mais'); await esp(p, 200); const aj0 = await est(p); await p.evaluate(() => { document.querySelector('#ajseg [data-ajv="aparencia"]').click(); }); await esp(p, 300); const aj1 = await est(p);
@@ -168,10 +167,6 @@ async function segunda(b) {
   ok('P(a) recarregar com a ação aberta: volta à entrada da aba, sem Voltar morto', r1.ab.length === 0 && r1.i === r0.i && !(r1.st && r1.st.ap === 1) && r1.vis === 'ativos' && r1.TD === 1, [r0, r1]);
   await volta(p); const r2 = await est(p);
   ok('P(a) 1 Voltar depois do recarregamento já leva ao Início', r2.vis === 'resumo', r2);
-  /* pendência (b): sino → linha de Ideias */
-  await p.evaluate(() => { showTab('resumo'); }); await esp(p, 200); const b0 = await est(p);
-  await p.evaluate(() => { ndOpen(); }); await esp(p, 300); await p.evaluate(() => { ndClose(); avIdeias(); }); await esp(p, 1000); const b1 = await est(p); await volta(p); const b2 = await est(p);
-  ok('P(b) sino → Ideias: chega a Mercado com 1 entrada de aba só; 1 Voltar = Início, nenhuma sobra', b1.vis === 'mercado' && b1.ab.length === 0 && b1.D === 0 && b1.TD === 1 && b1.i === b0.i + 1 && b2.vis === 'resumo' && b2.i === b0.i, [b0, b1, b2]);
   await p.__ctx.close();
   /* ---------- reforço (c): defesas que o teste não alcançava ---------- */
   p = await novo(b); await camadas.mercados(p); await esp(p, 250); await camadas.stk(p); await esp(p, 250); const f0 = await est(p); await volta(p); await p.goForward(); await esp(p, 700); const f1 = await est(p);
