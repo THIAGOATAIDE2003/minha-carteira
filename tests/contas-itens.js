@@ -41,14 +41,14 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
 
   /* ITEM 4: rentabilidade com menos de 1 ano. Conta à mão: R$ 1.000 em 21/02/2026 (100 ações a R$ 10) valem R$ 1.100 em 01/06/2026 (100 dias): no período +10,00%; ao ano 1,1^(365/100) − 1 = +41,61% */
   p = await abre({ trades: [{ id: 'a', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 100, price: 10, taxa: 0, date: '2026-02-21' }], quotes: { ALFA3: { price: 11, prev: 11, at: Date.now(), src: 'auto' } } }, '2026-06-01T12:00:00-03:00');
-  const i4 = await p.evaluate(() => { CMEMO = null; const T = compute().tot; showTab('desempenho'); LUV = 'res'; render(); const til = [...document.querySelectorAll('#perftab .lut')].map(e => e.innerText.replace(/\s+/g, ' ')).filter(t => /período|Ritmo/.test(t))[0] || '';
+  const i4 = await p.evaluate(() => { CMEMO = null; const T = compute().tot; showTab('desempenho'); LUV = 'res'; render(); const til = [...document.querySelectorAll('#perftab .lur')].map(e => e.innerText.replace(/\s+/g, ' ')).filter(t => /período|Ritmo/.test(t))[0] || '';
     return { per: xirrPer(T), ano: T.xirr, til: til } });
   ok('I4a rentabilidade no período = 10,00% (conta à mão) e o anualizado 41,61%', Math.abs(i4.per - 0.10) < 1e-6 && Math.abs(i4.ano - (Math.pow(1.1, 365 / 100) - 1)) < 1e-6, i4);
-  ok('I4b com menos de 1 ano o Lucro mostra "No período +10,00%" e embaixo "ao ano: +41,61%"', /No período/.test(i4.til) && /\+10,00%/.test(i4.til) && /ao ano: \+41,61%/.test(i4.til), i4.til);
+  ok('I4b com menos de 1 ano o Lucro mostra "Rendeu no período +10,00%" e explica que em 1 ano daria +41,61%', /Rendeu no período/.test(i4.til) && /\+10,00%/.test(i4.til) && /Esticado para 1 ano daria \+41,61%/.test(i4.til), i4.til);
   await p.context().close();
   p = await abre({ trades: [{ id: 'a', side: 'buy', market: 'BR', ticker: 'ALFA3', qty: 100, price: 10, taxa: 0, date: '2025-01-02' }], quotes: { ALFA3: { price: 11, prev: 11, at: Date.now(), src: 'auto' } } }, '2026-06-01T12:00:00-03:00');
-  const i4c = await p.evaluate(() => { CMEMO = null; showTab('desempenho'); LUV = 'res'; render(); return [...document.querySelectorAll('#perftab .lut')].map(e => e.innerText.replace(/\s+/g, ' ')).filter(t => /período|Ritmo/.test(t))[0] || '' });
-  ok('I4c com 1 ano ou mais continua "Ritmo ao ano"', /Ritmo ao ano/.test(i4c) && !/No período/.test(i4c), i4c);
+  const i4c = await p.evaluate(() => { CMEMO = null; showTab('desempenho'); LUV = 'res'; render(); return [...document.querySelectorAll('#perftab .lur')].map(e => e.innerText.replace(/\s+/g, ' ')).filter(t => /período|Ritmo/.test(t))[0] || '' });
+  ok('I4c com 1 ano ou mais continua "Ritmo ao ano"', /Ritmo ao ano/.test(i4c) && !/no período/i.test(i4c), i4c);
   await p.context().close();
 
   ok('sem erro de JavaScript', er.length === 0, er);

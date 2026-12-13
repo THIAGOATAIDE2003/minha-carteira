@@ -11,14 +11,14 @@ const { chromium } = require('playwright'); const path = require('path');
     localStorage.setItem('minha-carteira-v1-ipca', JSON.stringify({ ts: Date.now(), m: { '2026-01': 1, '2026-02': 0.5, '2026-03': 0.5 } })) });
   await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(300);
   const a = await p.evaluate(() => { const R = compute(), ev = ipcAportes(), M = ipcLoad(), c = ipcConta(R);
-    showTab('desempenho'); LUV = 'res'; render(); const tiles = [...document.querySelectorAll('#perftab .lugrid .lut')].map(e => e.innerText.replace(/\s+/g, ' '));
+    showTab('desempenho'); LUV = 'res'; render(); const tiles = [...document.querySelectorAll('#perftab .lur')].filter(e => /^(inf|rea)$/.test(e.dataset.k)).map(e => e.innerText.replace(/\s+/g, ' '));
     return { ev: ev, soma: ev.reduce((s, e) => s + e[1], 0), contrib: R.tot.contrib, f1: ipcFator('2026-01-16', M), f3: ipcFator('2026-03-31', M), fora: ipcFator('2026-05-01', M), c: c, gain: R.tot.gain, tiles: tiles } });
   /* aportes: 1.000 (16/01); venda 600 + provento 30 = 630 parado; compra 1.100 usa 630 e põe 470 (02/03); retirada de 100 (20/03, sem saldo: só tira) */
   ok(JSON.stringify(a.ev) === JSON.stringify([['2026-01-16', 1000], ['2026-03-02', 470], ['2026-03-20', -100], ['2026-03-20', 100]]), 'I1 dinheiro do bolso com data (compra com saldo parado não conta de novo)', a.ev);
   ok(Math.abs(a.soma - a.contrib) < 1e-9, 'I2 soma das entradas = "Você colocou" do app', [a.soma, a.contrib]);
   ok(Math.abs(a.f1 - (1 + 0.01 * 15 / 31) * 1.005 * 1.005) < 1e-12 && Math.abs(a.f3 - 1) < 1e-12 && a.fora === 1, 'I3 fator do IPCA: mês da entrada só pelos dias que faltavam; depois do último mês divulgado = 1', [a.f1, a.f3]);
   ok(a.c && Math.abs(a.c.real - (a.gain - a.c.perda)) < 1e-9 && a.c.perda > 0 && a.c.ate === '2026-03', 'I4 acima da inflação = lucro total − perda pela inflação', a.c);
-  ok(a.tiles.length === 10 && /Inflação no período/.test(a.tiles[8]) && /IPCA \+.*até mar\/26/.test(a.tiles[8]) && /Acima da inflação/.test(a.tiles[9]), 'I5 Resumo do Lucro com os 2 quadrinhos novos (10 no total)', a.tiles.slice(8));
+  ok(a.tiles.length === 2 && /A inflação comeu/.test(a.tiles[0]) && /IPCA de \+.*até mar\/26/.test(a.tiles[0]) && /Ganho de verdade/.test(a.tiles[1]), 'I5 Resumo do Lucro com a inflação e o ganho de verdade (1.173.0: linhas explicadas)', a.tiles);
   /* contador de uso */
   const u = await p.evaluate(() => { localStorage.removeItem('minha-carteira-v1-uso'); USO = null; USA = ''; USN = 0; const k = [];
     showTab('resumo'); k.push(usoKey()); usoTick(); usoTick(); usoTick();

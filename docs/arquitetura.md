@@ -792,6 +792,9 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.173.0 — Lucro › Resumo menos colorido e explicado (`js/lucro-painel.js`)
+- Saíram os 10 quadrinhos coloridos (`luTile`/`.lugrid` continuam só para quem ainda usa). Agora: destaque `.luhero2` (lucro total, data da 1ª compra, uma frase; toque abre o gráfico) e blocos neutros `luBox` com linhas `luRow` (rótulo com ⓘ, frase curta, valor à direita; cor só em lucro/prejuízo): "Como chegamos nesse número" (vale hoje − você colocou = lucro, com o "Como a conta é feita"), "De onde veio o lucro" (já no seu bolso + ainda no papel, com barras), "No tempo" (mês e ano), "Ritmo e inflação" (período ou ritmo ao ano; inflação e ganho de verdade de `ipcConta`). As contas não mudaram. CSS em `style-mais.css`.
+
 ### 1.172.2 — Mercado: "Análise" e "Cenário" lado a lado
 - Os dois botões do topo do Mercado (`.mka5`) ocupam a largura toda em 2 colunas; o antigo "Rankings" (`rank`) se chama "Análise" no botão e na barra "‹ Mercado".
 

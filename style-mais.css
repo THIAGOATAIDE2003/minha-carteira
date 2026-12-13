@@ -99,3 +99,13 @@
 /* 1.155.0: Ajustes › Uso das telas */
 #ajcol:not([data-ajv=uso]) [data-aj=uso]{display:none}#ajcol[data-ajv=uso] [data-aj]:not([data-aj=uso]){display:none}
 .usol li small{font-weight:400}
+/* 1.173.0: Lucro › Resumo sem quadrinhos coloridos (luRow, luBox): neutro, só o valor de lucro/prejuízo com cor */
+.luhero2{padding:16px;cursor:pointer}.luhero2>small{display:flex;align-items:center;gap:6px;font-size:13px}.luhero2>b{display:block;font-size:32px;font-weight:800;margin:4px 0 2px;letter-spacing:-.3px}.luhero2>p{margin:0;font-size:14px;line-height:1.45;color:var(--fg)}
+.lubox h2{font-size:15px;margin:0 0 4px}
+.lur{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.lur[role=button]{cursor:pointer}
+.lur.tot{border-top:2px solid var(--fg)}.lur.tot .lurt>span{font-weight:700}.lur.tot>b{font-size:17px}
+.lurt{min-width:0;flex:1}.lurt>span{display:flex;align-items:center;gap:6px;font-size:14.5px}.lurt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.lur>b{flex:none;font-size:15px;font-weight:700;color:var(--fg);white-space:nowrap}.lur>b.gain{color:var(--gain)}.lur>b.loss{color:var(--loss)}.lur>b.muted{color:var(--muted)}
+.lurbar{display:block;height:6px;border-radius:3px;background:var(--line);margin:6px 0 2px;overflow:hidden}.lurbar i{display:block;height:100%;opacity:.75}.lurbar i.gain{background:var(--gain)}.lurbar i.loss{background:var(--loss)}
+.luhero2>b.gain{color:var(--gain)}.luhero2>b.loss{color:var(--loss)}
+.luhero2,.lubox{margin-bottom:10px}
