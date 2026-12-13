@@ -20,8 +20,8 @@
    6. Teste de estresse (cenário pessimista): receita de 12 meses −15%; custos fixos estimados pela reta EBIT × receita dos trimestres (inclinação = margem de contribuição,
       intercepto = custo fixo do trimestre; só se a reta explica bem, R² ≥ 0,5), e também a margem EBIT do quarto pior dos trimestres (percentil 25): vale o pior dos dois.
       Juros: resultado financeiro de 12 meses como está. Resiste = lucro estressado positivo, cobertura (EBIT ÷ despesa financeira) ≥ 1,5 e dívida líquida ≤ limite × EBIT
-      estressado (limite 3,5×; negócio defensivo/regulado 5×). Não resiste = lucro ou EBIT estressado ≤ 0, cobertura < 1 ou dívida acima de 1,5× o limite; no meio = aperta. Capital de giro e CAPEX: não
-      disponíveis na etapa 1 (entram com o histórico de 10 anos) e aparecem como 'nd'.
+      estressado (limite 3,5×; negócio defensivo/regulado 5×). Não resiste = lucro ou EBIT estressado ≤ 0, cobertura < 1 ou dívida acima de 1,5× o limite; no meio = aperta. Capital de giro: 'nd'.
+      CAPEX, D&A, custo e despesas (1.170.2, quando o robô já gravou): contexto da dívida e origem da queda de margem em js/crivo-causas.js.
    7. Setor: o que o tipo de negócio costuma depender (CRSET); é característica do setor, não dado da empresa.
    8. Não disponíveis sempre: concentração de clientes, poder de preço e processos/governança (estão no Formulário de Referência da CVM, em texto).
    Classificação: Reprovada no crivo só por fragilidade comprovada (lucro recorrente ≤ 0, ou prejuízo no estresse com dívida). ROIC abaixo do WACC, estresse que
@@ -31,7 +31,7 @@
    Completude dos dados (não é probabilidade): 100 − 10 por item fixo não disponível (clientes, preço, processos) − 20 se menos de 8 trimestres − 10 sem EBIT na CVM
    − 10 sem ROIC − 10 sem dados regulatórios (setor regulado). Separada da confiança da análise (ev): números financeiros alta/média/baixa pelo que falta nos
    balanços; análise qualitativa limitada enquanto os 3 blocos de texto não existem; regulatório "não verificado" em setor regulado.
-   Ajustes 1.170.0 (revisão): setor regulado (CRREG) compara ROIC contábil com o WACC convencional só como indicação (nunca "destrói valor"; abaixo da faixa = ressalva
+   Ajustes 1.170.1 (revisão): setor regulado (crAtiv: saneamento, gás, rodovias; no elétrico só transmissão/distribuição, integrada com limitação) compara ROIC contábil com o WACC convencional só como indicação (nunca "destrói valor"; abaixo da faixa = ressalva
    leve); queda de margem só vira ressalva quando é tendência (crTend: 3 dos últimos 4 trimestres abaixo do mesmo trimestre do ano anterior e margem de 12 meses
    sem recuperação no último trimestre), senão é "pontual, acompanhar"; crescimento: margem incremental (ΔEBIT ÷ Δreceita, só com receita ±3% ou mais) contra a
    margem anterior; ROIC abaixo do WACC + margem caindo + dívida subindo = ressalva grave explicada (há quanto tempo, acelera, caixa, dívida, explicação), nunca reprovação. */
@@ -51,7 +51,6 @@ function crItem(L,tp,txt,sev){L.push({tp:tp,t:txt,s:sev||0})}/* sev: 0 informati
 function crRecorrente(t){var tx=[];t.forEach(function(q){var b=q.ebit!=null&&q.rf!=null?q.ebit+q.rf:null;if(b!=null&&b>0&&q.luc!=null)tx.push(Math.max(0,Math.min(0.6,1-q.luc/b)))});
   var al=tx.length>=4?Math.max(0,Math.min(0.4,crMed(tx))):CRT,Q=t.map(function(q){var b=q.ebit!=null&&q.rf!=null?q.ebit+q.rf:null,r=b==null?null:b>0?b*(1-al):b,nr=r!=null&&q.luc!=null&&Math.abs(q.luc-r)>Math.max(0.15*Math.abs(r),0.01*Math.abs(q.rec||0));
     return {q:q.t+'T'+String(q.a).slice(2),luc:q.luc,rec:r,nr:nr}});return {al:al,Q:Q}}
-var CRREG=['Água e Saneamento','Energia Elétrica','Gás','Exploração de Rodovias'];/* concessões e tarifas reguladas */
 /* tendência: margem EBIT de 12 meses móvel e cada trimestre contra o mesmo do ano anterior */
 function crTend(t){var tm=[],yy=[];for(var i=3;i<t.length;i++){var a=t.slice(0,i+1),e=crSoma(a,'ebit',4),r=crSoma(a,'rec',4);tm.push(e!=null&&r>0?e/r:null);
     if(i>=4)yy.push(t[i].rec>0&&t[i-4].rec>0&&t[i].ebit!=null&&t[i-4].ebit!=null?t[i].ebit/t[i].rec-t[i-4].ebit/t[i-4].rec:null)}
@@ -68,7 +67,7 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   if(!D||!D.t||D.t.length<4||!F)return {v:CRV,tk:tk,c:'obs',conf:0,comp:0,ev:null,it:[{tp:'nd',t:'Sem os balanços da CVM desta empresa no aparelho ainda: o Crivo precisa de pelo menos 4 trimestres.',s:0}],calc:'',r10:[]};
   var t=D.t,n=t.length,L=[],conf=100,R=crRecorrente(t),lr12=crSoma(R.Q,'rec',4),lu12=crSoma(t,'luc',4),rec12=crSoma(t,'rec',4),rec8=n>=8?crSoma(t.slice(0,n-4),'rec',4):null,
     eb12=crSoma(t,'ebit',4),eb8=n>=8?crSoma(t.slice(0,n-4),'ebit',4):null,rf12=crSoma(t,'rf',4),fco12=crSoma(t,'fco',4),last=t[n-1],dl=last.dl,dl4=n>=5?t[n-5].dl:null;
-  var cic=false;try{cic=ntCic(tk)}catch(e){}var def=CRDEF.indexOf(sub)>=0,reg=CRREG.indexOf(sub)>=0,T=crTend(t);
+  var cic=false;try{cic=ntCic(tk)}catch(e){}var def=CRDEF.indexOf(sub)>=0,at=crAtiv(tk,sub),reg=at.reg,T=crTend(t);
   if(n<8){conf-=20;crItem(L,'nd','Só '+n+' trimestres na CVM: comparações de 12 meses contra 12 meses ficam limitadas.')}
   if(eb12==null){conf-=10;crItem(L,'nd','Sem EBIT nos balanços da CVM: lucro recorrente, margens e estresse não calculados.')}
   /* 1. lucro recorrente */
@@ -81,24 +80,25 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   if(fco12!=null&&lr12>0){var cv=fco12/lr12;crItem(L,'calc','Caixa da operação em 12 meses: '+crF(fco12)+' = '+num(cv,2)+'× o lucro recorrente.',cv<0.7?1:cv>=1?-1:0)}else crItem(L,'nd','Conversão em caixa: fluxo de caixa operacional incompleto.');
   /* 3. margens */
   var mg=null,mg0=null;if(eb12!=null&&rec12>0)mg=eb12/rec12;if(eb8!=null&&rec8>0)mg0=eb8/rec8;
-  if(mg!=null&&mg0!=null){var dm=(mg-mg0)*100,rr=rec8>0?rec12/rec8-1:null,tm='Margem EBIT: '+pf.format(mg*100)+'% nos últimos 12 meses contra '+pf.format(mg0*100)+'% nos 12 anteriores ('+(dm>=0?'+':'−')+pf.format(Math.abs(dm))+' p.p.)'+(rr!=null?'; receita '+crPP(rr)+'%':'')+'.',sm=dm>=2?-1:0;
+  var inc=null;if(mg!=null&&mg0!=null){var dm=(mg-mg0)*100,rr=rec8>0?rec12/rec8-1:null,tm='Margem EBIT: '+pf.format(mg*100)+'% nos últimos 12 meses contra '+pf.format(mg0*100)+'% nos 12 anteriores ('+(dm>=0?'+':'−')+pf.format(Math.abs(dm))+' p.p.)'+(rr!=null?'; receita '+crPP(rr)+'%':'')+'.',sm=dm>=2?-1:0;
     if(dm<=-2){if(T.nu<3)tm+=' Tendência não verificável: poucos trimestres comparáveis.';
-      else if(T.pers){sm=1;tm+=' Tendência: '+T.neg+' dos últimos '+T.nu+' trimestres ficaram abaixo do mesmo trimestre do ano anterior e a margem de 12 meses '+(T.k>=2?'cai há '+T.k+' trimestres seguidos':'não voltou a subir')+(T.acel?'; a queda está acelerando':'')+'.'}
-      else tm+=' Parece pontual, não tendência: '+(T.neg<3?'só '+T.neg+' dos últimos '+T.nu+' trimestres ficaram abaixo do mesmo trimestre do ano anterior':'a margem de 12 meses voltou a subir no último trimestre')+'. Acompanhar.';
-      if(rr>=0.03)tm+=' A receita cresce e a margem cai'+(sm?': os custos sobem mais rápido.':'.')}
+      else if(T.pers){sm=1;tm+=' Tendência estatística (sozinha, não prova deterioração estrutural): '+T.neg+' dos últimos '+T.nu+' trimestres ficaram abaixo do mesmo trimestre do ano anterior e a margem de 12 meses '+(T.k>=2?'cai há '+T.k+' trimestres seguidos':'não voltou a subir')+(T.acel?'; a queda está acelerando':'')+'.'}
+      else tm+=' Parece pontual, não tendência: '+(T.neg<3?'só '+T.neg+' dos últimos '+T.nu+' trimestres '+(T.neg===1?'ficou':'ficaram')+' abaixo do mesmo trimestre do ano anterior':'a margem de 12 meses voltou a subir no último trimestre')+'. Acompanhar.';
+      if(rr>=0.03)tm+=' A receita cresce e a margem cai.';if(at.k==='ge'||cic)tm+=' Em '+(at.k==='ge'?'geração':'setor cíclico')+' pode ser condição temporária; os balanços não separam isso.'}
     crItem(L,'fato',tm,sm);
     /* crescimento cria valor? margem incremental = EBIT a mais ÷ receita a mais */
-    if(rr!=null&&eb8!=null&&rec12!==rec8){var inc=(eb12-eb8)/(rec12-rec8),eg=eb8>0?eb12/eb8-1:null;
+    if(rr!=null&&eb8!=null&&rec12!==rec8){inc=(eb12-eb8)/(rec12-rec8);var eg=eb8>0?eb12/eb8-1:null;
       crItem(L,'calc','Crescimento: receita '+crPP(rr)+'%'+(eg!=null?', EBIT '+crPP(eg)+'%':'')+'. '+(rr>=0.03?'Cada R$ 100 a mais de receita '+(inc>=0?'trouxe R$ '+num(inc*100,0)+' de EBIT':'veio com R$ '+num(-inc*100,0)+' a menos de EBIT')+', contra margem anterior de '+pf.format(mg0*100)+'%: '+
-        (inc>=mg0?'o crescimento mantém ou melhora a rentabilidade.':inc>0?'o crescimento traz mais volume com rentabilidade menor.':'o crescimento não trouxe EBIT a mais.'):rr>-0.03?'Receita praticamente estável: sem crescimento para medir.':'A receita caiu.'),0)}}  /* 4. dívida */
-  if(dl!=null&&dl4!=null&&eb12>0){var dd=(dl-dl4)/eb12;crItem(L,'fato','Dívida líquida: '+crF(dl)+' hoje contra '+crF(dl4)+' há 4 trimestres ('+(dd>=0?'+':'−')+num(Math.abs(dd),1)+'× o EBIT de 12 meses).',dd>1?1:0)}
+        (inc>=mg0?'o crescimento mantém ou melhora a rentabilidade.':inc>0?'o crescimento traz mais volume com rentabilidade menor.':'o crescimento não trouxe EBIT a mais.'):rr>-0.03?'Receita praticamente estável: sem crescimento para medir.':'A receita caiu.'),0)}
+    if(dm<=-2||(rr>=0.03&&inc!=null&&inc<mg0))crCausa(L,t,n,{rec12:rec12,rec8:rec8,at:at,cic:cic,sub:sub})}  /* 4. dívida */
+  crDivida(L,t,n,{dl:dl,dl4:dl4,eb12:eb12,eb8:eb8,fco12:fco12,lim:def||reg?5:3.5,at:at,sub:sub});
   /* 5. WACC × ROIC */
   var tx=null;try{tx=bkTaxa()}catch(e){}var rf=tx?(tx.medio!=null?tx.medio:tx.selic):13,mc=F.pvp>0&&F.pl_r>0?F.pvp*F.pl_r:null,dv=last.div,w=null;
   if(mc&&dv!=null){var bu=def?0.6:cic?1:0.8,de=dv/mc,lev=eb12>0&&dl!=null?dl/eb12:0,sp=lev<=1?1.5:lev<=3?2.5:4,kd=(rf+sp)*(1-CRT),wa=function(b,erp){var bl=b*(1+(1-CRT)*de),ke=rf+bl*erp;return (mc*ke+dv*kd)/(mc+dv)};
     w={c:wa(bu,CRERP),lo:wa(bu-0.2,CRERP-1),hi:wa(bu+0.2,CRERP+1),bu:bu,de:de,rf:rf,sp:sp}}
   if(w&&F.roic!=null&&F.roic!==0){var wt='Custo de capital (WACC estimado'+(reg?', método geral':'')+'): '+pf.format(w.c)+'% (faixa '+pf.format(w.lo)+'% a '+pf.format(w.hi)+'%). ROIC '+(reg?'contábil ':'')+'do dia: '+pf.format(F.roic)+'%.';
     if(F.roic>w.hi)crItem(L,'est',wt+' Cria valor: o retorno sobre o capital supera o custo.',-1);
-    else if(reg)crItem(L,'est',wt+' Abaixo do WACC convencional'+(F.roic>=w.lo?' (dentro da faixa)':'')+'. Em '+sub+' o retorno vem da regulação (base de ativos, revisões tarifárias, concessões e contratos), e o ROIC contábil pode não mostrar o retorno econômico: isso não prova destruição de valor.',F.roic<w.lo?1:0);
+    else if(reg)crItem(L,'est',wt+' Abaixo do WACC convencional'+(F.roic>=w.lo?' (dentro da faixa)':'')+'.'+(at.misto?' Limitação: '+at.txt+'.':'')+' Na parte regulada o retorno vem da regulação (base de ativos, revisões tarifárias, concessões e contratos), e o ROIC contábil pode não mostrar o retorno econômico: isso não prova destruição de valor.',F.roic<w.lo?1:0);
     else crItem(L,'est',wt+(F.roic<w.lo?' Destrói valor: o retorno não paga o custo do capital.':' Empata com o custo do capital.'),F.roic<w.lo?2:1)}
   else{conf-=10;crItem(L,'nd','ROIC ou valor de mercado indisponível: não deu para comparar o retorno com o custo de capital.')}
   if(reg){conf-=10;crItem(L,'nd','Retorno regulatório permitido (WACC regulatório), base de ativos regulatória e sua evolução: não disponíveis (notas técnicas da agência reguladora e Formulário de Referência). Sem eles, a comparação ROIC × WACC é só indicativa.')}
@@ -111,9 +111,10 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
     ok=luS>0&&ebS>0&&(cob==null||cob>=1.5)&&(alav==null||alav<=lim),quebra=luS<=0||ebS<=0||(cob!=null&&cob<1)||(alav!=null&&alav>lim*1.5);
     es={ok:ok,quebra:quebra,luS:luS,ebS:ebS,cob:cob,alav:alav,lim:lim,fixo:ebA!=null?-it0*4:null,ebA:ebA,ebB:ebB};
     crItem(L,'est','Estresse (receita −15%'+(es.fixo?', custo fixo estimado de '+crF(es.fixo)+' por ano':'')+', margem do quarto pior dos trimestres): EBIT de '+crF(ebS)+', lucro de '+crF(luS)+(cob!=null?', cobertura de juros '+num(cob,1)+'×':', sem despesa financeira líquida')+(alav!=null?', dívida líquida '+num(alav,1)+'× o EBIT':'')+(alav!=null?' (limite '+num(lim,1)+'×)':'')+'. '+(ok?'Resiste.':quebra?'Não resiste.':'Aperta: passa no lucro, mas fica no limite.'),ok?-1:quebra&&dl!=null&&dl>0?2:1)}
-  crItem(L,'nd','Capital de giro e CAPEX no estresse: não disponíveis na etapa 1 (entram com o histórico de 10 anos da CVM).');
+  var cp12=crSoma(t,'capex',4);crItem(L,'nd','Capital de giro no estresse: não disponível. CAPEX: '+(cp12!=null?crF(cp12)+' em 12 meses (fora do estresse; usado na análise da dívida quando ela sobe).':'não disponível nos balanços deste aparelho ainda.'));
   /* 7. setor */
-  if(CRSET[sub])crItem(L,'setor','O setor ('+sub+') costuma depender '+CRSET[sub]+'.',cic?1:0);else if(cic)crItem(L,'setor','Setor cíclico ('+sub+'): o lucro sobe e desce com a economia.',1);
+  if(at.k&&at.k!=='reg')crItem(L,'setor','Atividade principal (classificação do app): '+at.txt+'.',0);
+  if(CRSET[sub]&&at.k!=='ge')crItem(L,'setor','O setor ('+sub+') costuma depender '+CRSET[sub]+'.',cic?1:0);else if(cic)crItem(L,'setor','Setor cíclico ('+sub+'): o lucro sobe e desce com a economia.',1);
   /* 8. não disponíveis */
   ['Concentração de clientes','Poder de preço e vantagem competitiva','Processos judiciais, regulação e governança'].forEach(function(x){conf-=10;crItem(L,'nd',x+': não disponível (está no Formulário de Referência da CVM, em texto).')});
   conf=Math.max(0,conf);
@@ -121,7 +122,7 @@ function crivoFor(tk,o){var D=null;try{D=ntDoc(tk)}catch(e){}var F=null;try{F=fu
   var fx=o&&o.fx,plr=mc&&lr12>0?mc/lr12:null,caro=(fx&&fx.ok&&o.d&&o.d.price>fx.oti)||(plr!=null&&plr>20),ms=fx&&fx.ok&&isFinite(fx.ms)?fx.ms:null;
   if(plr!=null)crItem(L,'calc','P/L sobre o lucro recorrente: '+num(plr,1)+'.'+(ms!=null?(ms<-1?' Preço muito acima do cenário conservador da faixa.':' Margem até o cenário conservador da faixa: '+(ms>=0?'':'−')+pf.format(Math.abs(ms*100))+'%.'):''),caro?1:0);
   /* combinação ROIC < WACC + margem caindo + dívida subindo: ressalva grave explicada, nunca reprovação */
-  if(!reg&&w&&F.roic!=null&&F.roic<w.lo&&mg!=null&&mg0!=null&&mg<mg0-0.02&&dl!=null&&dl4!=null&&dl>dl4){var kd2=0;for(var j2=n-1;j2>0&&t[j2].dl!=null&&t[j2-1].dl!=null&&t[j2].dl>t[j2-1].dl;j2--)kd2++;
+  if(!reg&&w&&F.roic!=null&&F.roic<w.lo&&mg!=null&&mg0!=null&&mg<mg0-0.02&&dl!=null&&dl4!=null&&eb12>0&&(dl-dl4)/eb12>0.3){/* dívida subindo de verdade: mais de 0,3× o EBIT em um ano */var kd2=0;for(var j2=n-1;j2>0&&t[j2].dl!=null&&t[j2-1].dl!=null&&t[j2].dl>t[j2-1].dl;j2--)kd2++;
     var a0=eb8>0&&dl4!=null?dl4/eb8:null,a1=eb12>0?dl/eb12:null;
     crItem(L,'calc','Combinação de alerta: ROIC abaixo do custo de capital, margem caindo e dívida subindo ao mesmo tempo. Há quanto tempo: margem de 12 meses caindo há '+T.k+(T.k===1?' trimestre':' trimestres')+', dívida líquida subindo há '+kd2+(kd2===1?' trimestre':' trimestres')+'. Acelerando: '+
       (T.ult==null||T.ant==null?'não dá para medir':T.acel?'sim (último trimestre '+crPP(T.ult)+' p.p. contra o mesmo do ano anterior; antes, '+crPP(T.ant)+' p.p.)':'não (último trimestre '+crPP(T.ult)+' p.p.; antes, '+crPP(T.ant)+' p.p.)')+
