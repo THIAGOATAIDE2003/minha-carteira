@@ -207,3 +207,9 @@
 .rdbtns{display:flex;gap:8px}.rdb{flex:1;min-height:48px;border-radius:14px;border:0;font:700 14.5px/1.2 var(--sans,inherit);cursor:pointer}
 .rdb-w{background:color-mix(in srgb,var(--c1) 18%,transparent);color:var(--c1)}.rdb-n{background:color-mix(in srgb,var(--loss) 15%,transparent);color:var(--loss)}
 .rdesc summary{color:var(--muted);font-size:13px}.rdescr{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+/* 1.169.0: os 5 pilares no Radar (nota.js) */
+.rdpil{grid-column:1/4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rdpil>span{font-size:10.5px;color:var(--muted);min-width:0;overflow:hidden;white-space:nowrap}
+.rdpil i,.rdpbr i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}.rdpil i::after,.rdpbr i::after{content:"";display:block;height:100%;width:var(--w);background:var(--k)}
+.rdwn{grid-column:1/4;font-size:12px;color:#ff9f43}
+.rdpb h2,.rdat h2{font-size:16px;margin:0 0 8px}.rdpbr{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;gap:2px 8px;align-items:center;margin:10px 0}.rdpbr i{height:8px;margin:0}.rdpbr b{text-align:right}.rdpbr small{grid-column:1/4;color:var(--muted);font-size:12px}
+.rdat p{margin:6px 0;font-size:13.5px;line-height:1.4}

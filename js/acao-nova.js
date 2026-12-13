@@ -44,7 +44,8 @@ function skFaixa(ll,hh,hi,lo){var r=[],f=function(v){return pf.format(v)};
   return '<div class="skfx">'+r.map(function(x){return '<div class="skfr sk'+x[0]+'"><span><svg viewBox="0 0 24 24" aria-hidden="true">'+ic[x[0]]+'</svg>'+x[1]+'</span><b class="num '+x[3]+'">'+x[2]+'</b></div>'}).join('')+'</div>'}
 /* números dos atalhos (cada um protegido: um dado que falta vira "—", nunca NaN) */
 function skNums(tk,d,K,dyC){var o={},us=d.cur==='USD',A=null;try{A=stkAna(tk,d)}catch(e){}
-  o.res=A&&A.etf?'ETF':A&&A.score!=null&&isFinite(A.score)?A.score.toFixed(1).replace('.',','):null;
+  var nn=null;try{nn=A&&!A.etf&&A.score!=null?notaNova(tk):null}catch(e){}/* 1.169.0: nota única */
+  o.res=A&&A.etf?'ETF':nn?nn.n.toFixed(1).replace('.',','):A&&A.score!=null&&isFinite(A.score)?A.score.toFixed(1).replace('.',','):null;
   try{if(A&&!A.etf){var C=anValCalc(tk,d,A);if(C&&C.up!=null&&isFinite(C.up))o.val=C.up}}catch(e){}
   o.div=dyC!=null&&isFinite(dyC)?'DY '+pf.format(dyC*100).replace(/,0+$/,'').replace(/(,\d)0$/,'$1')+'%':null;
   o.ind=K.pl!=null&&isFinite(K.pl)?'P/L '+num(K.pl,1):K.pvp!=null&&isFinite(K.pvp)?'P/VP '+num(K.pvp,2):null;

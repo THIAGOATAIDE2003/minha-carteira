@@ -89,7 +89,7 @@ function avCalc(r,st,now){var all,i,s,seed=!st,ev=[],mp={W:{},M:{},D:{},X:{}},tk
   return {st:s,ev:out,seed:seed}}
 /* linhas da gaveta: janela de 14 dias; as 6 mais recentes; carteira antes da lista e das ideias, depois por gravidade; a frase de "começam a aparecer" só vale 3 dias e some quando há aviso de verdade */
 function avAlertas(){var s=avLer(),now=Date.now(),L,real;if(!s)return [];
-  L=s.log.filter(function(x){return now-x.ts<(x.ty==='ini'?3*864e5:AVJAN)&&!(x.ty==='nova'&&typeof rdNao==='function'&&rdNao(x.tk))});/* 1.168.0: "Não gosto" do Radar some com o aviso de ideia nova */real=L.filter(function(x){return x.ty!=='ini'});if(real.length)L=real;
+  L=s.log.filter(function(x){return now-x.ts<(x.ty==='ini'?3*864e5:AVJAN)&&!(x.ty==='nova'&&typeof rdNao==='function'&&(rdNao(x.tk)||(typeof notaDe==='function'&&notaDe(x.tk,10)<RDMIN)))});/* 1.169.0: nem quem tem nota única abaixo de 6 *//* 1.168.0: "Não gosto" do Radar some com o aviso de ideia nova */real=L.filter(function(x){return x.ty!=='ini'});if(real.length)L=real;
   L.sort(function(a,b){return b.ts-a.ts});L=L.slice(0,AVMAXL);L.sort(function(a,b){return a.g-b.g||a.gv-b.gv||b.ts-a.ts});return L}
 function avHtml(){var L=[],h='';try{L=avAlertas()}catch(e){return ''}if(!L.length)return '';
   L.forEach(function(a){var nw=ntNova(alId(a),a.ts),t=a.ty==='ini'?a.tx:a.tx+(a.tk?' · '+a.tk:''),lb=(nw?'Novo: ':'')+t+(a.sub?'. '+a.sub:''),at=a.ty==='ini'?'':a.tk?' data-ndw="'+esc(a.tk)+'" role="button" tabindex="0"':' data-ndi="1" role="button" tabindex="0"';
