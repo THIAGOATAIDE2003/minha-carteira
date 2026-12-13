@@ -44,7 +44,7 @@ function plEditor(F,P){/* sem plano: começa pela divisão de hoje, arredondada 
     h+='<div class="pledt"><label><span><i class="pldot" style="background:'+PLC[q]+'"></i>'+PLN[q]+'</span><input type="number" inputmode="decimal" min="0" max="100" step="1" data-plt="'+q+'" value="'+ini(q)+'" aria-label="Meta de '+PLN[q]+' em %"><em>%</em></label>';
     if(F.t[q].it.length>1){h+='<div class="pleda">';F.t[q].it.forEach(function(x){var va=P&&P.a[x.k]!=null?P.a[x.k]:'';
       h+='<label><span>'+esc(x.k)+'</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-pla="'+esc(x.k)+'" data-plq="'+q+'" value="'+va+'" placeholder="'+pf.format(F.T?x.v/F.T*100:0)+'" aria-label="Meta de '+esc(x.k)+' em %"><em>%</em></label>'});h+='</div>'}
-    h+='</div>';if(q==='BR'&&typeof smHtml==='function')h+='<div id="smbox">'+smHtml(F)+'</div>'});
+    h+='</div>';if(q==='BR'&&typeof smHtml==='function')h+='<div id="smbox">'+smHtml(F)+'</div>';if(q!=='BR'&&typeof stHtml==='function')h+='<div id="st-'+q+'" class="stbox">'+stHtml(F,q)+'</div>'});
   var fg=plFg();h+='<div class="pledf"><b>Folga '+bal('Quanto o peso pode se afastar da meta, para cima ou para baixo, e ainda contar como na meta. Ex.: meta 50% com folga 5 aceita de 45% a 55%. Para ativos pequenos, use uma folga menor.')+'</b>'+
     '<label><span>Tipos (Ações, Exterior, Renda fixa)</span><input type="number" inputmode="decimal" min="0" max="50" step="0.5" data-plf="t" value="'+fg.t+'" aria-label="Folga dos tipos em pontos"><em>pts</em></label>'+
     '<label><span>Ativos (ITUB4, VT…)</span><input type="number" inputmode="decimal" min="0" max="50" step="0.5" data-plf="a" value="'+fg.a+'" aria-label="Folga dos ativos em pontos"><em>pts</em></label></div>';

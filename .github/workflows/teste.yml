@@ -90,6 +90,7 @@ jobs:
       - run: node tests/mercado-colunas.js
       - run: node tests/telao.js
       - run: node tests/analise.js
+      - run: node tests/simular-tipos.js
       - run: node tests/evolucao-nova.js
       - run: node tests/contas-itens.js
       - run: node tests/erros.js

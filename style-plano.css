@@ -227,3 +227,9 @@ body.carmain .asfab{display:none!important}
 .cxall{display:block;margin:12px 0 0;background:none;border:0;padding:0;color:var(--c4);font:700 14px var(--sans);cursor:pointer}
 #fxtab{display:flex;flex-direction:column;gap:var(--gap,14px)}#fxtab>.note{margin:0 4px}
 .cxr>summary{color:var(--fg)!important;font-weight:400}.cxr>summary::after,.cxr>summary::before{display:none!important;content:none!important}.cxr[open]>summary{padding-bottom:6px}.cxr>summary .cxdt{color:var(--fg)}
+/* 1.177.0: Simular Exterior / Renda fixa (js/simular-tipos.js) */
+.stbox{margin:4px 0 2px}
+.pled .stin{margin:10px 0 10px;font-size:14px}.pled .stin.rs{grid-template-columns:minmax(0,1fr) 120px 0}.pled .stin input{width:100%;box-sizing:border-box}
+.stln{margin:8px 0 0;line-height:1.45}.stsub{margin:12px 0 4px;color:var(--muted)}
+.sttb{border-top:1px solid var(--line)}.sttr{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1.3fr);gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.sttr>span:not(:first-child){text-align:right}.sttr small{display:block;font-size:11.5px}.sttrh{color:var(--muted);font-size:12px;padding:5px 0}.sttr.on{font-weight:600}.sttr .pldot{margin-right:6px}
