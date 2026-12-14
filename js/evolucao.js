@@ -68,7 +68,7 @@ function evoData0(){
       if(!px){px=p.cN/p.q;approx.push(k)}
       var F2=p.mk==='US'?(fx||1):1;if(p.mk==='US'&&!fx)approx.push('dólar');
       val+=p.q*px*F2;var sg=seg[p.mk==='US'?'US':'BR'];sg.v+=p.q*px*F2;sg.c+=p.cN*F2});
-    Object.keys(rfo).forEach(function(id){var t=rfo[id];var c=rfCalc(t,{date:e,price:0}),lv=CDI.dates.length?c.liq:t.price;val+=lv;seg.RF.v+=lv;seg.RF.c+=t.price});
+    Object.keys(rfo).forEach(function(id){var t=rfo[id];var c=m===cur?rfCalc(t,null):rfCalc(t,{date:e,price:0})/* 1.177.4: no mês atual usa a mesma conta do Início (com os dias de CDI ainda não publicados), para o último ponto bater com o patrimônio de hoje */,lv=CDI.dates.length?c.liq:t.price;val+=lv;seg.RF.v+=lv;seg.RF.c+=t.price});
     rows.push({m:m,pat:val+cash,apl:contrib,div:divs,approx:approx,seg:seg});
   });
   rows.forEach(function(r,i){var pv=i?rows[i-1]:null;r.lucro=r.pat-r.apl;r.rend=pv?(r.pat-pv.pat)-(r.apl-pv.apl):r.pat-r.apl;r.rendP=pv&&pv.pat?r.rend/(pv.pat+Math.max(0,r.apl-pv.apl)):null});
