@@ -230,7 +230,7 @@ const TEMAS = ['atual', 'branco', 'preto'];
       if (tm === 'atual' && w === 360 && k === 1) ok('REAL filtros Todas / Dividendos / Menor risco contam sem erro (as ideias mudam todo dia: confere a forma, não os nomes)', !!R.todos.ideias && R.todos.dy >= 0 && R.todos.mod >= 0 && R.todos.dy <= R.todos.ideias.split(',').length + 10, R.todos);
       ok(tag + '⚠ fechado = itens do bloco de avisos = número falado, em todas as linhas', R.cont.every(x => x.n === x.li && x.li === x.lb), R.cont);
       ok(tag + 'o "›" fica na linha do ticker (nunca sozinho na 2ª linha)', R.seta.every(v => v < 8), R.seta);
-      if (tm === 'atual' && w === 360 && k === 1) ok('REAL Ideias de hoje (grupo Ideias): toda linha com ⚠ abre com "O que pode dar errado" (ou "Confiança", quando ela é baixa) como primeiro item', R.cont.slice(0, R.todos.ideias.split(',').length).filter(x => x.n > 0).every(x => /^(O que pode dar errado|Confiança)$/.test(x.h.replace(/:$/, ''))), R.cont.slice(0, 6));
+      if (tm === 'atual' && w === 360 && k === 1) ok('REAL Ideias de hoje (grupo Ideias): toda linha com ⚠ abre com o aviso mais grave (Armadilha de valor, Saúde financeira, Vento contra, O que pode dar errado ou Confiança) como primeiro item', R.cont.slice(0, R.todos.ideias.split(',').length).filter(x => x.n > 0).every(x => /^(Armadilha de valor|Saúde financeira|Vento contra|O que pode dar errado|Confiança)$/.test(x.h.replace(/:$/, ''))), R.cont.slice(0, 6));
       ok(tag + 'sem erro de JS', pg.__erros.length === 0, pg.__erros); await pg.context().close();
     }
     { const pg = await abrirReal(b, DADOS, { width: 360, height: 740 }, 'atual');
