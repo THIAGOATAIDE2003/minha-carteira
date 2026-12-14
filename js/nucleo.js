@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.177.1';
+var VERSAO='1.177.2';
 /* diferença de Brasília para UTC num instante (ms; −3 h hoje), pelo fuso oficial: se o horário de verão voltar, datas e horários de corte continuam certos. Guardada por hora (é usada em laços) */
 var BRO={},BRF=null;function brOff(ms){var h=Math.floor((ms==null?Date.now():ms)/3600000);if(BRO[h]!=null)return BRO[h];var o=-10800000;
   try{BRF=BRF||new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});var p={};BRF.formatToParts(new Date(h*3600000)).forEach(function(x){p[x.type]=x.value});
@@ -43,7 +43,7 @@ function setHtml(el,h,modo){if(!el)return el;var t=document.createElement('templ
 var $=function(id){return document.getElementById(id)};
 var today=function(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)};
 var S={trades:[],quotes:{},fx:null,keys:{finnhub:'',brapi:'',gh:'',repo:''},example:false,pend:[]};
-try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);S=Object.assign(S,p);S.keys=Object.assign({finnhub:'',brapi:'',gh:'',repo:''},S.keys||{});if(!Array.isArray(S.pend))S.pend=[]}}catch(e){}
+try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);S=Object.assign(S,p);S.keys=Object.assign({finnhub:'',brapi:'',gh:'',repo:''},S.keys||{});if(!Array.isArray(S.pend))S.pend=[];if(!Array.isArray(S.trades))S.trades=[];S.trades=S.trades.filter(function(t){return t&&typeof t==='object'});if(!S.quotes||typeof S.quotes!=='object')S.quotes={};Object.keys(S.quotes).forEach(function(k){if(!S.quotes[k]||typeof S.quotes[k]!=='object')delete S.quotes[k]})}}catch(e){}/* 1.177.2: dado salvo com trades/quotes nulos não derruba mais o app */
 if(S.asia!=='groq'&&S.asia!=='gem')S.asia='gem';/* Gemini responde primeiro (aguenta o contexto inteiro); Groq fica de reserva, a menos que o Ajustes diga o contrário */
 /* gravar a carteira nunca pode falhar calado: se o espaço do navegador acabar (as cópias guardadas do robô crescem com o tempo), apaga só cópias que se baixam de novo e tenta outra vez; se ainda assim não der, avisa */
 var LSCACHE=['md','vivo','hist','fxh','bench','divs','divus','cdi','mkt','nt','rprel','bcai','parecer','asperf','erros','tempos'];
