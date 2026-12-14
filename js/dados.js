@@ -127,10 +127,12 @@ function cdiEst(end){var o=[];if(!CDI.dates.length)return o;var lst=CDI.dates[CD
    na segunda (ou no dia útil depois do feriado) entra o rendimento do último dia útil, como no banco. */
 function rfDiaUtil(){var d=today(),w=new Date(d+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!b3Hol(d)}
 function rfUltUtil(){var t=Date.parse(today())-864e5;for(var k=0;k<10;k++,t-=864e5){var d=new Date(t).toISOString().slice(0,10),w=new Date(t).getUTCDay();if(w>0&&w<6&&!b3Hol(d))return d}return ''}
+/* 1.178.0: o saldo só cresce em dia útil. O rendimento de sexta cai de madrugada na segunda, então sábado, domingo e feriado mostram o saldo do último dia útil (rfEnd), sem o CDI do dia útil anterior ainda não creditado. */
+function rfEnd(){return rfDiaUtil()?today():(rfUltUtil()||today())}
 function rfCalc(t,rs){
-  var end=rs?rs.date:today(),f=1,n=0,last='',lastR=0,est=0;
-  CDI.dates.forEach(function(d){if(d>=t.date&&d<end){var r=CDI.s[d]/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r}});
-  if(!rs&&CDI.dates.length){var r0=CDI.s[CDI.dates[CDI.dates.length-1]];cdiEst(end).forEach(function(d){if(d>=t.date){var r=r0/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r;est++}})}
+  var end=rs?rs.date:today(),ac=rs?end:rfEnd(),f=1,n=0,last='',lastR=0,est=0;
+  CDI.dates.forEach(function(d){if(d>=t.date&&d<ac){var r=CDI.s[d]/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r}});
+  if(!rs&&CDI.dates.length){var r0=CDI.s[CDI.dates[CDI.dates.length-1]];cdiEst(ac).forEach(function(d){if(d>=t.date){var r=r0/100*(t.pct/100);f*=1+r;n++;last=d;lastR=r;est++}})}
   var bruto=t.price*f,gain=bruto-t.price,days=Math.max(0,dayDiff(t.date,end));
   var iofP=t.semIof||days>=30?0:IOFT[Math.max(1,days)-1],iof=gain>0?gain*iofP/100:0;
   var irP=t.isento?0:irRate(days),ir=gain-iof>0?(gain-iof)*irP/100:0;

@@ -36,7 +36,7 @@ function pdDias(t0){var hj=today(),T=compute().tot,set={},sem=0,tks={},out={};
       V=nv;fx=f})});
   S.trades.forEach(function(t){if(t.side==='div'&&t.date>=t0)add(t.date,'dv',t.price*(t.market==='US'?(t.fx||fxd(t.date)):1))});
   /* renda fixa: rendimento bruto do dia pelo CDI × a parte que sobra depois de IR/IOF (mesma conta do rfCalc) */
-  S.trades.forEach(function(t){if(t.side!=='rf')return;var rs=S.trades.filter(function(x){return x.side==='rfout'&&x.ref===t.id})[0]||null,c=rfCalc(t,rs),end=rs?rs.date:hj;
+  S.trades.forEach(function(t){if(t.side!=='rf')return;var rs=S.trades.filter(function(x){return x.side==='rfout'&&x.ref===t.id})[0]||null,c=rfCalc(t,rs),end=rs?rs.date:(typeof rfEnd==='function'?rfEnd():hj);
     var net=rs?rs.price-t.price:c.liq-t.price,k=c.gain>0?net/c.gain:0,b=t.price;
     add(t.date,'ap',t.price);if(rs)add(rs.date,'ap',-rs.price);
     var dd=CDI.dates.filter(function(d){return d>=t.date&&d<end}),r0=CDI.dates.length?CDI.s[CDI.dates[CDI.dates.length-1]]:0;if(!rs)cdiEst(end).forEach(function(d){if(d>=t.date)dd.push(d)});
