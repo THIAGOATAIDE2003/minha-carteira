@@ -4,7 +4,6 @@
    ("o que me faria estar errado" e "o que acompanhar"). A IA só REESCREVE cada item em linguagem simples, em JSON, e o validador confere item por item:
    mesmos ids, números que existam no próprio fato, nada de causa ou período que não esteja no fato. Reprovou = "Parecer indisponível". */
 var PARFIM='Material para estudo, não é recomendação de compra.';
-var PARLEI=['a favor','equilibrada','com cautela'];
 var PARMAX={fav:3,pre:4,err:2,ace:3};
 var PARRET=10; /* retorno esperado só entra em "a favor" acima disso (%) */
 var PAREST=1;  /* lucro que varia menos que isso (%) conta como estável */
@@ -14,7 +13,6 @@ function parI(v){return (v<0?'−':'')+String(Math.round(Math.abs(v))).replace(/
 function parX(v){return parF(v,Math.abs(v)<1?2:1)}
 /* o verbo já diz o sentido (subiu/caiu, aumentou/reduziu): o valor sai sem sinal; zero vira "ficou estável" */
 function parVb(nome,v,u,up,dn){return v>0?nome+' '+up+' '+parF(Math.abs(v),1)+u:v<0?nome+' '+dn+' '+parF(Math.abs(v),1)+u:nome+' ficou estável'}
-function parSg(v,d,u){return (v>0?'+':v<0?'−':'')+Math.abs(+v).toFixed(d).replace('.',',')+u}
 function parP(pk,v){return pk.moeda+' '+parF(v,2)}
 function parIt(c,n){var l=(c&&c.itens||[]).filter(function(x){return x.item===n})[0];return l||null}
 /* ---------- 1) LEITURA POR REGRA ---------- */

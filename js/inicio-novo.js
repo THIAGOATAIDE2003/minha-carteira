@@ -9,10 +9,6 @@ var IIC={dia:'<path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l
   hoje:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',agenda:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M10 15h4"/>'};
 function iniK(v){return sg0(v)+brl.format(Math.abs(v))}/* 1.154.0: sempre com centavos */
 /* proventos líquidos que caíram na conta nos últimos 12 meses e os próximos anunciados */
-function iniProv(){var it=[];try{it=pvItems()}catch(e){}var hj=today(),d0=new Date(Date.now()-365*864e5).toISOString().slice(0,10),s=0;
-  it.forEach(function(x){if(x.st==='rec'&&x.pay&&x.pay>=d0&&x.pay<=hj&&isFinite(x.liq))s+=x.liq});
-  var up=it.filter(function(x){return x.st==='up'&&x.pay&&x.pay>=hj&&isFinite(x.liq)}).sort(function(a,b){return a.pay<b.pay?-1:a.pay>b.pay?1:0}),df=it.filter(function(x){return x.st==='def'}).length;
-  return {s:s,up:up,df:df}}
 /* atalho colorido; v = html do valor (já escapado) */
 function iniTile(k,tit,v,attr,sub){return '<button type="button" class="iti iti-'+k+'" '+attr+'><svg class="atic" viewBox="0 0 24 24" aria-hidden="true">'+IIC[k]+'</svg><span class="atn">'+tit+'</span><span class="atvv">'+v+'</span>'+(sub?'<small class="atsb num pv">'+sub+'</small>':'')+'</button>'}
 function iniPill(v,txt){return '<span class="ipil '+cls(v)+'">'+(Math.abs(v)<0.005?'':v>0?'▲ ':'▼ ')+txt+'</span>'}
@@ -24,11 +20,6 @@ function iniHoje(R,dl,sp){var l=[];sp=sp||'';R.held.forEach(function(x){var tk=x
   return '<section class="panel ibk"><h2 class="ih2"><svg viewBox="0 0 24 24" aria-hidden="true">'+IIC.hoje+'</svg>'+(dl.t==='hoje'?'Sua carteira hoje':'Sua carteira no último pregão ('+esc(dl.d)+')')+'</h2>'+
     (sp?'<p class="isplit">'+sp+'</p>':'')+rows.slice(0,8).map(row).join('')+
     '<button type="button" class="ilink" data-igo="ativos">Ver todas ›</button></section>'}
-function iniProxHtml(P){if(!P.up.length&&!P.df)return '';var fd=function(d){return d.slice(8,10)+'/'+d.slice(5,7)};
-  return '<section class="panel ibk"><h2 class="ih2 ig"><svg viewBox="0 0 24 24" aria-hidden="true">'+IIC.agenda+'</svg>Próximos proventos</h2>'+
-    P.up.slice(0,3).map(function(x){return '<button type="button" class="ihr" data-igo="proventos"><span class="idt">'+fd(x.pay)+'</span><span class="ihn"><b>'+esc(x.tk)+'</b><small>'+esc(x.tipo||'Provento')+'</small></span><b class="num pv">'+brl.format(x.liq)+'</b></button>'}).join('')+
-    (P.up.length>3||P.df?'<p class="muted small" style="margin:6px 0 0">'+(P.up.length>3?'+'+(P.up.length-3)+' anunciado'+(P.up.length>4?'s':''):'')+(P.up.length>3&&P.df?' · ':'')+(P.df?P.df+' com data a definir':'')+'</p>':'')+
-    '<button type="button" class="ilink" data-igo="proventos">Ver proventos ›</button></section>'}
 function iniEye(){document.body.classList.toggle('hidev',IHID);document.body.classList.toggle('asoff',!S.asfab);/* ✦ só com a chave de Ajustes › Assistente */[].forEach.call(document.querySelectorAll('[data-hidev]'),function(b){b.setAttribute('aria-pressed',String(IHID));b.setAttribute('aria-label',IHID?'Mostrar valores':'Esconder valores');setHtml(b,'<svg viewBox="0 0 24 24" aria-hidden="true">'+(IHID?IEYE.off:IEYE.on)+'</svg>')})}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
   var g=t.closest('[data-igo]');if(g){var k=g.getAttribute('data-igo');try{vlHash(k)}catch(x){}showTab(k);return}

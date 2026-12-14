@@ -45,7 +45,6 @@ function resHtml(tk,d){var us=d.cur==='USD',C=csD(tk),h=us?'':trHtml(tk)+hiHtml(
   return h}
 
 /* ===== Ideias para estudar (antigo Garimpo): qualidade do dado e histórico do que o app já apontou ===== */
-var GHK=LS+'-gar';
 function garLoad(){return metParse('gar').d}
 function garIbovInfo(){try{var x=IDX.filter(function(i){return i.k==='ibov'})[0],r=x&&idxVal0(x);if(r&&r.v>0)return {v:r.v,at:r.at||0}}catch(e){}var D=MD.d&&MD.d.idx&&MD.d.idx.ibov;return D&&D.d&&D.d.length?{v:D.d[D.d.length-1][1],at:D.d[D.d.length-1][0]*864e5}:null}
 function garIbov(){var r=garIbovInfo();return r?r.v:null}

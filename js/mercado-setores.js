@@ -1,6 +1,4 @@
 /* ações que você acompanha também aparecem nas Cotações (1.97.0); o ✕ para de acompanhar */
-function wkCard(tk){var lv=livePx(tk),F=isBR(tk)?brl:usd,p=lv&&lv.p>0?lv.p:null;
-  return '<div class="idx"'+(MKED?'':' data-stk="'+esc(tk)+'" role="button" tabindex="0"')+'>'+(MKED?'<button type="button" class="idxx" data-wtog="'+esc(tk)+'" aria-label="Tirar '+esc(tk)+'">✕</button>':'')+'<small>'+esc(tk)+'</small><b>'+(p?F.format(p):'—')+'</b>'+(lv&&lv.pct!=null&&isFinite(lv.pct)?'<span class="num '+cls(lv.pct)+'">'+sg0(lv.pct)+pf.format(Math.abs(lv.pct))+'%</span>':'<span class="small muted">sem dado</span>')+'</div>'}
 /* Aporte · js/mercado-setores.js — Mercado: setores, catálogo da B3, mdStk e índices (parte 4 de 4). Mesmo escopo global de mercado*.js. */
 /* Setores da B3: cada setor com as suas ações (catálogo do robô); pouca liquidez fica escondida, a não ser que você peça */
 var SETID='',CATALL=false;try{CATALL=localStorage.getItem(LS+'-catall')==='1'}catch(e){}
@@ -8,21 +6,6 @@ function medOf(a){a=a.filter(function(v){return v!=null&&isFinite(v)}).sort(func
 function setStats(t){var ds=[],pl=[];t.forEach(function(tk){var F=fundOf(tk);if(!F)return;if(F.dy>0&&F.dy<30)ds.push(F.dy);if(F.pl>0&&F.pl<200)pl.push(F.pl)});return {dy:medOf(ds),pl:medOf(pl)}}
 function setRow(tk,F){var nm=nomeEmp(tk),mine=false;try{compute().held.forEach(function(x){if(x.p.ticker===tk)mine=true})}catch(e){}
   return '<button type="button" class="str" data-stk="'+esc(tk)+'">'+tkLogo(tk,false)+'<span class="cct"><b>'+esc(tk)+(mine?' <span class="tag">sua</span>':'')+(catNovo(tk)?' <span class="tag">novo</span>':'')+'</b><small>'+esc(nm)+'</small></span><span class="srm"><b>'+(F&&F.dy!=null?pf.format(F.dy)+'%':'—')+'</b><small>DY</small></span><span class="srm"><b>'+(F&&F.pl!=null?num(F.pl,1):'—')+'</b><small>P/L</small></span></button>'}
-function setoresHtml(){
-  if(!catOk())return '<div class="panel"><h2>Setores da B3</h2><p class="muted">O catálogo de ações e setores chega com o robô, que preenche aos poucos. Volte mais tarde.</p></div>';
-  var S0=catSetores(CATALL),sem=S0.filter(function(x){return x.id==='0'})[0],h='';
-  var sw='<button type="button" class="chk'+(CATALL?' on':'')+'" data-catall="1" aria-pressed="'+CATALL+'"><i></i>Mostrar também as de pouca liquidez</button>';
-  if(SETID){var o=S0.filter(function(x){return x.id===SETID})[0];
-if(o){var st=setStats(o.t),subs=Object.keys(o.sub).sort(function(a,b){return o.sub[b].length-o.sub[a].length});
-      h+='<div class="panel"><button type="button" class="link sback" data-setid="">‹ Todos os setores</button><div class="grp"><h2>'+esc(o.n)+'</h2><span class="det">'+o.t.length+' ações</span></div>'+
-        '<p class="small muted" style="margin:2px 0 8px">Mediana do setor: dividendos '+(st.dy!=null?pf.format(st.dy)+'%':'—')+' · P/L '+(st.pl!=null?num(st.pl,1):'—')+'</p>'+
-        subs.map(function(k){return '<h3 class="rkh3">'+esc(k)+' <span class="muted">('+o.sub[k].length+')</span></h3>'+o.sub[k].map(function(tk){return setRow(tk,fundOf(tk))}).join('')}).join('')+'<div style="margin-top:12px">'+sw+'</div></div>';return h}
-SETID=''}
-  h+='<div class="panel"><div class="grp"><h2>Setores da B3 '+bal('Todas as ações da bolsa (ordinárias, preferenciais e units) agrupadas pelo setor do Fundamentus. Ação nova na bolsa (IPO) entra sozinha. Toque num setor para ver as empresas dele.')+'</h2><span class="det">'+catTickers(CATALL).length+' ações</span></div><div style="margin:4px 0 12px">'+sw+'</div>'+
-S0.filter(function(x){return x.id!=='0'}).map(function(o){var st=setStats(o.t);
-      return '<button type="button" class="stc" data-setid="'+o.id+'"><span class="cct"><b>'+esc(o.n)+'</b><small>'+o.t.length+' '+(o.t.length>1?'ações':'ação')+(st.dy!=null?' · DY mediano '+pf.format(st.dy)+'%':'')+(st.pl!=null?' · P/L '+num(st.pl,1):'')+'</small></span><span class="stch">›</span></button>'}).join('')+
-(sem?'<p class="note">'+sem.t.length+' '+(sem.t.length>1?'ações ainda sem setor':'ação ainda sem setor')+': o robô preenche aos poucos.</p>':'')+'</div>';
-  return h}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-setid],[data-catall],[data-clsm]');if(!t)return;
   if(t.hasAttribute('data-setid')){SETID=t.getAttribute('data-setid');window.scrollTo(0,0)}
   else if(t.hasAttribute('data-catall')){CATALL=!CATALL;try{localStorage.setItem(LS+'-catall',CATALL?'1':'0')}catch(x){}}

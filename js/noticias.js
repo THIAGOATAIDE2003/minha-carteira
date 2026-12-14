@@ -100,7 +100,6 @@ function ntOpen(){$('nt').hidden=false;document.body.style.overflow='hidden';ntR
 function ntClose(){$('nt').hidden=true;document.body.style.overflow='';ntBadge()}
 /* gaveta de Notificações (sininho ou puxar a tela para o lado): notícias importantes novas */
 var ND={tab:'all'};
-function ndN(h){return (h.match(/class="ndi[^"]*\bnw\b/g)||[]).length}
 /* ndRender (a gaveta) mora em js/sininho.js desde a 1.148.0 */
 function ndOpen(){var u=ntUnread();ndRender();$('nd').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(function(){$('nd').classList.add('on')});loadNews(true);}
 function ndClose(){var d=$('nd');if(!d||d.hidden)return;d.classList.remove('on');document.body.style.overflow='';setTimeout(function(){d.hidden=true},250);if(NT.seen){ntBadge();ndRender()}}

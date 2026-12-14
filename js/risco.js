@@ -73,7 +73,6 @@ function riskHtml(R,rel){
   if(!r)return '<div class="panel"><p class="muted">Lance suas compras para ver o risco da carteira.</p></div>';
   if(!(MD.d&&MD.d.hist))return '<div class="panel"><p class="muted">O risco é calculado com o histórico que o robô diário traz. '+(MD.busy?'Buscando...':'Abra de novo em alguns minutos.')+'</p></div>';
   var P=r.P,T=r.tot,sg=function(v){return (v>=0?'+':'−')+pf.format(Math.abs(v*100))+'%'},rs=function(v){return (v>=0?'+':'−')+brl.format(Math.abs(v))};
-  var fmtW=function(k){var d=new Date(k*7*864e5);return d.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'})};
   var uS=r.usdV/T;
   /* 1.140.0: topo = Saúde da carteira (js/checkup.js): nota, plano de ação, pilares e o que está bom; as partes técnicas ficam em "Ver detalhes" */
   var h=ckHtml(r,P,R);

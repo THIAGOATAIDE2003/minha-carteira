@@ -93,25 +93,6 @@ document.addEventListener('pointermove',function(e){if(TIPA&&e.buttons!==0||TIPA
 document.addEventListener('pointerup',function(){TIPA=null});
 document.addEventListener('pointercancel',function(){TIPA=null});
 /* gráficos em SVG */
-function spark(rows){
-  var n=rows.length;if(n<2)return '';
-  var W=320,H=78,all=[];rows.forEach(function(r){all.push(r.pat,r.apl)});
-  var mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),pad=(mx-mn)*0.12||mx*0.05||1;mn-=pad;mx+=pad*0.4;
-  var x=function(i){return (i/(n-1)*W).toFixed(1)},y=function(v){return (H-2-(v-mn)/(mx-mn)*(H-8)).toFixed(1)};
-  var lp=rows.map(function(r,i){return x(i)+','+y(r.pat)}).join(' '),la=rows.map(function(r,i){return x(i)+','+y(r.apl)}).join(' ');
-  var lastUp=rows[n-1].pat>=rows[n-1].apl;
-  return '<svg class="spk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Patrimônio mês a mês">'+
-    '<defs><linearGradient id="spg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--hero-gain)" stop-opacity=".35"/><stop offset="1" stop-color="var(--hero-gain)" stop-opacity="0"/></linearGradient></defs>'+
-    '<polygon points="0,'+H+' '+lp+' '+W+','+H+'" fill="url(#spg)"/>'+
-    '<polyline points="'+la+'" fill="none" stroke="var(--hero-muted)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'+
-    '<polyline points="'+lp+'" fill="none" stroke="var(--hero-gain)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'+
-    '<div class="spkl"><span>'+MESES[+rows[0].m.slice(5,7)-1]+'/'+rows[0].m.slice(2,4)+'</span><span class="lg"><i></i>patrimônio <i class="d"></i>aplicado</span><span>hoje</span></div>';
-}
-function donut(top,tot){
-  var r=42,c=2*Math.PI*r,off=0,seg='';
-  top.forEach(function(i){var f=i.v/tot,l=Math.max(0,f*c-1.5);seg+='<circle data-n="'+esc(i.n)+'" data-p="'+pf.format(f*100)+'%" r="'+r+'" cx="55" cy="55" fill="none" stroke="'+i.c+'" stroke-width="16" stroke-dasharray="'+l.toFixed(2)+' '+(c-l).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 55 55)"/>';off+=f*c});
-  return '<svg viewBox="0 0 110 110" class="dnt" role="img" aria-label="Distribuição por ativo">'+seg+'</svg>';
-}
 function vsBars(a,la,b,lb){var mx=Math.max(Math.abs(a),Math.abs(b),0.0001),w=function(v){return Math.max(2,Math.abs(v)/mx*100).toFixed(1)};
   return '<div class="vsb"><span>'+la+'</span><div><i class="'+(a>=0?'g':'l')+'" style="width:'+w(a)+'%"></i></div><b class="num '+cls(a)+'">'+pct(a)+'</b>'+
     '<span>'+lb+'</span><div><i class="n" style="width:'+w(b)+'%"></i></div><b class="num">'+pct(b)+'</b></div>'}

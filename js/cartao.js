@@ -35,7 +35,6 @@ function opAvisos(o){var L=[],f=o.fx,sd=o.sd,cf=o.cf,A=o.A||{},R=opRiscos(o);
   (A.alr||[]).forEach(function(a){L.push([a[0],typeof a[1]==='string'?a[1].replace(/<[^>]*>/g,''):''])});
   opAlNeg(o,R).forEach(function(a){L.push([a[1],String(a[2]||'').replace(/<[^>]*>/g,'')])});
   if(o.rara)L.push(['Ideia rara','quebra a regra de concentração (você já tem muito neste setor ou grupo).']);return L}
-function opAtencao(o){return opAvisos(o).length}
 function opConfTxt(o){var cf=o.cf;return cf?'Confiança '+cf.n.toLowerCase()+(cf.n==='Baixa'||cf.ext||cf.fx?' ⚠':''):''}
 function opMotivo(o){var s=String(o.fxDem||(o.fx&&o.fx.motivo)||(o.cf&&o.cf.w&&o.cf.w[0])||'').replace(/^em verificação:\s*/i,'').replace(/^faixa indisponível:\s*/i,'');s=s.split(':')[0].split(';')[0].trim();if(s.length>40)s=s.slice(0,39).replace(/\s+\S*$/,'')+'…';return s}
 function opPrev(o){var m=/Previsão:[^;]*?(\d{2}\/\d{2}\/\d{4})/.exec(String(o.fxDem||''));return m?'previsão '+m[1]:''}

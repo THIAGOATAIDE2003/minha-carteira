@@ -27,7 +27,3 @@ function ipcConta(R){var M=ipcLoad();if(!M)return null;var ev=ipcAportes();if(!e
   ev.forEach(function(e){per+=e[1]*(ipcFator(e[0],M)-1)});var ks=Object.keys(M).sort(),ul=ks[ks.length-1];
   return {perda:per,real:R.tot.gain-per,infl:ipcFator(ev[0][0],M)-1,ate:ul,col:R.tot.contrib}}
 var IPMN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-function ipcTiles(R){var c=null;try{c=ipcConta(R)}catch(e){}var ate=c?IPMN[+c.ate.slice(5,7)-1]+'/'+c.ate.slice(2,4):'';
-  if(!c)return luTile('inf','var(--c5,var(--loss))','Inflação no período','—','buscando o IPCA')+luTile('rea','var(--gain)','Acima da inflação','—','');
-  return luTile('inf','var(--c5,var(--loss))','Inflação no período',c.perda>0.005?'−'+brl.format(c.perda):brl.format(Math.abs(c.perda)),'IPCA '+pct(c.infl)+' até '+ate)+
-    luTile('rea',c.real>=0?'var(--gain)':'var(--loss)','Acima da inflação',sgn(c.real),c.col>0?pct(c.real/c.col)+' sobre o que você colocou':'')}

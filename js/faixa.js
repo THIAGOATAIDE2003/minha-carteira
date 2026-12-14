@@ -51,7 +51,6 @@ function fxFor(o){if(!o)return null;var bk=false,sg=false;if(opBanco(o)){if(bkIs
   var D=fxDoc(o.tk);if(D===undefined)return {ok:false,pend:true,motivo:'calculando a faixa…'};if(D===null)return {ok:false,bank:bk,seg:sg,motivo:'sem histórico da CVM para esta empresa'};
   try{var A=o.A;if(bk){var B=bkCalc(D,o.d.price,A.N||{},o.tk,fundOf(o.tk));if(B.ok)B.F=brl;else B.bank=true;return B}if(sg){var G=sgCalc(D,o.d.price,o.tk,fundOf(o.tk));if(G.ok)G.F=brl;else G.seg=true;return G}var F=fxCalc(D,o.d.price,A.N||{},A.pe&&A.pe.pl,o.tk,fundOf(o.tk),FXOLD);if(F.ok)F.F=o.d.cur==='USD'?usd:brl;return F}catch(e){return {ok:false,motivo:'não foi possível calcular a faixa'}}}
 function fxFaixa(f){return f.F.format(f.cons)+' a '+f.F.format(f.oti)}
-function fxEstado(f){return f.est==='abaixo'?['Abaixo do cenário conservador','g']:f.est==='perto'?['Muito perto do cenário conservador','g']:['Acima do cenário conservador','l']}
 /* linha da ideia: faixa, margem de segurança e botão para ver as premissas */
 function fxRow(o){var f=o.fx;if(!f)return '';
   if(!f.ok)return '<div class="fql muted">'+(f.pend?'Faixa de preço justo: calculando…':f.banco?'Faixa de preço justo: '+esc(f.motivo)+'.':'Faixa de preço justo indisponível: '+esc(f.motivo)+'.')+'</div>';

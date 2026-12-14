@@ -132,19 +132,11 @@ function mkSearch(q){
   if(/^[A-Z0-9]{2,7}$/.test(tk)&&sg.indexOf(tk)<0&&(MKV!=='idx'&&MKV!=='home'?(/\d/.test(tk)||!sg.length):!hits.length&&!sg.length)){var inW=wlist().indexOf(tk)>=0,F=fundOf(tk);
     h+='<li><span><b>'+esc(tk)+'</b><small>'+(F?'Ação do Brasil · P/L '+(F.pl!=null?num(F.pl,1):'—')+' · DY '+(F.dy!=null?pf.format(F.dy)+'%':'—'):'Ação ou ETF')+'</small></span><span style="display:flex;gap:6px"><button type="button" class="btn small ghost" data-stk="'+esc(tk)+'">Ver</button><button type="button" class="btn small'+(inW?' ghost':'')+'" data-wtog="'+esc(tk)+'">'+(inW?(MKV==='idx'?'Tirar das cotações':'Remover'):(MKV==='idx'?'Pôr nas cotações':'Acompanhar'))+'</button></span></li>'}
   setHtml(el,h?'<ul class="mkres">'+h+'</ul>':'<p class="muted small" style="padding:8px 2px">Nada encontrado.</p>');el.hidden=false}
-function idxCard(lbl,o,fmt){return '<div class="idx"><small>'+lbl+'</small><b>'+(o&&isFinite(o.v)?fmt(o.v):'—')+'</b>'+(o&&isFinite(o.p)?'<span class="num '+cls(o.p)+'">'+sg0(o.p)+pf.format(Math.abs(o.p))+'%</span>':'<span class="small muted">sem dado</span>')+'</div>'}
 /* Mercado em 3 partes: Minhas ações, Índices e Análise */
 var MKV='home',SCR='dy',CMP=null;/* 1.136.0: sempre abre na tela principal (Destaques, O que acompanho, Mais do mercado) */
 function tkRow(tk,us,sub){var lv=livePx(tk),q=MKT.q[tk],p=lv?lv.p:q&&q.price,pc=lv&&lv.pct!=null?lv.pct:q&&q.pct,F=us?usd:brl;
   return '<li><button type="button" class="wtk wtk2" data-stk="'+esc(tk)+'">'+tkLogo(tk,us)+'<span class="an"><b>'+esc(tk)+'</b><small>'+sub+'</small></span></button><span class="wpx">'+(p?'<span>'+F.format(p)+'</span><span class="num small '+cls(pc||0)+'">'+(pc!=null?sg0(pc)+pf.format(Math.abs(pc))+'%':'')+'</span>':'<span class="muted">—</span>')+'</span>'}
 function fundSub(tk){var F=fundOf(tk);return F?'P/L '+(F.pl!=null?num(F.pl,1):'—')+' · P/VP '+(F.pvp!=null?num(F.pvp,2):'—')+' · DY '+(F.dy!=null?pf.format(F.dy)+'%':'—'):''}
-function mineHtml(){
-  var R=compute();if(!R.held.length)return '<div class="panel"><p class="muted">Você ainda não tem ações na carteira.</p></div>';
-  var dl=dayLbl();
-  return '<div class="panel"><div class="grp"><h2>Minhas ações</h2><span class="det">'+(dl.t==='hoje'?'variação de hoje':'último pregão ('+dl.d+')')+'</span></div><ul class="wl">'+
-    R.held.slice().sort(function(a,b){return b.v-a.v}).map(function(x){var us=x.p.market==='US',pm=x.p.cN/x.p.qty;
-      return tkRow(x.p.ticker,us,fundSub(x.p.ticker)||(us?'Exterior':'Ação'))+'</li>'}).join('')+'</ul><p class="note" style="margin-top:8px">Toque numa ação para ver gráfico, indicadores e proventos.</p></div>';
-}
 var SCRS=[
  {k:'dy',n:'Maiores dividendos',d:'Dividendos (DY) dos últimos 12 meses, do maior para o menor.',f:function(F){return F.dy>0&&F.dy<30&&F.pl>0},s:function(a,b){return b.dy-a.dy}},
  {k:'pl',n:'Mais baratas (P/L)',d:'Menor preço sobre lucro, só empresas com lucro e ROE positivo.',f:function(F){return F.pl>0&&F.roe>0},s:function(a,b){return a.pl-b.pl}},
