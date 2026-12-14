@@ -109,3 +109,4 @@
 .lurbar{display:block;height:6px;border-radius:3px;background:var(--line);margin:6px 0 2px;overflow:hidden}.lurbar i{display:block;height:100%;opacity:.75}.lurbar i.gain{background:var(--gain)}.lurbar i.loss{background:var(--loss)}
 .luhero2>b.gain{color:var(--gain)}.luhero2>b.loss{color:var(--loss)}
 .luhero2,.lubox{margin-bottom:10px}
+.lupap p.muted{margin:6px 0;font-size:.85em}.lubox2{border-top:1px solid var(--line,rgba(128,128,128,.25));padding:6px 0}.lubox2 h3{margin:2px 0 4px;font-size:.95em}.lupap .lurp{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
