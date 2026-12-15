@@ -37,6 +37,7 @@ function luAtivos(R){var o={},T=R.tot;S.trades.forEach(function(t){if(!t.ticker|
   var rf=(T.rfU||0)+(T.rfR||0);if(Math.abs(rf)>0.005||(R.rfs||[]).length)l.push({tk:'Renda fixa',rf:1,g:rf,tem:(R.rfs||[]).some(function(c){return !c.rs})});
   return l.sort(function(a,b){return b.g-a.g})}
 /* 1.179.0: "Como esse valor foi calculado" sob Ainda no papel: cada ativo que você ainda tem, linha por linha */
+var LUOP={};document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-luk'))LUOP[d.getAttribute('data-luk')]=d.open},true);
 function luPapel(R,T){var H=R.held.slice().sort(function(a,b){return a.gain-b.gain}),L=function(t,v,c){return '<div class="lurp"><span class="lurt"><span>'+t+'</span></span><b class="num '+(c||'')+'">'+v+'</b></div>'},h='<p class="muted">Entram só os ativos que você ainda tem. O que você já vendeu está em “Já no seu bolso”.</p>';
   H.forEach(function(x){var us=x.p.market==='US',d=x.v-x.p.cB;
     h+='<div class="lubox2"><h3>'+esc(x.p.ticker)+(us?' (exterior)':'')+'</h3>'+L('Você pagou',brl.format(x.p.cB))+L('Vale hoje',brl.format(x.v))+
@@ -45,7 +46,7 @@ function luPapel(R,T){var H=R.held.slice().sort(function(a,b){return a.gain-b.ga
   if(T.rfC>0.005)h+='<div class="lubox2"><h3>Renda fixa</h3>'+L('Você aplicou',brl.format(T.rfC))+L('Vale hoje (sem IR)',brl.format(T.rfV))+L('Diferença',sgn(T.rfU),cls(T.rfU))+'</div>';
   h+=L('Total “Ainda no papel”',sgn(T.uA+T.uF+T.rfU),cls(T.uA+T.uF+T.rfU));
   if(R.held.some(function(x){return x.p.market==='US'}))h+='<p class="muted">Na aba Início, o exterior aparece só pelo preço em dólar, sem o efeito do dólar. Por isso o número lá é diferente.</p>';
-  return '<details class="ludet lupap"><summary>Como esse valor foi calculado</summary>'+h+'</details>'}
+  return '<details class="ludet lupap" data-luk="pap"'+(LUOP.pap?' open':'')+'><summary>Como esse valor foi calculado</summary>'+h+'</details>'}
 function lucroHtml(R){var T=R.tot,base=perfHtml(R),P=PERFP||{};if(!P.A)return base;
   var M=luMeses(),hj=today(),mes=M.filter(function(m){return m.k===hj.slice(0,7)})[0],ano=M.filter(function(m){return m.k.slice(0,4)===hj.slice(0,4)}).reduce(function(a,m){return a+m.v},0),pz=T.uA+T.uF+T.rfU,bol=T.rA+T.rF+T.rfR+T.div-T.fees;
   var tabs='<nav class="lutabs" role="tablist" aria-label="Partes do lucro">'+LUT.map(function(t){return '<button type="button" role="tab" data-luv="'+t[0]+'" aria-selected="'+(LUV===t[0])+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>'}).join('')+'</nav>';
@@ -57,7 +58,7 @@ function lucroHtml(R){var T=R.tot,base=perfHtml(R),P=PERFP||{};if(!P.A)return ba
     h='<div class="panel luhero2" data-hero="luc" role="button" tabindex="0"><small class="muted">Lucro total desde a 1ª compra'+(ini?' ('+ini.slice(8,10)+'/'+ini.slice(5,7)+'/'+ini.slice(0,4)+')':'')+bal(LUEX.luc,null,'Explicação do lucro total')+'</small>'+
       '<b class="num pv '+cls(T.gain)+'">'+sgn(T.gain)+'</b><p>'+pct(T.simple)+' sobre os '+brl.format(T.contrib)+' que você colocou. Hoje a carteira vale '+brl.format(T.value+T.cash)+'.</p></div>'+
       luBox('Como chegamos nesse número',luRow('val','Quanto vale hoje','ações, exterior em reais e renda fixa já sem IR'+(T.cash>0.5?', mais '+brl.format(T.cash)+' parado':''),brl.format(T.value+T.cash),'','pat')+
-        luRow('col','− Quanto você colocou','compras e aplicações, menos o que você tirou',brl.format(T.contrib),'')+luRow('luc','= Lucro total','',sgn(T.gain),cls(T.gain),'',1)+(det?det.replace('<details>','<details class="ludet">'):''))+
+        luRow('col','− Quanto você colocou','compras e aplicações, menos o que você tirou',brl.format(T.contrib),'')+luRow('luc','= Lucro total','',sgn(T.gain),cls(T.gain),'',1)+(det?det.replace('<details>','<details class="ludet" data-luk="det"'+(LUOP.det?' open':'')+'>'):''))+
       luBox('De onde veio o lucro',luRow('bol','Já no seu bolso','vendas com lucro, proventos e renda fixa resgatada, menos taxas. Esse dinheiro já é seu.',sgn(bol),cls(bol),'',0,bar(bol))+
         luRow('hoj','Ainda no papel','o que você ainda tem vale '+(pz<0?'menos':'mais')+' do que pagou'+(T.cost>0?' ('+pct(pz/T.cost)+')':'')+'. Só vira dinheiro se vender.',sgn(pz),cls(pz),'',0,bar(pz))+luPapel(R,T)+luRow('luc','Somando os dois','',sgn(T.gain),cls(T.gain),'',1))+
       luBox('No tempo',luRow('mes','Este mês',mes&&mes.n?pct(mes.v/(mes.b/mes.n))+' em '+PDMN[+hj.slice(5,7)-1]+', até hoje. Preço, dólar, proventos e renda fixa; aportes não contam.':'',mes?sgn(mes.v):'—',mes?cls(mes.v):'')+
