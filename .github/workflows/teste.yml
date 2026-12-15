@@ -96,6 +96,7 @@ jobs:
       - run: node tests/rf-fimdesemana.js
       - run: node tests/noticias-volta.js
       - run: node tests/minerio-dia.js
+      - run: node tests/meta-atraso.js
       - run: node tests/evolucao-nova.js
       - run: node tests/contas-itens.js
       - run: node tests/erros.js

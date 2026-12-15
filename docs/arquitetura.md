@@ -792,6 +792,10 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.179.4 — "N meses de atraso" com explicação
+
+`mtAtrasoTx()` (js/inicio-meta.js) monta o balão ⓘ do chip de atraso (Início e quadro Metas): meta, quanto falta, meses até o prazo, ritmo (aporte médio + CDI), mês estimado e a diferença.
+
 ### 1.179.3 — Minério de ferro: gráfico do dia
 
 O minério vem do TradingView (1 número por rodada; o TIO=F do Yahoo parou). `minerio.pontos()` (data repo, scripts/minerio.py) guarda 1 ponto por rodada em `mercado.json › tape.ip` (5 dias). `ironIntra()` (js/ao-vivo.js) monta o objeto igual ao `dados/intra` e `finGet` (js/grafico.js) o devolve para `TIO=F` sem buscar na rede. O gráfico fica com poucos pontos no 1º dia e enche com as rodadas.

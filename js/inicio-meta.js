@@ -11,12 +11,16 @@ function mtNums(R){var T=R.tot,G=mtG(),pat=T.value+T.cash,ci=mtAtual(G),ya=+toda
   var g=G[ci],V=g.v,n=mesesAte(g.a+'-12');o.g=g;o.V=V;o.done=pat>=V;o.pc=Math.min(1,pat/V);o.fal=Math.max(0,V-pat);o.n=n;o.e=etaDe(V);
   o.pmt=null;if(!o.done&&n>0){var gg=Math.pow(1+cdiM,n);o.pmt=Math.max(0,(V-pat*gg)*cdiM/(gg-1))}else if(!o.done&&g.a>=ya)o.pmt=o.fal;
   return o}
+/* 1.179.4: o porquê do "N meses de atraso": o prazo é dezembro do ano da meta; o ritmo é o aporte médio dos últimos meses com a carteira rendendo como o CDI */
+function mtAtrasoTx(pat,V,fal,n,e,apm,ano){var at=e-n,pl=function(k){return k+(k>1?' meses':' mês')};
+  return 'A meta é juntar '+brl.format(V)+' até dezembro de '+ano+'. Você tem '+brl.format(pat)+', então faltam '+brl.format(fal)+'. '+(n>0?'Restam '+pl(n)+' até o prazo.':'Este é o último mês do prazo.')+
+    ' No seu ritmo (aportando '+brl.format(apm)+' por mês, a média dos últimos meses, e a carteira rendendo como o CDI) você chega lá em '+mtMes(e)+', daqui a '+pl(e)+'. Isso é '+pl(at)+' depois do prazo. Para chegar a tempo, aumente o aporte mensal (veja "Por mês") ou ajuste a meta em "Ajustar".'}
 function mtTopo(R){if(!S.trades.length)return '';var m;try{m=mtNums(R)}catch(e){return ''}
   var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',bt='<button type="button" class="imaj" data-mtopen>'+(MTOPEN?'Fechar':'Ajustar')+'</button>';
   if(m.ci<0){var yd=+today().slice(5,7)>=11?m.ya+1:m.ya;return '<section class="imeta" aria-label="Meta"><div class="imh"><b>'+IC+'Meta de '+yd+'</b>'+bt+'</div><p class="imv0">Defina quanto quer juntar até dezembro de '+yd+'.</p></section>'}
   var g=m.g,st='';
   if(m.done)st='<span class="imst ok">meta batida ✓</span>';else if(g.a<m.ya)st='<span class="imst bad">ano encerrado</span>';
-  else if(m.e>0)st=m.e<=m.n?'<span class="imst ok">no prazo</span>':'<span class="imst bad">'+(m.e-m.n)+(m.e-m.n>1?' meses':' mês')+' de atraso</span>';
+  else if(m.e>0)st=m.e<=m.n?'<span class="imst ok">no prazo</span>':bal(mtAtrasoTx(m.pat,m.V,m.fal,m.n,m.e,m.apm,g.a),'<span class="imst bad">'+(m.e-m.n)+(m.e-m.n>1?' meses':' mês')+' de atraso <span class="bi">i</span></span>','Por que a meta está atrasada');
   var mk=function(lb,v,tx){return bal(tx,'<small>'+lb+'</small><b>'+v+'</b>').replace('class="bal"','class="bal imk"')};
   return '<section class="imeta" aria-label="Meta de '+g.a+'"><div class="imh"><b>'+IC+'Meta '+g.a+'</b>'+st+bt+'</div>'+
     '<div class="imr"><span><b class="num pv">'+mtR(m.pat)+'</b> <span class="det">de '+mtR(m.V)+'</span></span><span class="imp">'+pf.format(m.pc*100)+'%</span></div>'+

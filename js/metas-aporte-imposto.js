@@ -117,7 +117,7 @@ function metasHtml(R){
     chips+='<span class="pill mtp">'+IC.cal+'até dezembro de '+g.a+'</span>';
     if(done)chips+='<span class="pill mtp ok">'+IC.ok+'meta batida ✓</span>';
     else if(g.a<ya)chips+='<span class="pill mtp bad">'+IC.at+'ano encerrado</span>';
-    else if(e>0)chips+=e<=n?'<span class="pill mtp ok">'+IC.ok+'no prazo</span>':'<span class="pill mtp bad">'+IC.at+(e-n)+(e-n>1?' meses':' mês')+' de atraso</span>';
+    else if(e>0)chips+=e<=n?'<span class="pill mtp ok">'+IC.ok+'no prazo</span>':bal(mtAtrasoTx(pat,V,fal,n,e,apm,g.a),'<span class="pill mtp bad">'+IC.at+(e-n)+(e-n>1?' meses':' mês')+' de atraso <span class="bi">i</span></span>','Por que a meta está atrasada');
     else if(e<0)chips+='<span class="pill mtp bad">'+IC.at+'sem aportes para estimar</span>';
     h+='<div class="mth"><div><span class="k">Meta de '+g.a+'</span><div class="v"><span class="pv">'+mtR(pat)+'</span> <span class="det">de '+mtR(V)+'</span></div></div><span class="p">'+pf.format(pc*100)+'%</span></div>'+
       '<div class="meta-bar"><i style="width:'+(pc*100)+'%"></i></div><div class="mtc">'+chips+'</div><div class="mtks">';
