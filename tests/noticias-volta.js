@@ -8,4 +8,9 @@ const { chromium } = require('playwright'); const path = require('path'), APP = 
   const vis = async () => { await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')) }); await p.waitForTimeout(600) };
   await vis(); ok('voltar logo depois (menos de 8 min): não busca de novo', n === n0, [n0, n]);
   await p.evaluate(() => { NT.at = Date.now() - 9 * 60000 }); await vis(); ok('voltar depois de 9 min: busca as notícias na hora', n === n0 + 1, [n0, n]);
+  const av = await p.evaluate(() => { const at0 = NT.d.at, h = x => { NT.d.at = Date.now() / 1000 - x * 3600; NT.busy = false; NT.err = ''; return ntAviso() }, o = { f: h(1), v: h(5), e: (NT.err = 'x', ntAviso()), b: (NT.busy = true, ntAviso()) }; NT.d.at = at0; NT.busy = false; NT.err = ''; return o });
+  ok('aviso: notícias de 1 h não mostram nada', av.f === '', av.f);
+  ok('aviso: notícias de 5 h mostram "Estas notícias são de há 5 horas"', /Estas notícias são de há 5 horas/.test(av.v) && !/não consegui/.test(av.v), av.v);
+  ok('aviso: com falha na busca, diz que não conseguiu atualizar', /não consegui atualizar agora/.test(av.e), av.e);
+  ok('aviso: durante a busca, "Buscando notícias novas…"', /Buscando notícias novas/.test(av.b), av.b);
   await b.close(); if (f) { console.log('✗ Notícias ao voltar: ' + f + ' falha(s)'); process.exit(1) } console.log('✓ Notícias ao voltar OK') })();

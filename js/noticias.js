@@ -81,8 +81,8 @@ function loadNews(force){
   NT.busy=true;var c=new AbortController(),to=setTimeout(function(){c.abort()},15000),h={'Authorization':'Bearer '+S.keys.gh,'Accept':'application/vnd.github.raw'};if(NT.etag&&NT.d)h['If-None-Match']=NT.etag;
   return fetch('https://api.github.com/repos/'+ghRepo()+'/contents/noticias.json?ref=main',{headers:h,signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(to);
     if(r.status===304){NT.at=Date.now();return null}if(r.status===404){NT.err='O robô ainda não buscou as notícias.';return null}if(!r.ok)throw new Error(r.status);
-    var et=r.headers.get('ETag')||'';return r.json().then(function(j){NT.d=j;NT.etag=et;NT.at=Date.now();NT.err='';try{localStorage.setItem(NTK,JSON.stringify({d:j,etag:et,at:NT.at}))}catch(e){}})})
-    .catch(function(e){NT.err='Não consegui carregar as notícias agora.'}).then(function(){NT.busy=false;ntBadge();if($('nt')&&!$('nt').hidden)ntRender()});
+    var et=r.headers.get('ETag')||'';return r.json().then(function(j){NT.d=j;NT.etag=et;NT.at=Date.now();NT.err='';NT.rn=0;try{localStorage.setItem(NTK,JSON.stringify({d:j,etag:et,at:NT.at}))}catch(e){}})})
+    .catch(function(e){NT.err='Não consegui carregar as notícias agora.';if((NT.rn||0)<2){NT.rn=(NT.rn||0)+1;setTimeout(function(){loadNews(true)},20000)}}).then(function(){NT.busy=false;ntBadge();if($('nt')&&!$('nt').hidden)ntRender()});
 }
 /* 1.178.1: ao voltar para o app (celular tira o app do fundo), busca as notícias na hora; antes só no relógio de 10 min, que o celular pausa em segundo plano, e o sino ficava sem as notícias novas */
 document.addEventListener('visibilitychange',function(){if(!document.hidden)loadNews()});
@@ -96,8 +96,12 @@ function ntRender(){
   var it=ntItems().slice().sort(function(a,c){return c.d-a.d}),cats=[['imp','Importantes'],['all','Todas'],['BR','Brasil'],['EX','Mundo'],['mine','Minhas ações']],ter=NT.cat==='mine'?ntTerms():[],
       lst=it.filter(function(x){return NT.cat==='all'?1:NT.cat==='imp'?ntImp(x):NT.cat==='mine'?ter.some(function(t){return ntNorm(x.t).indexOf(t)>=0}):x.c===NT.cat});
   setHtml(b,'<div class="ntch">'+cats.map(function(c){return '<button type="button" data-ntc="'+c[0]+'" aria-pressed="'+(NT.cat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'+
-    (lst.length?lst.slice(0,80).map(ntCard).join(''):(NT.d?'<p class="muted ntmsg">'+(NT.cat==='mine'?'Nenhuma notícia das suas ações agora.':'Nenhuma notícia nessa lista.')+'</p>':ntEmpty()))+
+    ntAviso()+(lst.length?lst.slice(0,80).map(ntCard).join(''):(NT.d?'<p class="muted ntmsg">'+(NT.cat==='mine'?'Nenhuma notícia das suas ações agora.':'Nenhuma notícia nessa lista.')+'</p>':ntEmpty()))+
     (NT.d?'<p class="muted small ntn">Atualizado '+ntAgo(NT.d.at)+'. Manchetes dos próprios jornais; toque para ler no site.</p>':''))}
+/* 1.179.9: aviso quando as notícias estão velhas (o GitHub às vezes pula as rodadas agendadas da madrugada) ou quando a busca falhou e sobraram as de ontem */
+function ntVelha(){var a=NT.d&&NT.d.at?(Date.now()/1000-NT.d.at)/3600:0;return a>=3?a:0}
+function ntAviso(){if(!NT.d)return '';var a=ntVelha();if(NT.busy&&a)return '<p class="msg small ntold">Buscando notícias novas… Estas são de '+ntAgo(NT.d.at)+'.</p>';
+  if(a)return '<p class="msg small ntold">Estas notícias são de '+ntAgo(NT.d.at)+'. O robô ainda não trouxe as novas'+(NT.err?' e não consegui atualizar agora':'')+'.</p>';return ''}
 function ntOpen(){$('nt').hidden=false;document.body.style.overflow='hidden';ntRender();loadNews(true)}
 function ntClose(){$('nt').hidden=true;document.body.style.overflow='';ntBadge()}
 /* gaveta de Notificações (sininho ou puxar a tela para o lado): notícias importantes novas */
