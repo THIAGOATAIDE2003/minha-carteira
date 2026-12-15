@@ -2,8 +2,8 @@
    ES5; nada roda ao carregar. Sem ponto do dia: nunca inventa, abre no menor período com dado e diz isso numa linha. */
 /* índices sem arquivo de 5 min do robô (CDI, Selic, IPCA): sem botões 1D e 5D */
 function pdSemIntra(x){return !!x&&(x.src==='cdi'||x.src==='ipca'||x.src==='selic')}
-/* minério (TIO=F) não tem pontos de minuto: mostra todos os botões, abre no 1M e o 1D/5D usam os fechamentos diários (1.98.0) */
-function pdPadrao(x){return x&&(pdSemIntra(x)||x.k==='iron')?(x.src==='ipca'?'1y':'1mo'):'1d'}
+/* minério: o 1D usa os pontos que o robô guarda a cada rodada (tape.ip, 1.179.x), então abre no 1D como os outros; sem pontos suficientes ainda, abre no 1M com os fechamentos diários (1.98.0) */
+function pdPadrao(x){return x&&(pdSemIntra(x)||x.k==='iron'&&!(typeof ironIntra==='function'&&ironIntra()))?(x.src==='ipca'?'1y':'1mo'):'1d'}
 function pdSkip(x,rate){return (rate?['yr','max']:[]).concat(pdSemIntra(x)?['nointra']:[])}
 /* "ainda não há pontos de 5 minutos": troca UMA vez do 1D para o 1M (a marca STK.auto impede de voltar sozinho); true = trocou, a página se desenha de novo */
 /* 1.138.1: se o gráfico do dia falhar ao carregar (rede, limite do GitHub, servidor de cotações fora), também mostra o último mês em vez de deixar sem gráfico */
