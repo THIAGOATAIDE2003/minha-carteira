@@ -58,7 +58,7 @@ function lineChart(hist,cur,pm,fmt,o){o=o||{};var gid='skg'+(++GID);
 /* dados finos do robô (repositório privado, pasta dados/): um arquivo por ativo, baixado só quando precisa */
 var FIN={};
 function ySym(tk){return tk.charAt(0)==='^'||!isBR(tk)?tk:tk+'.SA'}
-function finGet(kind,sym){var k=kind+'/'+sym,px=kind==='intra'&&pxBase(),ttl=kind==='intra'?(px?60000:240000):6*3600000,c=FIN[k];
+function finGet(kind,sym){var k=kind+'/'+sym,ir=kind==='intra'&&sym==='TIO=F'&&typeof ironIntra==='function'?ironIntra():null;if(ir){FIN[k]={d:ir,at:Date.now()};return Promise.resolve(ir)}var px=kind==='intra'&&pxBase(),ttl=kind==='intra'?(px?60000:240000):6*3600000,c=FIN[k];
   if(c&&c.p)return c.p;if(c&&(c.err?Date.now()-c.at<60000:c.d!==undefined&&Date.now()-c.at<ttl))return Promise.resolve(c.d);if(!S.keys.gh&&!px){FIN[k]={d:null,at:Date.now()};return Promise.resolve(null)}
   var ac=new AbortController(),to=setTimeout(function(){ac.abort()},15000),old=c&&c.d;
   var fs=px?frente(sym):sym,vai=function(q){return fetch(px+'/i?s='+encodeURIComponent(q)+(/^[A-Za-z0-9]{1,10}$/.test(q)?'&x=1':''),{signal:ac.signal})};/* Brent: contrato da frente pelo nome; se o servidor não tiver, o BZ=F */

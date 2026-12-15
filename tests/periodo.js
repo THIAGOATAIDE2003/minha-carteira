@@ -39,7 +39,7 @@ async function novo(b, quando, dia) {
 }
 const sec = async (n, f) => { try { await f(); } catch (e) { ok('Bloco "' + n + '" não rodou: ' + String(e.message).split('\n')[0].slice(0, 160), false); } };
 const T1130 = T('11:30'), DIAS = (a, b) => { var o = []; for (var d = a; d <= b; d++) o.push([d, 100 + (d % 7)]); return o; };
-const FIXOS = ['finView', 'finStat', 'finBase', 'finLast', 'finTail', 'finGet', 'compute', 'livePx', 'idxVal', 'vdAtivo', 'vdIdx', 'vdFo', 'rgEff', 'rngBar', 'lineChart', 'gStats'];
+const FIXOS = ['finView', 'finStat', 'finBase', 'finLast', 'finTail', 'compute', 'livePx', 'idxVal', 'vdAtivo', 'vdIdx', 'vdFo', 'rgEff', 'rngBar', 'lineChart', 'gStats'];
 
 const MUTANTES = {
   'acao-abre-em-1A-de-novo': ['js/mercado-setores.js', "STK={tk:tk,rng:'1d',d:null,busy:false", "STK={tk:tk,rng:STK.rng||'1y',d:null,busy:false"],

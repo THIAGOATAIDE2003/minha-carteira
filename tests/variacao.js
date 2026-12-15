@@ -67,7 +67,7 @@ async function novo(b, quando, dia) {
 const sec = async (n, f) => { try { await f(); } catch (e) { ok('Bloco "' + n + '" não rodou: ' + String(e.message).split('\n')[0].slice(0, 140), false); } };
 
 /* ---------------- parte principal ---------------- */
-const FIXOS = ['finView', 'finStat', 'finBase', 'finLast', 'finTail', 'finGet', 'livePx', 'pxPick', 'tapeItems', 'tapeIdx', 'idxVal', 'idxVal0', 'compute', 'opData', 'dzero', 'pxIdxPick', 'gStats'];
+const FIXOS = ['finView', 'finStat', 'finBase', 'finLast', 'finTail', 'livePx', 'pxPick', 'tapeItems', 'tapeIdx', 'idxVal', 'idxVal0', 'compute', 'opData', 'dzero', 'pxIdxPick', 'gStats'];
 /* gHead e lineChart mudam DE PROPÓSITO na 1.83.3 (só texto/posição: legenda "fechamento anterior", ⓘ colado à última palavra). Que nada além disso mudou é provado pelas páginas abaixo, comparadas com a 1.83.1 depois de desfazer só essas duas trocas (NORM). */
 const NORM = h => h.replace(/fechamento anterior: /g, 'antes do fechamento: ').replace(/<span class="gwx"[^>]*>([^<]*)(<button[^>]*>.*?<\/button>)<\/span>/g, '$1$2');
 async function ptsIdx(p, dia, hh, n, v0, v1) { return await p.evaluate(a => __pts(a[0], a[1], a[2], a[3], a[4]), [dia || '2026-11-27', hh || '13:00', n || 18, v0 || 177500, v1 || 181443.75]); }

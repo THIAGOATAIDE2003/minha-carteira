@@ -20,3 +20,8 @@ function loadLive(force){
 /* quem pedia o mercado.json agora também pega a parte ao vivo */
 function loadMD(force){return loadMD0(force).then(function(){return loadLive(force)})}
 try{mdVivo(ML.j)}catch(e){}/* já na primeira tela */
+
+/* 1.179.3: minério de ferro sem pontos de minuto (o Yahoo parou; o TradingView dá 1 número por rodada). O robô guarda 1 ponto por rodada em mercado.json › tape.ip e o gráfico do dia usa isso */
+function ironIntra(){var t=MD.d&&MD.d.tape,ip=t&&t.ip,it=t&&t.it,x=it&&it.filter(function(i){return i[5]==='iron'})[0];if(!ip||ip.length<2||!x)return null;
+  var p=ip.map(function(q){return [+q[0],+q[1]]}),v=p.map(function(q){return q[1]});
+  return {cur:'USD',off:-18000,o:p[0][1],h:Math.max.apply(null,v),l:Math.min.apply(null,v),at:p[p.length-1][0],prev:+x[2]||p[0][1],p:p}}
