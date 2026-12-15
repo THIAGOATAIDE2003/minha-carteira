@@ -28,5 +28,17 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(/Tirando R\$ 1\.000,00/.test(t) && /Exterior vai de 71,43% para 66,67%/.test(t) && /cotas de VT/.test(t) && /Chegam uns/.test(t), 'S7 tirar R$ 1.000 do Exterior: 66,67%, cotas e custos', t);
   const rs = await p.evaluate(() => [JSON.stringify(S.plano.t), JSON.parse(localStorage.getItem('minha-carteira-v1-simt')).RF.v]);
   ok(rs[0] === '{"BR":40,"US":50,"RF":10}' && rs[1] === '3.000', 'S8 nada muda nas metas; o rascunho fica salvo no aparelho', rs);
+  /* 1.179.5: Simular ações com os mesmos modos (Por % / Por valor) e o Ranking */
+  await p.evaluate(() => { SMOPEN = true; localStorage.removeItem('minha-carteira-v1-simt'); ST.BR = { o: false, m: 'r', p: '', v: '', s: 1 }; alocRender() });
+  const ch = await p.evaluate(() => [...document.querySelectorAll('#smbox [data-stm]')].map(x => x.textContent));
+  ok(ch.join('|') === 'Por %|Por valor (R$)|Ranking', 'S9 Simular ações tem Por % | Por valor (R$) | Ranking', ch);
+  await p.click('#smbox [data-stm="BR:p"]'); await p.waitForTimeout(100); t = await tx('smbox');
+  ok(/Quero ter em Ações/.test(t) && /Ranking/.test(t) && /Por valor/.test(t), 'S10 Ações por %: mesmo painel dos outros tipos, com a aba Ranking', t.slice(0, 200));
+  await p.click('#smbox [data-stm="BR:v"]'); await p.waitForTimeout(100); await p.fill('#st-v-BR', '1000'); await p.waitForTimeout(700); t = await tx('smbox');
+  ok(/Colocando R\$ 1\.000,00 de dinheiro novo/.test(t) && /Dividindo os R\$ 1\.000,00 pelo seu ranking/.test(t) && /ALFA3/.test(t) && /BETA3/.test(t), 'S11 Ações por valor: coloca R$ 1.000 e divide pelo ranking', t);
+  await p.click('#smbox [data-sts="BR:-1"]'); await p.waitForTimeout(100); t = await tx('smbox');
+  ok(/Tirando R\$ 1\.000,00/.test(t), 'S12 Ações por valor: tirar', t);
+  await p.click('#smbox [data-stm="BR:r"]'); await p.waitForTimeout(100); t = await tx('smbox');
+  ok(/Eu digito os %/.test(t) && /Dividir pelo ranking/.test(t), 'S13 volta para o Ranking de antes', t.slice(0, 160));
   ok(er.length === 0, 'sem erro de JavaScript', er);
   console.log(f ? '✗ Simular tipos: ' + f + ' falha(s)' : '✓ Simular tipos: tudo certo'); await b.close(); process.exit(f ? 1 : 0) })();

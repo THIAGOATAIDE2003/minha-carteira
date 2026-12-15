@@ -23,9 +23,10 @@ function smConta(F){var teto=smTeto(),T=F.T,ps=smPesos(teto),ven=0,com=0,soma=0;
     return {tk:x.tk,p:ps[i],h:h,d:d,px:px,n:px?Math.round(Math.abs(d)/px):null,nova:!h}});
   return {teto:teto,T:T,it:it,ven:ven,com:com,soma:soma}}
 function smHtml(F){if(!SMOPEN)return '<button type="button" class="btn ghost small smabre" data-smopen="1">🧪 Simular ações</button>';
-  smIni(F);var C=smConta(F),mo=SMA.modo;C.it.forEach(function(x){if(!x.px)smBusca(x.tk)});
+  if(ST.BR.m==='p'||ST.BR.m==='v')return stHtml(F,'BR');smIni(F);var C=smConta(F),mo=SMA.modo;C.it.forEach(function(x){if(!x.px)smBusca(x.tk)});
   var h='<div class="smbox"><div class="smhd"><b>🧪 Simular ações</b><span class="muted small">só simulação</span></div>'+
     '<p class="muted small smtx">Monte seu ranking de ações dentro dos '+PLP.format(C.teto)+'% de Ações. Nada aqui muda a Carteira nem as metas.</p>'+
+    '<div class="chips smch"><button type="button" class="chip" data-stm="BR:p" aria-pressed="false">Por %</button><button type="button" class="chip" data-stm="BR:v" aria-pressed="false">Por valor (R$)</button><button type="button" class="chip" data-stm="BR:r" aria-pressed="true">Ranking</button></div>'+
     '<div class="chips smch"><button type="button" class="chip" data-smm="eu" aria-pressed="'+(mo==='eu')+'">Eu digito os %</button><button type="button" class="chip" data-smm="rank" aria-pressed="'+(mo==='rank')+'">Dividir pelo ranking</button></div>';
   C.it.forEach(function(x,i){var ac;
     if(Math.abs(x.d)<1)ac='<span class="muted">já está nesse peso</span>';
@@ -73,3 +74,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.getAttribute)return;
   if(t.hasAttribute('data-smp')&&SMA){var i=+t.getAttribute('data-smp');if(SMA.l[i]){SMA.l[i].p=Math.max(0,Math.min(100,+String(t.value).replace(',','.')||0));smSave();clearTimeout(SMB.t);SMB.t=setTimeout(function(){smRedraw(String(i))},450)}return}
   if(t.getAttribute('data-plt')==='BR'&&SMOPEN){clearTimeout(SMB.t);SMB.t=setTimeout(function(){smRedraw()},450)}});
+
+/* 1.179.5: Simular ações › Por valor: o dinheiro novo dividido pelo ranking (mesmos pesos do modo Ranking) */
+function smDivide(F,va){try{smIni(F)}catch(e){return ''}var teto=smTeto(),ps=smPesos(teto),soma=0,h='';ps.forEach(function(p){soma+=p});if(!(soma>0)||!SMA.l.length)return '';
+  SMA.l.forEach(function(x,i){var d=va*ps[i]/soma,px=smPx(x.tk),n=px?Math.round(d/px):null;if(d<1)return;h+='<div class="stdv"><span>'+esc(x.tk)+'</span><b>Comprar '+PLR.format(d)+(px?' · '+(n?'~'+n+(n===1?' ação':' ações'):'menos de 1 ação'):'')+'</b></div>'});
+  return h?'<p class="small stsub">Dividindo os '+PLR.format(va)+' pelo seu ranking (pesos de “Ranking”):</p><div class="stdvs">'+h+'</div>':''}
