@@ -19,6 +19,9 @@ const { chromium } = require('playwright'); const path = require('path');
   ok(Math.abs(a.f1 - (1 + 0.01 * 15 / 31) * 1.005 * 1.005) < 1e-12 && Math.abs(a.f3 - 1) < 1e-12 && a.fora === 1, 'I3 fator do IPCA: mês da entrada só pelos dias que faltavam; depois do último mês divulgado = 1', [a.f1, a.f3]);
   ok(a.c && Math.abs(a.c.real - (a.gain - a.c.perda)) < 1e-9 && a.c.perda > 0 && a.c.ate === '2026-03', 'I4 acima da inflação = lucro total − perda pela inflação', a.c);
   ok(a.tiles.length === 2 && /A inflação comeu/.test(a.tiles[0]) && /IPCA de \+.*até mar\/26/.test(a.tiles[0]) && /Ganho de verdade/.test(a.tiles[1]), 'I5 Resumo do Lucro com a inflação e o ganho de verdade (1.173.0: linhas explicadas)', a.tiles);
+  /* I6 (1.179.2): sem IPCA do Banco Central no celular, usa o que o robô guardou (macro.ipcaM) */
+  const rb = await p.evaluate(() => { localStorage.removeItem('minha-carteira-v1-ipca'); IPC.d = null; IPC.ts = 0; IPC.fa = Date.now(); MD.d = { macro: { ipcaM: { '2026-01': 1, '2026-02': 0.5, '2026-03': 0.5 } } }; const c = ipcConta(compute()); return { c: c && c.perda > 0, ate: c && c.ate } });
+  ok(rb.c === true && rb.ate === '2026-03', 'I6 IPCA vem do robô quando o Banco Central não responde', rb);
   /* contador de uso */
   const u = await p.evaluate(() => { localStorage.removeItem('minha-carteira-v1-uso'); USO = null; USA = ''; USN = 0; const k = [];
     showTab('resumo'); k.push(usoKey()); usoTick(); usoTick(); usoTick();

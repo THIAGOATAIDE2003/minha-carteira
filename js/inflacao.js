@@ -4,10 +4,13 @@
    pelo IPCA desde a data em que entrou até o último mês divulgado (o mês da entrada conta só os dias que faltavam). Lucro acima da inflação = lucro total − essa perda.
    Não mexe no compute() (os retratos dos testes continuam iguais). */
 var IPC={d:null,ts:0,ld:0,fa:0},IPK=LS+'-ipca';
+function ipcRobo(){/* reserva: IPCA mensal que o robô guarda (mercado.json › macro.ipcaM), quando o Banco Central não responde no celular */
+  var m=MD&&MD.d&&MD.d.macro&&MD.d.macro.ipcaM;return m&&Object.keys(m).length?m:null}
 function ipcLoad(){if(IPC.d===null){try{var o=JSON.parse(localStorage.getItem(IPK)||'null');if(o&&o.m&&Object.keys(o.m).length){IPC.d=o.m;IPC.ts=+o.ts||0}}catch(e){}if(IPC.d===null)IPC.d=false}
   if((!IPC.d||Date.now()-IPC.ts>12*3600e3)&&!IPC.ld&&Date.now()-IPC.fa>10*60000&&typeof getJSON==='function'){IPC.ld=1;
     getJSON('https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/72?formato=json').then(function(a){var m={};(Array.isArray(a)?a:[]).forEach(function(x){var p=String(x&&x.data||'').split('/'),v=parseFloat(String(x&&x.valor).replace(',','.'));if(p.length===3&&isFinite(v)&&Math.abs(v)<10)m[p[2]+'-'+p[1]]=v});
       if(Object.keys(m).length){IPC.d=m;IPC.ts=Date.now();try{localStorage.setItem(IPK,JSON.stringify({m:m,ts:IPC.ts}))}catch(e){}try{render()}catch(e){}}else IPC.fa=Date.now()}).catch(function(){IPC.fa=Date.now()}).then(function(){IPC.ld=0})}
+  if(!IPC.d){var rb=ipcRobo();if(rb){IPC.d=rb;IPC.ts=Date.now()-11*3600e3}}
   return IPC.d||null}
 /* fator de inflação de uma data até o último IPCA divulgado */
 function ipcFator(d,M){var ks=Object.keys(M).sort(),m0=String(d).slice(0,7),f=1;
