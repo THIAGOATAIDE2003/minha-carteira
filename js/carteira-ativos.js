@@ -60,7 +60,13 @@ function atvTable(R){
     var tg=(x.P1-pm)*x.p.qty*F,dd=q&&q.prev&&q.src==='auto'?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty*F):null;
     return {x:x,c:us?'US':'BR',tk:x.p.ticker,us:us,q:x.p.qty,v:x.p.qty*x.P1*F,vU:us?x.p.qty*x.P1:null,pm:pm,px:x.P1,t:pm?x.P1/pm-1:null,tg:tg,tgU:us?(x.P1-pm)*x.p.qty:null,dgU:us&&dd!=null?(dzero(us,q.at)?0:(q.price-q.prev)*x.p.qty):null,d:dd!=null?(dzero(us,q.at)?0:q.price/q.prev-1):null,dg:dd,prev:q&&q.prev,sq:!x.hasQuote}});
   (R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){var liq=CDI.dates.length?c.liq:c.t.price,ap=c.t.price,dg=null;try{dg=rfHoje(c)}catch(e){}
-    rows.push({rf:c,c:'RF',tk:c.t.ticker,q:null,v:liq,pm:ap,px:null,t:ap?liq/ap-1:null,tg:liq-ap,d:dg!=null&&liq?dg/(liq-dg):null,dg:dg})});
+    rows.push({rf:c,c:'RF',tk:c.t.ticker,q:null,v:liq,pm:ap,px:null,t:ap?liq/ap-1:null,tg:liq-ap,d:dg!=null&&liq?dg/(liq-dg):null,dg:dg,n:1})});
+  /* 1.180.0: aplicações do mesmo lugar (mesmo nome, sem ligar para maiúscula) viram UMA linha na tabela, como o banco mostra: valor, ganho e rendimento do dia somados.
+     Cada aplicação continua separada por dentro (data, taxa, IR e IOF próprios, na janela da renda fixa); só a exibição junta. */
+  var gj={},rows2=[];rows.forEach(function(r){if(r.c!=='RF'){rows2.push(r);return}var k=String(r.tk).trim().toLowerCase(),g=gj[k];
+    if(!g){gj[k]=r;rows2.push(r);return}
+    g.v+=r.v;g.pm+=r.pm;g.tg+=r.tg;g.n+=1;if(r.dg!=null)g.dg=(g.dg||0)+r.dg});
+  rows=rows2;rows.forEach(function(r){if(r.c==='RF'&&r.n>1){r.t=r.pm?r.v/r.pm-1:null;r.d=r.dg!=null&&r.v?r.dg/(r.v-r.dg):null}});
   var has={BR:0,US:0,RF:0};rows.forEach(function(r){has[r.c]++});if(ATF!=='all'&&!has[ATF])ATF='all';
   var tot=rows.reduce(function(s,r){return s+r.v},0),nc=(has.BR?1:0)+(has.US?1:0)+(has.RF?1:0);
   var hd=function(k,l,cl){return '<button type="button" class="ath'+(cl?' '+cl:'')+'" data-asrt="'+k+'">'+l+' <i>'+(ASRT.k===k?(ASRT.d<0?'↓':'↑'):'⇅')+'</i></button>'};
@@ -71,7 +77,7 @@ function atvTable(R){
   ['BR','US','RF'].forEach(function(c){if(!has[c]||(ATF!=='all'&&ATF!==c))return;var g=rows.filter(function(r){return r.c===c}).sort(srt),gv=g.reduce(function(s,r){return s+r.v},0),gu=g.reduce(function(s,r){return s+(r.vU||0)},0),fe=!!ATG[c];
     h+='<div class="atr agp ag'+c+'"><button type="button" class="agl" data-atg="'+c+'" aria-expanded="'+!fe+'"><i class="agi" aria-hidden="true">'+ATI[c]+'</i><b>'+ATN[c]+'</b> · '+pf0(tot?gv/tot*100:0)+'% · <b class="num">'+(c==='US'&&!ATBRL?usd.format(gu):brl.format(gv))+'</b><i class="agc" aria-hidden="true"></i></button></div>';
     if(fe)return;
-    g.forEach(function(r){var F=r.us?usd:brl,qt=r.rf?'1 aplicação':num(r.q,r.us?4:0),qs=r.rf?'1 aplic.':num(r.q,r.us?2:0);
+    g.forEach(function(r){var F=r.us?usd:brl,qt=r.rf?(r.n>1?r.n+' aplicações':'1 aplicação'):num(r.q,r.us?4:0),qs=r.rf?(r.n>1?r.n+' aplic.':'1 aplic.'):num(r.q,r.us?2:0);
       var nm=r.rf?'<button type="button" class="a1" data-rfsh="1" aria-label="Ver a aplicação '+esc(r.tk)+'"><span class="an"><b>'+esc(r.tk)+'</b></span></button>':'<button type="button" class="a1" data-stk="'+esc(r.tk)+'" aria-label="Abrir análise de '+esc(r.tk)+'">'+tkLogo(r.tk,r.us)+'<span class="an"><b>'+esc(r.tk)+'</b></span></button>';
       var val=r.us&&!ATBRL&&isFinite(r.vU)?'<button type="button" class="av avb" data-atbrl="1" aria-label="Ver em reais">'+atVal(r.vU,usd)+'</button>':r.us?'<button type="button" class="av avb" data-atbrl="1" aria-label="Ver em dólar">'+atVal(r.v,brl)+'</button>':'<span class="av">'+atVal(r.v,brl)+'</span>';
       /* 1.158.10: sem cotação o app usa o preço médio (lucro zero); marca discreta embaixo do valor, com o mesmo aviso do Início */

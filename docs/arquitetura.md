@@ -792,6 +792,10 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.180.0 — renda fixa agrupada na Carteira
+
+Na tabela de Ativos (`atvTable`, `js/carteira-ativos.js`) as aplicações de renda fixa com o mesmo nome (sem diferenciar maiúscula/minúscula, ex.: "Mercado Pago" e "Mercado pago") viram uma linha só: valor e ganho somados, rendimento do dia somado, % = valor ÷ aplicado, coluna Quant. mostra "2 aplic.". Só a exibição junta; cada aplicação continua separada em `R.rfs` (data, taxa, IR/IOF) e aparece separada na janela da renda fixa (`#rfsh`).
+
 ### 1.179.9 — aviso de notícias velhas
 
 `ntAviso()` (js/noticias.js) mostra no topo da tela de Notícias "Estas notícias são de há X…" quando o arquivo do robô tem 3 h ou mais (o GitHub pula rodadas agendadas da madrugada) e "Buscando notícias novas…" enquanto busca. Se a busca falha, tenta de novo até 2 vezes (20 s). Causa do caso de 15/12 de manhã: as rodadas de 08:12, 10:12 e 06:17 (Brasília) não rodaram; o Worker só dispara o robô de 10h às 18h.

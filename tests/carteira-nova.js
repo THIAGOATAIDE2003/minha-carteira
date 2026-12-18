@@ -27,6 +27,11 @@ const MEDE = () => { const nav = document.querySelector('.tabs'), at = document.
   ok(e.chips.join() === 'Todos,Ações,Exterior,Renda fixa', 'filtros numa linha: Todos · Ações · Exterior · Renda fixa', e.chips);
   ok(e.vtVal === e.vtEsp && !e.sub, 'VT: valor em US$ na coluna Valor (qty × preço, com centavos, 1.154.0); nada embaixo dos nomes', [e.vtVal, e.vtEsp]);
   ok(e.rf && e.rf[0] === 'Mercado Pago' && e.rf[4] === '1 aplic.' && e.rf[7] === '—' && /^R\$\s10\.000,00$/.test(e.rf[6]), 'renda fixa como linha da tabela: preço médio = aplicado, preço atual "—"', e.rf);
+  /* 1.180.0: segunda aplicação do mesmo lugar (nome com outra maiúscula) vira UMA linha só, somada; por dentro continuam 2 aplicações */
+  const j = await p.evaluate(() => { const antes = [...document.querySelectorAll('#positions .atr.arf')].length; S.trades.push({ id: 'r2', side: 'rf', market: 'RF', ticker: 'Mercado pago', qty: 1, price: 4000, fees: 0, date: '2026-12-08', pct: 118, venc: '', isento: false, semIof: true }); render();
+    const rs = [...document.querySelectorAll('#positions .atr.arf')], R = compute(); return { antes, n: rs.length, c: rs[0] && [...rs[0].children].map(c => c.textContent.trim()), dentro: (R.rfs || []).filter(c => !c.rs).length, tot: R.rfs.filter(c => !c.rs).reduce((a, c) => a + c.liq, 0) } });
+  ok(j.antes === 1 && j.n === 1 && j.dentro === 2 && j.c[0] === 'Mercado Pago' && j.c[4] === '2 aplic.' && /^R\$\s14\.000,00$/.test(j.c[6]), 'duas aplicações do mesmo lugar: 1 linha na Carteira (2 aplic., aplicado R$ 14.000), 2 por dentro', j);
+  ok(j.c.slice(3, 4).join() && Math.abs(parseFloat(j.c[3].replace(/[^\d,]/g, '').replace(',', '.')) - j.tot) < 0.02, 'valor da linha agrupada = soma das duas aplicações', [j.c[3], j.tot]);
   ok(e.at.join() === 'Evolução,Lucro,Saúde,Câmbio,Extrato,Imposto', 'atalhos: Evolução, Lucro, Saúde (1.140.0), Câmbio, Extrato, Imposto', e.at);
   const txt = await p.evaluate(() => document.querySelector('.atal').textContent + document.getElementById('positions').textContent);
   ok(!/NaN|undefined|Infinity/.test(txt), 'sem NaN/undefined na tabela e nos atalhos', txt.slice(0, 200));
