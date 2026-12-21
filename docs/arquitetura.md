@@ -792,6 +792,14 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.180.1 — Imposto › Exterior (Lei 14.754/2023) — branch `imposto-exterior`
+
+A aba Imposto ganhou duas seções, **Brasil | Exterior** (`irSeg()`, `IRS` 'br'/'ex'; clique `data-irs` em tela.js). O Brasil (`irData`, `irTopo`, `irMeses`, declaração) não mudou. O Exterior fica em `js/imposto-exterior.js`:
+- `PT` = dólar oficial PTAX do Banco Central (SGS 1 venda e SGS 10813 compra), guardado em `localStorage minha-carteira-v1-ptax`, baixado por `ptLoad()`/`ptAuto()` (só se velho há 12 h, no máximo a cada 30 min; `ptOn` pega o dia ou o último anterior até 10 dias). O dólar que o usuário lançou (`t.fx`, câmbio do banco) **nunca** entra nessa conta; sem a série oficial a tela avisa "Falta o dólar oficial" e não mostra imposto.
+- `irExtData(extra)`: por ano, custo médio por cota em reais (cada compra pelo PTAX de venda do dia), venda pelo PTAX de venda do dia (ganho = venda − custo em reais; separa "do ativo" e "do dólar" só para mostrar, sem somar duas vezes), dividendo bruto (`t.bruto`, senão `price+irExt`) pelo PTAX de venda do dia, imposto retido (`irExt`) pelo PTAX de compra, perdas do ano e de anos anteriores (`cin/used/cout`), 15%, crédito = min(retido, 15% dos dividendos, imposto do ano), pagamento até o último dia útil de maio do ano seguinte (`irMaio`).
+- `irExtSim(R)`: o que vender tudo hoje acrescenta ao imposto do ano; usado por `vendaCalc` (carteira.js) para o IR do exterior no "Se vendesse tudo" (`irF`=1). Sem PTAX volta à conta simples (VND.ir, 15% pelo seu dólar).
+- Teste: `tests/imposto-exterior.js` (12 casos pedidos + sem cotação + telas + venda total).
+
 ### 1.180.0 — renda fixa agrupada na Carteira
 
 Na tabela de Ativos (`atvTable`, `js/carteira-ativos.js`) as aplicações de renda fixa com o mesmo nome (sem diferenciar maiúscula/minúscula, ex.: "Mercado Pago" e "Mercado pago") viram uma linha só: valor e ganho somados, rendimento do dia somado, % = valor ÷ aplicado, coluna Quant. mostra "2 aplic.". Só a exibição junta; cada aplicação continua separada em `R.rfs` (data, taxa, IR/IOF) e aparece separada na janela da renda fixa (`#rfsh`).

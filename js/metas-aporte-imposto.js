@@ -165,9 +165,10 @@ function metasSave(reset){
 }
 function renderIR(){
   var el=$('irtab');if(!el)return;
+  if(IRS==='ex'){renderIRex(el);return}/* 1.180.0: seção Exterior (js/imposto-exterior.js); o cálculo do Brasil abaixo não mudou */
   var D=irData(),cm=today().slice(0,7),cur=D.rows.filter(function(r){return r.m===cm})[0]||{acao:{v:0,g:0},etf:{v:0,g:0},fii:{v:0,g:0},isento:true};
   var mn=function(m){var x=MESL[+m.slice(5,7)-1];return x.charAt(0).toUpperCase()+x.slice(1)};
-  var h=irTopo(D,cur,cm,mn)+irMeses(D,mn);
+  var h=irSeg()+irTopo(D,cur,cm,mn)+irMeses(D,mn);
   var ys={};S.trades.forEach(function(t){ys[t.date.slice(0,4)]=1});var years=Object.keys(ys).sort();if(!IRY||!ys[IRY])IRY=years[years.length-1]||today().slice(0,4);
   var pgIof=0,pgIofN=0,pgExt=0;(S.cambio||[]).forEach(function(c){if(String(c[0]).slice(0,4)===IRY&&c[4]>0){pgIof+=c[4];pgIofN++}});
   S.trades.forEach(function(t){if(t.side==='div'&&t.market==='US'&&t.date.slice(0,4)===IRY)pgExt+=(t.irExt||0)*(t.fx||0)});

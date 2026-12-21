@@ -212,6 +212,8 @@ document.addEventListener('click',function(e){
       try{localStorage.setItem(LS+'-evof',JSON.stringify(EVF))}catch(e){}document.body.style.overflow='';renderEvo()}}
   else if(t.classList&&t.classList.contains('sheet')){t.hidden=true;document.body.style.overflow=''}
   else if(t.dataset&&t.dataset.iry){IRY=t.dataset.iry;renderIR()}
+  else if(t.dataset&&t.dataset.irs){IRS=t.dataset.irs==='ex'?'ex':'br';renderIR()}
+  else if(t.dataset&&t.dataset.ptr){PT.tried=0;ptLoad().then(renderIR);renderIR()}
   else if(t.id==='apo-go'){apoCalc()}
   else if(t.id==='al-pf'){var a=pfAlvo();if(a){['BR','US','RF'].forEach(function(k){var i=$('al-'+k);if(i)i.value=String(a[k])});var m=$('al-msg');if(m){m.className='msg';m.textContent='Preenchi com o seu perfil. Toque em Salvar divisão.'}}}
   else if(t.id==='mt-save'){metasSave()}else if(t.id==='mt-reset'){metasSave(true)}
