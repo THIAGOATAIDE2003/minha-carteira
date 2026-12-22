@@ -95,6 +95,44 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   /* A8 — falta só a cotação de compra: não calcula */
   r = await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02' }, { id: 'b', side: 'sell', market: 'US', ticker: 'VT', qty: 10, price: 110, fees: 0, date: '2026-09-01' }]; PT.v = { '2026-03-02': 5, '2026-09-01': 5.5 }; PT.c = {}; PT.kv = Object.keys(PT.v).sort(); PT.kc = []; const D = irExtData(); return { ok: D.ok, miss: D.miss } });
   ok(!r.ok && r.miss.length === 1 && /compra/.test(r.miss[0]), 'A8. sem a cotação de compra do dia da compra: não calcula e diz qual falta', r);
+  /* ===== 1.180.3: dividendo estimado e crédito sem ordem ===== */
+  const P6 = { '2026-03-02': [5, 5], '2026-06-22': [5, 5] };
+  /* B1 — automático não confirmado: marcado como estimado */
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), au('d1', 'VT', '2026-06-22', 20, 6)], P6); y = r.Y['2026'];
+  ok(y.nest === 1 && y.divs[0].est === true, 'B1. dividendo automático não confirmado: marcado como estimado', y.divs);
+  await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02', fx: 5.2 }, { id: 'd1', side: 'div', market: 'US', ticker: 'VT', qty: 1, price: 14, bruto: 20, irExt: 6, auto: 1, date: '2026-06-22', fx: 5.5 }]; PT.v = { '2026-03-02': 5, '2026-06-22': 5 }; PT.c = { '2026-03-02': 5, '2026-06-22': 5 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = PT.kv; PT.at = Date.now(); IRY = '2026'; IRS = 'ex'; DVC.id = ''; renderIR() });
+  let tb = await pg.evaluate(() => document.getElementById('irtab').textContent.replace(/\s+/g, ' '));
+  ok(/ESTIMADO/.test(tb) && /informe ou extrato do Banco Inter/.test(tb) && /com dividendo estimado/.test(tb) && /Conferir e confirmar/.test(tb), 'B1b. tela: ESTIMADO, pede confirmação pelo informe/extrato do Inter, pílula e botão de confirmar', tb.slice(0, 200));
+  /* B2/B3 — confirmar: mesmo lançamento, vira comprovado, sem segundo lançamento */
+  const cf = await pg.evaluate(() => { document.querySelector('[data-dvo]').click(); const f = document.querySelector('[data-dvf="r"]'); const pre = [DVC.b, DVC.r]; DVC.b = '20,00'; DVC.r = '5,00'; const n0 = S.trades.length; const okc = dvConfirm('d1'); renderIR(); const t = S.trades.find(x => x.id === 'd1'); const D = irExtData(); return { pre, okc, n0, n1: S.trades.length, conf: t.conf, br: t.bruto, ir: t.irExt, px: t.price, nest: D.Y['2026'].nest, nd: D.Y['2026'].divs.length, est: D.Y['2026'].divs[0].est, txt: document.getElementById('irtab').textContent, form: !!f } });
+  ok(cf.form && cf.pre[0] === '20' && cf.pre[1] === '6' && cf.okc && cf.n0 === cf.n1 && cf.conf === 1 && cf.br === 20 && cf.ir === 5 && cf.px === 15, 'B2. confirmar manualmente: mesmo lançamento (sem criar outro), bruto 20 e retido 5, líquido acompanha (15)', cf);
+  ok(cf.nest === 0 && cf.nd === 1 && cf.est === false && !/ESTIMADO/.test(cf.txt), 'B3. depois de confirmado entra na apuração como comprovado, uma vez só, sem a marca ESTIMADO', cf);
+  /* B3b — um novo automático igual não duplica o confirmado (mesma regra da busca) */
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), Object.assign(au('d1', 'VT', '2026-06-22', 20, 5), { conf: 1 }), au('a-VT-2026-06-23', 'VT', '2026-06-23', 20, 6)], Object.assign({ '2026-06-23': [5, 5] }, P6)); y = r.Y['2026'];
+  ok(y.divs.length === 1 && y.divs[0].est === false && near(y.divs[0].iu, 5), 'B3b. confirmado + estimado parecido: conta um só, e fica o confirmado', y.divs);
+  /* B4 — retenções diferentes: ativos com retenção pequena e grande */
+  const dd = (tk, ir) => dv('d' + tk, tk, '2026-06-22', 20, ir);
+  const cr2 = async (n1, n2) => { const x = (await calc([B('a', n1, 10, 100, '2025-03-03'), S_('b', n1, 10, 80, '2025-09-01'), B('c', n1, 10, 100, '2026-03-02'), B('e', n2, 10, 100, '2026-03-02'), dd(n1, 0.4), dd(n2, 6)], { '2025-03-03': [5, 5], '2025-09-01': [5, 5], '2026-03-02': [5, 5], '2026-06-22': [5, 5] })).Y['2026']; const g = {}; x.cr.forEach(c => g[c.tk] = c.cred); return { x, g } };
+  /* prejuízo antigo R$ 1.000 − dividendos de 200 não bastam para zerar: limite individual e global comparados */
+  const AB = await cr2('AAA', 'BBB'), BA = await cr2('BBB', 'AAA');
+  ok(near(AB.x.cred, BA.x.cred) && near(AB.x.final, BA.x.final) && near(AB.g.AAA, BA.g.BBB) && near(AB.g.BBB, BA.g.AAA), 'B4/B5/B6. troca de nomes e de ordem: mesmo crédito total, mesmo imposto e o mesmo crédito para o mesmo ativo', [AB.g, BA.g]);
+  /* B7 — prejuízo acumulado pequeno + dois ativos com retenção diferente; limites individuais passam do global */
+  const cr3 = async (n1, n2) => { const x = (await calc([B('a', n1, 10, 100, '2025-03-03'), S_('b', n1, 10, 90, '2025-09-01'), B('c', n1, 10, 100, '2026-03-02'), B('e', n2, 10, 100, '2026-03-02'), dd(n1, 0.4), dd(n2, 6)], { '2025-03-03': [5, 5], '2025-09-01': [5, 5], '2026-03-02': [5, 5], '2026-06-22': [5, 5] })).Y['2026']; return x };
+  y = await cr3('AAA', 'BBB');
+  /* dividendos 100 + 100 = 200; prejuízo antigo 500 → base 0; limites: net 200 − 500 → tudo zerado, crédito 0 */
+  ok(near(y.cin, 500) && near(y.base, 0) && near(y.cred, 0) && near(y.final, 0), 'B7. prejuízo antigo maior que os dividendos: crédito zero e imposto zero', y);
+  /* B8 — limites individuais passam do limite global: AAA retido R$ 2, BBB retido R$ 30; prejuízo antigo 100; dividendos 100 + 100; imposto do ano 15 */
+  const cr4 = async (n1, n2) => { const x = (await calc([B('a', n1, 1, 100, '2025-03-03'), S_('b', n1, 1, 80, '2025-09-01'), B('c', n1, 10, 100, '2026-03-02'), B('e', n2, 10, 100, '2026-03-02'), dv('d1', n1, '2026-06-22', 20, 0.4), dv('d2', n2, '2026-06-22', 20, 6)], { '2025-03-03': [5, 5], '2025-09-01': [5, 5], '2026-03-02': [5, 5], '2026-06-22': [5, 5] })).Y['2026']; const g = {}; x.cr.forEach(c => g[c.tk] = c); return { x, g } };
+  const g1 = await cr4('AAA', 'BBB'), g2 = await cr4('BBB', 'AAA');
+  ok(near(g1.x.cin, 100) && near(g1.x.net, 200) && near(g1.x.ib, 15) && near(g1.x.glim, 15), 'B8a. cenário: prejuízo antigo 100, dividendos 200, imposto do Brasil 15, limite global 15', g1.x);
+  ok(g1.g.AAA.lim > 14.99 && g1.g.BBB.lim > 14.99 && near(g1.g.AAA.ir, 2) && near(g1.g.BBB.ir, 30), 'B8b. cada ativo tem limite individual de 15 (soma 30 passa do global 15), retidos 2 e 30', g1.g);
+  const soma = g1.x.cred;
+  ok(near(soma, 15) && near(g1.x.final, 0) && soma <= g1.x.ib + 1e-9, 'B8c. a soma dos créditos é travada em 15 e nunca passa do imposto do Brasil; imposto final zero', [soma, g1.x.ib]);
+  ok(near(g1.g.AAA.cred, g2.g.BBB.cred) && near(g1.g.BBB.cred, g2.g.AAA.cred) && near(g1.x.final, g2.x.final) && near(g1.x.cred, g2.x.cred), 'B8d. trocando os nomes (o ativo de retenção 2 vira BBB e o de 30 vira AAA): o crédito acompanha a retenção, não o nome; mesmo total e mesmo imposto', [g1.g, g2.g]);
+  ok(g1.g.AAA.cred <= g1.g.AAA.ir + 1e-9 && g1.g.BBB.cred <= g1.g.BBB.ir + 1e-9 && near(g1.g.AAA.cred, 15 * 2 / 17) && near(g1.g.BBB.cred, 15 * 15 / 17), 'B8e. proporcional: créditos admissíveis 2 e 15 encolhem para 15×2/17 e 15×15/17; nenhum passa do que foi retido', g1.g);
+  /* B9 — sem prejuízo: soma dos limites individuais = global, não encolhe */
+  y = (await calc([B('a', 'AAA', 10, 100, '2026-03-02'), B('b', 'BBB', 10, 100, '2026-03-02'), dv('d1', 'AAA', '2026-06-22', 20, 6), dv('d2', 'BBB', '2026-06-22', 20, 1)], P6)).Y['2026'];
+  ok(near(y.net, 200) && near(y.cred, 15 + 5) && y.cr.every(c => c.cred <= c.ir + 1e-9), 'B9. sem prejuízo antigo: AAA retido 30 limitado a 15 e BBB retido 5 (todo crédito), soma 20, dentro do imposto do ano (30)', y.cr);
   /* A9 — telas: ano-base, prazo, painéis antigos e venda total */
   await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02', fx: 5.2 }, { id: 'd', side: 'div', market: 'US', ticker: 'VT', qty: 1, price: 14, bruto: 20, irExt: 6, date: '2026-06-22', fx: 9 }, { id: 's', side: 'sell', market: 'US', ticker: 'VT', qty: 2, price: 130, fees: 0, date: '2026-09-01', fx: 5.5 }]; PT.v = { '2026-03-02': 5, '2026-06-22': 5.5, '2026-09-01': 5.5, '2026-12-07': 5.4 }; PT.c = { '2026-03-02': 4.98, '2026-06-22': 5.4, '2026-09-01': 5.45, '2026-12-07': 5.38 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); PT.at = Date.now(); IRY = '2026'; IRS = 'ex'; renderIR() });
   const t3 = await pg.evaluate(() => document.getElementById('irtab').textContent.replace(/\s+/g, ' '));

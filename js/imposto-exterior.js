@@ -27,13 +27,15 @@ function ptAuto(){if(PT.busy||!ptFrom())return;if((!PT.at||Date.now()-PT.at>12*3
 function divDup(a,b){if(a.ticker!==b.ticker||Math.abs(dayDiff(a.date,b.date))>7)return false;
   var vs=function(t){return [t.price,t.bruto,t.price/0.7].filter(function(x){return x>0})},va=vs(a),vb=vs(b);
   return va.some(function(x){return vb.some(function(y){return Math.abs(x-y)<=Math.max(0.02,0.15*Math.max(x,y))})})}
+/* dividendo automático (auto:1) é só uma ESTIMATIVA (valor por ação × suas cotas, 30% retido); vira comprovado quando você confirma (conf:1) com o informe do Inter */
+function divEst(t){return !!t.auto&&!t.conf}
 var IR_NOVO='2024-01-01';/* a Lei 14.754/2023 vale para rendimentos e ganhos a partir de 2024; antes, regime anterior */
 /* a apuração. extra = vendas de mentira (para o "se vendesse tudo"). Devolve ganhos, dividendos, créditos e imposto de cada ano a partir de 2024.
    Compras de antes de 2024 entram só no custo fiscal (cotação de COMPRA do dia); vendas e dividendos de antes de 2024 não entram no imposto novo. */
 function irExtData(extra){
   var all=S.trades.filter(function(t){return t.market==='US'&&(t.side==='buy'||t.side==='sell'||t.side==='div')}),ts=[],kept=[],dups=[];
   all.filter(function(t){return t.side==='div'}).sort(trOrd).forEach(function(t){var j=-1;kept.forEach(function(k,i){if(j<0&&divDup(k,t))j=i});
-    if(j<0){kept.push(t);return}var k=kept[j];dups.push(t.ticker+' '+fmtDate(t.date)+(k.date!==t.date?' ≈ '+fmtDate(k.date):''));if(k.auto&&!t.auto)kept[j]=t});
+    if(j<0){kept.push(t);return}var k=kept[j];dups.push(t.ticker+' '+fmtDate(t.date)+(k.date!==t.date?' ≈ '+fmtDate(k.date):''));if(divEst(k)&&!divEst(t))kept[j]=t});
   ts=all.filter(function(t){return t.side!=='div'}).concat(kept);(extra||[]).forEach(function(x){ts.push(x)});ts.sort(trOrd);
   var miss={},pos={},Y={},warn=[],sem={},pre=0,ptv=function(d){var o=ptOn(PT.v,PT.kv,d);if(!o){miss['venda '+d]=1;return 0}return o.r},
     ptc=function(d){var o=ptOn(PT.c,PT.kc,d);if(!o){miss['compra '+d]=1;return 0}return o.r};
@@ -44,7 +46,7 @@ function irExtData(extra){
     if(t.side==='div'){if(!novo){pre++;return}
       var irx=t.irExt||0,bu=t.bruto>0?t.bruto:t.price+irx;
       if(!(t.bruto>0)&&t.irExt==null)sem[t.ticker+' '+fmtDate(t.date)]=1;
-      yr(t.date.slice(0,4)).divs.push({tk:t.ticker,d:t.date,bu:bu,liq:t.price,iu:irx,b:bu*ptv(t.date),i:irx>0?irx*ptc(t.date):0});return}
+      yr(t.date.slice(0,4)).divs.push({id:t.id,est:divEst(t),tk:t.ticker,d:t.date,bu:bu,liq:t.price,iu:irx,b:bu*ptv(t.date),i:irx>0?irx*ptc(t.date):0});return}
     var q=Math.min(t.qty,p.q);if(q<=0){warn.push('Venda de '+t.ticker+' em '+fmtDate(t.date)+' sem cotas em carteira: não entrou na conta.');return}
     var k=q/p.q,cU=p.cU*k,cB=p.cB*k;
     if(novo){var pr=q*ePx(t),pv=ptv(t.date),g=pr*pv-cB,ge=(pr-cU)*pv;
@@ -52,15 +54,18 @@ function irExtData(extra){
     p.cU-=cU;p.cB-=cB;p.q-=q;if(p.q<1e-9){p.q=0;p.cU=0;p.cB=0}});
   var ys=Object.keys(Y).sort(),carry=0;
   ys.forEach(function(y){var o=Y[y];o.ga=0;o.pe=0;o.gp=0;o.gc=0;o.dv=0;o.dvU=0;o.ir=0;o.irU=0;var dT={},iT={};
-    o.ops.forEach(function(x){if(x.g>0)o.ga+=x.g;else o.pe-=x.g;o.gp+=x.gp;o.gc+=x.gc});
-    o.divs.forEach(function(x){o.dv+=x.b;o.dvU+=x.bu;o.ir+=x.i;o.irU+=x.iu;dT[x.tk]=(dT[x.tk]||0)+x.b;iT[x.tk]=(iT[x.tk]||0)+x.i});
+    o.nest=0;o.ops.forEach(function(x){if(x.g>0)o.ga+=x.g;else o.pe-=x.g;o.gp+=x.gp;o.gc+=x.gc});
+    o.divs.forEach(function(x){if(x.est)o.nest++;o.dv+=x.b;o.dvU+=x.bu;o.ir+=x.i;o.irU+=x.iu;dT[x.tk]=(dT[x.tk]||0)+x.b;iT[x.tk]=(iT[x.tk]||0)+x.i});
     o.net=o.ga-o.pe+o.dv;o.cin=carry;
     if(o.net<0){carry-=o.net;o.used=0;o.base=0}else{o.used=Math.min(carry,o.net);o.base=o.net-o.used;carry-=o.used}
     o.cout=carry;o.ib=o.base*0.15;
-    /* crédito do imposto pago nos EUA, ativo por ativo (Receita: imposto de uma aplicação só abate o IR do rendimento dela), limitado à diferença entre o IR com e sem esse rendimento,
-       já considerando perdas e prejuízos antigos. Os ativos entram em ordem alfabética e cada um tira só o seu dividendo, então a soma dos limites nunca passa do imposto do ano. */
-    var f=function(n){return 0.15*Math.max(0,n-o.cin)},cur=o.net;o.cr=[];o.cred=0;
-    Object.keys(dT).sort().forEach(function(tk){var nx=cur-dT[tk],m=f(cur)-f(nx),c=Math.min(iT[tk]||0,Math.max(0,m));cur=nx;o.cr.push({tk:tk,ir:iT[tk]||0,lim:Math.max(0,m),cred:c});o.cred+=c});
+    /* crédito do imposto pago nos EUA, ativo por ativo e sem depender da ordem: o limite de cada ativo é o IR do Brasil com e sem o dividendo DELE (já com perdas e prejuízos antigos),
+       e o crédito dele é o menor entre o retido e esse limite. Se a soma passar do limite do ano (IR com e sem todos os dividendos do exterior), cada crédito encolhe na mesma proporção.
+       Nada passa de um ativo para outro e a soma nunca passa do imposto do ano. */
+    var f=function(n){return 0.15*Math.max(0,n-o.cin)},tks=Object.keys(dT),sm=0;o.cr=[];o.cred=0;
+    tks.forEach(function(tk){var m=Math.max(0,f(o.net)-f(o.net-dT[tk])),c=Math.min(iT[tk]||0,m);sm+=c;o.cr.push({tk:tk,ir:iT[tk]||0,lim:m,cred:c})});
+    o.glim=Math.min(o.ib,Math.max(0,f(o.net)-f(o.net-o.dv)));var kf=sm>o.glim&&sm>0?o.glim/sm:1;
+    o.cr.sort(function(a,b){return a.tk<b.tk?-1:1});o.cr.forEach(function(c){c.cred*=kf;o.cred+=c.cred});
     o.sobra=o.ir-o.cred;o.final=o.ib-o.cred});
   return {Y:Y,ys:ys,pos:pos,miss:Object.keys(miss),warn:warn,sem:Object.keys(sem),dups:dups,pre:pre,ok:!Object.keys(miss).length,carry:carry}}
 /* quanto a venda de tudo hoje acrescenta ao imposto do ano (conta do exterior pelo dólar oficial); null se não houver dólar oficial.
@@ -75,6 +80,13 @@ function irExtFiscal(y){if(String(y)<'2024'||!PT.kv.length)return null;var D=irE
   (o?o.divs:[]).forEach(function(x){var q=r[x.tk]||(r[x.tk]={b:0,ir:0});q.b+=x.b;q.ir+=x.i});return r}
 function irSeg(){return '<div class="yrs irseg" style="margin:0 0 12px"><button type="button" data-irs="br" aria-pressed="'+(IRS==='br')+'">Brasil</button><button type="button" data-irs="ex" aria-pressed="'+(IRS==='ex')+'">Exterior</button></div>'}
 function irMaio(y){var d=new Date(Date.UTC(y,5,0));while(d.getUTCDay()===0||d.getUTCDay()===6||(typeof b3Hol==='function'&&b3Hol(d.toISOString().slice(0,10))))d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+/* rascunho do formulário de confirmação (a tela é redesenhada de tempos em tempos, então o que você digita fica guardado aqui) */
+var DVC={id:'',b:'',r:''};
+function dvForm(x){if(DVC.id!==x.id)return '<br><button type="button" class="link" data-dvo="'+esc(x.id)+'">Conferir e confirmar</button>';
+  return '<div class="dvc"><label class="small">Bruto (US$)<input data-dvf="b" inputmode="decimal" value="'+esc(DVC.b)+'"></label><label class="small">Retido nos EUA (US$)<input data-dvf="r" inputmode="decimal" value="'+esc(DVC.r)+'"></label><button type="button" class="ata1" data-dvc="'+esc(x.id)+'">Confirmar com o informe</button> <button type="button" class="link" data-dvo="">Cancelar</button></div>'}
+/* confirmar: o lançamento é o MESMO (mesmo id, sem criar outro); passa a valer como comprovado (conf:1). Se os valores mudaram, o líquido do dividendo acompanha. */
+function dvConfirm(id){var t=S.trades.filter(function(x){return x.id===id})[0],b=parseNum(DVC.b),r=parseNum(DVC.r);if(!t||!(b>0)||!(r>=0)||r>=b)return false;
+  var liq=Math.round((b-r)*100)/100;t.conf=1;t.bruto=b;t.irExt=r;if(Math.abs(liq-t.price)>0.004)t.price=liq;S.pend.push({t:'del',id:id});S.pend.push({t:'add',tr:t});DVC.id='';save();ghSync();return true}
 function irExtHtml(years){
   years=years.filter(function(y){return y>='2024'});var D=irExtData(),Y=+IRY,o=D.Y[IRY],R=compute(),us=R.held.filter(function(x){return x.p.market==='US'}),h='';
   var li=function(t,v,c,b){return '<li><span>'+t+(b?' '+bal(b):'')+'</span><span class="num'+(c?' '+c:'')+'">'+v+'</span></li>'};
@@ -88,7 +100,7 @@ function irExtHtml(years){
   if(!o)o={ops:[],divs:[],ga:0,pe:0,gp:0,gc:0,dv:0,dvU:0,ir:0,irU:0,net:0,cin:D.ys.length?(D.Y[D.ys[D.ys.length-1]].cout):0,used:0,base:0,cout:D.carry,ib:0,cred:0,sobra:0,final:0};
   var prazo=irMaio(Y+1),dd=Y+1;
   h+=yrs+'<section class="ipat irtop ir-'+(o.final>0.005?'l':'g')+'"><div class="ipt"><span>Imposto do exterior, ano-base '+IRY+'</span>'+bal('Estimativa pela Lei 14.754/2023: 15% sobre ganhos de venda e dividendos, tudo em reais pelo dólar oficial do Banco Central, descontando perdas e o imposto já pago nos EUA (até o limite).')+'</div>'+
-    '<div class="ipv"><b class="num">'+brl.format(o.final)+'</b></div><div class="ipils"><span class="ipil irst">'+(o.final>0.005?'a pagar':'nada a pagar')+'</span><span class="ipil ig">estimativa</span></div>'+
+    '<div class="ipv"><b class="num">'+brl.format(o.final)+'</b></div><div class="ipils"><span class="ipil irst">'+(o.final>0.005?'a pagar':'nada a pagar')+'</span><span class="ipil ig">estimativa</span>'+(o.nest>0?'<span class="ipil irst">com dividendo estimado</span>':'')+'</div>'+
     '<p class="irtx">'+(o.final>0.005?'É o imposto dos rendimentos e ganhos de '+IRY+' (ano-base). Ele é acertado na declaração de ajuste anual entregue em '+dd+', e não em DARF mensal. Referência de pagamento: último dia útil de maio de '+dd+' ('+fmtDate(prazo)+'), ou em cotas quando a Receita permitir (nas últimas declarações, até 8 cotas). A data e as cotas valem as da norma da declaração de '+dd+'.':'Pela conta do ano-base '+IRY+', não sobra imposto do exterior para pagar.')+(IRY===today().slice(0,4)?' O ano ainda não acabou: muda até 31/12.':'')+'</p></section>';
   h+='<div class="panel"><div class="grp"><h2>Conta do ano-base '+IRY+'</h2></div><ul class="calc">'+
     li('Ganhos nas vendas',brl.format(o.ga),o.ga>0?'gain':'')+li('Perdas nas vendas','−'+brl.format(o.pe),o.pe>0?'loss':'')+
@@ -96,18 +108,19 @@ function irExtHtml(years){
     (o.cin>0.005?li('Prejuízo de anos anteriores usado','−'+brl.format(o.used),'loss','Perdas realizadas em anos anteriores abatem o lucro de agora. Prejuízo disponível: '+brl.format(o.cin)+'.'):'')+
     li('Base de cálculo',brl.format(o.base),'','Ganhos + dividendos − perdas − prejuízos antigos. Se der negativa, vira prejuízo para o ano seguinte.')+
     li('Imposto de 15%',brl.format(o.ib))+
-    li('Imposto pago nos EUA (crédito)','−'+brl.format(o.cred),o.cred>0?'gain':'','Os EUA retêm 30%. O crédito é calculado ativo por ativo, e cada um só abate o imposto brasileiro do próprio dividendo: no máximo a diferença entre o imposto com e sem ele (já com perdas e prejuízos antigos). O que passa disso não volta e não vai para outro ano.')+
+    li('Imposto pago nos EUA (crédito)','−'+brl.format(o.cred),o.cred>0?'gain':'','Os EUA retêm 30%. O crédito é calculado ativo por ativo, e cada um só abate o imposto brasileiro do próprio dividendo: no máximo a diferença entre o imposto com e sem ele (já com perdas e prejuízos antigos). Se a soma passar do limite do ano, todos diminuem na mesma proporção. O que passa disso não volta e não vai para outro ano. O resultado não depende da ordem nem do nome dos ativos.')+
     '<li class="tot"><span>Imposto estimado</span><span class="num">'+brl.format(o.final)+'</span></li></ul>'+
     (o.cr.length>1?'<ul class="calc small">'+o.cr.map(function(c){return '<li><span>'+esc(c.tk)+' <small class="muted">retido '+brl.format(c.ir)+' · limite '+brl.format(c.lim)+'</small></span><span class="num">−'+brl.format(c.cred)+'</span></li>'}).join('')+'</ul>':'')+(o.sobra>0.005?'<p class="note">Retido nos EUA que não vira crédito: '+brl.format(o.sobra)+'.</p>':'')+
     (o.cout>0.005?'<p class="note">Prejuízo que passa para o próximo ano: <b>'+brl.format(o.cout)+'</b>.</p>':'')+'</div>';
   if(o.ops.length)h+='<div class="panel"><h2>Vendas de '+IRY+'</h2><ul class="calc">'+o.ops.map(function(x){return '<li><span><b>'+esc(x.tk)+'</b> · '+fmtDate(x.d)+'<br><small class="muted">'+num(x.q,4)+' cotas · custo '+brl.format(x.cB)+' → venda '+brl.format(x.v)+'<br>do ativo '+sgn(x.gp)+' · do dólar '+sgn(x.gc)+'</small></span><span class="num '+cls(x.g)+'">'+sgn(x.g)+'</span></li>'}).join('')+
     '<li class="tot"><span>Resultado das vendas '+bal('O dólar já está dentro: custo e venda são convertidos em reais pelo dólar oficial de cada dia, então a variação cambial entra uma vez só. Pode dar lucro em dólar e prejuízo em reais, ou o contrário.')+'</span><span class="num '+cls(o.ga-o.pe)+'">'+sgn(o.ga-o.pe)+'</span></li></ul><p class="note">Do ativo: '+sgn(o.gp)+' · Do dólar: '+sgn(o.gc)+'.</p></div>';
-  if(o.divs.length)h+='<div class="panel"><h2>Dividendos de '+IRY+'</h2><ul class="calc">'+o.divs.map(function(x){return '<li><span><b>'+esc(x.tk)+'</b> · '+fmtDate(x.d)+'<br><small class="muted">'+usd.format(x.bu)+' bruto · '+usd.format(x.iu)+' retido nos EUA</small></span><span class="num">'+brl.format(x.b)+'</span></li>'}).join('')+'</ul></div>';
+  if(o.divs.length)h+='<div class="panel"><h2>Dividendos de '+IRY+'</h2><ul class="calc">'+o.divs.map(function(x){return '<li><span><b>'+esc(x.tk)+'</b> · '+fmtDate(x.d)+(x.est?' <b class="loss">ESTIMADO</b>':'')+'<br><small class="muted">'+usd.format(x.bu)+' bruto · '+usd.format(x.iu)+' retido nos EUA'+(x.est?'<br>Valor e retenção estimados: confirme pelo informe ou extrato do Banco Inter.':'')+'</small>'+(x.est?dvForm(x):'')+'</span><span class="num">'+brl.format(x.b)+'</span></li>'}).join('')+'</ul></div>';
   /* carteira de hoje: custo fiscal (dólar oficial) ao lado do que você pagou pelo seu câmbio e do valor de hoje */
   if(us.length){var cf=0,pg=0,vl=0;us.forEach(function(x){var p=D.pos[x.p.ticker];cf+=p?p.cB:0;pg+=x.p.cB;vl+=x.v});
     h+='<div class="panel"><div class="grp"><h2>Sua carteira no exterior hoje '+bal('Duas contas diferentes de propósito: o custo fiscal usa o dólar oficial do Banco Central (é o que a Receita olha); "Você pagou" usa o câmbio que o seu banco cobrou (é o que saiu do seu bolso). Um não substitui o outro.')+'</h2></div><ul class="calc">'+
       li('Custo fiscal (dólar oficial)',brl.format(cf))+li('Você pagou (câmbio do seu banco)',brl.format(pg))+li('Vale hoje',brl.format(vl))+
       '<li class="tot"><span>Ganho ainda não realizado</span><span class="num '+cls(vl-cf)+'">'+sgn(vl-cf)+'</span></li></ul><p class="note">A valorização que ainda não foi vendida não gera imposto: só quando vender.</p></div>'}
+  if(o.nest>0)h+='<p class="warn">'+o.nest+' dividendo(s) de '+IRY+' ESTIMADO(S): vieram do lançamento automático (valor por ação × suas cotas, com 30% retido), não de um comprovante. O imposto acima é só uma estimativa até você confirmar cada um com o informe ou extrato do Banco Inter.</p>';
   if(D.dups.length)h+='<p class="warn">Dividendo lançado duas vezes: contei uma só ('+esc(D.dups.join('; '))+'). Se forem dividendos diferentes, mude a data ou o valor de um deles.</p>';
   if(D.pre)h+='<p class="note">Compras de antes de 2024 entram só como custo fiscal. Vendas e dividendos de antes de 2024 seguem o regime anterior e ficam fora desta conta.</p>';
   if(D.sem.length)h+='<p class="warn">Dividendo sem a retenção informada ('+esc(D.sem.join(', '))+'): contei como se nada tivesse sido retido. Use o valor do comprovante da corretora.</p>';
