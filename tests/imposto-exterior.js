@@ -1,4 +1,4 @@
-/* Imposto › Exterior (1.180.1): apuração pela Lei 14.754/2023 com o dólar PTAX do Banco Central, sem o câmbio lançado pelo usuário.
+/* Imposto › Exterior (1.180.2): apuração pela Lei 14.754/2023 com o dólar PTAX do Banco Central, sem o câmbio lançado pelo usuário.
    Os 12 casos pedidos (ETF sobe/cai com dólar sobe/cai, venda parcial, compras com câmbios diferentes, dividendo com retenção, reinvestimento,
    perdas do mesmo ano e de anos anteriores, venda total, sem duplicidade) + sem cotação oficial + telas. Uso: node tests/imposto-exterior.js */
 const { chromium } = require('playwright'); const path = require('path');
@@ -56,17 +56,69 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   /* sem a série oficial: não calcula (não usa o dólar lançado) */
   r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), S_('b', 'VT', 10, 110, '2026-09-01')], {});
   ok(!r.ok && r.miss.length === 2, 'sem o dólar oficial: marca as datas sem cotação e não dá como certo', r.miss);
+  /* ===== 1.180.2: correções da auditoria ===== */
+  /* A1 — custo de aquisição pela cotação de COMPRA do dia da compra (venda e compra diferentes) */
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), S_('b', 'VT', 10, 110, '2026-09-01')], { '2026-03-02': [5.10, 5.00], '2026-09-01': [5.60, 5.50] }); y = r.Y['2026'];
+  ok(near(y.ops[0].cB, 5000) && near(y.ops[0].v, 6160) && near(y.ops[0].g, 1160) && near(y.final, 174), 'A1. custo = 1.000 × compra 5,00 = 5.000 (não pela venda 5,10); venda = 1.100 × venda 5,60 = 6.160; ganho 1.160; imposto 174', y.ops[0]);
+  /* A2 — compra de 2023, venda de 2024: custo fiscal preservado e imposto novo só na venda */
+  r = await calc([B('a', 'VT', 10, 100, '2023-05-10'), S_('b', 'VT', 10, 110, '2024-09-02')], { '2023-05-10': [5.10, 5.00], '2024-09-02': [5.60, 5.50] });
+  ok(r.ok && near(r.Y['2024'].ops[0].cB, 5000) && near(r.Y['2024'].ops[0].g, 1160) && near(r.Y['2024'].final, 174) && !r.Y['2023'], 'A2. compra de 2023 e venda de 2024: custo fiscal 5.000 (compra de 2023) preservado; ganho 1.160 (venda 6.160 − custo 5.000); imposto 174; 2023 não gera imposto', r.Y);
+  /* A3 — venda e dividendo de 2023 ficam fora do imposto novo e não geram prejuízo acumulado */
+  r = await calc([B('a', 'VT', 10, 100, '2022-05-10'), S_('b', 'VT', 5, 80, '2023-09-02'), dv('d', 'VT', '2023-06-20', 20, 6), B('e', 'VT', 1, 100, '2024-02-01'), S_('f', 'VT', 6, 110, '2024-09-02')], { '2022-05-10': [5.1, 5], '2023-09-02': [5.0, 4.9], '2023-06-20': [5, 4.9], '2024-02-01': [5, 4.95], '2024-09-02': [5.6, 5.5] });
+  ok(!r.Y['2023'] && r.carry === 0, 'A3. venda e dividendo de 2023 não entram no imposto novo nem no prejuízo acumulado', [Object.keys(r.Y), r.carry]);
+  /* sobraram 5 cotas de 2022 (custo 5 × 100 × 5,00 / 1 = 2.500) + 1 de 2024 (1 × 100 × 4,95 = 495) = 2.995 para 6 cotas */
+  ok(near(r.Y['2024'].ops[0].cB, 2995), 'A3b. o custo das 6 cotas vendidas em 2024 vem das compras de 2022 e 2024, depois da venda de 2023 baixar 5 cotas', r.Y['2024'].ops[0]);
+  /* A4 — crédito por ativo: um ETF não abate o imposto do outro */
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), B('b', 'VXUS', 10, 50, '2026-03-02'), dv('d1', 'VT', '2026-06-22', 4, 1.2), dv('d2', 'VXUS', '2026-06-22', 2, 0.6)], { '2026-03-02': [5, 5], '2026-06-22': [5, 5] }); y = r.Y['2026'];
+  const vt = y.cr.find(c => c.tk === 'VT'), vx = y.cr.find(c => c.tk === 'VXUS');
+  ok(near(vt.ir, 6) && near(vt.lim, 3) && near(vt.cred, 3) && near(vx.ir, 3) && near(vx.lim, 1.5) && near(vx.cred, 1.5) && near(y.cred, 4.5), 'A4. crédito por ativo: VT retido 6 limitado a 3; VXUS retido 3 limitado a 1,50; total 4,50 (sem somar um no outro)', y.cr);
+  /* A5 — crédito pela diferença do imposto com e sem o dividendo, com perdas */
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), S_('b', 'VT', 10, 80, '2026-09-01'), dv('d', 'VT', '2026-06-22', 20, 6)], { '2026-03-02': [5, 5], '2026-06-22': [5, 5], '2026-09-01': [5, 5] }); y = r.Y['2026'];
+  ok(near(y.pe, 1000) && near(y.dv, 100) && y.base === 0 && near(y.cred, 0) && near(y.final, 0) && near(y.cout, 900), 'A5. perda de 1.000 cobre o dividendo de 100: sem imposto brasileiro, o crédito é zero e o prejuízo que sobra (900) passa para o próximo ano', y);
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), S_('b', 'VT', 10, 108, '2026-09-01'), dv('d', 'VT', '2026-06-22', 20, 6)], { '2026-03-02': [5, 5], '2026-06-22': [5, 5], '2026-09-01': [5, 5] }); y = r.Y['2026'];
+  ok(near(y.ga, 400) && near(y.net, 500) && near(y.ib, 75) && near(y.cr[0].lim, 15) && near(y.cred, 15) && near(y.final, 60), 'A5b. ganho 400 + dividendo 100: imposto 75; o dividendo responde por 15 (75 − 60); crédito 15; imposto final 60', y);
+  r = await calc([B('a', 'VT', 10, 100, '2025-03-02'), S_('b', 'VT', 10, 80, '2025-09-01'), B('c', 'VT', 10, 100, '2026-03-02'), dv('d', 'VT', '2026-06-22', 20, 6)], { '2025-03-02': [5, 5], '2025-09-01': [5, 5], '2026-03-02': [5, 5], '2026-06-22': [5, 5] }); y = r.Y['2026'];
+  ok(near(y.cin, 1000) && near(y.used, 100) && near(y.cred, 0) && near(y.final, 0) && near(y.cout, 900), 'A5c. prejuízo de 2025 (1.000) cobre o dividendo de 2026: crédito zero, imposto zero, 900 seguem para frente', y);
+  /* A6 — dividendo duplicado: automático e manual, com data e valor diferentes */
+  const au = (id, tk, d, bruto, ir) => Object.assign(dv(id, tk, d, bruto, ir), { auto: 1, price: bruto - ir });
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), au('d1', 'VT', '2026-06-22', 20, 6), Object.assign(dv('d2', 'VT', '2026-06-24', 20, 6.3), { price: 13.7 })], { '2026-03-02': [5, 5], '2026-06-22': [5, 5], '2026-06-24': [5, 5] }); y = r.Y['2026'];
+  ok(y.divs.length === 1 && near(y.divs[0].bu, 20) && near(y.divs[0].iu, 6.3), 'A6. automático (22/06, retido 6,00) e manual (24/06, retido 6,30): conta um só, e prefere o manual', y.divs);
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), dv('d1', 'VT', '2026-06-22', 20, 6), Object.assign(dv('d2', 'VT', '2026-06-23', 14, 0), { bruto: 0, irExt: undefined, price: 14 })], { '2026-03-02': [5, 5], '2026-06-22': [5, 5], '2026-06-23': [5, 5] }); y = r.Y['2026'];
+  ok(y.divs.length === 1, 'A6b. um lançado pelo bruto e outro só pelo líquido (US$ 14 = 20 − 30%) são o mesmo dividendo', y.divs);
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), dv('d1', 'VT', '2026-03-20', 5, 1.5), dv('d2', 'VT', '2026-06-22', 20, 6), dv('d3', 'VT', '2026-06-22', 20, 6)].slice(0, 3), { '2026-03-02': [5, 5], '2026-03-20': [5, 5], '2026-06-22': [5, 5] }); y = r.Y['2026'];
+  ok(y.divs.length === 2, 'A6c. dividendos de trimestres diferentes (março e junho) continuam dois', y.divs);
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), dv('d1', 'VT', '2026-06-22', 20, 6), dv('d2', 'VXUS', '2026-06-22', 20, 6)], { '2026-03-02': [5, 5], '2026-06-22': [5, 5] });
+  ok(r.Y['2026'].divs.length === 2, 'A6d. mesmo valor e dia em ativos diferentes são dois dividendos', r.Y['2026'].divs);
+  /* A7 — compra e venda do dólar diferentes no imposto retido: usa a de compra */
+  r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), dv('d', 'VT', '2026-06-22', 20, 6)], { '2026-03-02': [5, 5], '2026-06-22': [5.6, 5.4] }); y = r.Y['2026'];
+  ok(near(y.dv, 112) && near(y.ir, 32.4), 'A7. dividendo US$ 20 × venda 5,60 = 112; retido US$ 6 × compra 5,40 = 32,40', y);
+  /* A8 — falta só a cotação de compra: não calcula */
+  r = await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02' }, { id: 'b', side: 'sell', market: 'US', ticker: 'VT', qty: 10, price: 110, fees: 0, date: '2026-09-01' }]; PT.v = { '2026-03-02': 5, '2026-09-01': 5.5 }; PT.c = {}; PT.kv = Object.keys(PT.v).sort(); PT.kc = []; const D = irExtData(); return { ok: D.ok, miss: D.miss } });
+  ok(!r.ok && r.miss.length === 1 && /compra/.test(r.miss[0]), 'A8. sem a cotação de compra do dia da compra: não calcula e diz qual falta', r);
+  /* A9 — telas: ano-base, prazo, painéis antigos e venda total */
+  await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02', fx: 5.2 }, { id: 'd', side: 'div', market: 'US', ticker: 'VT', qty: 1, price: 14, bruto: 20, irExt: 6, date: '2026-06-22', fx: 9 }, { id: 's', side: 'sell', market: 'US', ticker: 'VT', qty: 2, price: 130, fees: 0, date: '2026-09-01', fx: 5.5 }]; PT.v = { '2026-03-02': 5, '2026-06-22': 5.5, '2026-09-01': 5.5, '2026-12-07': 5.4 }; PT.c = { '2026-03-02': 4.98, '2026-06-22': 5.4, '2026-09-01': 5.45, '2026-12-07': 5.38 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); PT.at = Date.now(); IRY = '2026'; IRS = 'ex'; renderIR() });
+  const t3 = await pg.evaluate(() => document.getElementById('irtab').textContent.replace(/\s+/g, ' '));
+  ok(/ano-base 2026/.test(t3) && /declaração de ajuste anual/.test(t3) && /até 8 cotas/.test(t3) && /não em DARF mensal|e não em DARF mensal/.test(t3) && /Custo de aquisição pela cotação de compra/.test(t3), 'A9. texto: ano-base, declaração de ajuste anual (não DARF mensal), cotas, e a regra de cotação de compra', t3.slice(0, 300));
+  const old = await pg.evaluate(() => { IRS = 'br'; IRDOP = 1; renderIR(); const a = document.getElementById('irtab').textContent.replace(/\s+/g, ' '); PT.kv = []; PT.v = {}; renderIR(); const b = document.getElementById('irtab').textContent.replace(/\s+/g, ' '); return { a, b } });
+  ok(/valor fiscal/.test(old.a) === false || /pelo dólar de compra do Banco Central/.test(old.a) || /pelo dólar oficial do Banco Central/.test(old.a), 'A10a. painéis antigos com dólar oficial: dizem que o valor é fiscal (venda para dividendo, compra para o retido)', old.a.slice(0, 120));
+  ok(/pelo seu câmbio/.test(old.b) && /Imposto › Exterior/.test(old.b), 'A10b. painéis antigos sem dólar oficial: dizem "pelo seu câmbio" e mandam para o Exterior', old.b.slice(0, 120));
+  const vt3 = await pg.evaluate(() => { PT.v = { '2026-03-02': 5, '2026-06-22': 5.5, '2026-09-01': 5.5, '2026-12-07': 5.4 }; PT.c = { '2026-03-02': 4.98, '2026-06-22': 5.4, '2026-09-01': 5.45, '2026-12-07': 5.38 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); const a = vendaCalc(compute()).segs.filter(s => s.k === 'us')[0]; const html = vendaHtml(compute());
+    PT.kv = []; PT.v = {}; const b = vendaCalc(compute()).segs.filter(s => s.k === 'us')[0]; const html2 = vendaHtml(compute()); return { a: [a.irF, a.irD, a.irV], b: [b.irF], html, html2 } });
+  ok(vt3.a[0] === 1 && vt3.a[1] === '2026-12-07' && vt3.a[2] === false && /cotação oficial de venda do dia 07\/12\/2026/.test(vt3.html), 'A11. venda total com dólar oficial: mostra o dia da cotação usada (07/12/2026) e não marca desatualizada', vt3.a);
+  const vt4 = await pg.evaluate(() => { PT.v = { '2026-03-02': 5, '2026-06-22': 5.5, '2026-09-01': 5.5, '2026-12-01': 5.4 }; PT.c = { '2026-03-02': 4.98, '2026-06-22': 5.4, '2026-09-01': 5.45, '2026-12-01': 5.38 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); const a = vendaCalc(compute()).segs.filter(s => s.k === 'us')[0]; return { irF: a.irF, irV: a.irV, html: vendaHtml(compute()) } });
+  ok(vt4.irV === true && /desatualizada/.test(vt4.html), 'A12. cotação de 01/12 (7 dias antes de hoje, dentro dos 10 dias): marcada como desatualizada na tela', [vt4.irV]);
+  ok(vt3.b[0] === 0 && /NÃO é cálculo fiscal/.test(vt3.html2), 'A13. sem dólar oficial: a venda total usa a conta simples e diz que NÃO é cálculo fiscal', vt3.b);
   /* telas */
   await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02', fx: 5.2 }, { id: 'd', side: 'div', market: 'US', ticker: 'VT', qty: 1, price: 14, bruto: 20, irExt: 6, date: '2026-06-22', fx: 5.5 }]; PT.v = {}; PT.c = {}; PT.kv = []; PT.kc = []; PT.at = 0; PT.tried = Date.now(); IRY = '2026'; IRS = 'ex'; showTab('ativos'); try { showSub && showSub('ir') } catch (e) { } renderIR() });
   let t1 = await pg.evaluate(() => document.getElementById('irtab').textContent);
   ok(/Falta o dólar oficial/.test(t1) && /Buscar de novo/.test(t1) && !/Imposto estimado/.test(t1) && !/NaN|undefined/.test(t1), 'tela Exterior sem cotação oficial: avisa e não mostra imposto', t1.slice(0, 160));
-  await pg.evaluate(() => { PT.v = { '2026-03-02': 5, '2026-06-22': 5.5 }; PT.c = { '2026-06-22': 5.4 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); PT.at = Date.now(); renderIR() });
+  await pg.evaluate(() => { PT.v = { '2026-03-02': 5, '2026-06-22': 5.5 }; PT.c = { '2026-03-02': 4.98, '2026-06-22': 5.4 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); PT.at = Date.now(); renderIR() });
   let t2 = await pg.evaluate(() => document.getElementById('irtab').textContent.replace(/\s+/g, ' '));
-  ok(/Imposto do exterior em 2026/.test(t2) && /Imposto estimado/.test(t2) && /Dividendos brutos/.test(t2) && /Custo fiscal \(dólar oficial\)/.test(t2) && /Você pagou \(câmbio do seu banco\)/.test(t2) && !/NaN|undefined/.test(t2), 'tela Exterior com cotação: conta do ano, dividendos e carteira (custo fiscal × o que você pagou)', t2.slice(0, 200));
+  ok(/Imposto do exterior, ano-base 2026/.test(t2) && /Imposto estimado/.test(t2) && /Dividendos brutos/.test(t2) && /Custo fiscal \(dólar oficial\)/.test(t2) && /Você pagou \(câmbio do seu banco\)/.test(t2) && !/NaN|undefined/.test(t2), 'tela Exterior com cotação: conta do ano, dividendos e carteira (custo fiscal × o que você pagou)', t2.slice(0, 200));
   const seg = await pg.evaluate(() => { IRS = 'br'; renderIR(); const el = document.getElementById('irtab'); return { chips: [...el.querySelectorAll('[data-irs]')].map(x => x.textContent).join(), br: /Vendas de ações em|DARF/.test(el.textContent) } });
   ok(seg.chips === 'Brasil,Exterior' && seg.br, 'aba Imposto: duas seções Brasil | Exterior, e o Brasil continua igual', seg);
   /* se vendesse tudo: com o dólar oficial usa o acréscimo da conta do exterior; sem ele, a conta de antes */
-  const vs = await pg.evaluate(() => { PT.v = { '2026-03-02': 5, '2026-06-22': 5.5, '2026-12-08': 6 }; PT.c = { '2026-06-22': 5.4 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); PT.at = Date.now(); const a = vendaCalc(compute()).segs.filter(s => s.k === 'us')[0];
+  const vs = await pg.evaluate(() => { PT.v = { '2026-03-02': 5, '2026-06-22': 5.5, '2026-12-08': 6 }; PT.c = { '2026-03-02': 4.98, '2026-06-22': 5.4, '2026-12-08': 5.99 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); PT.at = Date.now(); const a = vendaCalc(compute()).segs.filter(s => s.k === 'us')[0];
     PT.kv = []; PT.v = {}; const b = vendaCalc(compute()).segs.filter(s => s.k === 'us')[0]; return { a: { irF: a.irF, ir: a.ir, v: a.v }, b: { irF: b.irF, ir: b.ir } } });
   ok(vs.a.irF === 1 && vs.b.irF === 0 && vs.a.ir >= 0 && isFinite(vs.a.ir), 'se vendesse tudo: com o dólar oficial usa a conta do exterior (irF=1); sem ele, volta à conta simples (irF=0)', vs);
   ok(er.length === 0, 'sem erro de JavaScript', er);

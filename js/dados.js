@@ -33,7 +33,7 @@ function loadDivsUS(force){
         if(pay<S.divFrom)return;
         var id='a-'+tk+'-'+pay+'-D-'+Math.round(amt*1e6);
         if(S.trades.some(function(t){return t.id===id}))return;
-        if(S.trades.some(function(t){return t.side==='div'&&t.ticker===tk&&Math.abs(dayDiff(t.date,pay))<=7&&Math.abs(t.price-net)<=Math.max(0.1,net*0.03)}))return;
+        if(S.trades.some(function(t){return t.side==='div'&&t.market==='US'&&divDup(t,{ticker:tk,date:pay,price:net,bruto:gross})}))return;/* 1.180.2: mesma regra da apuração do exterior (7 dias, valor líquido ou bruto parecido) */
         var fo=fxOn(pay);
         add.push({id:id,side:'div',market:'US',ticker:tk,date:pay,qty:1,price:net,fx:fo?fo.rate:rate,auto:1,tipo:'Dividendo',bruto:gross,irExt:irx,pq:q,pr:amt,note:'Dividendo automático'});
       });
