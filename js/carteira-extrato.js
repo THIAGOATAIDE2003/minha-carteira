@@ -108,10 +108,27 @@ function rfAcerta(id){var t=S.trades.filter(function(x){return x.id===id})[0],in
   if(v<=t.price){RFAOK={id:id,err:1,msg:'O saldo precisa ser maior que o valor aplicado ('+brl.format(t.price)+').'};m.className='small err';m.textContent=RFAOK.msg;return}
   var lo=1,hi=300;if(liq(hi)<v||liq(lo)>v){RFAOK={id:id,err:1,msg:'Esse saldo não bate com nenhuma taxa entre 1% e 300% do CDI. Confira o valor.'};m.className='small err';m.textContent=RFAOK.msg;return}
   for(var i=0;i<60;i++){var md=(lo+hi)/2;if(liq(md)<v)lo=md;else hi=md}
-  var p=Math.round((lo+hi)/2*100)/100,nt={},k;for(k in t)nt[k]=t[k];nt.id=newId();nt.pct=p;
+  var p=Math.round((lo+hi)/2*100)/100,nt={},k;for(k in t)nt[k]=t[k];nt.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);nt.pct=p;
   S.trades=S.trades.filter(function(x){return x.id!==id});S.pend.push({t:'del',id:id});S.trades.push(nt);S.pend.push({t:'add',tr:nt});RFAOK={id:nt.id,msg:'Pronto: a taxa passou de '+num(t.pct,2)+'% para '+num(p,2)+'% do CDI. O líquido de hoje agora bate com o banco.'};save();render();ghSync();
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rfacerta]');if(b)rfAcerta(b.getAttribute('data-rfacerta'))});
+/* saldo único do lugar: um só % do CDI para as aplicações abertas de mesmo nome, até o líquido somado bater com o banco */
+function rfAcertaGrupo(id){var t0=S.trades.filter(function(x){return x.id===id})[0],inp=$('rfg-'+id),m=$('rfgm-'+id);if(!t0||!inp)return;
+  var k=rfKey(t0.ticker),v=parseNum(inp.value),l=S.trades.filter(function(x){return x.side==='rf'&&rfKey(x.ticker)===k&&!S.trades.some(function(y){return y.side==='rfout'&&y.ref===x.id})}),ap=0;
+  l.forEach(function(t){ap+=t.price});
+  var liq=function(p){return l.reduce(function(s,t){var u={},q;for(q in t)u[q]=t[q];u.pct=p;return s+rfCalc(u,null).liq},0)};
+  var erro=function(msg){RFAOK={g:k,err:1,msg:msg};m.className='small err';m.textContent=msg};
+  if(!(v>0))return erro('Digite o saldo, por exemplo 14.076,28.');
+  if(v<=ap)return erro('O saldo precisa ser maior que o total aplicado ('+brl.format(ap)+').');
+  var lo=1,hi=300;if(liq(hi)<v||liq(lo)>v)return erro('Esse saldo não bate com nenhuma taxa entre 1% e 300% do CDI. Confira o valor.');
+  for(var i=0;i<60;i++){var md=(lo+hi)/2;if(liq(md)<v)lo=md;else hi=md}
+  var p=Math.round((lo+hi)/2*100)/100;
+  l.forEach(function(t,i){var nt={},q;for(q in t)nt[q]=t[q];nt.id=Date.now().toString(36)+i+Math.random().toString(36).slice(2,5);nt.pct=p;
+    S.trades=S.trades.filter(function(x){return x.id!==t.id});S.pend.push({t:'del',id:t.id});S.trades.push(nt);S.pend.push({t:'add',tr:nt})});
+  RFAOK={g:k,msg:'Pronto: agora tudo rende '+num(p,2)+'% do CDI e o líquido somado bate com o banco.'};save();render();ghSync();
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rfgrupo]');if(b)rfAcertaGrupo(b.getAttribute('data-rfgrupo'))});
+document.addEventListener('toggle',function(e){var d=e.target,k=d&&d.getAttribute&&d.getAttribute('data-rfver');if(k!=null){if(d.open)RFVER[k]=1;else delete RFVER[k]}},true);
 
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cxall]');if(!b)return;CXALL=!CXALL;render()});
 /* carteira vazia: "Lançar uma compra" leva ao Extrato com o formulário já aberto */
