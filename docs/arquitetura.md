@@ -999,3 +999,7 @@ Aba Carteira › Câmbio em cartões coloridos (CSS "1.159.0: Câmbio novo" em `
 ### 1.180.1 — saldo parado usado no mesmo dia
 - O caixa (saldo parado) fecha no fim de cada dia, não a cada lançamento: compra no mesmo dia do provento ou da venda usa esse dinheiro. Vale em `computeRaw`, `cdiBench` (dados.js), `evoData0` (evolucao.js) e `ipcAportes` (inflacao.js).
 - `trOrd`: compra e aplicação (`rf`) vêm antes no mesmo dia (resgate no dia da aplicação não deixa a renda fixa em aberto). `bensEm` usa a mesma ordem.
+
+### 1.181.0 — saldo único por banco e provento sem pedir dólar
+- Janela da renda fixa: 2+ aplicações abertas de mesmo nome viram um cartão (`rfLista`), com um só "Saldo total no banco hoje" (`rfAcertaGrupo`: um % do CDI único até o líquido somado bater). Cada aplicação fica recolhida (editar, resgatar).
+- Provento do exterior: o campo do dólar fica escondido; usa a cotação da data (`fxOn`/`fxToday`). Só aparece se não houver cotação nenhuma.

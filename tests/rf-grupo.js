@@ -1,0 +1,20 @@
+/* Renda fixa: um saldo só para as aplicações do mesmo banco; provento do exterior sem pedir dólar. Uso: node tests/rf-grupo.js */
+const { chromium } = require('playwright'); const path = require('path');
+(async () => { const b = await chromium.launch(), p = await b.newPage(); const er = []; p.on('pageerror', e => er.push(e.message)); let f = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) f++; };
+  await p.clock.setFixedTime(new Date('2026-12-04T11:00:00Z'));
+  await p.addInitScript(() => { window.__APORTE_TESTE__ = 1; });
+  await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort()); await p.goto('file://' + path.join(__dirname, '..', 'index.html')); await p.waitForFunction(() => window.__aporte); await p.waitForTimeout(400);
+  await p.evaluate(() => { ingestCdi({ s: { '2026-12-01': 0.0508, '2026-12-02': 0.0508 }, at: 1 });
+    const a = (id, tk, v, d) => S.trades.push({ id: id, side: 'rf', market: 'RF', ticker: tk, qty: 1, price: v, date: d, pct: 120, venc: '', isento: false, semIof: true });
+    a('g1', 'Mercado Pago', 10000, '2026-12-01'); a('g2', 'Mercado pago', 4000, '2026-12-02'); save(); showTab('ativos'); render(); rfOpen(); });
+  ok(await p.locator('#rfbd [data-rfgrupo]').count() === 1 && await p.locator('#rfbd [data-rfacerta]').count() === 0, 'um só campo de saldo para as duas aplicações');
+  const alvo = await p.evaluate(() => S.trades.filter(t => t.side === 'rf').reduce((s, t) => s + rfCalc(Object.assign({}, t, { pct: 110 }), null).liq, 0));
+  await p.fill('#rfbd [id^="rfg-"]', alvo.toFixed(2).replace('.', ',')); await p.click('#rfbd [data-rfgrupo]'); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const l = S.trades.filter(t => t.side === 'rf'); return { n: l.length, pct: l.map(t => t.pct), liq: l.reduce((s, t) => s + rfCalc(t, null).liq, 0), ids: new Set(l.map(t => t.id)).size }; });
+  ok(r.n === 2 && r.ids === 2 && r.pct[0] === r.pct[1] && Math.abs(r.liq - alvo) < 0.02, 'soma bate com o banco (' + r.liq.toFixed(2) + ', ' + r.pct[0] + '%)');
+  const fx = await p.evaluate(() => { rfClose(); S.fx = { rate: 5.5, at: Date.now(), src: 'auto' }; showTab('extrato'); const g = i => document.getElementById(i); g('newbox').open = true;
+    g('f-market').value = 'US'; g('f-side').value = 'div'; syncForm(); const escondido = g('w-fx').hidden; g('f-ticker').value = 'VT'; g('f-price').value = '20'; g('addform').requestSubmit();
+    const t = S.trades.filter(t => t.side === 'div').pop(); return { escondido: escondido, fx: t && t.fx }; });
+  ok(fx.escondido && fx.fx > 0, 'provento em dólar não pede a cotação (usou ' + fx.fx + ')');
+  ok(!er.length, 'sem erro de JavaScript ' + (er[0] || ''));
+  await b.close(); console.log(f ? '✗ RF grupo: ' + f + ' falha(s)' : '✓ RF grupo ok'); process.exit(f ? 1 : 0); })().catch(e => { console.log('ERRO', e.message); process.exit(1); });

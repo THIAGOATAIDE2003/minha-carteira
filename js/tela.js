@@ -80,7 +80,8 @@ function syncForm0(){
   $('o-div').disabled=isRF;if(isRF&&$('f-side').value==='div')$('f-side').value='buy';
   var side=$('f-side').value,rf=isRF&&side==='buy',rs=isRF&&side==='sell',ot=side==='out',dv=side==='div'||ot||isRF;
   var us=!isRF&&mk==='US';
-  $('w-fx').hidden=!us;$('w-qty').hidden=dv;$('w-taxa').hidden=dv||us;
+  $('w-fx').hidden=!us||(side==='div'&&!!(fxOn($('f-date').value||today())||fxToday()));/* 1.181.0: provento não é compra de dólar, a cotação entra sozinha */
+  if(us&&side==='div'&&!EDIT)fxCustom=false;$('w-qty').hidden=dv;$('w-taxa').hidden=dv||us;
   ['w-pct','w-venc','w-isento','w-semiof','w-rfhint'].forEach(function(k){$(k).hidden=!rf});$('w-isento').style.display=rf?'flex':'none';$('w-semiof').style.display=rf?'flex':'none';
   $('w-rfsel').hidden=!rs;
   $('l-ticker').textContent=rf?'Nome do investimento':'Ativo';$('f-ticker').placeholder=rf?'CDB Banco X':'AAPL ou PETR4';$('f-ticker').autocapitalize=rf?'sentences':'characters';
@@ -137,6 +138,7 @@ $('addform').addEventListener('submit',function(e){
   var t={id:newId(),side:$('f-side').value,market:$('f-market').value,
     ticker:$('f-side').value==='out'?'CAIXA':$('f-ticker').value.toUpperCase().replace(/[^A-Z0-9.\-]/g,''),date:$('f-date').value,
     qty:($('f-side').value==='div'||$('f-side').value==='out')?1:parseNum($('f-qty').value),price:parseNum($('f-price').value),fx:us?parseNum($('f-fx').value):1};
+  if(us&&t.side==='div'&&!(t.fx>0)){var fd=fxOn(t.date)||fxToday();if(fd)t.fx=fd.rate}
   var tx=parseNum($('f-taxa').value);if(!us&&(t.side==='buy'||t.side==='sell')&&tx>0)t.taxa=Math.round(tx*100)/100;
   if(!t.ticker||!t.date||!(t.qty>0)||!(t.price>0)||(us&&!(t.fx>0))){m.className='msg err';m.textContent='Confira os campos: quantidade, preço e dólar precisam ser números maiores que zero.';return}
   var wasE2=!!EDIT;dropEdit();S.trades.push(t);S.pend.push({t:'add',tr:t});endEdit();
