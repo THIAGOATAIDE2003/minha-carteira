@@ -34,7 +34,7 @@ function loadDivsUS(force){
         var id='a-'+tk+'-'+pay+'-D-'+Math.round(amt*1e6);
         if(S.trades.some(function(t){return t.id===id}))return;
         if(S.trades.some(function(t){return t.side==='div'&&t.ticker===tk&&Math.abs(dayDiff(t.date,pay))<=7&&Math.abs(t.price-net)<=Math.max(0.1,net*0.03)}))return;
-        var fo=fxOn(pay);
+        var fo=fxOn(pay);if(!((fo?fo.rate:rate)>0))return;/* 1.181.1: sem cotação nenhuma o provento entraria valendo R$ 0; fica para a próxima busca */
         add.push({id:id,side:'div',market:'US',ticker:tk,date:pay,qty:1,price:net,fx:fo?fo.rate:rate,auto:1,tipo:'Dividendo',bruto:gross,irExt:irx,pq:q,pr:amt,note:'Dividendo automático'});
       });
     }).catch(function(e){errs.push(String(e&&e.message))})})},Promise.resolve()).then(function(){
