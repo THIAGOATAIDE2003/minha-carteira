@@ -1,0 +1,22 @@
+name: PTAX real (Banco Central)
+on:
+  workflow_dispatch:
+  push:
+    branches: [imposto-exterior]
+    paths: ['tests/bcb-real.js', 'js/imposto-exterior.js', '.github/workflows/bcb-real.yml']
+jobs:
+  bcb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node tests/bcb-real.js bcb-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ptax
+          path: bcb-out
