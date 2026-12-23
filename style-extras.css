@@ -306,3 +306,4 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .ndtg{flex:none;font-weight:700;font-size:11px;padding:1px 6px;border-radius:5px;--k:var(--c4);background:color-mix(in srgb,var(--k) 18%,transparent);color:var(--k);white-space:nowrap}
 .ndtg-up,.ndtg-prov{--k:var(--gain)}.ndtg-dn{--k:var(--loss)}.ndtg-ide{--k:var(--c4)}.ndtg-cvm{--k:var(--c2)}
 .dvc{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}.dvc label{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 120px}.dvc input{width:100%;min-width:0}
+.dvc label.dvck{flex:1 1 100%;flex-direction:row;align-items:center;gap:8px}.dvc label.dvck input{width:auto;flex:0 0 auto}
