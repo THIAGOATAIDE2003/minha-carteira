@@ -1,7 +1,7 @@
 /* Aporte · js/nucleo.js — estado, ajudantes, câmbio, XIRR e compute() (as contas da carteira).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* Versão do app: sobe a cada mudança que o usuário vê (veja CLAUDE.md). O sw.js usa este número no nome do cache offline. */
-var VERSAO='1.180.0';
+var VERSAO='1.180.1';
 /* diferença de Brasília para UTC num instante (ms; −3 h hoje), pelo fuso oficial: se o horário de verão voltar, datas e horários de corte continuam certos. Guardada por hora (é usada em laços) */
 var BRO={},BRF=null;function brOff(ms){var h=Math.floor((ms==null?Date.now():ms)/3600000);if(BRO[h]!=null)return BRO[h];var o=-10800000;
   try{BRF=BRF||new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});var p={};BRF.formatToParts(new Date(h*3600000)).forEach(function(x){p[x.type]=x.value});
@@ -129,19 +129,21 @@ function ePx(t){var x=(t.taxa||0)/(t.qty||1);return t.side==='buy'?t.price+x:t.s
 /* compute() é caro e o render() chama ele ~11 vezes: durante um render, todos recebem o mesmo resultado (CMEMO, zerado no fim) */
 var CMEMO=null;
 function compute(){if(CMEMO)return CMEMO;return computeRaw()}
-/* ordem das operações (1.158.9): data; no mesmo dia, compra antes do resto; depois id. Usada por todas as contas que refazem a carteira em ordem */
-function trOrd(a,b){var ra=a.side==='buy'?0:1,rb=b.side==='buy'?0:1;return a.date<b.date?-1:a.date>b.date?1:ra!==rb?ra-rb:(a.id<b.id?-1:a.id>b.id?1:0)}
+/* ordem das operações (1.158.9): data; no mesmo dia, compra e aplicação antes do resto (para o resgate achar a aplicação do próprio dia); depois id. Usada por todas as contas que refazem a carteira em ordem */
+function trOrd(a,b){var ra=a.side==='buy'||a.side==='rf'?0:1,rb=b.side==='buy'||b.side==='rf'?0:1;return a.date<b.date?-1:a.date>b.date?1:ra!==rb?ra-rb:(a.id<b.id?-1:a.id>b.id?1:0)}
 /* 1.158.11: rentabilidade do período ponderada pelo dinheiro (a TIR anual trazida para os dias da carteira, mesmos dias de calendário que o xirr usa); com menos de 1 ano é ela que aparece em destaque.
    Fica fora do compute() de propósito: o resultado do compute é conferido byte a byte pelos testes (V14, P11, G7, K9, C6, C8, V1) */
 function xirrPer(T){if(!T||T.xirr==null||!isFinite(T.xirr))return null;var f=null;S.trades.forEach(function(t){if(!f||t.date<f)f=t.date});if(!f)return null;return Math.pow(1+T.xirr,Math.round((Date.parse(today())-Date.parse(f))/864e5)/365)-1}
+/* 1.180.1: o caixa só fecha no fim de cada dia. Uma compra lançada no mesmo dia do provento (ou da venda) usa esse dinheiro, mesmo que a ordem das contas ponha a compra antes */
 function computeRaw(){
   var by={},warns=[],flows=[],bought=0,proceeds=0,divs=0,cash=0,contrib=0;
   /* 1.158.9: no mesmo dia, compra antes de venda (e do resto), depois id — mesma regra do irData; antes era só id, e uma venda lançada antes da compra do dia dava outro preço médio */
   var ts=S.trades.slice().sort(trOrd);
   var outs=0,fees=0;
-  ts.forEach(function(t){
-    if(t.side==='out'){var am=t.price*(t.market==='US'?t.fx:1);outs+=am;cash-=am;contrib-=am;if(cash<0){contrib-=cash;cash=0}return}
-    if(t.side==='rf'){bought+=t.price;flows.push([t.date,-t.price]);cash-=t.price;if(cash<0){contrib-=cash;cash=0}return}
+  ts.forEach(function(t,i){
+    if(i&&ts[i-1].date!==t.date&&cash<0){contrib-=cash;cash=0}
+    if(t.side==='out'){var am=t.price*(t.market==='US'?t.fx:1);outs+=am;cash-=am;contrib-=am;return}
+    if(t.side==='rf'){bought+=t.price;flows.push([t.date,-t.price]);cash-=t.price;return}
     if(t.side==='rfout'){proceeds+=t.price;cash+=t.price;flows.push([t.date,t.price]);return}
     var p=by[t.ticker]||(by[t.ticker]={ticker:t.ticker,market:t.market,qty:0,cN:0,cB:0,rA:0,rF:0,lastFx:1});
     var F=t.market==='US'?t.fx:1;p.lastFx=F;
@@ -151,7 +153,7 @@ function computeRaw(){
     if(t.side==='buy'){
       var ep=ePx(t);fees+=t.taxa||0;p.qty+=t.qty;p.cN+=t.qty*t.price;p.cB+=t.qty*t.price*F;
       (p.bv=p.bv||[]).push({d:t.date,q:t.qty,px:t.price,tx:t.taxa||0});p.fT=(p.fT||0)+(t.taxa||0);bought+=t.qty*ep*F;flows.push([t.date,-t.qty*ep*F]);
-      cash-=t.qty*ep*F;if(cash<0){contrib-=cash;cash=0}
+      cash-=t.qty*ep*F;
     }else{
       var q=t.qty;
       if(q>p.qty+1e-9){warns.push('Venda de '+t.ticker+' em '+fmtDate(t.date)+' maior que a quantidade que você tinha. Conferi só até o que havia em carteira.');q=p.qty}
@@ -164,6 +166,7 @@ function computeRaw(){
       proceeds+=q*sp*F;cash+=q*sp*F;flows.push([t.date,q*sp*F]);
     }
   });
+  if(cash<0){contrib-=cash;cash=0}
   var ft0=fxToday(),fxNow=ft0?ft0.rate:null;
   var tot={outs:outs,value:0,cost:0,uA:0,uF:0,rA:0,rF:0,div:divs,bought:bought,proceeds:proceeds,contrib:contrib,cash:cash,missing:[]};
   var held=[],closed=[];

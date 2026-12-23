@@ -47,17 +47,19 @@ function evoData0(){
   var ms=evoMonths(),cur=today().slice(0,7),R=compute(),rows=[];
   var ts=S.trades.slice().sort(trOrd);
   ms.forEach(function(m){
-    var e=m===cur?today():monthEnd(m),pos={},cash=0,contrib=0,divs=0,rfo={},approx=[];
+    var e=m===cur?today():monthEnd(m),pos={},cash=0,contrib=0,divs=0,rfo={},approx=[],dia='',fecha=function(){if(cash<0){contrib-=cash;cash=0}};
     ts.forEach(function(t){if(t.date>e)return;
+      if(t.date!==dia){fecha();dia=t.date}
       var F=t.market==='US'?t.fx:1;
-      if(t.side==='out'){var am=t.price*F;cash-=am;contrib-=am;if(cash<0){contrib-=cash;cash=0}return}
-      if(t.side==='rf'){rfo[t.id]=t;cash-=t.price;if(cash<0){contrib-=cash;cash=0}return}
+      if(t.side==='out'){var am=t.price*F;cash-=am;contrib-=am;return}
+      if(t.side==='rf'){rfo[t.id]=t;cash-=t.price;return}
       if(t.side==='rfout'){delete rfo[t.ref];cash+=t.price;return}
       var p=pos[t.ticker]||(pos[t.ticker]={tk:t.ticker,mk:t.market,q:0,cN:0});
       if(t.side==='div'){cash+=t.price*F;divs+=t.price*F;return}
-      if(t.side==='buy'){p.q+=t.qty;p.cN+=t.qty*t.price;cash-=t.qty*ePx(t)*F;if(cash<0){contrib-=cash;cash=0}}
+      if(t.side==='buy'){p.q+=t.qty;p.cN+=t.qty*t.price;cash-=t.qty*ePx(t)*F}
       else{var q=Math.min(t.qty,p.q);if(q<=0)return;p.cN-=p.cN*q/p.q;p.q-=q;if(p.q<1e-9){p.q=0;p.cN=0}cash+=q*ePx(t)*F}
     });
+    fecha();
     var fx=m===cur?(fxToday()||{}).rate:(fxOn(e)||{}).rate,val=0,seg={BR:{v:0,c:0},US:{v:0,c:0},RF:{v:0,c:0}};
     Object.keys(pos).forEach(function(k){var p=pos[k];if(p.q<1e-9)return;
       var px=null;
