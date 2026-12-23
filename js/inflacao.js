@@ -17,15 +17,15 @@ function ipcFator(d,M){var ks=Object.keys(M).sort(),m0=String(d).slice(0,7),f=1;
   ks.forEach(function(k){if(k>m0)f*=1+M[k]/100;else if(k===m0){var y=+m0.slice(0,4),mo=+m0.slice(5,7),dim=new Date(Date.UTC(y,mo,0)).getUTCDate(),dia=+String(d).slice(8,10)||1;f*=1+M[k]/100*Math.max(0,(dim-dia)/dim)}});return f}
 /* o dinheiro do seu bolso, com a data: refaz só o caixa do computeRaw (mesma ordem, mesma regra), sem mexer nele */
 function ipcAportes(){var ev=[],cash=0,qt={},ts=S.trades.slice().sort(trOrd);
-  var tira=function(d,v){cash-=v;if(cash<0){ev.push([d,-cash]);cash=0}};
-  ts.forEach(function(t){var F=t.market==='US'?t.fx:1;
+  var dia='',fecha=function(){if(cash<0){ev.push([dia,-cash]);cash=0}},tira=function(d,v){cash-=v};
+  ts.forEach(function(t){var F=t.market==='US'?t.fx:1;if(t.date!==dia){fecha();dia=t.date}
     if(t.side==='out'){var am=t.price*F;ev.push([t.date,-am]);tira(t.date,am);return}
     if(t.side==='rf'){tira(t.date,t.price);return}
     if(t.side==='rfout'){cash+=t.price;return}
     if(t.side==='div'){cash+=t.price*F;return}
     if(t.side==='buy'){qt[t.ticker]=(qt[t.ticker]||0)+t.qty;tira(t.date,t.qty*ePx(t)*F);return}
     var q=Math.min(t.qty,qt[t.ticker]||0);if(q<=0)return;qt[t.ticker]-=q;cash+=q*ePx(t)*F});
-  return ev}
+  fecha();return ev}
 function ipcConta(R){var M=ipcLoad();if(!M)return null;var ev=ipcAportes();if(!ev.length)return null;var per=0;
   ev.forEach(function(e){per+=e[1]*(ipcFator(e[0],M)-1)});var ks=Object.keys(M).sort(),ul=ks[ks.length-1];
   return {perda:per,real:R.tot.gain-per,infl:ipcFator(ev[0][0],M)-1,ate:ul,col:R.tot.contrib}}

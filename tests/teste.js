@@ -183,6 +183,13 @@ function contasAMao(F, P) {
     if (REAL) { const j = JSON.parse(fs.readFileSync(REAL, 'utf8')); fx = j; esperado = j.esperado || null; }
     const { pg, erros } = await abrir(b, fx);
     const F = await pg.evaluate(foto);
+    /* 1.180.1: compra lançada no mesmo dia do provento usa o dinheiro dele (o caixa fecha no fim do dia) e resgate no dia da aplicação não deixa a renda fixa em aberto */
+    if (!REAL) { const cx = await pg.evaluate(() => { const A = window.__aporte, ant = A.S.trades.slice(), poe = l => { A.S.trades.length = 0; l.forEach(t => A.S.trades.push(t)); };
+      const vt = { id: 'z-compra', date: '2026-03-02', ticker: 'VT', market: 'US', side: 'buy', qty: 0.2, price: 100, fx: 5 }, dv = { id: 'a-div', date: '2026-03-02', ticker: 'VT', market: 'US', side: 'div', qty: 1, price: 20, fx: 5 };
+      let o; try { poe([dv, vt]); const T = A.compute().tot; o = [T.cash, T.contrib];
+        poe([dv, Object.assign({}, vt, { date: '2026-03-03' })]); const U = A.compute().tot; o.push(U.cash, U.contrib);
+        poe([vt, Object.assign({}, dv, { date: '2026-03-03' })]); const V = A.compute().tot; o.push(V.cash, V.contrib); } finally { poe(ant); } return o.map(x => +x.toFixed(2)); });
+      confere('saldo parado: compra com provento (mesmo dia, dia seguinte, compra antes)', cx, [0, 0, 0, 0, 100, 100]); }
     /* versão única: o app mostra em Ajustes e o sw.js usa no nome do cache; todo arquivo local do index.html precisa estar no cache offline */
     /* IR 1.158.12: ETF 15% sem isenção e prejuízo junto com ações; FII só com FII; IRRF 0,005% descontado (sobra vai para os meses seguintes do ano);
        DARF abaixo de R$ 10,00 acumula; vencimento pula feriado (31/12/2026). Contas à mão ao lado de cada linha. */

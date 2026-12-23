@@ -36,7 +36,7 @@ function irData(){
   return {rows:rows,pa:pa,pf:pf,warn:warn};
 }
 function bensEm(dt){
-  var pos={};S.trades.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).forEach(function(t){
+  var pos={};S.trades.slice().sort(trOrd).forEach(function(t){
     if(t.date>dt)return;
     if(t.side==='rf'){pos['rf'+t.id]={tk:t.ticker,rf:1,q:1,c:t.price,mk:'RF'};return}
     if(t.side==='rfout'){delete pos['rf'+t.ref];return}

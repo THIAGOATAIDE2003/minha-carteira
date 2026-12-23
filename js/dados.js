@@ -182,14 +182,15 @@ function cdiBench(){
   if(S.trades.some(function(t){return t.date<ds[0]}))return null;
   var ts=S.trades.slice().sort(trOrd),cash=0,contrib=0,val=0,apl=0;
   var put=function(d,v){val+=v*fac(d);apl+=v};
-  ts.forEach(function(t){var F=t.market==='US'?t.fx:1,c0=contrib;
-    if(t.side==='out'){var am=t.price*F;cash-=am;contrib-=am;if(cash<0){contrib-=cash;cash=0}}
-    else if(t.side==='rf'){cash-=t.price;if(cash<0){contrib-=cash;cash=0}}
+  var dia='',fecha=function(){if(cash<0){contrib-=cash;put(dia,-cash);cash=0}};
+  ts.forEach(function(t){var F=t.market==='US'?t.fx:1;if(t.date!==dia){fecha();dia=t.date}
+    if(t.side==='out'){var am=t.price*F;cash-=am;contrib-=am;put(t.date,-am)}
+    else if(t.side==='rf'){cash-=t.price}
     else if(t.side==='rfout'||t.side==='div'){cash+=t.price*F}
-    else if(t.side==='buy'){cash-=t.qty*ePx(t)*F;if(cash<0){contrib-=cash;cash=0}}
+    else if(t.side==='buy'){cash-=t.qty*ePx(t)*F}
     else if(t.side==='sell'){cash+=t.qty*ePx(t)*F}
-    if(Math.abs(contrib-c0)>1e-9)put(t.date,contrib-c0);
   });
+  fecha();
   return {val:val,apl:apl,gain:val-apl,last:ds[n-1]};
 }
 function loadCDI(force){
