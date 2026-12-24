@@ -792,6 +792,8 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.182.1 — Imposto › Exterior: cotação do custo marcada como pendente na tela; fundamento do crédito (IN art. 12, § 2º) na documentação
+
 ### 1.182.0 — Imposto › Exterior: custo pela PTAX de venda, 2ª fonte do BCB corrigida, duplicidade sem descarte, troca/devolução pendentes — branch `imposto-exterior`
 - Custo de aquisição pela PTAX de VENDA (Lei art. 15; P&R IRPF 2026, 474). Compra só para o imposto retido no exterior.
 - `ptOlinda`: `CotacaoDolarPeriodo` não aceita `$filter` de boletim (a 2ª fonte nunca funcionava de verdade). Teste real: `tests/bcb-real.js` (workflow "PTAX real").
