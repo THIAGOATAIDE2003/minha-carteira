@@ -127,6 +127,24 @@ function difere(a, b, cam) {
   confere(cam, a, b);
 }
 
+/* ---------- CDI da carteira real feito à mão ---------- */
+/* 1.180.1: o caixa fecha no fim de cada dia (compra ou aplicação no mesmo dia de provento ou venda usa esse dinheiro). A foto gravada antes disso guarda o
+   número da regra antiga (por lançamento), então o esperado do CDI é recalculado aqui, separado do app, a partir dos lançamentos da própria foto.
+   Nenhum valor real fica no repositório. */
+function cdiAMao(fx) {
+  const dias = Object.keys(cdiSerie(fx.cdi)).sort(), fat = d => dias.reduce((f, k) => k >= d ? f * (1 + fx.cdi.taxa / 100) : f, 1);
+  const rank = t => t.side === 'buy' || t.side === 'rf' ? 0 : 1, px = t => { const e = (t.taxa || 0) / (t.qty || 1); return t.side === 'buy' ? t.price + e : t.side === 'sell' ? t.price - e : t.price };
+  const ts = fx.state.trades.slice().sort((a, b) => a.date.localeCompare(b.date) || rank(a) - rank(b) || (a.id < b.id ? -1 : 1));
+  let caixa = 0, val = 0, apl = 0; const poe = (d, v) => { val += v * fat(d); apl += v };
+  ts.forEach((t, i) => {
+    const F = t.market === 'US' ? t.fx : 1;
+    if (t.side === 'out') { caixa -= t.price * F; poe(t.date, -t.price * F) } else if (t.side === 'rf') caixa -= t.price; else if (t.side === 'rfout' || t.side === 'div') caixa += t.price * F;
+    else if (t.side === 'buy') caixa -= t.qty * px(t) * F; else if (t.side === 'sell') caixa += t.qty * px(t) * F;
+    if ((!ts[i + 1] || ts[i + 1].date !== t.date) && caixa < 0) { poe(t.date, -caixa); caixa = 0 }
+  });
+  return { val: +val.toFixed(2), apl: +apl.toFixed(2) };
+}
+
 /* ---------- contas feitas à mão para a carteira de exemplo ---------- */
 function contasAMao(F, P) {
   const S = EX.state;
@@ -264,7 +282,9 @@ function contasAMao(F, P) {
       else { console.log('Carteira de exemplo: comparação com a foto gravada'); difere(F, JSON.parse(fs.readFileSync(ref, 'utf8')), 'exemplo'); }
     } else if (GRAVAR || !esperado) {
       fx.esperado = F; fs.writeFileSync(REAL, JSON.stringify(fx)); console.log('Foto da carteira real gravada em ' + REAL);
-    } else { console.log('Carteira real: comparação com a foto gravada'); difere(F, esperado, 'real'); }
+    } else { console.log('Carteira real: comparação com a foto gravada');
+      if (esperado.cdiBench) esperado = Object.assign({}, esperado, { cdiBench: cdiAMao(fx) });
+      difere(F, esperado, 'real'); }
     /* variação do dia zera fora do pregão: segunda 23/11/2026 antes das 10h, fim de semana, e volta com a primeira cotação do dia */
     const zer = [];
     for (const [iso, us, atras] of [['2026-11-23T12:00:00Z', false, 0], ['2026-11-23T13:30:00Z', false, 0], ['2026-11-23T13:30:00Z', false, 1], ['2026-11-24T01:00:00Z', false, 0], ['2026-11-28T15:00:00Z', false, 0], ['2026-11-23T12:00:00Z', true, 0], ['2026-11-23T15:00:00Z', true, 0], ['2026-11-22T15:00:00Z', true, 0]]) {
