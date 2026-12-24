@@ -34,8 +34,10 @@ function vendaCalc(R){
     out.segs.push({k:'br',n:'Ações e FIIs do Brasil',v:va+sum(fi,function(x){return x.v}),luc:luc,custo:iA+iF,ir:iA+iF,iA:iA,iF:iF,va:va,isento:va<=20000})}
   if(us.length){
     var v=sum(us,function(x){return x.v}),c=sum(us,function(x){return x.p.cB});
-    var spr=v*VND.spr/100,liq0=v-spr,iof=liq0*VND.iof/100,gan=v-c,ir=gan>0?gan*VND.ir/100:0;
-    out.segs.push({k:'us',n:'Dólares (VT)',v:v,luc:gan,custo:spr+iof+ir,spr:spr,iof:iof,ir:ir,c:c})}
+    var spr=v*VND.spr/100,liq0=v-spr,iof=liq0*VND.iof/100,gan=v-c,ir=gan>0?gan*VND.ir/100:0,irF=0,irD='',irV=false;
+    /* 1.180.0: com o dólar oficial do Banco Central carregado, o IR é o que a venda acrescenta ao imposto do ano na conta do exterior (15%, em reais pelo dólar oficial, com dividendos, perdas e imposto pago nos EUA); sem ele, a conta simples de antes */
+    try{if(typeof ptAuto==='function')ptAuto();var fi=typeof irExtSim==='function'?irExtSim(R):null;if(fi&&fi.ok){ir=fi.inc;irF=1;irD=fi.pd;irV=fi.velha}}catch(e){}
+    out.segs.push({k:'us',n:'Dólares (VT)',v:v,luc:gan,custo:spr+iof+ir,spr:spr,iof:iof,ir:ir,c:c,irF:irF,irD:irD,irV:irV})}
   if(T.rfV)out.segs.push({k:'rf',n:'Renda fixa',v:T.rfV,luc:T.rfU,custo:0});
   var held=sum(R.held,function(x){return x.gain})+T.rfU;
   out.bolso=T.gain-held;
@@ -66,7 +68,7 @@ function vendaHtml(R){
     b1+=ln(un+' (em dólar)',[uh.length===1?num(u0.p.qty,4).replace(/,?0+$/,'')+' cotas × '+usd.format(u0.P1)+' × dólar de R$ '+num(u0.F1,4)+' = <b>'+brl.format(us.v)+'</b>':'Valem <b>'+brl.format(us.v)+'</b> hoje, no dólar de R$ '+num(T.fxNow,2)+'.',
       '− Spread do câmbio ('+fm(VND.spr)+'%, a diferença que a corretora cobra para trocar dólar por real): −'+brl.format(us.spr),
       '− IOF ('+fm(VND.iof)+'%, imposto da remessa de volta): −'+brl.format(us.iof),
-      us.ir>0.005?'− IR ('+fm(VND.ir)+'% só sobre o lucro de '+brl.format(us.luc)+'): −'+brl.format(us.ir):'− IR: zero, porque o '+un+' está no prejuízo (o IR só existe quando tem lucro)'],brl.format(us.v-us.custo))}
+      us.irF?(us.ir>0.005?'− IR do exterior (15% pela conta do ano, em reais pelo dólar oficial, com dividendos e perdas): −'+brl.format(us.ir):'− IR: zero pela conta do ano no exterior (sem lucro em reais pelo dólar oficial, ou prejuízos e imposto pago nos EUA cobrem)')+' · cotação oficial de venda do dia '+(us.irD?fmtDate(us.irD):'—')+(us.irV?' <b>(desatualizada: confira antes de decidir)</b>':'')+'. Dividendos ainda não lançados não entram. Estimativa pela Lei 14.754, não substitui a declaração.':us.ir>0.005?'− IR (estimativa sem dólar oficial, NÃO é cálculo fiscal: '+fm(VND.ir)+'% sobre o lucro de '+brl.format(us.luc)+' pelo seu dólar): −'+brl.format(us.ir):'− IR: zero, porque o '+un+' está no prejuízo (o IR só existe quando tem lucro)'],brl.format(us.v-us.custo))}
   if(rf)b1+=ln('Renda fixa',['Vale '+brl.format(rf.v)+' hoje. Já vem sem IR e IOF: o banco desconta na hora do resgate.'],brl.format(rf.v));
   if(V.cash>0.005)b1+=ln('Saldo parado na carteira',['Dinheiro de proventos e vendas que você ainda não reinvestiu.'],brl.format(V.cash));
   b1+=ln('= Total que você teria',null,brl.format(V.valor),'',1);
@@ -94,8 +96,8 @@ function vendaHtml(R){
   h+='<details class="panel"><summary>Ajustar spread, IOF e IR</summary>'+(us?'<div class="keys" style="margin-top:10px">'+
     '<label class="small muted" for="vn-spr">Spread do Inter (%), confira na tela de conversão</label><input id="vn-spr" data-vnd="spr" inputmode="decimal" value="'+fm(VND.spr)+'" autocomplete="off">'+
     '<label class="small muted" for="vn-iof">IOF dólar para real (%)</label><input id="vn-iof" data-vnd="iof" inputmode="decimal" value="'+fm(VND.iof)+'" autocomplete="off">'+
-    '<label class="small muted" for="vn-ir">IR sobre o lucro no exterior (%)</label><input id="vn-ir" data-vnd="ir" inputmode="decimal" value="'+fm(VND.ir)+'" autocomplete="off"></div>':'')+
-    '<p class="note" style="margin:10px 0 0">Brasil: ações têm isenção se você vender até R$ 20 mil no mês (senão 15% do lucro) e FIIs pagam 20% do lucro, sem contar prejuízos de meses anteriores nem outras vendas do mês. Dólares: spread de 0,99% (o Inter mostra o seu na hora da conversão), IOF de 0,38% na volta e IR de 15% sobre o lucro em reais (Lei 14.754/2023). Renda fixa já está líquida de IR e IOF. Estimativa para estudo: confirme com seu contador.</p></details>';
+    '<label class="small muted" for="vn-ir">IR no exterior (%), só se faltar o dólar oficial</label><input id="vn-ir" data-vnd="ir" inputmode="decimal" value="'+fm(VND.ir)+'" autocomplete="off"></div>':'')+
+    '<p class="note" style="margin:10px 0 0">Brasil: ações têm isenção se você vender até R$ 20 mil no mês (senão 15% do lucro) e FIIs pagam 20% do lucro, sem contar prejuízos de meses anteriores nem outras vendas do mês. Dólares: spread de 0,99% (o Inter mostra o seu na hora da conversão), IOF de 0,38% na volta. IR do exterior: 15% pela Lei 14.754/2023, calculado na aba Imposto › Exterior com o dólar oficial do Banco Central, somando dividendos e perdas do ano e descontando o imposto pago nos EUA; se a cotação oficial não carregou, uso 15% sobre o lucro em reais pelo seu dólar. Se vender tudo, o imposto do ano muda: ele cresce só pelo que a venda acrescenta. Renda fixa já está líquida de IR e IOF. Estimativa para estudo: confirme com seu contador.</p></details>';
   return h}
 document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-vnd');if(!k)return;
   var n=parseFloat(String(t.value).replace(',','.'));if(isNaN(n)||n<0||n>100)n=VND[k];VND[k]=n;try{localStorage.setItem(LS+'-vnd',JSON.stringify(VND))}catch(er){}render()});

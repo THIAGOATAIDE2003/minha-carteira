@@ -792,6 +792,36 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 ### 1.158.11 — Rentabilidade no período com menos de 1 ano
 `xirrPer(T)` (nucleo.js) = (1 + `T.xirr`)^(dias desde a 1ª operação / 365) − 1: a rentabilidade do período ponderada pelo dinheiro (considera a data de cada aporte). Fica fora do `compute()` para não mudar os retratos byte a byte dos testes (V14, P11, G7, K9, C6, C8, V1). Com `T.days < 365`, o Lucro › Resumo mostra "No período" em destaque e "ao ano: X" embaixo (no lugar de "Ritmo ao ano"), e o painel "Tudo que você já lucrou" (carteira.js) mostra "No período" com o anualizado embaixo; com 365 dias ou mais, nada muda. Teste: I4 em `tests/contas-itens.js` (R$ 1.000 → R$ 1.100 em 100 dias: +10,00% no período, +41,61% ao ano).
 
+### 1.182.1 — Imposto › Exterior: cotação do custo marcada como pendente na tela; fundamento do crédito (IN art. 12, § 2º) na documentação
+
+### 1.182.0 — Imposto › Exterior: custo pela PTAX de venda, 2ª fonte do BCB corrigida, duplicidade sem descarte, troca/devolução pendentes — branch `imposto-exterior`
+- Custo de aquisição pela PTAX de VENDA (Lei art. 15; P&R IRPF 2026, 474). Compra só para o imposto retido no exterior.
+- `ptOlinda`: `CotacaoDolarPeriodo` não aceita `$filter` de boletim (a 2ª fonte nunca funcionava de verdade). Teste real: `tests/bcb-real.js` (workflow "PTAX real").
+- `js/imposto-exterior-div.js`: só conta uma vez o mesmo ativo+data+valor com um automático; parecidos entram os dois com botões (`S.irx.mesmo`/`dif`).
+- Troca e devolução de capital: não são aplicadas (pendentes de revisão, imposto travado). Grupamento marcado como analogia. Abex trava se houve venda antes da entrega.
+- A tela mostra quando usou a cotação de um dia anterior (`D.sub`). Detalhes e fontes: `docs/imposto-exterior-regras.md`.
+
+### 1.181.0 — Imposto › Exterior: câmbio com 2ª fonte, desdobramento/grupamento, Abex, troca, devolução de capital, prejuízos por origem — branch `imposto-exterior`
+- Regras, fontes e o que não está validado: `docs/imposto-exterior-regras.md`. Arquivo novo `js/imposto-exterior-eventos.js` (depois de `imposto-exterior.js`; também no `sw.js`).
+- Registros do usuário em `S.irx = {corp:[], abex:[]}` (nuvem: cfg `irx`, igual `eventos`; em `nuvem.js` só duas linhas). `corp` = `{id,tk,date,tipo:'dg'|'troca'|'devcap',de,para,novo,usd}`; `abex` = `{id,tk,qtd,custo,valor,imp,entrega,pgto,daa22}`. Entram na linha do tempo de `irExtData` por `irxEv()`/`irxApply()` (`irOrd`: evento do dia vale antes das vendas; Abex em 31/12/2023). Registro incompleto ou Abex inválida (`irxAbexErr`) vai para `D.inc`, `D.ok` fica falso e a tela pede o dado. Nada é presumido.
+- Dividendo estimado (`auto` sem `conf`) conta como rendimento mas a retenção NÃO vira crédito até confirmar.
+- Prejuízos em lotes por ano de origem (`o.uso`, `o.lots`), o mais antigo primeiro, cada um uma vez. Prejuízo de antes de 2024 continua fora.
+- `ptLoad`: SGS 1 e 10813; se falhar, 2ª fonte oficial `ptOlinda` (boletim de Fechamento, compra e venda juntas; `PT.src`). `compute()` e o Brasil não foram tocados.
+- Testes: `tests/imposto-exterior-2.js` (dados reais marcados REAL, fallback de rede simulado, eventos, Abex, prejuízos, cenário do VT com conta independente).
+
+### 1.180.3 — Imposto › Exterior: dividendo estimado e crédito sem depender da ordem — branch `imposto-exterior`
+- Dividendo automático (`auto:1`, Alpha Vantage) é ESTIMADO (`divEst(t)` = `auto` sem `conf`). Na seção Exterior aparece "ESTIMADO", aviso do ano e pílula "com dividendo estimado". Confirmação: botão "Conferir e confirmar" (`DVC` guarda o rascunho, `dvConfirm(id)` grava `conf:1`, `bruto`, `irExt` no MESMO lançamento, sem criar outro; se os valores mudaram, o líquido `price` acompanha). Depois disso entra na apuração como comprovado. `divDup` prefere o comprovado ao estimado. Financeiro dos dividendos na carteira não muda.
+- Crédito (`irExtData`): cada ativo = min(retido, IR do Brasil com − sem o dividendo DELE, já com perdas e prejuízos antigos); se a soma passar do limite do ano (`o.glim` = IR com − sem todos os dividendos, no máximo o imposto do ano) todos encolhem na mesma proporção. Sem ordem alfabética, sem compensação entre ativos.
+
+### 1.180.2 — Imposto › Exterior (Lei 14.754/2023), corrigido pela auditoria — branch `imposto-exterior`
+
+A aba Imposto ganhou duas seções, **Brasil | Exterior** (`irSeg()`, `IRS` 'br'/'ex'; clique `data-irs` em tela.js). O Brasil (`irData`, `irTopo`, `irMeses`, declaração) não mudou. O Exterior fica em `js/imposto-exterior.js`:
+- `PT` = dólar oficial PTAX do Banco Central (SGS 1 venda e SGS 10813 compra), guardado em `localStorage minha-carteira-v1-ptax`, baixado por `ptLoad()`/`ptAuto()` (só se velho há 12 h, no máximo a cada 30 min; `ptOn` pega o dia ou o último anterior até 10 dias). O dólar que o usuário lançou (`t.fx`, câmbio do banco) **nunca** entra nessa conta; sem a série oficial a tela avisa "Falta o dólar oficial" e não mostra imposto.
+- `irExtData(extra)`: por ano, custo médio por cota em reais (cada compra pelo PTAX de venda do dia), venda pelo PTAX de venda do dia (ganho = venda − custo em reais; separa "do ativo" e "do dólar" só para mostrar, sem somar duas vezes), dividendo bruto (`t.bruto`, senão `price+irExt`) pelo PTAX de venda do dia, imposto retido (`irExt`) pelo PTAX de compra, perdas do ano e de anos anteriores (`cin/used/cout`), 15%, crédito = min(retido, 15% dos dividendos, imposto do ano), pagamento até o último dia útil de maio do ano seguinte (`irMaio`).
+- `irExtSim(R)`: o que vender tudo hoje acrescenta ao imposto do ano; usado por `vendaCalc` (carteira.js) para o IR do exterior no "Se vendesse tudo" (`irF`=1). Sem PTAX volta à conta simples (VND.ir, 15% pelo seu dólar).
+- 1.180.2 (auditoria): custo de aquisição pela cotação de COMPRA do dia (Receita, Q21), vendas e dividendos pela de VENDA, imposto retido pela de COMPRA; sem a de compra não calcula. Só rendimentos e vendas de 2024 em diante entram no imposto e no prejuízo acumulado (`IR_NOVO`); compras de antes de 2024 contam como custo. Crédito por ativo (`o.cr`): para cada ticker, min(retido, imposto com − imposto sem o dividendo dele, na ordem alfabética, já com perdas e prejuízos antigos). Dividendo duplicado: `divDup()` (mesmo ticker, 7 dias, líquido ou bruto parecido, 15%) usada na apuração e em `loadDivsUS` (dados.js); fica o lançamento manual. Painéis antigos da Declaração (metas-aporte-imposto.js) usam `irExtFiscal(ano)` (dólar oficial) ou dizem "pelo seu câmbio". Venda total: `irExtSim` devolve `pd` (dia da cotação) e `velha` (>4 dias); sem cotação diz "NÃO é cálculo fiscal". Textos: ano-base, declaração de ajuste anual, cotas.
+- Teste: `tests/imposto-exterior.js` (12 casos pedidos + casos da auditoria A1–A13).
+
 ### 1.180.0 — renda fixa agrupada na Carteira
 
 Na tabela de Ativos (`atvTable`, `js/carteira-ativos.js`) as aplicações de renda fixa com o mesmo nome (sem diferenciar maiúscula/minúscula, ex.: "Mercado Pago" e "Mercado pago") viram uma linha só: valor e ganho somados, rendimento do dia somado, % = valor ÷ aplicado, coluna Quant. mostra "2 aplic.". Só a exibição junta; cada aplicação continua separada em `R.rfs` (data, taxa, IR/IOF) e aparece separada na janela da renda fixa (`#rfsh`).
