@@ -1003,3 +1003,7 @@ Aba Carteira › Câmbio em cartões coloridos (CSS "1.159.0: Câmbio novo" em `
 ### 1.181.0 — saldo único por banco e provento sem pedir dólar
 - Janela da renda fixa: 2+ aplicações abertas de mesmo nome viram um cartão (`rfLista`), com um só "Saldo total no banco hoje" (`rfAcertaGrupo`: um % do CDI único até o líquido somado bater). Cada aplicação fica recolhida (editar, resgatar).
 - Provento do exterior: o campo do dólar fica escondido; usa a cotação da data (`fxOn`/`fxToday`). Só aparece se não houver cotação nenhuma.
+
+### 1.181.2 — cotações ao voltar para o app
+- `visibilitychange`: chama `tpLive()` (faixa) e `doRefresh(true)` quando a última busca tem mais de 1 min.
+- Robô (repo de dados, `scripts/noticias.py`): `mesma()` junta manchetes do mesmo fato, o id do grupo fica estável e as listas "mínima/máxima de 52 semanas" saem.
