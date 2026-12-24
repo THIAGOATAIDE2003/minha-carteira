@@ -33,6 +33,7 @@ async function get(u, json = true) { for (let i = 0; i < 4; i++) { try { const r
     if (v[d] === undefined) ok(r.status === 404 || !l, d + ': sem cotação no SGS e sem arquivo oficial', [r.status]); else ok(l && Math.abs(vc - c[d]) < 0.00005 && Math.abs(vv - v[d]) < 0.00005, d + ': arquivo oficial de fechamento = SGS (compra, venda)', [vc, vv, c[d], v[d], r.status]) }
   /* sem publicação */
   for (const d of ['2023-12-30', '2023-12-31', '2024-01-01', '2024-02-12', '2024-02-13', '2024-03-29', '2024-12-25', '2025-01-01', '2026-06-04']) { const r = await get(`https://www4.bcb.gov.br/Download/fechamento/${d.replace(/-/g, '')}.csv`, false); console.log('dia', d, '| SGS:', v[d] === undefined ? 'sem cotação' : v[d], '| Olinda:', ov[d] === undefined ? 'sem cotação' : ov[d], '| arquivo:', r.status) }
+  console.log('COTACOES-2026 ' + Object.keys(v).filter(d => d >= '2026-05-25').sort().map(d => d + ':' + v[d] + ':' + c[d]).join(' '));
   fs.writeFileSync(path.join(OUT, 'ptax.json'), JSON.stringify({ baixadoEm: new Date().toISOString(), venda: v, compra: c, olindaVenda: ov, olindaCompra: oc }));
   /* o app num navegador de verdade */
   const { chromium } = require('playwright'); const root = path.join(__dirname, '..');

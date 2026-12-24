@@ -28,14 +28,14 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   const REAL = { '2023-12-28': [4.8413, 4.8407], '2023-12-29': [4.8413, 4.8407], '2024-01-02': [4.8916, 4.8910], '2024-02-14': [4.9723, 4.9717], '2024-06-28': [5.5589, 5.5583], '2024-12-18': [6.1624, 6.1618], '2024-12-30': [6.1923, 6.1917], '2024-12-31': [6.1923, 6.1917] };
   /* P1 — compra de 02/01/2024 (compra 4,8910) e venda de 18/12/2024 (venda 6,1624): conta independente */
   r = await calc([B('a', 'VT', 10, 100, '2024-01-02'), S_('b', 'VT', 10, 110, '2024-12-18')], REAL); y = r.Y['2024'];
-  const g1 = 1100 * 6.1624 - 1000 * 4.8910;
-  ok(r.ok && near(y.ops[0].cB, 4891) && near(y.ops[0].v, 6778.64) && near(y.ga, g1) && near(y.final, g1 * 0.15), 'P1. dados reais: custo pela COMPRA de 02/01/2024 (4,8910) = 4.891; venda pela VENDA de 18/12/2024 (6,1624) = 6.778,64; ganho e imposto batem com a conta independente', y);
+  const g1 = 1100 * 6.1624 - 1000 * 4.8916;
+  ok(r.ok && near(y.ops[0].cB, 4891.6) && near(y.ops[0].v, 6778.64) && near(y.ga, g1) && near(y.final, g1 * 0.15), 'P1. dados reais: custo pela VENDA de 02/01/2024 (4,8916) = 4.891,60; venda pela VENDA de 18/12/2024 (6,1624) = 6.778,64; ganho e imposto batem com a conta independente', y);
   /* P2 — fim de semana, feriado e a regra do último dia útil de 2023 */
   const pt = await pg.evaluate(R => { PT.v = {}; PT.c = {}; Object.keys(R).forEach(d => { PT.v[d] = R[d][0]; PT.c[d] = R[d][1] }); PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); const g = d => { const o = ptOn(PT.v, PT.kv, d); return o ? o.d + ' ' + o.r : null }; return { dom: g('2023-12-31'), sab: g('2023-12-30'), feriado: g('2025-01-01'), mesmo: g('2024-06-28'), longe: g('2024-03-01'), ante: g('2023-12-20') } }, REAL);
   ok(pt.dom === '2023-12-29 4.8413' && pt.sab === '2023-12-29 4.8413' && pt.feriado === '2024-12-31 6.1923' && pt.mesmo === '2024-06-28 5.5589', 'P2. domingo e sábado usam a última cotação anterior (29/12/2023 = 4,8413, o câmbio da Abex pela Receita); 01/01/2025 (feriado) usa 31/12/2024', pt);
   ok(pt.longe === null && pt.ante === null, 'P3. data sem cotação em até 10 dias antes (ou antes da série): sem cotação (não inventa)', pt);
   r = await calc([B('a', 'VT', 10, 100, '2024-03-01'), S_('b', 'VT', 10, 110, '2024-12-18')], REAL);
-  ok(!r.ok && r.miss.some(m => /compra 2024-03-01/.test(m)), 'P4. compra em data sem cotação: não calcula e diz qual cotação falta', r.miss);
+  ok(!r.ok && r.miss.some(m => /venda 2024-03-01/.test(m)), 'P4. compra em data sem cotação: não calcula e diz qual cotação falta', r.miss);
   /* P5 — o dólar lançado pelo usuário (fx 9,99 e S.fx 5,7) não entra na conta fiscal */
   r = await calc([Object.assign(B('a', 'VT', 10, 100, '2024-01-02'), { fx: 1 }), Object.assign(S_('b', 'VT', 10, 110, '2024-12-18'), { fx: 100 })], REAL);
   ok(near(r.Y['2024'].ga, g1), 'P5. o câmbio do banco lançado (1 e 100) não muda o cálculo fiscal: mesmo ganho de P1', r.Y['2024'].ga);
@@ -45,7 +45,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   let n = await busca('sgs');
   ok(n.src === 'sgs' && n.n === 8 && near(n.v, 5.01, 1e-9) && near(n.c, 5.0, 1e-9), 'P6a. série 1 (venda) e série 10813 (compra) carregadas: cada uma no seu lado', n);
   n = await busca('olinda');
-  ok(n.src === 'olinda' && n.n === 8 && near(n.v, 5.01, 1e-9) && near(n.c, 5.0, 1e-9) && /tipoBoletim%20eq%20%27Fechamento%27/.test(lastUrl), 'P6b. API fora do ar: usa a 2ª fonte do Banco Central (Olinda), só o boletim de Fechamento, com compra e venda', [n, lastUrl.slice(0, 160)]);
+  ok(n.src === 'olinda' && n.n === 8 && near(n.v, 5.01, 1e-9) && near(n.c, 5.0, 1e-9) && /CotacaoDolarPeriodo/.test(lastUrl) && !/filter|tipoBoletim/.test(lastUrl), 'P6b. API fora do ar: usa a 2ª fonte do Banco Central (Olinda, período, sem filtro que ela recusa), com compra e venda', [n, lastUrl.slice(0, 160)]);
   n = await busca('sgs1');
   ok(n.src === 'olinda' && n.err === '', 'P6c. série de compra vazia: cai para a 2ª fonte em vez de misturar', n);
   n = await busca('off');
@@ -54,7 +54,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok(!r.ok && r.miss.length === 2, 'P6e. sem cotação oficial: não usa o dólar do usuário, só marca as cotações que faltam', r.miss);
   /* ===== 2. desdobramento e grupamento ===== */
   /* sintético: compra de 2023 (compra 4,85), desdobramento 2 para 1 em 2023, venda parcial de 5 cotas em 2024 */
-  const P2 = { '2023-06-15': [4.9, 4.85], '2023-09-01': [4.9, 4.9], '2024-09-02': [6.0, 5.95], '2024-03-01': [5.0, 5.0], '2024-06-03': [5.2, 5.2] };
+  const P2 = { '2023-06-15': [4.85, 4.85], '2023-09-01': [4.9, 4.9], '2024-09-02': [6.0, 5.95], '2024-03-01': [5.0, 5.0], '2024-06-03': [5.2, 5.2] };
   r = await calc([B('a', 'VT', 10, 100, '2023-06-15'), S_('b', 'VT', 5, 60, '2024-09-02')], P2, { corp: [SPL('s1', 'VT', '2023-09-01', 1, 2)] }); y = r.Y['2024'];
   ok(r.ok && near(r.pos.VT.q, 15) && near(y.ops[0].cB, 4850 * 5 / 20) && near(y.ops[0].g, 5 * 60 * 6.0 - 1212.5) && near(r.pos.VT.cB, 4850 - 1212.5), 'S1. desdobramento 2:1 em 2023 (10 → 20 cotas, custo 4.850 igual) e venda parcial de 5 em 2024: baixa 1.212,50 de custo, ganho 587,50, sobram 15 cotas com 3.637,50', [y.ops[0], r.pos.VT]);
   r = await calc([B('a', 'VT', 10, 100, '2023-06-15')], P2, { corp: [SPL('s1', 'VT', '2023-09-01', 1, 2)] });
@@ -75,7 +75,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok(/Imposto do exterior, ano-base 2024/.test(s8) && /nada a pagar/.test(s8), 'S9. ano só com compras (sem venda nem dividendo): a tela abre e mostra nada a pagar', s8.slice(0, 120));
   ok(/Quantidade diferente entre a carteira e a conta do imposto/.test(s8), 'S8. evento registrado só no imposto: a tela avisa que a quantidade difere da carteira', s8.slice(0, 80));
   /* ===== 3. Abex ===== */
-  const P3 = { '2022-03-10': [4.95, 4.9], '2024-09-02': [5.5, 5.5] }, ab = (x) => Object.assign({ id: 'x1', tk: 'VT', qtd: 10, custo: 4900, valor: 6000, imp: 88, entrega: '2024-05-20', pgto: '2024-05-28', daa22: true }, x || {});
+  const P3 = { '2022-03-10': [4.9, 4.9], '2024-09-02': [5.5, 5.5] }, ab = (x) => Object.assign({ id: 'x1', tk: 'VT', qtd: 10, custo: 4900, valor: 6000, imp: 88, entrega: '2024-05-20', pgto: '2024-05-28', daa22: true }, x || {});
   const t3 = [B('a', 'VT', 10, 100, '2022-03-10'), S_('b', 'VT', 10, 110, '2024-09-02')];
   r = await calc(t3, P3, {}); y = r.Y['2024'];
   ok(r.ok && near(y.ga, 1100 * 5.5 - 4900) && near(y.final, (1100 * 5.5 - 4900) * 0.15), 'A1. sem registro de Abex: custo original (4.900); o app NÃO aplica a atualização de 8% por conta própria', y);
@@ -83,7 +83,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok(r.ok && near(y.ga, 1100 * 5.5 - 6000) && near(y.final, 50 * 0.15) && /Abex de VT/.test(r.nota[0]), 'A2. Abex registrada e válida (valor 6.000, imposto 88 = 8% de 1.100, entrega e pagamento em maio de 2024): o custo fiscal vira 6.000 e o ganho cai para 50', [y, r.nota]);
   const inv = { 'pagamento depois de 31/05/2024': ab({ pgto: '2024-06-10' }), 'entrega depois de 31/05/2024': ab({ entrega: '2024-06-01' }), 'imposto que não bate com 8%': ab({ imp: 50 }), 'ativo fora da DAA 2022': ab({ daa22: false }), 'quantidade diferente da DAA 2022': ab({ qtd: 9 }), 'valor menor que o custo': ab({ valor: 4800, imp: 10 }), 'sem imposto pago': ab({ imp: 0 }), 'entrega antes de 15/03/2024': ab({ entrega: '2024-02-01' }) };
   for (const k of Object.keys(inv)) { r = await calc(t3, P3, { abex: [inv[k]] }); ok(!r.ok && r.inc.length === 1 && /Abex de VT não aplicada/.test(r.inc[0]), 'A3. Abex inválida (' + k + '): não aplica, trava o imposto e diz o motivo', r.inc); }
-  const t4 = [B('a', 'VT', 10, 100, '2022-03-10'), B('c', 'VT', 5, 100, '2023-12-20'), S_('b', 'VT', 15, 110, '2024-09-02')], P23 = Object.assign({ '2023-12-20': [4.9, 4.85], '2023-05-02': [5, 5] }, P3);
+  const t4 = [B('a', 'VT', 10, 100, '2022-03-10'), B('c', 'VT', 5, 100, '2023-12-20'), S_('b', 'VT', 15, 110, '2024-09-02')], P23 = Object.assign({ '2023-12-20': [4.85, 4.85], '2023-05-02': [5, 5] }, P3);
   r = await calc(t4, P23, { abex: [ab()] }); y = r.Y['2024'];
   ok(r.ok && near(y.ops[0].cB, 6000 + 5 * 100 * 4.85), 'A4. compra de 2023 não entra na Abex: só as 10 cotas de 2022 vão a 6.000, as 5 de 2023 ficam com o custo delas (2.425)', y.ops[0]);
   r = await calc(t4, P23, { abex: [ab({ qtd: 15, custo: 7300, valor: 9000, imp: 136 })] });
@@ -95,14 +95,26 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   /* Abex só vale para o que existia em 31/12/2023: compra de 2024 soma depois */
   r = await calc([B('a', 'VT', 10, 100, '2022-03-10'), B('c', 'VT', 10, 100, '2024-03-01'), S_('b', 'VT', 20, 110, '2024-09-02')], Object.assign({ '2024-03-01': [5.0, 5.0] }, P3), { abex: [ab()] }); y = r.Y['2024'];
   ok(r.ok && near(y.ops[0].cB, 6000 + 5000), 'A5. compra de 2024 depois da Abex soma ao custo atualizado (6.000 + 5.000), sem atualizar a parte nova', y.ops[0]);
-  /* ===== 4. troca de ativo e devolução de capital ===== */
-  const P4 = { '2024-03-01': [5.0, 5.0], '2024-06-03': [5.2, 5.2], '2024-07-01': [5.5, 5.5], '2024-09-02': [5.5, 5.5] };
-  r = await calc([B('a', 'VT', 10, 100, '2024-03-01'), S_('b', 'VXX', 20, 60, '2024-09-02')], P4, { corp: [{ id: 't1', tk: 'VT', date: '2024-06-03', tipo: 'troca', novo: 'VXX', de: 1, para: 2 }] }); y = r.Y['2024'];
-  ok(r.ok && near(y.ops[0].cB, 5000) && near(y.ga, 20 * 60 * 5.5 - 5000) && r.pos.VT.q === 0 && r.pos.VT.cB === 0 && !y.ops.some(o => o.tk === 'VT'), 'T1. troca VT → VXX (1 para 2): o custo (5.000) passa inteiro, a troca não gera ganho nem perda, só a venda depois', [y.ops, r.pos]);
-  r = await calc([B('a', 'VT', 10, 100, '2024-03-01')], P4, { corp: [{ id: 'c1', tk: 'VT', date: '2024-06-03', tipo: 'devcap', usd: 200 }, { id: 'c2', tk: 'VT', date: '2024-07-01', tipo: 'devcap', usd: 1000 }] }); y = r.Y['2024'];
-  ok(r.ok && near(r.pos.VT.cB, 0) && near(y.ga, 1000 * 5.5 - (5000 - 200 * 5.2)) && y.ops.length === 1 && /provisório|PROVISÓRIO/.test(r.nota.join(' ')), 'D1. devolução de capital: 200 US$ reduz o custo (5.000 → 3.960); a de 1.000 US$ zera o custo e o que passa (1.540) vira ganho; marcado como provisório', [y, r.nota]);
-  r = await calc([B('a', 'VT', 10, 100, '2024-03-01')], P4, { corp: [{ id: 'c1', tk: 'VT', date: '2024-06-03', tipo: 'devcap' }] });
-  ok(!r.ok && /incompleto/.test(r.inc[0]), 'D2. devolução de capital sem o valor: trava e pede o dado', r.inc);
+  /* ===== 4. troca de ativo e devolução de capital: sem regra oficial, ficam pendentes de revisão ===== */
+  const P4 = { '2024-03-01': [5.0, 5.0], '2024-06-03': [5.2, 5.2], '2024-09-02': [5.5, 5.5] };
+  for (const e of [{ tipo: 'troca', novo: 'VXX', de: 1, para: 2 }, { tipo: 'devcap', usd: 200 }]) {
+    r = await calc([B('a', 'VT', 10, 100, '2024-03-01')], P4, { corp: [Object.assign({ id: 't1', tk: 'VT', date: '2024-06-03' }, e)] });
+    ok(!r.ok && /PENDENTE DE REVISÃO/.test(r.inc[0]) && near(r.pos.VT.q, 10) && near(r.pos.VT.cB, 5000) && !r.pos.VXX, 'T1. ' + e.tipo + ': não aplica nada (10 cotas, custo 5.000), não calcula imposto e marca como pendente de revisão', [r.inc, r.pos]);
+  }
+  r = await calc([B('a', 'VT', 10, 100, '2022-03-10'), S_('s', 'VT', 2, 100, '2024-03-01')], Object.assign({ '2024-03-01': [5, 5] }, P3), { abex: [ab()] });
+  ok(!r.ok && /antes da entrega/.test(r.inc[0]), 'A9. venda entre 01/01/2024 e a entrega da Abex: o vendido não podia ser atualizado, pede revisão (art. 14, § 10)', r.inc);
+  r = await calc([B('a', 'VT', 10, 100, '2024-03-01')], P2, { corp: [SPL('g1', 'VT', '2024-06-03', 10, 1)] });
+  ok(/analogia/.test(r.nota[0]) && near(r.pos.VT.cB, 5000), 'S10. grupamento é marcado na tela como analogia ao desdobramento; custo total igual', r.nota);
+  /* dia sem cotação: a conta diz qual data de cotação usou */
+  r = await pg.evaluate(() => { S.irx = {}; S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 1, price: 100, fees: 0, date: '2024-03-03' }]; PT.v = { '2024-03-01': 5 }; PT.c = { '2024-03-01': 5 }; PT.kv = ['2024-03-01']; PT.kc = ['2024-03-01']; PT.at = Date.now(); IRY = '2024'; IRS = 'ex'; renderIR(); return { sub: irExtData().sub, t: document.getElementById('irtab').textContent } });
+  ok(r.sub['2024-03-03'] === '2024-03-01' && /03\/03\/2024 → 01\/03\/2024/.test(r.t), 'P7. operação em dia sem cotação: a tela mostra a data da cotação usada', r.sub);
+  /* transição: antes de 2024, dividendo e reinvestimento não viram rendimento; a compra reinvestida entra no custo */
+  r = await calc([B('a', 'VT', 10, 100, '2023-03-01'), dv('d', 'VT', '2023-06-20', 20, 6), B('e', 'VT', 0.2, 100, '2023-06-21'), S_('s', 'VT', 10.2, 100, '2024-09-02')], { '2023-03-01': [5, 5], '2023-06-20': [4.8, 4.8], '2023-06-21': [4.8, 4.8], '2024-09-02': [5.5, 5.5] });
+  ok(!r.Y['2023'] && near(r.Y['2024'].dv, 0) && near(r.Y['2024'].ops[0].cB, 5000 + 0.2 * 100 * 4.8) && near(r.Y['2024'].ga, 1020 * 5.5 - 5096), 'R1. dividendo de 2023 não entra em 2024; o reinvestimento de 2023 soma ao custo (5.096) e é baixado na venda', r.Y['2024']);
+  /* botões de resposta do possível repetido, pelo clique */
+  const cl = await pg.evaluate(() => { S.irx = {}; S.pend = []; const d = (id, dt) => ({ id, side: 'div', market: 'US', ticker: 'VT', qty: 1, price: 14, bruto: 20, irExt: 6, date: dt }); S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2024-03-01' }, d('x', '2024-06-03'), d('y', '2024-06-05')]; PT.v = { '2024-03-01': 5, '2024-06-03': 5, '2024-06-05': 5 }; PT.c = PT.v; PT.kv = Object.keys(PT.v).sort(); PT.kc = PT.kv; PT.at = Date.now(); IRY = '2024'; IRS = 'ex'; showTab('ativos'); renderIR();
+    const tx = () => document.getElementById('irtab').textContent; const a = /Possível dividendo repetido/.test(tx()), n0 = S.trades.length; document.querySelector('[data-ird^="mesmo:"]').click(); renderIR(); const b = [S.irx.mesmo.length, irExtData().Y['2024'].divs.length, S.trades.length === n0, S.pend.some(p => p.t === 'cfg' && p.k === 'irx')]; document.querySelector('[data-ird^="desfaz:"]').click(); const c = [S.irx.mesmo.length, irExtData().Y['2024'].divs.length]; return { a, b, c } });
+  ok(cl.a && cl.b.join() === '1,1,true,true' && cl.c.join() === '0,2', 'D3. toque em "É o mesmo" conta um sem apagar lançamento, vai para a nuvem; "desfazer" volta', cl);
   /* ===== 5. dividendo estimado × confirmado ===== */
   const P5 = { '2024-03-01': [5, 5], '2024-06-24': [5.5, 5.4] }, au = x => dv('d', 'VT', '2024-06-24', 20, 6, Object.assign({ auto: 1 }, x || {}));
   r = await calc([B('a', 'VT', 10, 100, '2024-03-01'), au()], P5); y = r.Y['2024'];
@@ -127,9 +139,9 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   /* conta independente, feita à parte com laço simples */
   const ind = () => { let q = 0, c = 0; const out = {}; const yr = y => out[y] || (out[y] = { g: 0, dv: 0, ir: 0 });
     q = 10; c = 4850; /* 2022 */ c = 5600; /* Abex */
-    q += 5; c += 5 * 105 * 4.98; yr(2024).dv += 8.25 * 5.40; yr(2024).ir += 2.475 * 5.39; q += 0.05; c += 0.05 * 115.5 * 5.41; q *= 2;
+    q += 5; c += 5 * 105 * 4.99; yr(2024).dv += 8.25 * 5.40; yr(2024).ir += 2.475 * 5.39; q += 0.05; c += 0.05 * 115.5 * 5.42; q *= 2;
     let k = 12 / q; yr(2024).g += 12 * 62 * 6.15 - c * k; c -= c * k; q -= 12;
-    q += 4; c += 4 * 64 * 5.70; yr(2025).dv += 7.83 * 5.55; yr(2025).ir += 2.349 * 5.54; q += 0.1; c += 0.1 * 58.5 * 5.55;
+    q += 4; c += 4 * 64 * 5.71; yr(2025).dv += 7.83 * 5.55; yr(2025).ir += 2.349 * 5.54; q += 0.1; c += 0.1 * 58.5 * 5.56;
     yr(2025).g += q * 59 * 5.30 - c; q = 0; c = 0; const res = {}; Object.keys(out).forEach(a => { const o = out[a], net = o.g + o.dv, ib = 0.15 * net, lim = 0.15 * o.dv, cred = Math.min(o.ir, lim); res[a] = { g: o.g, dv: o.dv, ib, cred, final: ib - cred } }); return res };
   const I = ind();
   /* quantidade restante para a venda total: calculada pelo app */
@@ -148,7 +160,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
     IRXF.open = 'corp'; IRXF.tipo = 'dg'; IRXF.tk = 'vt'; IRXF.date = ''; renderIR(); irxSave('corp'); const m1 = IRXF.msg, n1 = S.irx.corp.length; IRXF.date = '2024-06-03'; IRXF.de = '1'; IRXF.para = '2'; irxSave('corp'); const n2 = S.irx.corp.length, pend = S.pend.filter(x => x.t === 'cfg' && x.k === 'irx').length, tx = (renderIR(), document.getElementById('irtab').textContent.replace(/\s+/g, ' '));
     IRXF.open = 'abex'; IRXF.tk = 'VT'; IRXF.qtd = '10'; IRXF.custo = '4900'; IRXF.valor = '6000'; IRXF.imp = '50'; IRXF.entrega = '2024-05-20'; IRXF.pgto = '2024-05-28'; IRXF.daa22 = true; irxSave('abex'); const m2 = IRXF.msg, na = S.irx.abex.length;
     irxDel('corp:' + S.irx.corp[0].id); const n3 = S.irx.corp.length; return { t0, m1, n1, n2, pend, tx, m2, na, n3 } });
-  ok(/Eventos e atualização de custo \(Abex\)/.test(ui.t0) && /Nenhum evento registrado/.test(ui.t0) && /Informar que fiz a Abex/.test(ui.t0), 'U1. tela: seção de eventos e Abex, sem nenhum evento presumido', ui.t0.slice(0, 120));
+  ok(/Eventos e atualização de custo \(Abex\)/.test(ui.t0) && /Nenhum evento registrado/.test(ui.t0) && /Registrar uma Abex feita em 2024/.test(ui.t0), 'U1. tela: seção de eventos e Abex, sem nenhum evento presumido', ui.t0.slice(0, 120));
   ok(/Informe o ativo e a data/.test(ui.m1) && ui.n1 === 0 && ui.n2 === 1 && ui.pend >= 1 && /desdobramento\/grupamento 1 → 2/.test(ui.tx) && /10 → 20 cotas, custo total igual/.test(ui.tx), 'U2. registro incompleto é recusado com a mensagem; completo é gravado, vai para a nuvem (cfg irx) e aparece na tela', ui);
   ok(/não confere com 8%/.test(ui.m2) && ui.na === 0 && ui.n3 === 0, 'U3. Abex com imposto que não bate com 8% é recusada na hora, e apagar o evento funciona', ui);
   ok(er.length === 0, 'sem erro de JavaScript', er);

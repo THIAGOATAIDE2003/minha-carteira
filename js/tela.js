@@ -217,6 +217,7 @@ document.addEventListener('click',function(e){
   else if(t.dataset&&t.dataset.iro!==undefined){IRXF.open=t.dataset.iro;IRXF.msg='';renderIR()}
   else if(t.dataset&&t.dataset.irsave){irxSave(t.dataset.irsave)}
   else if(t.dataset&&t.dataset.irdel){irxDel(t.dataset.irdel)}
+  else if(t.dataset&&t.dataset.ird){divResp(t.dataset.ird)}
   else if(t.dataset&&t.dataset.dvc){if(dvConfirm(t.dataset.dvc))render();else{var mm=$('status');if(mm){mm.className='msg err';mm.textContent='Confira: o bruto precisa ser maior que o retido, os dois em números.'}}}
   else if(t.dataset&&t.dataset.ptr){PT.tried=0;ptLoad().then(renderIR);renderIR()}
   else if(t.id==='apo-go'){apoCalc()}

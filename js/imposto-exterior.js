@@ -1,7 +1,8 @@
 /* Aporte · js/imposto-exterior.js — Imposto › Exterior (1.180.0): apuração anual das aplicações no exterior (VT e outros dos EUA) pela Lei 14.754/2023 e IN RFB 2.180/2024.
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções.
    Regras usadas (tudo em reais, uma conta por ano, 15%):
-   - custo de aquisição médio por cota, cada compra convertida pelo dólar PTAX de VENDA do Banco Central do dia da compra;
+   - custo de aquisição médio por cota, cada compra convertida pelo dólar PTAX de VENDA do Banco Central do dia (Lei art. 15; IN art. 57; Perguntas e Respostas IRPF 2026, 474;
+     a P&R de offshores de 2024, pergunta 21, citava COMPRA: divergência registrada em docs/imposto-exterior-regras.md);
    - venda convertida pelo PTAX de venda do dia da venda; ganho = venda em reais − custo médio em reais (o efeito do dólar já está dentro, não soma de novo);
    - dividendo bruto convertido pelo PTAX de venda do dia do recebimento (uma vez só, não entra no custo nem no ganho da venda);
    - imposto retido nos EUA convertido pelo PTAX de COMPRA do dia, vira crédito até o limite de 15% dos dividendos e do imposto do ano;
@@ -15,8 +16,8 @@ function ptOn(m,ks,d){var lo=0,hi=ks.length-1;if(!ks.length||d<ks[0])return null
 function ptFrom(){var f='';S.trades.forEach(function(t){if(t.market==='US'&&(!f||t.date<f))f=t.date});return f}
 function ptSet(v,c,src){PT.v=v;PT.c=c;PT.at=Date.now();PT.src=src;PT.kv=Object.keys(PT.v).sort();PT.kc=Object.keys(PT.c).sort();PT.err='';
   try{localStorage.setItem(LS+'-ptax',JSON.stringify({at:PT.at,v:PT.v,c:PT.c,src:src}))}catch(e){}}
-/* 2ª fonte oficial do Banco Central (API Olinda, boletim de Fechamento da PTAX): só entra se a série SGS falhar; compra e venda vêm juntas. Devolve {v,c} ou null */
-function ptOlinda(d0){var mm=function(d){return ('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)+'-'+d.getUTCFullYear()},u='https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial=%27'+mm(d0)+'%27&@dataFinalCotacao=%27'+mm(new Date(Date.now()+864e5))+'%27&$filter=tipoBoletim%20eq%20%27Fechamento%27&$orderby=dataHoraCotacao&$top=10000&$format=json&$select=cotacaoCompra,cotacaoVenda,dataHoraCotacao';
+/* 2ª fonte oficial do Banco Central (API Olinda, período: só devolve o fechamento da PTAX; se vier mais de um registro no dia vale o último): só entra se a série SGS falhar; compra e venda vêm juntas. Devolve {v,c} ou null */
+function ptOlinda(d0){var mm=function(d){return ('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)+'-'+d.getUTCFullYear()},u='https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial=%27'+mm(d0)+'%27&@dataFinalCotacao=%27'+mm(new Date(Date.now()+864e5))+'%27&$orderby=dataHoraCotacao&$top=10000&$format=json&$select=cotacaoCompra,cotacaoVenda,dataHoraCotacao';
   return getJSON(u).then(function(j){var v={},c={};((j&&j.value)||[]).forEach(function(x){var a=parseFloat(x&&x.cotacaoVenda),b=parseFloat(x&&x.cotacaoCompra),d=String(x&&x.dataHoraCotacao||'').slice(0,10);if(a>1&&a<20&&b>1&&b<20&&/^\d{4}-\d{2}-\d{2}$/.test(d)){v[d]=a;c[d]=b}});
     return Object.keys(v).length>5?{v:v,c:c}:null}).catch(function(){return null})}
 function ptLoad(){var f=ptFrom();if(PT.busy||!f)return Promise.resolve();PT.busy=true;PT.err='';
@@ -28,32 +29,25 @@ function ptLoad(){var f=ptFrom();if(PT.busy||!f)return Promise.resolve();PT.busy
     return ptOlinda(d0).then(function(o){if(o)ptSet(o.v,o.c,'olinda');else PT.err=Object.keys(r[0]).length>5?'compra':Object.keys(r[0]).length||Object.keys(r[1]).length?'vazio':'falhou'})
   }).catch(function(){PT.err='falhou'}).then(function(){PT.busy=false;PT.tried=Date.now()})}
 /* chamada pelas telas: busca de novo só se estiver velha (12 h) e no máximo a cada 30 min, então desenhar a tela não vira laço */
-function ptAuto(){if(PT.busy||!ptFrom())return;if((!PT.at||Date.now()-PT.at>12*36e5)&&Date.now()-PT.tried>30*6e4)ptLoad().then(function(){if(typeof render==='function')render()})}
-/* mesmo dividendo lançado duas vezes (automático e manual, ou dois manuais): mesmo ticker, até 7 dias de diferença e valor parecido (líquido ou bruto, tolerância de 15%) */
-function divDup(a,b){if(a.ticker!==b.ticker||Math.abs(dayDiff(a.date,b.date))>7)return false;
-  var vs=function(t){return [t.price,t.bruto,t.price/0.7].filter(function(x){return x>0})},va=vs(a),vb=vs(b);
-  return va.some(function(x){return vb.some(function(y){return Math.abs(x-y)<=Math.max(0.02,0.15*Math.max(x,y))})})}
-/* dividendo automático (auto:1) é só uma ESTIMATIVA (valor por ação × suas cotas, 30% retido); vira comprovado quando você confirma (conf:1) com o informe do Inter */
-function divEst(t){return !!t.auto&&!t.conf}
+function ptAuto(){if(PT.busy||!ptFrom())return;if((!PT.at||Date.now()-PT.at>12*36e5||(PT.kv.length&&ptFrom()<PT.kv[0]))&&Date.now()-PT.tried>30*6e4)ptLoad().then(function(){if(typeof render==='function')render()})}
 /* ordem no mesmo dia: evento corporativo primeiro (a venda do dia já é na quantidade nova), Abex depois de tudo que foi feito até 31/12/2023 */
 function irOrd(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;var r=function(t){return t.side==='corp'?0:t.side==='abex'?3:1},x=r(a),y=r(b);return x!==y?x-y:trOrd(a,b)}
 var IR_NOVO='2024-01-01';/* a Lei 14.754/2023 vale para rendimentos e ganhos a partir de 2024; antes, regime anterior */
 /* a apuração. extra = vendas de mentira (para o "se vendesse tudo"). Devolve ganhos, dividendos, créditos e imposto de cada ano a partir de 2024.
-   Compras de antes de 2024 entram só no custo fiscal (cotação de COMPRA do dia); vendas e dividendos de antes de 2024 não entram no imposto novo. */
+   Compras de antes de 2024 entram só no custo fiscal (cotação de VENDA do dia); vendas e dividendos de antes de 2024 não entram no imposto novo. */
 function irExtData(extra){
-  var all=S.trades.filter(function(t){return t.market==='US'&&(t.side==='buy'||t.side==='sell'||t.side==='div')}),ts=[],kept=[],dups=[];
-  all.filter(function(t){return t.side==='div'}).sort(trOrd).forEach(function(t){var j=-1;kept.forEach(function(k,i){if(j<0&&divDup(k,t))j=i});
-    if(j<0){kept.push(t);return}var k=kept[j];dups.push(t.ticker+' '+fmtDate(t.date)+(k.date!==t.date?' ≈ '+fmtDate(k.date):''));if(divEst(k)&&!divEst(t))kept[j]=t});
-  ts=all.filter(function(t){return t.side!=='div'}).concat(kept).concat(irxEv());(extra||[]).forEach(function(x){ts.push(x)});ts.sort(irOrd);
-  var miss={},pos={},Y={},warn=[],sem={},pre=0,inc=[],nota=[],ptv=function(d){var o=ptOn(PT.v,PT.kv,d);if(!o){miss['venda '+d]=1;return 0}return o.r},
-    ptc=function(d){var o=ptOn(PT.c,PT.kc,d);if(!o){miss['compra '+d]=1;return 0}return o.r};
+  var all=S.trades.filter(function(t){return t.market==='US'&&(t.side==='buy'||t.side==='sell'||t.side==='div')});
+  var dd=divUnicos(all.filter(function(t){return t.side==='div'})),dups=dd.dups,
+    ts=all.filter(function(t){return t.side!=='div'}).concat(dd.kept).concat(irxEv());(extra||[]).forEach(function(x){ts.push(x)});ts.sort(irOrd);
+  var miss={},pos={},Y={},warn=[],sem={},pre=0,inc=[],nota=[],sub={},pt=function(m,ks,n,d){var o=ptOn(m,ks,d);if(!o){miss[n+' '+d]=1;return 0}if(o.d!==d)sub[d]=o.d;return o.r},
+    ptv=function(d){return pt(PT.v,PT.kv,'venda',d)},ptc=function(d){return pt(PT.c,PT.kc,'compra',d)};
   var yr=function(y){return Y[y]||(Y[y]={y:y,ops:[],divs:[]})};
   var cx={pos:pos,ptv:ptv,ptc:ptc,yr:yr,warn:warn,inc:inc,nota:nota};
   ts.forEach(function(t){
     if(t.side==='corp'||t.side==='abex'){irxApply(t,cx);return}
     var p=pos[t.ticker]||(pos[t.ticker]={tk:t.ticker,q:0,cU:0,cB:0}),novo=t.date>=IR_NOVO;
     var a22=t.date<='2022-12-31',em23=!a22&&t.date<='2023-12-31';
-    if(t.side==='buy'){var u=t.qty*ePx(t);p.q+=t.qty;p.cU+=u;p.cB+=u*ptc(t.date);if(a22){p.q22=p.q;p.cB22=p.cB}else if(em23)p.b23=1;return}
+    if(t.side==='buy'){var u=t.qty*ePx(t);p.q+=t.qty;p.cU+=u;p.cB+=u*ptv(t.date);if(a22){p.q22=p.q;p.cB22=p.cB}else if(em23)p.b23=1;return}
     if(t.side==='div'){if(!novo){pre++;return}
       var irx=t.irExt||0,bu=t.bruto>0?t.bruto:t.price+irx;
       if(!(t.bruto>0)&&t.irExt==null)sem[t.ticker+' '+fmtDate(t.date)]=1;
@@ -79,7 +73,7 @@ function irExtData(extra){
     o.glim=Math.min(o.ib,Math.max(0,f(o.net)-f(o.net-o.dv)));var kf=sm>o.glim&&sm>0?o.glim/sm:1;
     o.cr.sort(function(a,b){return a.tk<b.tk?-1:1});o.cr.forEach(function(c){c.cred*=kf;o.cred+=c.cred});
     o.sobra=o.ir-o.cred;o.final=o.ib-o.cred});
-  return {Y:Y,ys:ys,pos:pos,miss:Object.keys(miss),warn:warn,sem:Object.keys(sem),dups:dups,pre:pre,ok:!Object.keys(miss).length&&!inc.length,carry:carry,lots:lots,inc:inc,nota:nota}}
+  return {Y:Y,ys:ys,pos:pos,miss:Object.keys(miss),warn:warn,sem:Object.keys(sem),dups:dups,poss:dd.poss,sub:sub,pre:pre,ok:!Object.keys(miss).length&&!inc.length,carry:carry,lots:lots,inc:inc,nota:nota}}
 /* quanto a venda de tudo hoje acrescenta ao imposto do ano (conta do exterior pelo dólar oficial); null se não houver dólar oficial.
    pd = dia da cotação de venda usada (a última publicada até hoje); velha = mais de 4 dias antes de hoje (fim de semana e feriado cabem) */
 function irExtSim(R){
@@ -92,13 +86,6 @@ function irExtFiscal(y){if(String(y)<'2024'||!PT.kv.length)return null;var D=irE
   (o?o.divs:[]).forEach(function(x){var q=r[x.tk]||(r[x.tk]={b:0,ir:0});q.b+=x.b;q.ir+=x.i});return r}
 function irSeg(){return '<div class="yrs irseg" style="margin:0 0 12px"><button type="button" data-irs="br" aria-pressed="'+(IRS==='br')+'">Brasil</button><button type="button" data-irs="ex" aria-pressed="'+(IRS==='ex')+'">Exterior</button></div>'}
 function irMaio(y){var d=new Date(Date.UTC(y,5,0));while(d.getUTCDay()===0||d.getUTCDay()===6||(typeof b3Hol==='function'&&b3Hol(d.toISOString().slice(0,10))))d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
-/* rascunho do formulário de confirmação (a tela é redesenhada de tempos em tempos, então o que você digita fica guardado aqui) */
-var DVC={id:'',b:'',r:''};
-function dvForm(x){if(DVC.id!==x.id)return '<br><button type="button" class="link" data-dvo="'+esc(x.id)+'">Conferir e confirmar</button>';
-  return '<div class="dvc"><label class="small">Bruto (US$)<input data-dvf="b" inputmode="decimal" value="'+esc(DVC.b)+'"></label><label class="small">Retido nos EUA (US$)<input data-dvf="r" inputmode="decimal" value="'+esc(DVC.r)+'"></label><button type="button" class="ata1" data-dvc="'+esc(x.id)+'">Confirmar com o informe</button> <button type="button" class="link" data-dvo="">Cancelar</button></div>'}
-/* confirmar: o lançamento é o MESMO (mesmo id, sem criar outro); passa a valer como comprovado (conf:1). Se os valores mudaram, o líquido do dividendo acompanha. */
-function dvConfirm(id){var t=S.trades.filter(function(x){return x.id===id})[0],b=parseNum(DVC.b),r=parseNum(DVC.r);if(!t||!(b>0)||!(r>=0)||r>=b)return false;
-  var liq=Math.round((b-r)*100)/100;t.conf=1;t.bruto=b;t.irExt=r;if(Math.abs(liq-t.price)>0.004)t.price=liq;S.pend.push({t:'del',id:id});S.pend.push({t:'add',tr:t});DVC.id='';save();ghSync();return true}
 function irExtHtml(years){
   years=years.filter(function(y){return y>='2024'});var D=irExtData(),Y=+IRY,o=D.Y[IRY],R=compute(),us=R.held.filter(function(x){return x.p.market==='US'}),h='';
   var li=function(t,v,c,b){return '<li><span>'+t+(b?' '+bal(b):'')+'</span><span class="num'+(c?' '+c:'')+'">'+v+'</span></li>'};
@@ -107,7 +94,7 @@ function irExtHtml(years){
   if(IRY<'2024')return h+yrs+'<div class="panel"><h2>Antes de 2024</h2><p class="note">A tributação anual de 15% da Lei 14.754/2023 vale para rendimentos e ganhos a partir de 2024. Antes disso valia o regime anterior, que o app não calcula. As compras de antes de 2024 continuam valendo como custo fiscal nas vendas de 2024 em diante.</p></div>';
   if(D.inc.length&&!D.miss.length){h+=yrs+'<div class="panel irext-aviso"><h2>Faltam dados para calcular</h2>'+D.inc.map(function(w){return '<p class="warn">'+esc(w)+'</p>'}).join('')+'<p class="note">Sem isso o app não mostra imposto: não vou inventar valores.</p></div>'+irxHtml(D,us);return h}
   if(!D.ok){
-    h+=yrs+'<div class="panel irext-aviso"><h2>Falta o dólar oficial do Banco Central</h2><p class="note" style="margin:6px 0 10px">O imposto do exterior usa o dólar PTAX do Banco Central de cada dia: cotação de compra para o custo e o imposto retido, e de venda para vendas e dividendos. '+(PT.busy?'Buscando agora…':PT.err?'Não consegui buscar ('+(PT.err==='vazio'?'sem dados':PT.err==='compra'?'faltou a cotação de compra':'sem conexão')+'). ':(D.miss.length?'Faltam '+D.miss.length+' cotações ('+esc(D.miss.slice(0,3).join(', '))+(D.miss.length>3?'…':'')+'). ':''))+'Sem ele, o app não mostra imposto: usar o dólar que você lançou daria um número errado.</p><button type="button" class="ata1" data-ptr="1">Buscar de novo</button></div>';
+    h+=yrs+'<div class="panel irext-aviso"><h2>Falta o dólar oficial do Banco Central</h2><p class="note" style="margin:6px 0 10px">O imposto do exterior usa o dólar PTAX do Banco Central de cada dia: cotação de venda para compras, vendas e dividendos, e de compra para o imposto retido nos EUA. '+(PT.busy?'Buscando agora…':PT.err?'Não consegui buscar ('+(PT.err==='vazio'?'sem dados':PT.err==='compra'?'faltou a cotação de compra':'sem conexão')+'). ':(D.miss.length?'Faltam '+D.miss.length+' cotações ('+esc(D.miss.slice(0,3).join(', '))+(D.miss.length>3?'…':'')+'). ':''))+'Sem ele, o app não mostra imposto: usar o dólar que você lançou daria um número errado.</p><button type="button" class="ata1" data-ptr="1">Buscar de novo</button></div>';
     h+='<div class="panel"><h2>Já registrado em dólar</h2><ul class="calc">'+li('Dividendos brutos',usd.format((o&&o.dvU)||0))+li('Retido nos EUA',usd.format((o&&o.irU)||0),'loss')+'</ul></div>';
     return h}
   if(!o)o={ops:[],divs:[],cr:[],uso:[],lots:D.lots,nest:0,ga:0,pe:0,gp:0,gc:0,dv:0,dvU:0,ir:0,irU:0,net:0,cin:D.ys.length?(D.Y[D.ys[D.ys.length-1]].cout):0,used:0,base:0,cout:D.carry,ib:0,cred:0,sobra:0,final:0};
@@ -137,11 +124,12 @@ function irExtHtml(years){
   var dq=us.filter(function(x){var p=D.pos[x.p.ticker];return Math.abs((p?p.q:0)-x.p.qty)>1e-6});
   if(dq.length)h+='<p class="warn">Quantidade diferente entre a carteira e a conta do imposto: '+dq.map(function(x){var p=D.pos[x.p.ticker];return esc(x.p.ticker)+' ('+num(x.p.qty,4)+' na carteira, '+num(p?p.q:0,4)+' no imposto)'}).join('; ')+'. Isso acontece quando um evento foi registrado só aqui. Confira antes de usar o "se vendesse tudo".</p>';
   h+=irxHtml(D,us);
-  if(D.dups.length)h+='<p class="warn">Dividendo lançado duas vezes: contei uma só ('+esc(D.dups.join('; '))+'). Se forem dividendos diferentes, mude a data ou o valor de um deles.</p>';
+  h+=divDupHtml(D);
+  var sk=Object.keys(D.sub).sort();if(sk.length)h+='<p class="note">Dias sem cotação do Banco Central (usei a última anterior; a norma não diz expressamente como tratar): '+sk.map(function(d){return fmtDate(d)+' → '+fmtDate(D.sub[d])}).join('; ')+'.</p>';
   if(D.pre)h+='<p class="note">Compras de antes de 2024 entram só como custo fiscal. Vendas e dividendos de antes de 2024 seguem o regime anterior e ficam fora desta conta.</p>';
   if(D.sem.length)h+='<p class="warn">Dividendo sem a retenção informada ('+esc(D.sem.join(', '))+'): contei como se nada tivesse sido retido. Use o valor do comprovante da corretora.</p>';
   D.warn.forEach(function(w){h+='<p class="warn">'+esc(w)+'</p>'});
-  h+='<p class="note exp" style="margin:0 4px">Regras: Lei 14.754/2023 e IN RFB 2.180/2024. 15% por ano, ganhos e dividendos juntos, em reais pelo dólar PTAX do Banco Central ('+(PT.at?'baixado em '+new Date(PT.at).toLocaleDateString('pt-BR'):'')+'). Custo de aquisição pela cotação de compra do dia de cada compra (compras de antes de 2024 contam), venda e dividendos pela cotação de venda, imposto retido pela de compra. Perdas compensáveis e crédito do imposto pago fora por ativo, com limite. O dólar do seu banco não entra. É uma estimativa de apoio: confirme com seu contador e com o informe da corretora.</p>';
+  h+='<p class="note exp" style="margin:0 4px">Regras: Lei 14.754/2023 e IN RFB 2.180/2024. 15% por ano, ganhos e dividendos juntos, em reais pelo dólar PTAX do Banco Central ('+(PT.at?'baixado em '+new Date(PT.at).toLocaleDateString('pt-BR'):'')+'). Compras, vendas e dividendos pela cotação de venda do dia (compras de antes de 2024 contam no custo); imposto retido pela cotação de compra. Perdas compensáveis e crédito do imposto pago fora por ativo, com limite. O dólar do seu banco não entra. É uma estimativa de apoio: confirme com seu contador e com o informe da corretora.</p>';
   return h}
 /* tela Exterior: mesmo seletor de ano da declaração; busca o dólar oficial se faltar */
 function renderIRex(el){
