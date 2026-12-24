@@ -173,4 +173,5 @@ function extHtml(tk){var x=extOf(tk);if(!x||!(x.ref>0))return '';var rf=extRef(t
 function pxQuotes(tks){var u=pxBase();if(!u||!tks.length)return Promise.resolve({});
   return getJSON(u+'/q?s='+encodeURIComponent(tks.map(ySym).join(','))).then(function(j){var got={};tks.forEach(function(tk){var q=j&&j[ySym(tk)];if(q&&q.p>0){var tw=Math.min(Date.now(),(q.t||0)*1000)||Date.now();pxPut(tk,'S',{price:q.p,prev:q.prev,at:tw},'worker',tw);got[tk]=1}});return got}).catch(function(){return {}})}
 try{var fh=JSON.parse(localStorage.getItem(LS+'-fxh')||'null');if(fh&&fh.ser)ingestFx({series:fh.ser,source:'AwesomeAPI'});if(!fh||Date.now()-fh.at>6*3600000)loadFxHistory().then(function(){render()})}catch(e){loadFxHistory()}
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-RF.last>5*60000)doRefresh(true);if(!document.hidden&&Date.now()-MD.at>5*60000)loadMD(true)});
+/* 1.181.2: ao voltar para o app, busca preços com mais de 1 min e também a faixa (antes: preços só depois de 5 min e a faixa esperava o relógio, que o celular pausa em segundo plano) */
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-TPL.at>60000)try{tpLive()}catch(e){}if(!document.hidden&&Date.now()-RF.last>60000)doRefresh(true);if(!document.hidden&&Date.now()-MD.at>5*60000)loadMD(true)});
