@@ -1,4 +1,4 @@
-/* Aporte · js/div-unico.js — dividendo repetido: um pagamento conta UMA vez no app todo (1.182.3).
+/* Aporte · js/div-unico.js — dividendo repetido: um pagamento conta UMA vez no app todo (1.182.4).
    Quem conta está em S.trades (Carteira, Proventos, Extrato, Imposto... todos leem daí). O repetido sai de S.trades e fica guardado em S.dvx
    ({tr: o lançamento inteiro, of: id do que ficou, st: 'duvida' | 'mesmo'}). Nada é apagado. A sua resposta fica em S.irx.resp[par] = {r, at, fp}
    (a mais nova vale, também entre aparelhos); o resto é recalculado a partir dela, então pode ser refeito a qualquer momento. */
@@ -12,8 +12,9 @@ function divDup(a,b){if(a.ticker!==b.ticker||a.market!==b.market||Math.abs(dayDi
   if(a.dc&&b.dc&&Math.abs(dayDiff(a.dc,b.dc))>3)return false;/* datas-com diferentes = anúncios diferentes */
   var vs=function(t){return [t.price,t.bruto,t.price/divSobra(t,ka||kb)].filter(function(x){return x>0})},va=vs(a),vb=vs(b);
   return va.some(function(x){return vb.some(function(y){return Math.abs(x-y)<=Math.max(0.02,0.15*Math.max(x,y))})})}
-/* sem dúvida: mesmo dia, um deles é o automático sem confirmar e o valor bate (líquido ou bruto); retido diferente nos dois = dúvida */
-function divIgual(a,b){var p=function(x,y){return x>0&&y>0&&Math.abs(x-y)<=0.02};if(a.irExt>0&&b.irExt>0&&!p(a.irExt,b.irExt))return false;
+/* sem dúvida: mesmo tipo informado nos dois, mesmo dia, um deles é o automático sem confirmar e o valor bate (líquido ou bruto);
+   tipo não informado ou retido diferente nos dois = dúvida */
+function divIgual(a,b){var p=function(x,y){return x>0&&y>0&&Math.abs(x-y)<=0.02};if(!divTipo(a)||divTipo(a)!==divTipo(b))return false;if(a.irExt>0&&b.irExt>0&&!p(a.irExt,b.irExt))return false;
   return a.date===b.date&&(divEst(a)||divEst(b))&&(p(a.price,b.price)||p(a.bruto,b.bruto))}
 function divKey(a,b){return [a.id,b.id].sort().join('+')}
 function divFp(t){return [t.ticker,t.market,t.date,t.price,divTipo(t)].join('|')}
@@ -48,7 +49,7 @@ function divRec(){var n=S.pend.length,ids={},rep=[];
   /* automáticos: cada lançamento que fica absorve no máximo um; primeiro os idênticos, depois os parecidos (o de valor mais próximo) */
   var livre=function(t){return kept.filter(function(k){return !usado[k.id]&&!divDif(divKey(k,t))&&divDup(k,t)})};
   resta=resta.filter(function(t){var of=livre(t).filter(function(k){return divIgual(k,t)})[0];if(!of)return true;divGuarda(t,of,'mesmo');usado[of.id]=1;return false});
-  resta.forEach(function(t){var of=livre(t).sort(function(a,b){return Math.abs(a.price-t.price)-Math.abs(b.price-t.price)})[0];
+  resta.forEach(function(t){var of=livre(t).sort(function(a,b){return (divTipo(a)?0:1)-(divTipo(b)?0:1)||Math.abs(a.price-t.price)-Math.abs(b.price-t.price)})[0];/* primeiro quem tem o tipo informado */
     if(of){divGuarda(t,of,divIgual(of,t)?'mesmo':'duvida');usado[of.id]=1}else kept.push(t)});
   if(S.pend.length===n)return false;save();return true}
 /* dois que contam hoje e parecem o mesmo */
@@ -88,12 +89,13 @@ function divImporta(lista,fm){var ini=S.pend.length,vistos={};
   if(msg){$('status').className='msg muted';$('status').textContent=msg}
   return novos.length}
 function divTem(id){return S.trades.some(function(t){return t.id===id})||(S.dvx||[]).some(function(x){return x.tr.id===id})}
-function divDupHtml(){var h='',m=function(t,v){return (t.market==='US'?usd:brl).format(v)},um=function(t){return fmtDate(t.date)+' · '+(t.market==='BR'&&divTipo(t)==='J'?'JCP ':'')+m(t,t.price)+(divEst(t)?' (automático, estimado)':'')},
+function divDupHtml(){var h='',m=function(t,v){return (t.market==='US'?usd:brl).format(v)},um=function(t){return fmtDate(t.date)+' · '+(t.market==='BR'?divTipo(t)==='J'?'JCP ':divTipo(t)==='D'?'Dividendo ':'(tipo não informado) ':'')+m(t,t.price)+(divEst(t)?' (automático, estimado)':'')},
     bt=function(a,k,l){return '<button type="button" class="link" data-ird="'+a+':'+esc(k)+'">'+l+'</button>'},ok=[];
   (S.dvx||[]).forEach(function(it){var of=divAcha(it.of);if(!of)return;var k=divKey(of,it.tr);
     if(it.st==='mesmo'){ok.push(esc(it.tr.ticker+' '+fmtDate(it.tr.date))+' '+bt('dif',k,'desfazer'));return}
     h+='<p class="warn">Possível dividendo repetido de '+esc(of.ticker)+': '+esc(um(it.tr))+' parece o mesmo que '+esc(um(of))+'. Só o de '+esc(m(of,of.price))+' está na conta. '+bt('mesmo',k,'É o mesmo')+' · '+bt('dif',k,'São dois diferentes')+'</p>'});
   divPoss().forEach(function(p){h+='<p class="warn">Possível dividendo repetido de '+esc(p.a.ticker)+': '+esc(um(p.a))+' e '+esc(um(p.b))+'. Os dois estão na conta até você responder. '+bt('mesmo',p.k,'É o mesmo: contar um')+' · '+bt('dif',p.k,'São dois diferentes')+'</p>'});
+  if(/tipo não informado/.test(h))h+='<p class="note">Se um for JCP e o outro dividendo, edite o lançamento e escolha o tipo.</p>';
   if(ok.length)h+='<p class="note">Repetido contado uma vez só: '+ok.join('; ')+'.</p>';
   return h}
 function divResp(x){var i=x.indexOf(':'),a=x.slice(0,i),k=x.slice(i+1),X=irxS(),ids=k.split('+');

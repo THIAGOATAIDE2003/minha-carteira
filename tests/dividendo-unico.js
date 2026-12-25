@@ -103,6 +103,29 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   s = await br([], [[['JCP', 0.1]], [['JCP', 0.103]]]); ok(tot(s, 84.98, 1), 'P1g. JCP com taxa revisada pela fonte: 84,98 (e não 82,50 + 84,98)', s);
   s = await br([], [[['JCP', 0.1], ['JCP', 0.2]], [['JCP', 0.1], ['JCP', 0.2]]]); ok(tot(s, 247.5, 2) && !s.f.length, 'P5a. dois JCP legítimos no mesmo dia, taxas diferentes: os dois, também ao buscar de novo', s);
   s = await br([], [[['DIVIDENDO', 0.1]], [['DIVIDENDO', 0.1], ['DIVIDENDO', 0.1, '2026-06-20', '2026-06-25']]]); ok(tot(s, 200, 2) && !s.f.length, 'P5b. dois anúncios próximos de mesma taxa (datas-com diferentes): os dois contam', s);
+  /* 1.182.4 — tipo do provento no lançamento manual */
+  const form = (tipo, price) => pg.evaluate(([tipo, price]) => { showTab('extrato'); const g = i => document.getElementById(i), set = (i, v) => { g(i).value = v; g(i).dispatchEvent(new Event(g(i).tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })) };
+    set('f-market', 'BR'); set('f-side', 'div'); set('f-ticker', 'BBAS3'); set('f-date', '2026-06-11'); set('f-price', price); const vis = !g('w-tp').hidden; if (tipo !== null) set('f-tp', tipo); g('f-submit').click();
+    return { vis, msg: g('formmsg').textContent, m: S.trades.filter(t => t.side === 'div' && !t.auto).map(t => t.tipo || '-'), resto: g('f-tp').value } }, [tipo, price]);
+  const q = () => pg.evaluate(() => { renderTrades(); return { c: +compute().tot.div.toFixed(2), n: S.trades.filter(t => t.side === 'div').length, f: (S.dvx || []).map(x => x.st), q: divPoss().length, txt: document.getElementById('trades').textContent } });
+  const AUTO = [[['JCP', 0.1], ['DIVIDENDO', 0.0825]]];/* JCP: 82,50 líquido; dividendo: 82,50 — mesma data e valor */
+  let r; await br([], []); r = await form(null, '82,50'); ok(r.vis && !r.m.length && /Escolha o tipo/.test(r.msg), 'T1. o formulário mostra o tipo em provento do Brasil e não lança sem a escolha', r);
+  r = await form('JCP', '82,50'); ok(r.m.join() === 'JCP' && r.resto === '', 'T2. lança como JCP e o campo volta a vazio', r);
+  await br([], []); await form('Dividendo', '82,50'); s = await br([], []);
+  for (const tp of ['JCP', 'Dividendo']) { await br([], []); await form(tp, '82,50'); r = await pg.evaluate(() => { const o = divApply([['JCP', 0.1], ['DIVIDENDO', 0.0825]].map(x => ({ tk: 'BBAS3', dc: '2026-06-01', pay: '2026-06-11', rate: x[1], label: x[0] })), { BBAS3: 1 }); divImporta(o.add, brl); return { fora: S.dvx.map(x => x.tr.tipo), of: S.dvx.map(x => S.trades.find(t => t.id === x.of).tipo), c: +compute().tot.div.toFixed(2), st: S.dvx.map(x => x.st) } });
+    ok(r.fora.join() === tp && r.of.join() === tp && r.st.join() === 'mesmo' && r.c === 165, 'T3 (' + tp + '). manual e automáticos com mesma data e valor: só o automático do mesmo tipo é pareado; o outro conta', r) }
+  await br([], []); r = await form('ns', '82,50'); ok(r.m.join() === '-', 'T4. "Não sei" não grava tipo', r);
+  for (const [lab, tx, outro] of [['JCP', 0.1, 'Dividendo'], ['DIVIDENDO', 0.0825, 'JCP']]) {
+    s = await br([mb('mj', 82.5)], [[[lab, tx]]]); r = await q(); ok(r.f.join() === 'duvida' && r.c === 82.5 && /tipo não informado/.test(r.txt) && /escolha o tipo/.test(r.txt), 'T5 (' + lab + '). registro antigo sem tipo, mesma data e valor: não pareia calado, pergunta', r);
+    const antes = await pg.evaluate(() => JSON.stringify(S.trades.find(t => t.id === 'mj')));
+    ok(antes === JSON.stringify(mb('mj', 82.5)), 'T6. o registro antigo não é alterado', antes);
+    await clica('dif'); r = await q(); ok(r.c === 165 && r.n === 2, 'T7 (' + lab + '). "São dois diferentes": os dois contam', r);
+    s = await br([mb('mj', 82.5)], [[[lab, tx]]]); r = await pg.evaluate(o => { startEdit('mj'); const g = i => document.getElementById(i), pre = g('f-tp').value; g('f-tp').value = o; g('f-submit').click(); const t = S.trades.find(t => t.id === 'mj'); return { pre, tipo: t.tipo, c: +compute().tot.div.toFixed(2), f: S.dvx.length } }, outro);
+    ok(r.pre === 'ns' && r.tipo === outro && r.c === 165 && !r.f, 'T8 (' + lab + '). editar o antigo e informar o outro tipo solta o automático: os dois contam', r);
+  }
+  r = await pg.evaluate(() => { startEdit('mj'); const v = document.getElementById('f-tp').value; document.getElementById('f-cancel').click(); return [v, document.getElementById('f-tp').value] }); ok(r[0] === 'JCP' && r[1] === '', 'T9. editar mostra o tipo gravado; cancelar limpa', r);
+  s = await br([Object.assign(mb('mj', 82.5), { note: 'JCP BB' }), mb('md', 500)], []); r = await pg.evaluate(() => { startEdit('mj'); const v = document.getElementById('f-tp').value; document.getElementById('f-cancel').click(); return v }); ok(r === 'JCP', 'T10. antigo identificado só pela observação: a edição já vem como JCP', r);
+  await setup([]); r = await pg.evaluate(() => { showTab('extrato'); const g = i => document.getElementById(i), set = (i, v) => { g(i).value = v; g(i).dispatchEvent(new Event('change', { bubbles: true })) }; set('f-market', 'US'); set('f-side', 'div'); return g('w-tp').hidden }); ok(r, 'T11. exterior não pede tipo', r);
   /* dois lançamentos parecidos não podem ser engolidos pelo mesmo manual */
   await setup([man('m', 7)], [pay('2026-09-22', 1), pay('2026-09-24', 1)]); await busca(); s = await telas();
   ok(iguais(s, 70) && s.ext === 2 && s.fora.length === 1, 'P5c. um lançamento seu absorve no máximo um automático: o outro pagamento continua contando', s);

@@ -806,6 +806,7 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 - Sincronização: `{t:'dvx',id,v}` e `{t:'irx',l,k,v,at}` item por item; nas respostas vale a de `at` mais novo; marcas dos eventos são mescladas; arquivo sem `dvx`/`irx` recebe de novo os do aparelho; evento/Abex cadastrado duas vezes trava a apuração.
 - Limites (não são garantidos): valores com mais de 15% de diferença, datas com mais de 7 dias, moeda ou mercado errado passam como dois pagamentos; data de pagamento revisada em mais de 15 dias conta duas vezes; dois pagamentos legítimos do mesmo dia em que a fonte passa a listar só um podem ter o outro guardado (aparece no Extrato com "desfazer"); automático excluído é importado de novo; versão antiga do app não lê `dvx` e grava eventos/irx inteiros; "resposta mais nova" depende do relógio dos aparelhos; uma inclusão pendente antiga pode recriar um lançamento excluído em outro aparelho.
 - Teste: `tests/dividendo-unico.js` (inclui dois aparelhos com GitHub simulado).
+- 1.182.4: o formulário pede o tipo (`#f-tp`: Dividendo, JCP, Não sei) em provento do Brasil; "Não sei" não grava `tipo`. Na edição vem o tipo já identificado (campo ou observação). Sem tipo dos dois lados nunca há pareamento calado: vira pergunta. Lançamento antigo não é alterado; enquanto a pergunta não é respondida só o seu conta.
 
 ### 1.182.1 — Imposto › Exterior: cotação do custo marcada como pendente na tela; fundamento do crédito (IN art. 12, § 2º) na documentação
 
