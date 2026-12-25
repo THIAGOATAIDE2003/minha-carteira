@@ -21,15 +21,23 @@ function applyOps(trades,ops){
   return out;
 }
 function applyDvx(list,ops){var out=(list||[]).filter(function(x){return x&&x.tr&&x.tr.id});ops.forEach(function(o){if(o.t!=='dvx')return;out=out.filter(function(x){return x.tr.id!==o.id});if(o.v)out.push(o.v)});return out}
+/* registros do exterior (desdobramento, Abex e respostas sobre repetido): item por item, para um aparelho não apagar o que o outro fez. Na resposta, vale a mais nova. */
+function applyIrx(base,ops){var mine=ops.filter(function(o){return o.t==='irx'});if(!mine.length)return base||null;var o=JSON.parse(JSON.stringify(base||{}));o.corp=o.corp||[];o.abex=o.abex||[];o.resp=o.resp||{};
+  mine.forEach(function(x){if(x.l==='resp'){var c=o.resp[x.k];if(!c||x.v.at>=c.at)o.resp[x.k]=x.v;return}o[x.l]=o[x.l].filter(function(e){return e.id!==x.k});if(x.v)o[x.l].push(x.v)});return o}
+/* marcas de desdobramento/troca já tratados: somam, nunca apagam as do outro aparelho (perder uma faria o app oferecer o ajuste de novo) */
+function applyEventos(base,ops){var v=base||null;ops.forEach(function(x){if(x.t==='cfg'&&x.k==='eventos')v=Object.assign({},v||{},x.v)});return v}
+/* arquivo da nuvem sem 'dvx' ou 'irx' (cópia antiga restaurada): o que está no aparelho não se perde e sobe de novo */
+function ghReenvia(d){if(d.dvx===undefined)(S.dvx||[]).forEach(function(it){S.pend.push({t:'dvx',id:it.tr.id,v:it})});
+  if(d.irx===undefined&&S.irx){['corp','abex'].forEach(function(l){(S.irx[l]||[]).forEach(function(e){S.pend.push({t:'irx',l:l,k:e.id,v:e})})});Object.keys(S.irx.resp||{}).forEach(function(k){S.pend.push({t:'irx',l:'resp',k:k,v:S.irx.resp[k]})})}}
 function applyPx(f,ops){var o=JSON.parse(JSON.stringify(f||{}));ops.forEach(function(x){if(x.t==='px'){(o[x.tk]=o[x.tk]||{})[x.m]=x.p}});return o}
 function applyCfg(d,ops,k){k=k||'alvos';var a=d[k]||null;ops.forEach(function(x){if(x.t==='cfg'&&x.k===k)a=x.v});return a}
 function ghAdopt(d){
-  S.mclose=applyPx(d.fechamentos,S.pend||[]);S.alvos=null;var nm2=applyCfg(d,S.pend||[],'metas');if(nm2)S.metas=nm2;var nw2=applyCfg(d,S.pend||[],'watch');if(nw2)S.watch=nw2;var ni2=applyCfg(d,S.pend||[],'idx');if(ni2)S.idxSel=ni2;var np2=applyCfg(d,S.pend||[],'perfil');if(np2)S.perfil=np2;var nt3=applyCfg(d,S.pend||[],'teses');if(nt3)S.teses=nt3;var ne3=applyCfg(d,S.pend||[],'eventos');if(ne3)S.eventos=ne3;var nx3=applyCfg(d,S.pend||[],'irx');if(nx3)S.irx=nx3;var np3=applyCfg(d,S.pend||[],'plano');if(np3!==null||(S.pend||[]).some(function(x){return x.t==='cfg'&&x.k==='plano'}))S.plano=np3;
+  S.mclose=applyPx(d.fechamentos,S.pend||[]);S.alvos=null;var nm2=applyCfg(d,S.pend||[],'metas');if(nm2)S.metas=nm2;var nw2=applyCfg(d,S.pend||[],'watch');if(nw2)S.watch=nw2;var ni2=applyCfg(d,S.pend||[],'idx');if(ni2)S.idxSel=ni2;var np2=applyCfg(d,S.pend||[],'perfil');if(np2)S.perfil=np2;var nt3=applyCfg(d,S.pend||[],'teses');if(nt3)S.teses=nt3;var ne3=applyEventos(d.eventos,S.pend||[]);if(ne3)S.eventos=ne3;var ant=(S.pend||[]).length;ghReenvia(d);var reenvia=S.pend.length>ant,antes0=JSON.stringify(S.irx||null);var nx3=applyIrx(d.irx||S.irx,S.pend||[]);if(nx3)S.irx=nx3;var np3=applyCfg(d,S.pend||[],'plano');if(np3!==null||(S.pend||[]).some(function(x){return x.t==='cfg'&&x.k==='plano'}))S.plano=np3;
   var tr=applyOps(Array.isArray(d.trades)?d.trades:[],S.pend||[]);
   var before=JSON.stringify([S.trades,S.cambio||[],S.dvx||[]]);
-  S.trades=tr;S.dvx=applyDvx(d.dvx,S.pend||[]);if(Array.isArray(d.cambio))S.cambio=applyCam(d.cambio,S.pend||[]);save();
-  if(divRec())ghSync();
-  if(JSON.stringify([S.trades,S.cambio||[],S.dvx||[]])!==before){render();loadCDI()}
+  S.trades=tr;S.dvx=applyDvx(d.dvx===undefined?S.dvx:d.dvx,S.pend||[]);if(Array.isArray(d.cambio))S.cambio=applyCam(d.cambio,S.pend||[]);save();
+  if(divRec()||reenvia)ghSync();
+  if(JSON.stringify([S.trades,S.cambio||[],S.dvx||[]])!==before||JSON.stringify(S.irx||null)!==antes0){render();loadCDI()}
 }
 /* acima de 1 MB a API do GitHub não manda o conteúdo junto (encoding 'none'): aí busca o arquivo cru. Hoje a carteira tem ~40 KB, mas cresce com os anos */
 function ghGrande(r){if(!r.ok||!r.j||r.j.content||!(r.j.size>0))return r;var c=new AbortController(),to=setTimeout(function(){c.abort()},30000);
@@ -52,9 +60,9 @@ function ghRound(attempt){
     }
     var pend=(S.pend||[]).slice();
     if(!pend.length){ghAdopt(remote);return}
-    var data=Object.assign({},remote,{versao:1,atualizadoEm:new Date().toISOString(),trades:applyOps(remote.trades||[],pend),fechamentos:applyPx(remote.fechamentos,pend),cambio:applyCam(remote.cambio,pend)});delete data.alvos;var dx=applyDvx(remote.dvx,pend);if(dx.length||remote.dvx)data.dvx=dx;/* a divisão antiga das Metas saiu (1.140.2): some da nuvem na próxima gravação */var m2=applyCfg(remote,
+    var data=Object.assign({},remote,{versao:1,atualizadoEm:new Date().toISOString(),trades:applyOps(remote.trades||[],pend),fechamentos:applyPx(remote.fechamentos,pend),cambio:applyCam(remote.cambio,pend)});delete data.alvos;var dx=applyDvx(remote.dvx===undefined?S.dvx:remote.dvx,pend);if(dx.length||remote.dvx)data.dvx=dx;/* a divisão antiga das Metas saiu (1.140.2): some da nuvem na próxima gravação */var m2=applyCfg(remote,
 pend,'metas');if(m2)data.metas=m2;var w2=applyCfg(remote,pend,'watch');if(w2)data.watch=w2;var i2=applyCfg(remote,pend,'idx');if(i2)data.idx=i2;var p2=applyCfg(remote,pend,'perfil');if(p2)data.perfil=p2;var t3=applyCfg(remote,pend,'teses');if(t3)data.teses=t3;
-var e3=applyCfg(remote,pend,'eventos');if(e3)data.eventos=e3;var x3=applyCfg(remote,pend,'irx');if(x3)data.irx=x3;if(pend.some(function(x){return x.t==='cfg'&&x.k==='plano'}))data.plano=applyCfg(remote,pend,'plano');
+var e3=applyEventos(remote.eventos,pend);if(e3)data.eventos=e3;var x3=applyIrx(remote.irx||S.irx,pend);if(x3)data.irx=x3;if(pend.some(function(x){return x.t==='cfg'&&x.k==='plano'}))data.plano=applyCfg(remote,pend,'plano');
     var body={message:'App: '+pend.length+(pend.length>1?' alterações':' alteração'),content:b64enc(JSON.stringify(data,null,1)+'\n'),sha:sha,branch:'main'};
     return ghReq('PUT',body).then(function(w){
       if((w.status===409||w.status===422)&&attempt<3)return new Promise(function(r){setTimeout(r,1500*(attempt+1))}).then(function(){return ghRound(attempt+1)});

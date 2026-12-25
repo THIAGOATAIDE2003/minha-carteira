@@ -1,7 +1,7 @@
 /* Aporte · js/dados.js — proventos automáticos, CDI, renda fixa e comparação com o mercado.
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* proventos automáticos (ações do Brasil, via brapi) */
-var DV={up:[],br:[],at:0,err:'',added:0,busy:false};
+var DV={up:[],br:[],at:0,err:'',busy:false};
 try{var d0=JSON.parse(localStorage.getItem(LS+'-divs')||'null');if(d0){DV.br=(d0.up||[]).filter(function(u){return !u.us});DV.at=d0.at||0}}catch(e){}
 if(!S.divFrom){S.divFrom=today();save()}
 function qtyOn(tk,date,mk){var q=0;S.trades.forEach(function(t){if(t.ticker===tk&&t.market===(mk||'BR')&&t.date<=date){if(t.side==='buy')q+=t.qty;else if(t.side==='sell')q-=t.qty}});return q>1e-9?q:0}
@@ -32,16 +32,15 @@ function loadDivsUS(force){
         if(!pay||pay>td){up.push({tk:tk,tipo:'Dividendo',dc:dc,pay:pay,val:Math.round(net*rate*100)/100,q:q,us:1,usd:net,r:amt,brU:gross});return}
         if(pay<S.divFrom)return;
         var id='a-'+tk+'-'+pay+'-D-'+Math.round(amt*1e6);
-        if(divTem(id))return;/* já lançado ou guardado como repetido; o que for parecido entra e o divRec decide */
         var fo=fxOn(pay);if(!((fo?fo.rate:rate)>0))return;/* 1.181.1: sem cotação nenhuma o provento entraria valendo R$ 0; fica para a próxima busca */
-        add.push({id:id,side:'div',market:'US',ticker:tk,date:pay,qty:1,price:net,fx:fo?fo.rate:rate,auto:1,tipo:'Dividendo',bruto:gross,irExt:irx,pq:q,pr:amt,note:'Dividendo automático'});
+        add.push({id:id,side:'div',market:'US',ticker:tk,date:pay,dc:dc,qty:1,price:net,fx:fo?fo.rate:rate,auto:1,tipo:'Dividendo',bruto:gross,irExt:irx,pq:q,pr:amt,note:'Dividendo automático'});
       });
     }).catch(function(e){errs.push(String(e&&e.message))})})},Promise.resolve()).then(function(){
     if(errs.length===list.length){var c=errs[0];DU.err=c==='lim'?'A Alpha Vantage recusou a consulta (chave errada ou limite do dia).':'Não consegui buscar os dividendos agora'+(c&&c!=='fmt'&&c!=='0'?' (código '+c+')':'')+'.';render();return}
     DU.up=up;DU.at=Date.now();DU.err='';
     try{localStorage.setItem(LS+'-divus',JSON.stringify({up:up,at:DU.at}))}catch(e){}
     mergeUp();
-    if(add.length)divEntra(add,usd);
+    if(add.length)divImporta(add,usd);
     render();
   }).then(function(){DU.busy=false});
 }
@@ -70,9 +69,8 @@ function divApply(ds,tks){
     if(!d.pay||d.pay>td){up.push(item);return}
     if(d.pay<S.divFrom)return;
     var id='a-'+d.tk+'-'+d.pay+'-'+(jcp?'J':'D')+'-'+Math.round(d.rate*1e6);
-    if(divTem(id))return;
     if(add.some(function(t){return t.id===id}))return;
-    add.push({id:id,side:'div',market:'BR',ticker:d.tk,date:d.pay,qty:1,price:val,fx:1,auto:1,tipo:item.tipo,pq:q,pr:d.rate,note:item.tipo+' automático'});
+    add.push({id:id,side:'div',market:'BR',ticker:d.tk,date:d.pay,dc:dc,qty:1,price:val,fx:1,auto:1,tipo:item.tipo,pq:q,pr:d.rate,note:item.tipo+' automático'});
   });
   return {up:up,add:add};
 }
@@ -83,7 +81,7 @@ function provMD(){
   var tks={};S.trades.forEach(function(t){if(t.market==='BR'&&(t.side==='buy'||t.side==='sell'))tks[t.ticker]=1});
   var ds=[];Object.keys(pv).forEach(function(tk){(pv[tk]||[]).forEach(function(x){ds.push({tk:tk,dc:x[0],rate:+x[1],label:String(x[2]||''),pay:x[3]||''})})});
   var o=divApply(ds,tks);DV.md=o.up;mergeUp();
-  if(o.add.length)divEntra(o.add,brl);
+  if(o.add.length)divImporta(o.add,brl);
 }
 function loadDivs(force){
   if(!S.keys.brapi||DV.busy)return Promise.resolve();
@@ -99,11 +97,10 @@ function loadDivs(force){
     var j=acc;
     var ds=divList(j),o=divApply(ds,tks),up=o.up,add=o.add;
     up.sort(function(a,b){return (a.pay||'9')<(b.pay||'9')?-1:1});
-    DV.br=up;DV.at=Date.now();DV.err='';DV.added+=add.length;
+    DV.br=up;DV.at=Date.now();DV.err='';
     try{localStorage.setItem(LS+'-divs',JSON.stringify({up:up,at:DV.at}))}catch(e){}
     mergeUp();
-    if(add.length){add.forEach(function(t){S.trades.push(t);S.pend.push({t:'add',tr:t})});save();ghSync();
-      $('status').className='msg muted';$('status').textContent='Caiu provento: '+add.map(function(t){return t.ticker+' '+brl.format(t.price)}).join(', ')+'. Já lancei na carteira.'}
+    if(add.length)divImporta(add,brl);
     render();
   }).catch(function(e){var c=String(e&&e.message);DV.err=c==='403'||c==='401'||c==='400'?'Seu plano do brapi não libera proventos (código '+c+').':'Não consegui buscar os proventos agora'+(c&&c!=='0'?' (código '+c+')':'')+'.';render()}).then(function(){DV.busy=false});
 }

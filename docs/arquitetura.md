@@ -796,15 +796,16 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 - Teste da carteira real: `cdiBench` esperava a regra anterior à 1.180.1 (caixa por lançamento). O teste agora calcula o CDI à parte pela regra atual (`cdiAMao` em `tests/teste.js`); o cálculo do app não mudou.
 - Conflitos: `VERSAO` (1.182.1) e `loadDivsUS` (ficou a regra de duplicidade da main; substituída pela 1.182.2).
 
-### 1.182.2 — Dividendo repetido conta uma vez no app todo (`js/div-unico.js`)
-- O que conta está em `S.trades`. O repetido sai de lá para `S.dvx` (`{tr, of, st:'duvida'|'mesmo'}`), sem ser apagado; por isso Carteira, Proventos, Extrato, Imposto, CDI e evolução somam a mesma coisa sem mudar nenhuma conta.
-- `divRec()` roda no início, depois da busca automática, ao lançar/editar/excluir e ao receber a nuvem. Pode rodar várias vezes: sem novidade não grava nada.
-- Mesmo dia, um é o automático sem confirmar e o valor bate: guarda o automático. Parecido com dúvida: guarda o automático e pergunta. Dois lançamentos seus parecidos: contam os dois e pergunta. "São dois diferentes" grava em `S.irx.dif`.
-- Se o que contava for excluído ou deixar de ser parecido, o guardado volta.
-- Parecido = mesmo ativo e mercado, até 7 dias, valor por cota igual (se os dois tiverem) e líquido/bruto a até 15%. Fora disso, contam os dois sem aviso.
-- Nuvem: operação `{t:'dvx',id,v}` item por item (`applyDvx`), gravada em `carteira.json` como `dvx`. Uma versão antiga do app não lê `dvx`.
-- A busca automática não descarta mais por valor parecido (só pelo id, `divTem`); isso substitui as regras de 1.182.0 e da integração.
-- Teste: `tests/dividendo-unico.js` (na CI).
+### 1.182.3 — Dividendo repetido conta uma vez no app todo (`js/div-unico.js`)
+(Substitui a descrição da 1.182.2 e as regras de duplicidade anteriores.)
+- O que conta está em `S.trades`. O repetido sai de lá para `S.dvx` (`{tr, of, st:'duvida'|'mesmo', u?, rev?, fp?}`), sem ser apagado; Carteira, Proventos, Extrato, Imposto, CDI e evolução somam a mesma coisa.
+- Parecidos (`divDup`): mesmo ticker e mercado, até 7 dias, natureza compatível (JCP nunca é igual a dividendo), valor por ação até 2% de diferença, datas-com até 3 dias, valor total (líquido ou bruto) até 15%. Retido diferente nos dois = pergunta.
+- Cada lançamento que fica absorve no máximo um automático; o seu e o confirmado têm prioridade e nunca saem sozinhos. Dois seus parecidos contam os dois até você responder.
+- As respostas ficam em `S.irx.resp[par] = {r:'mesmo'|'dif', at, fp}`; o resto é recalculado por `divRec()` (pode rodar quantas vezes quiser). Excluir ou mudar o que ficou faz o guardado voltar a contar.
+- Busca automática (`divImporta`, usada pelas quatro fontes): linha repetida na resposta conta uma; anúncio revisado (outro valor, ou data até 15 dias depois) atualiza o lançamento em vez de somar; confirmado por você não muda.
+- Sincronização: `{t:'dvx',id,v}` e `{t:'irx',l,k,v,at}` item por item; nas respostas vale a de `at` mais novo; marcas dos eventos são mescladas; arquivo sem `dvx`/`irx` recebe de novo os do aparelho; evento/Abex cadastrado duas vezes trava a apuração.
+- Limites (não são garantidos): valores com mais de 15% de diferença, datas com mais de 7 dias, moeda ou mercado errado passam como dois pagamentos; data de pagamento revisada em mais de 15 dias conta duas vezes; dois pagamentos legítimos do mesmo dia em que a fonte passa a listar só um podem ter o outro guardado (aparece no Extrato com "desfazer"); automático excluído é importado de novo; versão antiga do app não lê `dvx` e grava eventos/irx inteiros; "resposta mais nova" depende do relógio dos aparelhos; uma inclusão pendente antiga pode recriar um lançamento excluído em outro aparelho.
+- Teste: `tests/dividendo-unico.js` (inclui dois aparelhos com GitHub simulado).
 
 ### 1.182.1 — Imposto › Exterior: cotação do custo marcada como pendente na tela; fundamento do crédito (IN art. 12, § 2º) na documentação
 

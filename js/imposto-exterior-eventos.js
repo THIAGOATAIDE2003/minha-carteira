@@ -8,7 +8,7 @@
    - Troca, incorporação, fusão e devolução de capital de ação/ETF: sem regra oficial localizada (a devolução de capital só é tratada para controladas): ficam PENDENTES DE REVISÃO,
      o app não aplica nem calcula o imposto.
    - Distribuição extraordinária que o informe da corretora classifica como dividendo: lance como dividendo comum (Proventos). Se classifica como devolução de capital: registre aqui. */
-function irxS(){if(!S.irx||typeof S.irx!=='object')S.irx={};if(!Array.isArray(S.irx.corp))S.irx.corp=[];if(!Array.isArray(S.irx.abex))S.irx.abex=[];return S.irx}
+function irxS(){if(!S.irx||typeof S.irx!=='object')S.irx={};if(!Array.isArray(S.irx.corp))S.irx.corp=[];if(!Array.isArray(S.irx.abex))S.irx.abex=[];if(!S.irx.resp||typeof S.irx.resp!=='object')S.irx.resp={};return S.irx}
 /* os registros viram operações na linha do tempo da apuração (corp no dia; abex em 31/12/2023, depois de tudo que foi feito até lá) */
 function irxEv(){var X=S.irx||{},o=[];(Array.isArray(X.corp)?X.corp:[]).forEach(function(e){if(e&&e.date)o.push({id:e.id,side:'corp',ev:e,ticker:e.tk,date:e.date})});(Array.isArray(X.abex)?X.abex:[]).forEach(function(a){if(a&&a.id)o.push({id:a.id,side:'abex',ab:a,ticker:a.tk,date:'2023-12-31'})});return o}
 /* motivo pelo qual a Abex registrada NÃO vale (vazio = vale); nada de 8% automático: tudo vem do que você informou */
@@ -24,6 +24,9 @@ function irxAbexErr(a){
 function irxJaTratado(tk,d){return Object.keys(S.eventos||{}).some(function(k){var p=k.split('|');return p[0]===tk&&Math.abs(dayDiff(p[1],d))<=10})}
 function irxApply(t,cx){
   var pos=cx.pos,ev=t.ev,ab=t.ab,pp=function(tk){return pos[tk]||(pos[tk]={tk:tk,q:0,cU:0,cB:0})},d=function(x){return fmtDate(x)};
+  /* o mesmo registro feito duas vezes (ex.: em dois aparelhos) não é aplicado de novo: trava até apagar um */
+  var vis=cx.visto||(cx.visto={}),vk=t.side==='abex'?'abex|'+ab.tk:ev.tipo+'|'+ev.tk+'|'+ev.date;
+  if(vis[vk]){cx.inc.push((t.side==='abex'?'Abex de '+ab.tk:'Evento de '+ev.tk+' em '+d(ev.date))+' registrado duas vezes: apliquei só o primeiro. Apague um dos registros.');return}vis[vk]=1;
   if(t.side==='abex'){var m=irxAbexErr(ab),p=pos[ab.tk];
     /* só entra o que estava na DAA 2022 (Receita, perguntas 47 e 52): o que foi comprado em 2023 fica com o próprio custo */
     var q22=p&&p.q22||0,eq=function(x,y){return Math.abs(x-y)<1e-6};
@@ -66,7 +69,7 @@ function irxSave(k){var X=irxS(),F=IRXF,n=function(v){return parseNum(v)},id=(k=
     else if(F.tipo==='dg'){e.de=n(F.de);e.para=n(F.para);if(!(e.de>0&&e.para>0)||e.de===e.para)m='Informe a proporção (cotas antes e depois, diferentes).';else if(irxJaTratado(tk,F.date))m='Não registrei: esse desdobramento já foi tratado no aviso do topo do app. Registrar de novo contaria duas vezes.'}
     else if(F.tipo==='troca'){e.novo=String(F.novo||'').toUpperCase().replace(/[^A-Z0-9.\-]/g,'');e.de=n(F.de);e.para=n(F.para);if(!e.novo||e.novo===tk||!(e.de>0&&e.para>0))m='Informe o ativo novo (diferente) e a proporção.'}
     else{e.usd=n(F.usd);if(!(e.usd>0))m='Informe o valor recebido em dólar.'}
-    if(!m)X.corp.push(e)}
-  else{var a={id:id,tk:tk,qtd:n(F.qtd),custo:n(F.custo),valor:n(F.valor),imp:n(F.imp),entrega:F.entrega,pgto:F.pgto,daa22:!!F.daa22};m=irxAbexErr(a);if(m)m='Não registrei: '+m+'.';else X.abex.push(a)}
-  IRXF.msg=m;if(!m){IRXF.open='';S.pend.push({t:'cfg',k:'irx',v:S.irx});save();ghSync()}render()}
-function irxDel(x){var p=x.split(':'),X=irxS(),L=p[0]==='abex'?X.abex:X.corp,i=L.map(function(e){return e.id}).indexOf(p[1]);if(i<0)return;L.splice(i,1);IRXF.msg='';S.pend.push({t:'cfg',k:'irx',v:S.irx});save();ghSync();render()}
+    if(!m){X.corp.push(e);S.pend.push({t:'irx',l:'corp',k:id,v:e})}}
+  else{var a={id:id,tk:tk,qtd:n(F.qtd),custo:n(F.custo),valor:n(F.valor),imp:n(F.imp),entrega:F.entrega,pgto:F.pgto,daa22:!!F.daa22};m=irxAbexErr(a);if(m)m='Não registrei: '+m+'.';else{X.abex.push(a);S.pend.push({t:'irx',l:'abex',k:id,v:a})}}
+  IRXF.msg=m;if(!m){IRXF.open='';save();ghSync()}render()}
+function irxDel(x){var p=x.split(':'),X=irxS(),L=p[0]==='abex'?X.abex:X.corp,i=L.map(function(e){return e.id}).indexOf(p[1]);if(i<0)return;L.splice(i,1);IRXF.msg='';S.pend.push({t:'irx',l:p[0],k:p[1],v:null});save();ghSync();render()}
