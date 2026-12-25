@@ -29,6 +29,7 @@ function evTroca(de,para){de=String(de||'').trim().toUpperCase();para=String(par
   var L=S.trades.filter(function(t){return t.ticker===de&&t.market!=='RF'});if(!L.length)return 'Não achei lançamentos de '+de+'.';
   var mk=L[0].market;if(S.trades.some(function(t){return t.ticker===para&&t.market!==mk}))return para+' já existe em outro mercado.';
   L.forEach(function(t){var nt={},c;for(c in t)nt[c]=t[c];nt.ticker=para;S.trades=S.trades.filter(function(x){return x.id!==t.id});S.pend.push({t:'del',id:t.id});S.trades.push(nt);S.pend.push({t:'add',tr:nt})});
+  (S.dvx||[]).forEach(function(it){if(it.tr.ticker===de){it.tr.ticker=para;S.pend.push({t:'dvx',id:it.tr.id,v:it})}});/* o repetido guardado também muda de código */
   if(Array.isArray(S.watch)&&S.watch.indexOf(de)>=0){var W=S.watch.map(function(x){return x===de?para:x}).filter(function(x,i,a){return a.indexOf(x)===i});S.watch=W;S.pend.push({t:'cfg',k:'watch',v:W})}
   save();render();ghSync();try{doRefresh()}catch(e){}return ''}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-evok],[data-evign]');if(!b)return;

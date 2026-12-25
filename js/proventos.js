@@ -125,7 +125,7 @@ function renderDivPanel(){
   var items=pvItems();if(!items.length)return '';
   /* 1.165.0: tela principal = total + 5 quadrados + Próximos pagamentos; cada quadrado abre a sua tela (PVV, proventos-novo.js). "Quem mais pagou" (pvAtivos) saiu */
   if(PVV==='evo')return pvEvo(items);if(PVV==='rende')return divPorAtivo()||'<div class="panel"><p class="muted">Sem ações na carteira agora.</p></div>';
-  if(PVV!=='hist'&&PVV!=='rec')return pvTopo(items)+pvProx(items);
+  if(PVV!=='hist'&&PVV!=='rec')return divDupHtml()+pvTopo(items)+pvProx(items);
   var h=PVV==='hist'?pvList(items):pvRecTudo(items);
   h+='<p class="note exp" style="margin:0 4px"><b>Recebidos</b> são os proventos que já caíram na conta, do Brasil e do VT (em reais), já líquidos de IR. <b>A receber</b> e <b>provisionados</b> são os já anunciados das ações que você tinha na data-com, inclusive das que vendeu depois; provisionado é quando a empresa ainda não marcou a data de pagamento. Os anúncios do Brasil vêm do robô diário (Fundamentus) e do brapi, os do VT da Alpha Vantage. No dia do pagamento, o app lança sozinho no Extrato.</p>';
   return h;

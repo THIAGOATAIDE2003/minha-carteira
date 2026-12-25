@@ -10,7 +10,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   await pg.addInitScript(x => { window.__APORTE_TESTE__ = true; if (!sessionStorage.getItem('ok')) { localStorage.clear(); localStorage.setItem('minha-carteira-v1', x); sessionStorage.setItem('ok', '1') } }, JSON.stringify(base));
   await pg.goto(APP); await pg.waitForFunction(() => window.__aporte, null, { timeout: 15000 }); await pg.waitForTimeout(400);
   /* monta operações e o dólar oficial (v = venda, c = compra) e devolve a apuração */
-  const calc = (tr, pt) => pg.evaluate(([tr, pt]) => { S.trades = tr; S.irx = {}; PT.v = {}; PT.c = {}; Object.keys(pt).forEach(d => { PT.v[d] = pt[d][0]; PT.c[d] = pt[d][1] || pt[d][0] }); PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); const D = irExtData(); return JSON.parse(JSON.stringify({ Y: D.Y, ys: D.ys, ok: D.ok, miss: D.miss, pos: D.pos, carry: D.carry, sem: D.sem, poss: D.poss.map(x => x.k), dups: D.dups.length })) }, [tr, pt]);
+  const calc = (tr, pt) => pg.evaluate(([tr, pt]) => { S.trades = tr; S.irx = {}; S.dvx = []; divRec(); PT.v = {}; PT.c = {}; Object.keys(pt).forEach(d => { PT.v[d] = pt[d][0]; PT.c[d] = pt[d][1] || pt[d][0] }); PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); const D = irExtData(); return JSON.parse(JSON.stringify({ Y: D.Y, ys: D.ys, ok: D.ok, miss: D.miss, pos: D.pos, carry: D.carry, sem: D.sem, poss: D.poss.map(x => x.k), dups: D.dups.length, fora: (S.dvx || []).map(x => [x.tr.id, x.st]) })) }, [tr, pt]);
   const B = (id, tk, q, px, d) => ({ id, side: 'buy', market: 'US', ticker: tk, qty: q, price: px, fees: 0, date: d, fx: 9.99 });
   const S_ = (id, tk, q, px, d) => ({ id, side: 'sell', market: 'US', ticker: tk, qty: q, price: px, fees: 0, date: d, fx: 9.99 });
   const near = (a, e) => Math.abs(a - e) < 0.005;
@@ -82,10 +82,11 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   /* A6 — dividendos parecidos: nada é descartado sem certeza; a tela pergunta */
   const au = (id, tk, d, bruto, ir) => Object.assign(dv(id, tk, d, bruto, ir), { auto: 1, price: bruto - ir });
   const dois = [B('a', 'VT', 10, 100, '2026-03-02'), au('d1', 'VT', '2026-06-22', 20, 6), Object.assign(dv('d2', 'VT', '2026-06-24', 20, 6.3), { price: 13.7 })], P7 = { '2026-03-02': [5, 5], '2026-06-22': [5, 5], '2026-06-23': [5, 5], '2026-06-24': [5, 5] };
+  /* 1.182.2: o automático parecido fica guardado (não conta em lugar nenhum) até você responder; o seu lançamento conta */
   r = await calc(dois, P7); y = r.Y['2026'];
-  ok(y.divs.length === 2 && r.poss.length === 1 && r.dups === 0, 'A6. automático (22/06) e manual (24/06) parecidos: os DOIS ficam na conta e aparece "possível repetido"', [y.divs, r.poss]);
-  const resp = await pg.evaluate(k => { const o = {}; S.irx = { mesmo: [k] }; let D = irExtData(); o.m = [D.Y['2026'].divs.map(x => x.id), D.poss.length, D.dups.length]; S.irx = { dif: [k] }; D = irExtData(); o.d = [D.Y['2026'].divs.length, D.poss.length, D.dups.length]; S.irx = {}; return o }, r.poss[0]);
-  ok(resp.m[0].join() === 'd2' && resp.m[1] === 0 && resp.m[2] === 1 && resp.d[0] === 2 && resp.d[1] === 0, 'A6e. respondendo "é o mesmo" conta um (o manual); "são diferentes" conta dois e o aviso some', resp);
+  ok(y.divs.map(x => x.id).join() === 'd2' && JSON.stringify(r.fora) === '[["d1","duvida"]]', 'A6. automático (22/06) e manual (24/06) parecidos: conta só o seu; o automático espera a resposta, sem ser apagado', [y.divs, r.fora]);
+  const resp = await pg.evaluate(() => { const o = {}, q = () => { const D = irExtData(); return [D.Y['2026'].divs.map(x => x.id), D.poss.length, D.dups.length] }; divResp('mesmo:d1+d2'); o.m = q(); divResp('dif:d1+d2'); o.d = q(); o.n = S.dvx.length; return o });
+  ok(resp.m[0].join() === 'd2' && resp.m[2] === 1 && resp.d[0].length === 2 && resp.d[1] === 0 && resp.n === 0, 'A6e. respondendo "é o mesmo" conta um (o manual); "são diferentes" conta os dois', resp);
   r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), dv('d1', 'VT', '2026-06-22', 20, 6), Object.assign(dv('d2', 'VT', '2026-06-23', 14, 0), { bruto: 0, irExt: undefined, price: 14 })], P7); y = r.Y['2026'];
   ok(y.divs.length === 2 && r.poss.length === 1, 'A6b. dois manuais (bruto 20 e líquido 14): ficam os dois, com aviso de possível repetido', y.divs);
   r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), Object.assign(au('d1', 'VT', '2026-06-22', 20, 6), { pr: 1.0 }), Object.assign(au('d2', 'VT', '2026-06-24', 20, 6), { pr: 1.2 })], P7);
@@ -114,7 +115,7 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok(cf.nest === 0 && cf.nd === 1 && cf.est === false && !/ESTIMADO/.test(cf.txt), 'B3. depois de confirmado entra na apuração como comprovado, uma vez só, sem a marca ESTIMADO', cf);
   /* B3b — o automático do MESMO dia e valor não duplica o confirmado */
   r = await calc([B('a', 'VT', 10, 100, '2026-03-02'), Object.assign(au('d1', 'VT', '2026-06-22', 20, 5), { conf: 1 }), au('a-VT-2026-06-22', 'VT', '2026-06-22', 20, 6)], P6); y = r.Y['2026'];
-  ok(y.divs.length === 1 && y.divs[0].est === false && near(y.divs[0].iu, 5) && r.dups === 1, 'B3b. confirmado + automático do mesmo dia e bruto: conta um só, e fica o confirmado', y.divs);
+  ok(y.divs.length === 1 && y.divs[0].est === false && near(y.divs[0].iu, 5) && JSON.stringify(r.fora) === '[["a-VT-2026-06-22","duvida"]]', 'B3b. confirmado + automático do mesmo dia com retido diferente: conta só o confirmado e pergunta', y.divs);
   /* B4 — retenções diferentes: ativos com retenção pequena e grande */
   const dd = (tk, ir) => dv('d' + tk, tk, '2026-06-22', 20, ir);
   const cr2 = async (n1, n2) => { const x = (await calc([B('a', n1, 10, 100, '2025-03-03'), S_('b', n1, 10, 80, '2025-09-01'), B('c', n1, 10, 100, '2026-03-02'), B('e', n2, 10, 100, '2026-03-02'), dd(n1, 0.4), dd(n2, 6)], { '2025-03-03': [5, 5], '2025-09-01': [5, 5], '2026-03-02': [5, 5], '2026-06-22': [5, 5] })).Y['2026']; const g = {}; x.cr.forEach(c => g[c.tk] = c.cred); return { x, g } };

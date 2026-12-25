@@ -141,7 +141,7 @@ $('addform').addEventListener('submit',function(e){
   if(us&&t.side==='div'&&!(t.fx>0)){var fd=fxOn(t.date)||fxToday();if(fd)t.fx=fd.rate}
   var tx=parseNum($('f-taxa').value);if(!us&&(t.side==='buy'||t.side==='sell')&&tx>0)t.taxa=Math.round(tx*100)/100;
   if(!t.ticker||!t.date||!(t.qty>0)||!(t.price>0)||(us&&!(t.fx>0))){m.className='msg err';m.textContent='Confira os campos: quantidade, preço e dólar precisam ser números maiores que zero.';return}
-  var wasE2=!!EDIT;dropEdit();S.trades.push(t);S.pend.push({t:'add',tr:t});endEdit();
+  var wasE2=!!EDIT;dropEdit();S.trades.push(t);S.pend.push({t:'add',tr:t});endEdit();divRec();
   if(us&&t.date===today()&&fxCustom&&!wasE2)S.fx={rate:t.fx,at:Date.now(),src:'manual'};
   save();
   $('f-ticker').value='';$('f-qty').value='';$('f-price').value='';$('f-taxa').value='';fxCustom=false;$('f-fx').value='';
@@ -234,7 +234,7 @@ document.addEventListener('click',function(e){
     $('status').className='msg muted';$('status').textContent='Resgate de '+ap.ticker+' lançado: '+sgn(vv-ap.price)+' de resultado.';
   }
   else if(t.dataset&&t.dataset.del){
-    if(t.dataset.arm){var did=t.dataset.del;var gone=S.trades.filter(function(x){return x.id===did||x.ref===did}).map(function(x){return x.id});S.trades=S.trades.filter(function(x){return gone.indexOf(x.id)<0});gone.forEach(function(g){S.pend.push({t:'del',id:g})});save();render();ghSync()}
+    if(t.dataset.arm){var did=t.dataset.del;var gone=S.trades.filter(function(x){return x.id===did||x.ref===did}).map(function(x){return x.id});S.trades=S.trades.filter(function(x){return gone.indexOf(x.id)<0});gone.forEach(function(g){S.pend.push({t:'del',id:g})});divRec();/* excluiu o que contava: o repetido guardado volta */save();render();ghSync()}
     else{t.dataset.arm='1';t.textContent='Confirmar exclusão?';setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent='Excluir'}},3000)}
   }
 });

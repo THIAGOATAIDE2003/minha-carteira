@@ -794,7 +794,17 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 
 ### Integração Imposto Exterior + main 1.181.2 (branch `integracao-temp-exterior`)
 - Teste da carteira real: `cdiBench` esperava a regra anterior à 1.180.1 (caixa por lançamento). O teste agora calcula o CDI à parte pela regra atual (`cdiAMao` em `tests/teste.js`); o cálculo do app não mudou.
-- Conflitos: `VERSAO` (1.182.1) e `loadDivsUS` (ficou a regra de duplicidade da main; o Exterior avisa o que for só parecido).
+- Conflitos: `VERSAO` (1.182.1) e `loadDivsUS` (ficou a regra de duplicidade da main; substituída pela 1.182.2).
+
+### 1.182.2 — Dividendo repetido conta uma vez no app todo (`js/div-unico.js`)
+- O que conta está em `S.trades`. O repetido sai de lá para `S.dvx` (`{tr, of, st:'duvida'|'mesmo'}`), sem ser apagado; por isso Carteira, Proventos, Extrato, Imposto, CDI e evolução somam a mesma coisa sem mudar nenhuma conta.
+- `divRec()` roda no início, depois da busca automática, ao lançar/editar/excluir e ao receber a nuvem. Pode rodar várias vezes: sem novidade não grava nada.
+- Mesmo dia, um é o automático sem confirmar e o valor bate: guarda o automático. Parecido com dúvida: guarda o automático e pergunta. Dois lançamentos seus parecidos: contam os dois e pergunta. "São dois diferentes" grava em `S.irx.dif`.
+- Se o que contava for excluído ou deixar de ser parecido, o guardado volta.
+- Parecido = mesmo ativo e mercado, até 7 dias, valor por cota igual (se os dois tiverem) e líquido/bruto a até 15%. Fora disso, contam os dois sem aviso.
+- Nuvem: operação `{t:'dvx',id,v}` item por item (`applyDvx`), gravada em `carteira.json` como `dvx`. Uma versão antiga do app não lê `dvx`.
+- A busca automática não descarta mais por valor parecido (só pelo id, `divTem`); isso substitui as regras de 1.182.0 e da integração.
+- Teste: `tests/dividendo-unico.js` (na CI).
 
 ### 1.182.1 — Imposto › Exterior: cotação do custo marcada como pendente na tela; fundamento do crédito (IN art. 12, § 2º) na documentação
 

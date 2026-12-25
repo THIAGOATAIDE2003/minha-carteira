@@ -37,8 +37,8 @@ var IR_NOVO='2024-01-01';/* a Lei 14.754/2023 vale para rendimentos e ganhos a p
    Compras de antes de 2024 entram só no custo fiscal (cotação de VENDA do dia); vendas e dividendos de antes de 2024 não entram no imposto novo. */
 function irExtData(extra){
   var all=S.trades.filter(function(t){return t.market==='US'&&(t.side==='buy'||t.side==='sell'||t.side==='div')});
-  var dd=divUnicos(all.filter(function(t){return t.side==='div'})),dups=dd.dups,
-    ts=all.filter(function(t){return t.side!=='div'}).concat(dd.kept).concat(irxEv());(extra||[]).forEach(function(x){ts.push(x)});ts.sort(irOrd);
+  /* repetidos já saíram de S.trades (div-unico.js): o imposto soma os mesmos dividendos que a Carteira e os Proventos */
+  var ts=all.concat(irxEv());(extra||[]).forEach(function(x){ts.push(x)});ts.sort(irOrd);
   var miss={},pos={},Y={},warn=[],sem={},pre=0,inc=[],nota=[],sub={},pt=function(m,ks,n,d){var o=ptOn(m,ks,d);if(!o){miss[n+' '+d]=1;return 0}if(o.d!==d)sub[d]=o.d;return o.r},
     ptv=function(d){return pt(PT.v,PT.kv,'venda',d)},ptc=function(d){return pt(PT.c,PT.kc,'compra',d)};
   var yr=function(y){return Y[y]||(Y[y]={y:y,ops:[],divs:[]})};
@@ -73,7 +73,7 @@ function irExtData(extra){
     o.glim=Math.min(o.ib,Math.max(0,f(o.net)-f(o.net-o.dv)));var kf=sm>o.glim&&sm>0?o.glim/sm:1;
     o.cr.sort(function(a,b){return a.tk<b.tk?-1:1});o.cr.forEach(function(c){c.cred*=kf;o.cred+=c.cred});
     o.sobra=o.ir-o.cred;o.final=o.ib-o.cred});
-  return {Y:Y,ys:ys,pos:pos,miss:Object.keys(miss),warn:warn,sem:Object.keys(sem),dups:dups,poss:dd.poss,sub:sub,pre:pre,ok:!Object.keys(miss).length&&!inc.length,carry:carry,lots:lots,inc:inc,nota:nota}}
+  return {Y:Y,ys:ys,pos:pos,miss:Object.keys(miss),warn:warn,sem:Object.keys(sem),dups:(S.dvx||[]).filter(function(x){return x.st==='mesmo'}),poss:divPoss(),sub:sub,pre:pre,ok:!Object.keys(miss).length&&!inc.length,carry:carry,lots:lots,inc:inc,nota:nota}}
 /* quanto a venda de tudo hoje acrescenta ao imposto do ano (conta do exterior pelo dólar oficial); null se não houver dólar oficial.
    pd = dia da cotação de venda usada (a última publicada até hoje); velha = mais de 4 dias antes de hoje (fim de semana e feriado cabem) */
 function irExtSim(R){
@@ -124,7 +124,7 @@ function irExtHtml(years){
   var dq=us.filter(function(x){var p=D.pos[x.p.ticker];return Math.abs((p?p.q:0)-x.p.qty)>1e-6});
   if(dq.length)h+='<p class="warn">Quantidade diferente entre a carteira e a conta do imposto: '+dq.map(function(x){var p=D.pos[x.p.ticker];return esc(x.p.ticker)+' ('+num(x.p.qty,4)+' na carteira, '+num(p?p.q:0,4)+' no imposto)'}).join('; ')+'. Isso acontece quando um evento foi registrado só aqui. Confira antes de usar o "se vendesse tudo".</p>';
   h+=irxHtml(D,us);
-  h+=divDupHtml(D);
+  h+=divDupHtml();
   var sk=Object.keys(D.sub).sort();if(sk.length)h+='<p class="note">Dias sem cotação do Banco Central (usei a última anterior; a norma não diz expressamente como tratar): '+sk.map(function(d){return fmtDate(d)+' → '+fmtDate(D.sub[d])}).join('; ')+'.</p>';
   if(D.pre)h+='<p class="note">Compras de antes de 2024 entram só como custo fiscal. Vendas e dividendos de antes de 2024 seguem o regime anterior e ficam fora desta conta.</p>';
   if(D.sem.length)h+='<p class="warn">Dividendo sem a retenção informada ('+esc(D.sem.join(', '))+'): contei como se nada tivesse sido retido. Use o valor do comprovante da corretora.</p>';
