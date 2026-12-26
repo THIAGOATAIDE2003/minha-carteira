@@ -21,7 +21,7 @@ function divSolto(t){return divEst(t)&&!t.ed}
 function divOrig(t){if(!t.ed||!t.orig)return t;var o={},k;for(k in t)o[k]=t[k];for(k in t.orig)o[k]=t.orig[k];o.ed=0;o.nc=0;o.tpu=0;return o}
 /* proventos sem classificação: aviso com o botão para classificar */
 function provPendHtml(){var l=S.trades.filter(function(t){return t.side==='div'&&provNat(t)==='pend'});if(!l.length)return '';
-  return '<div class="warn"><b>'+l.length+(l.length>1?' proventos sem classificação':' provento sem classificação')+'.</b> Entram no total recebido, mas não como dividendo nem como JCP.'+l.map(function(t){return '<br>'+esc(t.ticker)+' · '+fmtDate(t.date)+' · '+brl.format(t.price)+' · <button type="button" class="link" data-edit="'+esc(t.id)+'">Classificar</button>'}).join('')+'</div>'}
+  return '<div class="warn"><b>'+l.length+(l.length>1?' proventos sem classificação':' provento sem classificação')+'.</b> '+(l.length>1?'Entram':'Entra')+' no total recebido, mas não como dividendo nem como JCP.'+l.map(function(t){return '<br>'+esc(t.ticker)+' · '+fmtDate(t.date)+' · '+brl.format(t.price)+' · <button type="button" class="link" data-edit="'+esc(t.id)+'">Classificar</button>'}).join('')+'</div>'}
 /* quanto do bruto sobra: EUA retém 30%; JCP, 17,5% a partir de 2026 (15% antes); dividendo do Brasil, nada */
 function divSobra(t,k){return t.market==='US'?0.7:k==='D'||k==='R'?1:t.date>='2026-01-01'?0.825:0.85}
 function divDup(a,b){if(a.ticker!==b.ticker||a.market!==b.market||Math.abs(dayDiff(a.date,b.date))>7)return false;
