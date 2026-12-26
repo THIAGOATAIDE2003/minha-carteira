@@ -99,6 +99,7 @@ jobs:
       - run: node tests/imposto-exterior.js
       - run: node tests/imposto-exterior-2.js
       - run: node tests/dividendo-unico.js
+      - run: node tests/provento-natureza.js
       - run: node tests/meta-atraso.js
       - run: node tests/evolucao-nova.js
       - run: node tests/contas-itens.js

@@ -808,6 +808,13 @@ Carteira › tabela: linha com `sq` (sem cotação: `!x.hasQuote`, o compute usa
 - Teste: `tests/dividendo-unico.js` (inclui dois aparelhos com GitHub simulado).
 - 1.182.4: o formulário pede o tipo (`#f-tp`: Dividendo, JCP, Não sei) em provento do Brasil; "Não sei" não grava `tipo`. Na edição vem o tipo já identificado (campo ou observação). Sem tipo dos dois lados nunca há pareamento calado: vira pergunta. Lançamento antigo não é alterado; enquanto a pergunta não é respondida só o seu conta.
 
+### 1.182.5 — Natureza do provento, edição sem perda e rendimento de FII
+- `provNat(t)` (`js/div-unico.js`) só lê, não regrava: `us`, `jcp`, `div`, `rend` (FII), `dev` (devolução de capital) ou `pend`. Ticker de FII gravado como "Dividendo" conta como rendimento, salvo se você escolheu Dividendo no formulário (`tpu`).
+- Sem classificação (`nc`, ou antigo sem tipo nem observação que diga): entra no total recebido como "A classificar", fica fora de isentos e JCP, com aviso e botão "Classificar" no Extrato, Proventos e Imposto.
+- O robô grava `Rendimento` (FII) e `Devolução de capital` (`REST CAP DIN`/amortização). O app **não decide o tratamento tributário** dessas duas: aparecem em grupos próprios. A devolução de capital não ajusta o custo do ativo (pendência).
+- Editar provento (`divEdita`) parte do registro inteiro. No exterior com bruto/retido, o formulário mostra os dois e exige bruto − retido = líquido. Automático editado ganha `ed:1` e `orig` (o que a fonte disse, usado na próxima importação); a fonte não o revisa. Trocar ativo ou mercado deixa os dados fiscais só em `orig`.
+- Teste: `tests/provento-natureza.js`.
+
 ### 1.182.1 — Imposto › Exterior: cotação do custo marcada como pendente na tela; fundamento do crédito (IN art. 12, § 2º) na documentação
 
 ### 1.182.0 — Imposto › Exterior: custo pela PTAX de venda, 2ª fonte do BCB corrigida, duplicidade sem descarte, troca/devolução pendentes — branch `imposto-exterior`

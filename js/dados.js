@@ -64,7 +64,7 @@ function divApply(ds,tks){
     var q=qtyOn(d.tk,dc);if(!q)return;
     var jcp=/JCP|JURO|JRS/.test(d.label),irj=((d.pay||dc)>='2026-01-01')?0.175:0.15,val=Math.round(q*d.rate*(jcp?1-irj:1)*100)/100;if(!(val>0))return;
     var sk=d.tk+dc+jcp+Math.round(d.rate*1e6)+(d.pay||'');if(seen[sk])return;seen[sk]=1;
-    var item={tk:d.tk,tipo:jcp?'JCP':'Dividendo',dc:dc,pay:d.pay,val:val,q:q,r:d.rate,br:Math.round(q*d.rate*100)/100};
+    var item={tk:d.tk,tipo:jcp?'JCP':/REST|AMORT/.test(d.label)?'Devolução de capital':/RENDIMENTO/.test(d.label)||isFII(d.tk)?'Rendimento':'Dividendo',dc:dc,pay:d.pay,val:val,q:q,r:d.rate,br:Math.round(q*d.rate*100)/100};
     PVX[d.tk+'|'+(d.pay||'')]=item;
     if(!d.pay||d.pay>td){up.push(item);return}
     if(d.pay<S.divFrom)return;

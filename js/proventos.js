@@ -15,7 +15,7 @@ function pvItems(){
   var out=[];
   S.trades.forEach(function(t){if(t.side!=='div')return;var us=t.market==='US',fx=us?(t.fx||1):1,m=t.pq?{q:t.pq,r:t.pr,dc:''}:(us?null:pvMatch(t));
     var br=us?(t.bruto?t.bruto*fx:null):(m?m.q*m.r:null);
-    out.push({tk:t.ticker,us:us,tipo:t.tipo||'Dividendo',dc:m&&m.dc||'',pay:t.date,q:m?m.q:null,r:m?m.r:null,br:br,liq:t.price*fx,st:t.date>today()?'up':'rec'})});  /* lançado com data futura: ainda não caiu na conta */
+    out.push({tk:t.ticker,us:us,tipo:PROVN[provNat(t)],dc:m&&m.dc||'',pay:t.date,q:m?m.q:null,r:m?m.r:null,br:br,liq:t.price*fx,st:t.date>today()?'up':'rec'})});  /* lançado com data futura: ainda não caiu na conta */
   DV.up.forEach(function(u){var f=u.us&&u.usd?u.val/u.usd:1;out.push({tk:u.tk,us:!!u.us,tipo:u.tipo,dc:u.dc||'',pay:u.pay||'',q:u.q,r:u.r||null,br:u.us?(u.brU?u.brU*f:null):(u.br||null),liq:u.val,st:u.pay?'up':'def'})});
   return out;
 }
@@ -82,7 +82,7 @@ function pvSheet(id,tit,body,foot,big){return '<div class="sheet" id="'+id+'"'+(
 function pvAtivos(items){
   var cs=['var(--c1)','var(--c6)','var(--c2)','var(--c5)','var(--c4)','var(--c3)'];
   var its=items.filter(function(i){return i.st==='rec'&&pvIn(i,PV.ap==='12'?'12':PV.ap)}),g={};
-  its.forEach(function(i){var k=PV.ag==='cl'?(i.us?'Exterior':'Ações'):PV.ag==='pv'?(i.tipo==='JCP'?'JCP':'Dividendos'):i.tk;g[k]=(g[k]||0)+i.liq});
+  its.forEach(function(i){var k=PV.ag==='cl'?(i.us?'Exterior':'Ações'):PV.ag==='pv'?({JCP:'JCP','A classificar':'A classificar','Rendimento de FII':'Rendimentos de FII',Rendimento:'Rendimentos de FII','Devolução de capital':'Devolução de capital'}[i.tipo]||'Dividendos'):i.tk;g[k]=(g[k]||0)+i.liq});
   var rows=Object.keys(g).map(function(k){return {n:k,v:g[k]}}).sort(function(a,b){return b.v-a.v}),tot=rows.reduce(function(s,x){return s+x.v},0);
   rows.forEach(function(x,i){x.c=cs[i%cs.length]});
   var sel=function(k,opts){return '<select class="pvsel" data-pvs="'+k+'" aria-label="'+(k==='ap'?'Período':'Agrupar')+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(PV[k]===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
@@ -125,7 +125,7 @@ function renderDivPanel(){
   var items=pvItems();if(!items.length)return '';
   /* 1.165.0: tela principal = total + 5 quadrados + Próximos pagamentos; cada quadrado abre a sua tela (PVV, proventos-novo.js). "Quem mais pagou" (pvAtivos) saiu */
   if(PVV==='evo')return pvEvo(items);if(PVV==='rende')return divPorAtivo()||'<div class="panel"><p class="muted">Sem ações na carteira agora.</p></div>';
-  if(PVV!=='hist'&&PVV!=='rec')return divDupHtml()+pvTopo(items)+pvProx(items);
+  if(PVV!=='hist'&&PVV!=='rec')return provPendHtml()+divDupHtml()+pvTopo(items)+pvProx(items);
   var h=PVV==='hist'?pvList(items):pvRecTudo(items);
   h+='<p class="note exp" style="margin:0 4px"><b>Recebidos</b> são os proventos que já caíram na conta, do Brasil e do VT (em reais), já líquidos de IR. <b>A receber</b> e <b>provisionados</b> são os já anunciados das ações que você tinha na data-com, inclusive das que vendeu depois; provisionado é quando a empresa ainda não marcou a data de pagamento. Os anúncios do Brasil vêm do robô diário (Fundamentus) e do brapi, os do VT da Alpha Vantage. No dia do pagamento, o app lança sozinho no Extrato.</p>';
   return h;

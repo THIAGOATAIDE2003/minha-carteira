@@ -21,7 +21,7 @@ function renderExMes(){
 function renderTrades(){
   var el=$('trades');renderExMes();
   if(!S.trades.length){setHtml(el,'<p class="muted">Nada lançado ainda.</p>');return}
-  var rep=divDupHtml();
+  var rep=provPendHtml()+divDupHtml();
   var fs=[['all','Tudo'],['buy','Compras'],['sell','Vendas'],['div','Proventos'],['rf','Renda fixa']];
   var h=rep+'<div class="yrs exch">'+fs.map(function(f){return '<button type="button" data-trf="'+f[0]+'" aria-pressed="'+(TRF===f[0])+'">'+f[1]+'</button>'}).join('')+'</div>';
   var q=($('tr-q').value||'').trim().toUpperCase();
@@ -37,8 +37,8 @@ function renderTrades(){
     if(!CMO)return;/* eficiência: mês fechado não monta as linhas (com anos de lançamentos eram milhares); monta ao abrir */
     if(t.date!==cd){cd=t.date;h+='<div class="exdia">'+fmtDate(t.date).slice(0,5)+' · '+DW[new Date(t.date+'T12:00:00').getDay()]+'</div>'}
     var us=t.market==='US',cur=us?usd:brl,tot=exVal(t),k=t.side,K=EXK[k]||EXK.buy;
-    var sub=k==='rf'?num(t.pct,2)+'% do CDI'+(t.isento?', isento':''):k==='div'?(t.auto?'automático':us?cur.format(t.price)+' a R$ '+num(t.fx,4):''):k==='out'||k==='rfout'?'':num(t.qty)+' × '+cur.format(t.price);
-    var det=[(t.auto?'automático':''),(k==='rf'?num(t.pct,2)+'% do CDI'+(t.isento?', isento':'')+(t.venc?', vence '+fmtDate(t.venc):''):k==='div'||k==='out'||k==='rfout'?(us?cur.format(t.price)+' a R$ '+num(t.fx,4):''):num(t.qty)+' × '+cur.format(t.price)+(us?' a R$ '+num(t.fx,4):'')+(t.taxa?(k==='sell'?' − ':' + ')+brl.format(t.taxa)+' de taxas':''))].filter(Boolean).join(', ');
+    var sub=k==='rf'?num(t.pct,2)+'% do CDI'+(t.isento?', isento':''):k==='div'?[us?'':PROVN[provNat(t)],t.auto?'automático'+(t.ed?', editado':''):us?cur.format(t.price)+' a R$ '+num(t.fx,4):''].filter(Boolean).join(' · '):k==='out'||k==='rfout'?'':num(t.qty)+' × '+cur.format(t.price);
+    var det=[(t.auto?'automático'+(t.ed?', editado':''):''),(k==='div'&&t.bruto>0?'bruto '+cur.format(t.bruto)+', retido '+cur.format(t.irExt||0):''),(k==='rf'?num(t.pct,2)+'% do CDI'+(t.isento?', isento':'')+(t.venc?', vence '+fmtDate(t.venc):''):k==='div'||k==='out'||k==='rfout'?(us?cur.format(t.price)+' a R$ '+num(t.fx,4):''):num(t.qty)+' × '+cur.format(t.price)+(us?' a R$ '+num(t.fx,4):'')+(t.taxa?(k==='sell'?' − ':' + ')+brl.format(t.taxa)+' de taxas':''))].filter(Boolean).join(', ');
     h+='<details class="exr ek-'+K[0]+'" data-exk="'+esc(t.id)+'"'+(EXOP[t.id]?' open':'')+'><summary><i class="exi">'+K[1]+'</i><span class="exn"><b>'+esc(k==='out'?(t.note||'Dinheiro retirado'):t.ticker)+'</b><small><span class="exl">'+K[2]+'</span>'+(sub?' · '+sub:'')+'</small></span><span class="num exv">'+(k==='div'?'+':'')+brl.format(tot)+'</span></summary>'+
       '<div class="exbd">'+(det?'<p class="num">'+fmtDate(t.date)+' · '+det+'</p>':'<p class="num">'+fmtDate(t.date)+'</p>')+'<div class="exbt">'+(k==='rfout'||k==='out'?'':'<button class="exed" type="button" data-edit="'+esc(t.id)+'">Editar</button>')+'<button class="exdl" type="button" data-del="'+esc(t.id)+'">Excluir</button></div></div></details>';
   });

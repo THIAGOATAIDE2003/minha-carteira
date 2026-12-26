@@ -58,6 +58,23 @@ $('k-gh'))$('k-gh').value=S.keys.gh||'';if(document.activeElement!==$('k-repo'))
 
 /* formulário */
 var fxCustom=false,EDIT=null;
+/* provento do exterior com bruto ou retido guardado */
+function divFiscal(t){return t.side==='div'&&t.market==='US'&&(t.bruto!=null||t.irExt!=null)}
+/* editar um provento parte do registro inteiro: só muda o que o formulário mostra. Devolve o lançamento novo, ou o texto do erro. */
+function divEdita(old,f){var n={},k,mesmo=old.ticker===f.ticker&&old.market===f.market;for(k in old)n[k]=old[k];
+  n.ticker=f.ticker;n.market=f.market;n.date=f.date;n.price=f.price;n.fx=f.fx;
+  if(f.market==='US'&&f.date!==old.date&&String(f.fx)===String(old.fx)){var d=fxOn(f.date)||fxToday();if(d)n.fx=d.rate}/* a cotação segue a data do pagamento */
+  if(f.market==='BR'){if(f.nc){n.nc=1;delete n.tipo;delete n.tpu}
+    else if(f.tipo!==({jcp:'JCP',div:'Dividendo',rend:'Rendimento',dev:'Devolução de capital'})[provNat(old)]){n.tipo=f.tipo;n.tpu=1;delete n.nc}}
+  if(mesmo&&divFiscal(old)){var b=parseNum($('f-bru').value),r=parseNum($('f-irx').value);r=r>0?r:0;
+    if(!(b>0))b=old.bruto!=null?0:null;
+    if(b!==null){if(!(b>0)||Math.abs(b-r-f.price)>0.02)return 'Bruto menos o retido precisa dar o valor recebido. Ajuste os três para não perder a informação fiscal.';n.bruto=b}
+    n.irExt=r}
+  var igual=mesmo&&n.date===old.date&&n.price===old.price&&n.bruto===old.bruto&&n.irExt===old.irExt&&n.tipo===old.tipo&&!n.nc===!old.nc;
+  if(!igual&&old.auto){if(!old.orig){var o={},c=['ticker','market','date','price','pr','pq','dc','tipo','note','bruto','irExt','fx'];c.forEach(function(k){if(old[k]!=null)o[k]=old[k]});n.orig=o}n.ed=1;
+    if(!mesmo){delete n.bruto;delete n.irExt;delete n.dc;delete n.conf}/* outro ativo: os dados da fonte ficam só no histórico (orig) */
+    if(!mesmo||n.price!==old.price){delete n.pq;delete n.pr}}
+  return n}
 function newId(){return EDIT||Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 function dropEdit(){if(!EDIT)return;var id=EDIT;S.trades=S.trades.filter(function(x){return x.id!==id});S.pend.push({t:'del',id:id})}
 function endEdit(){EDIT=null;$('f-submit').textContent='Lançar';$('f-cancel').hidden=true;$('newbox').querySelector('summary').textContent='Novo lançamento'}
@@ -67,14 +84,15 @@ function startEdit(id){
   $('f-market').value=t.market==='RF'?'RF':t.market;$('f-side').value=t.side==='rf'?'buy':t.side;
   $('f-ticker').value=t.ticker;$('f-date').value=t.date;$('f-qty').value=String(t.qty).replace('.',',');$('f-price').value=String(t.price).replace('.',',');$('f-taxa').value=t.taxa?String(t.taxa).replace('.',','):'';
   if(t.side==='rf'){$('f-pct').value=String(t.pct).replace('.',',');$('f-venc').value=t.venc||'';$('f-isento').checked=!!t.isento;$('f-semiof').checked=!!t.semIof}
-  var tk=t.side==='div'&&t.market==='BR'?divTipo(t):null;$('f-tp').value=tk===null?'':tk==='J'?'JCP':tk==='D'?'Dividendo':'ns';/* lançamento antigo sem tipo: "Não sei" */
+  $('f-tp').value=t.side==='div'&&t.market==='BR'?{jcp:'JCP',div:'Dividendo',rend:'Rendimento',dev:'Devolução de capital',pend:'ns'}[provNat(t)]:'';/* sem classificação: "Não sei" */
+  var fis=divFiscal(t);$('f-bru').value=fis&&t.bruto!=null?String(t.bruto).replace('.',','):'';$('f-irx').value=fis&&t.irExt!=null?String(t.irExt).replace('.',','):'';
   fxCustom=t.market==='US';if(fxCustom)$('f-fx').value=String(t.fx).replace('.',',');
   $('f-submit').textContent='Salvar alteração';$('f-cancel').hidden=false;$('formmsg').textContent='';
   syncForm();bx.scrollIntoView({block:'start'});
 }
 $('tr-q').addEventListener('input',function(){renderTrades()});
 $('apotab').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='apo-v'){e.preventDefault();apoCalc()}});
-$('f-cancel').addEventListener('click',function(){endEdit();$('f-ticker').value='';$('f-qty').value='';$('f-price').value='';$('f-taxa').value='';$('f-pct').value='';$('f-tp').value='';fxCustom=false;$('f-fx').value='';syncForm()});
+$('f-cancel').addEventListener('click',function(){endEdit();$('f-ticker').value='';$('f-qty').value='';$('f-price').value='';$('f-taxa').value='';$('f-pct').value='';$('f-tp').value='';$('f-bru').value='';$('f-irx').value='';fxCustom=false;$('f-fx').value='';syncForm()});
 function syncForm(){syncForm0();if(typeof nlSync==='function')nlSync()}
 function syncForm0(){
   var mk=$('f-market').value,isRF=mk==='RF';
@@ -82,6 +100,7 @@ function syncForm0(){
   var side=$('f-side').value,rf=isRF&&side==='buy',rs=isRF&&side==='sell',ot=side==='out',dv=side==='div'||ot||isRF;
   var us=!isRF&&mk==='US';
   $('w-tp').hidden=!(side==='div'&&mk==='BR');/* EUA só tem dividendo */
+  var old=EDIT&&side==='div'&&mk==='US'?S.trades.filter(function(x){return x.id===EDIT})[0]:null;$('w-bru').hidden=$('w-irx').hidden=!(old&&divFiscal(old));
   $('w-fx').hidden=!us||(side==='div'&&!!(fxOn($('f-date').value||today())||fxToday()));/* 1.181.0: provento não é compra de dólar, a cotação entra sozinha */
   if(us&&side==='div'&&!EDIT)fxCustom=false;$('w-qty').hidden=dv;$('w-taxa').hidden=dv||us;
   ['w-pct','w-venc','w-isento','w-semiof','w-rfhint'].forEach(function(k){$(k).hidden=!rf});$('w-isento').style.display=rf?'flex':'none';$('w-semiof').style.display=rf?'flex':'none';
@@ -144,12 +163,14 @@ $('addform').addEventListener('submit',function(e){
   var tx=parseNum($('f-taxa').value);if(!us&&(t.side==='buy'||t.side==='sell')&&tx>0)t.taxa=Math.round(tx*100)/100;
   if(!t.ticker||!t.date||!(t.qty>0)||!(t.price>0)||(us&&!(t.fx>0))){m.className='msg err';m.textContent='Confira os campos: quantidade, preço e dólar precisam ser números maiores que zero.';return}
   if(t.side==='div'&&!us){var tp=$('f-tp').value;
-    if(!tp){m.className='msg err';m.textContent='Escolha o tipo do provento: Dividendo, JCP ou Não sei.';return}
-    if(tp!=='ns')t.tipo=tp}
+    if(!tp){m.className='msg err';m.textContent='Escolha o tipo do provento (ou "Não sei").';return}
+    if(tp==='ns')t.nc=1;else{t.tipo=tp;t.tpu=1}}
+  var old=EDIT?S.trades.filter(function(x){return x.id===EDIT})[0]:null;
+  if(old&&old.side==='div'&&t.side==='div'){var ed=divEdita(old,t);if(typeof ed==='string'){m.className='msg err';m.textContent=ed;return}t=ed}
   var wasE2=!!EDIT;dropEdit();S.trades.push(t);S.pend.push({t:'add',tr:t});endEdit();divRec();
   if(us&&t.date===today()&&fxCustom&&!wasE2)S.fx={rate:t.fx,at:Date.now(),src:'manual'};
   save();
-  $('f-ticker').value='';$('f-qty').value='';$('f-price').value='';$('f-taxa').value='';$('f-tp').value='';fxCustom=false;$('f-fx').value='';
+  $('f-ticker').value='';$('f-qty').value='';$('f-price').value='';$('f-taxa').value='';$('f-tp').value='';$('f-bru').value='';$('f-irx').value='';fxCustom=false;$('f-fx').value='';
   ghSync();
   var fem=t.side==='buy'||t.side==='sell';m.textContent=t.side==='out'?'Retirada lançada.':(t.side==='buy'?'Compra':t.side==='sell'?'Venda':'Provento')+' de '+t.ticker+(wasE2?(fem?' alterada.':' alterado.'):(fem?' lançada.':' lançado.'));
   render();

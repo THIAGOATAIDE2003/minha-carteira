@@ -1,11 +1,29 @@
-/* Aporte · js/div-unico.js — dividendo repetido: um pagamento conta UMA vez no app todo (1.182.4).
+/* Aporte · js/div-unico.js — dividendo repetido: um pagamento conta UMA vez no app todo (1.182.5).
    Quem conta está em S.trades (Carteira, Proventos, Extrato, Imposto... todos leem daí). O repetido sai de S.trades e fica guardado em S.dvx
    ({tr: o lançamento inteiro, of: id do que ficou, st: 'duvida' | 'mesmo'}). Nada é apagado. A sua resposta fica em S.irx.resp[par] = {r, at, fp}
    (a mais nova vale, também entre aparelhos); o resto é recalculado a partir dela, então pode ser refeito a qualquer momento. */
-/* natureza: 'J' JCP, 'D' dividendo, '' não informado. JCP e dividendo são pagamentos diferentes, mesmo com data e valor iguais. */
-function divTipo(t){if(t.market==='US')return 'D';var s=(t.tipo||'')+' '+(t.note||'');return /JCP|juros/i.test(s)?'J':t.tipo||t.auto||/divid/i.test(s)?'D':''}
+/* natureza do provento, só para leitura (nada é regravado): 'us', 'jcp', 'div', 'rend' (rendimento de FII), 'dev' (devolução de capital) ou 'pend' (sem classificação).
+   Rendimento de FII não vira dividendo: ticker de FII que chegou como "Dividendo" conta como rendimento, a menos que você tenha escolhido Dividendo no formulário (tpu). */
+function provNat(t){if(t.market==='US')return 'us';if(t.nc)return 'pend';var s=t.tipo||'',n=t.note||'',fii=function(){return typeof isFII==='function'&&isFII(t.ticker)};
+  if(/JCP|juros|JRS/i.test(s))return 'jcp';
+  if(/devolu|restitui|amortiza|REST CAP/i.test(s))return 'dev';
+  if(/rendimento/i.test(s))return 'rend';
+  if(s)return !t.tpu&&fii()?'rend':'div';
+  if(/JCP|juros/i.test(n))return 'jcp';
+  if(/rendimento/i.test(n))return 'rend';
+  return t.auto||/divid/i.test(n)?fii()?'rend':'div':'pend'}
+var PROVN={us:'Dividendo',jcp:'JCP',div:'Dividendo',rend:'Rendimento de FII',dev:'Devolução de capital',pend:'A classificar'};
+/* natureza para comparar dois lançamentos: 'J' JCP, 'D' dividendo ou rendimento, 'R' devolução de capital, '' sem classificação */
+function divTipo(t){var k=provNat(t);return k==='jcp'?'J':k==='dev'?'R':k==='pend'?'':'D'}
+/* automático ainda solto: ninguém confirmou nem editou */
+function divSolto(t){return divEst(t)&&!t.ed}
+/* o que a fonte disse (o que você editou fica em t.orig): é com isso que a próxima importação compara */
+function divOrig(t){if(!t.ed||!t.orig)return t;var o={},k;for(k in t)o[k]=t[k];for(k in t.orig)o[k]=t.orig[k];o.ed=0;o.nc=0;o.tpu=0;return o}
+/* proventos sem classificação: aviso com o botão para classificar */
+function provPendHtml(){var l=S.trades.filter(function(t){return t.side==='div'&&provNat(t)==='pend'});if(!l.length)return '';
+  return '<div class="warn"><b>'+l.length+(l.length>1?' proventos sem classificação':' provento sem classificação')+'.</b> Entram no total recebido, mas não como dividendo nem como JCP.'+l.map(function(t){return '<br>'+esc(t.ticker)+' · '+fmtDate(t.date)+' · '+brl.format(t.price)+' · <button type="button" class="link" data-edit="'+esc(t.id)+'">Classificar</button>'}).join('')+'</div>'}
 /* quanto do bruto sobra: EUA retém 30%; JCP, 17,5% a partir de 2026 (15% antes); dividendo do Brasil, nada */
-function divSobra(t,k){return t.market==='US'?0.7:k==='D'?1:t.date>='2026-01-01'?0.825:0.85}
+function divSobra(t,k){return t.market==='US'?0.7:k==='D'||k==='R'?1:t.date>='2026-01-01'?0.825:0.85}
 function divDup(a,b){if(a.ticker!==b.ticker||a.market!==b.market||Math.abs(dayDiff(a.date,b.date))>7)return false;
   var ka=divTipo(a),kb=divTipo(b);if(ka&&kb&&ka!==kb)return false;
   if(a.pr>0&&b.pr>0&&Math.abs(a.pr-b.pr)>0.02*Math.max(a.pr,b.pr))return false;/* valor por ação diferente = outro pagamento */
@@ -15,14 +33,14 @@ function divDup(a,b){if(a.ticker!==b.ticker||a.market!==b.market||Math.abs(dayDi
 /* sem dúvida: mesmo tipo informado nos dois, mesmo dia, um deles é o automático sem confirmar e o valor bate (líquido ou bruto);
    tipo não informado ou retido diferente nos dois = dúvida */
 function divIgual(a,b){var p=function(x,y){return x>0&&y>0&&Math.abs(x-y)<=0.02};if(!divTipo(a)||divTipo(a)!==divTipo(b))return false;if(a.irExt>0&&b.irExt>0&&!p(a.irExt,b.irExt))return false;
-  return a.date===b.date&&(divEst(a)||divEst(b))&&(p(a.price,b.price)||p(a.bruto,b.bruto))}
+  return a.date===b.date&&(divSolto(a)||divSolto(b))&&(p(a.price,b.price)||p(a.bruto,b.bruto))}
 function divKey(a,b){return [a.id,b.id].sort().join('+')}
 function divFp(t){return [t.ticker,t.market,t.date,t.price,divTipo(t)].join('|')}
 function divR(k){return ((S.irx||{}).resp||{})[k]}
 function divDif(k){var r=divR(k);return !!r&&r.r==='dif'}
 /* o seu "é o mesmo" vale enquanto o lançamento que ficou não mudou, ou enquanto os dois ainda se parecem */
 function divVale(of,t){var r=divR(divKey(of,t));return !!r&&r.r==='mesmo'&&(r.fp===divFp(of)||divDup(of,t))}
-function divLista(){return S.trades.filter(function(t){return t.side==='div'}).sort(function(a,b){var x=divEst(a)?1:0,y=divEst(b)?1:0;/* os seus e os confirmados primeiro */
+function divLista(){return S.trades.filter(function(t){return t.side==='div'}).sort(function(a,b){var x=divSolto(a)?1:0,y=divSolto(b)?1:0;/* os seus e os confirmados primeiro */
   return x!==y?x-y:a.date!==b.date?(a.date<b.date?-1:1):String(a.id)<String(b.id)?-1:1})}
 function divPoe(it){S.dvx=(S.dvx||[]).filter(function(x){return x.tr.id!==it.tr.id}).concat([it]);S.pend.push({t:'dvx',id:it.tr.id,v:it})}
 function divGuarda(t,of,st,extra){var it={tr:t,of:of.id,st:st},k;for(k in extra||{})it[k]=extra[k];S.trades=S.trades.filter(function(x){return x.id!==t.id});S.pend.push({t:'del',id:t.id});divPoe(it)}
@@ -45,7 +63,7 @@ function divRec(){var n=S.pend.length,ids={},rep=[];
     if(st!==it.st||!!it.u!==vale){it.st=st;if(vale)it.u=1;else delete it.u;divPoe(it)}});
   var usado={},kept=[],resta=[];(S.dvx||[]).forEach(function(x){usado[x.of]=1});
   divLista().forEach(function(t){var meu=kept.filter(function(k){return divVale(k,t)})[0];
-    if(meu){divGuarda(t,meu,'mesmo',{u:1});usado[meu.id]=1}else if(divEst(t))resta.push(t);else kept.push(t)});
+    if(meu){divGuarda(t,meu,'mesmo',{u:1});usado[meu.id]=1}else if(divSolto(t))resta.push(t);else kept.push(t)});
   /* automáticos: cada lançamento que fica absorve no máximo um; primeiro os idênticos, depois os parecidos (o de valor mais próximo) */
   var livre=function(t){return kept.filter(function(k){return !usado[k.id]&&!divDif(divKey(k,t))&&divDup(k,t)})};
   resta=resta.filter(function(t){var of=livre(t).filter(function(k){return divIgual(k,t)})[0];if(!of)return true;divGuarda(t,of,'mesmo');usado[of.id]=1;return false});
@@ -70,16 +88,16 @@ function divImporta(lista,fm){var ini=S.pend.length,vistos={};
   var E=S.trades.filter(function(t){return t.side==='div'&&(t.auto||t.conf)}).concat((S.dvx||[]).map(function(x){return x.tr}).filter(function(t){return t.auto||t.conf}));
   var par={},usadoC={},ganhou=function(e,c){par[e.id]=c;usadoC[c.id]=1},novos=[],rev=[];
   /* 1) igual ao que já existe */
-  E.forEach(function(e){var c=C.filter(function(c){return !usadoC[c.id]&&divMesmoEvento(e,c)&&e.date===c.date&&(e.pr>0?Math.abs(e.pr-c.pr)<1e-9:e.id===c.id)})[0];if(c)ganhou(e,c)});
+  E.forEach(function(e){var o=divOrig(e),c=C.filter(function(c){return !usadoC[c.id]&&divMesmoEvento(o,c)&&o.date===c.date&&(o.pr>0?Math.abs(o.pr-c.pr)<1e-9:e.id===c.id)})[0];if(c)ganhou(e,c)});
   /* 2) mesmo anúncio com outro valor ou outra data, e o antigo sumiu da fonte: é revisão, não um segundo pagamento */
-  var pares=[];E.forEach(function(e){if(!par[e.id])C.forEach(function(c){if(!usadoC[c.id]&&divMesmoEvento(e,c))pares.push([e,c,Math.abs((e.pr||0)-c.pr)])})});
+  var pares=[];E.forEach(function(e){if(par[e.id])return;var o=divOrig(e);C.forEach(function(c){if(!usadoC[c.id]&&divMesmoEvento(o,c))pares.push([e,c,Math.abs((o.pr||0)-c.pr)])})});
   pares.sort(function(a,b){return a[2]-b[2]}).forEach(function(p){var e=p[0],c=p[1];if(par[e.id]||usadoC[c.id])return;ganhou(e,c);
-    if(!e.auto||e.conf)return;/* confirmado por você: o informe vale mais que a fonte */
+    if(!e.auto||e.conf||e.ed)return;/* confirmado ou editado por você: vale mais que a fonte */
     divRevisa(e,c);rev.push(e);var it=(S.dvx||[]).filter(function(x){return x.tr.id===e.id})[0];if(it)divPoe(it);else{S.pend.push({t:'del',id:e.id});S.pend.push({t:'add',tr:e})}});
   /* 3) o que sobrou é novo (um id que já existe foi editado por você: não volta) */
   C.forEach(function(c){if(!usadoC[c.id]&&!divTem(c.id)){S.trades.push(c);S.pend.push({t:'add',tr:c});novos.push(c)}});
   /* 4) sobra antiga de um anúncio que já está representado (ex.: outro aparelho lançou o valor anterior): guarda */
-  E.forEach(function(e){if(par[e.id]||!e.auto||e.conf||!divAcha(e.id))return;
+  E.forEach(function(e){if(par[e.id]||!e.auto||e.conf||e.ed||!divAcha(e.id))return;
     var irmao=E.filter(function(x){return x!==e&&par[x.id]&&divMesmoEvento(x,e)})[0];if(!irmao)return;
     var of=divAcha(irmao.id)||divAcha(((S.dvx||[]).filter(function(x){return x.tr.id===irmao.id})[0]||{}).of);
     if(of&&of.id!==e.id&&!divDif(divKey(of,e)))divGuarda(e,of,'mesmo',{rev:1,fp:divFp(of)})});
@@ -89,7 +107,7 @@ function divImporta(lista,fm){var ini=S.pend.length,vistos={};
   if(msg){$('status').className='msg muted';$('status').textContent=msg}
   return novos.length}
 function divTem(id){return S.trades.some(function(t){return t.id===id})||(S.dvx||[]).some(function(x){return x.tr.id===id})}
-function divDupHtml(){var h='',m=function(t,v){return (t.market==='US'?usd:brl).format(v)},um=function(t){return fmtDate(t.date)+' · '+(t.market==='BR'?divTipo(t)==='J'?'JCP ':divTipo(t)==='D'?'Dividendo ':'(tipo não informado) ':'')+m(t,t.price)+(divEst(t)?' (automático, estimado)':'')},
+function divDupHtml(){var h='',m=function(t,v){return (t.market==='US'?usd:brl).format(v)},um=function(t){return fmtDate(t.date)+' · '+(t.market==='BR'?provNat(t)==='pend'?'(tipo não informado) ':PROVN[provNat(t)]+' ':'')+m(t,t.price)+(divEst(t)?' (automático, estimado)':'')},
     bt=function(a,k,l){return '<button type="button" class="link" data-ird="'+a+':'+esc(k)+'">'+l+'</button>'},ok=[];
   (S.dvx||[]).forEach(function(it){var of=divAcha(it.of);if(!of)return;var k=divKey(of,it.tr);
     if(it.st==='mesmo'){ok.push(esc(it.tr.ticker+' '+fmtDate(it.tr.date))+' '+bt('dif',k,'desfazer'));return}
