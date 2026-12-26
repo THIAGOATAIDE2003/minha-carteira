@@ -76,7 +76,9 @@ function divEdita(old,f){var n={},k,mesmo=old.ticker===f.ticker&&old.market===f.
     if(!mesmo||n.price!==old.price){delete n.pq;delete n.pr}}
   return n}
 function newId(){return EDIT||Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
-function dropEdit(){if(!EDIT)return;var id=EDIT;S.trades=S.trades.filter(function(x){return x.id!==id});S.pend.push({t:'del',id:id})}
+/* 'mt' só muda quando algo mudou de verdade: salvar sem mexer deixa o registro igual */
+function marcaEdicao(n){var o=S.trades.filter(function(x){return x.id===EDIT})[0];if(!o)return;if(o.mt)n.mt=o.mt;if(JSON.stringify(o,Object.keys(o).sort())!==JSON.stringify(n,Object.keys(n).sort()))n.mt=Date.now()}
+function dropEdit(){if(!EDIT)return;var id=EDIT,old=S.trades.filter(function(x){return x.id===id})[0];S.trades=S.trades.filter(function(x){return x.id!==id});S.pend.push(old?opDel(old):{t:'del',id:id})}
 function endEdit(){EDIT=null;$('f-submit').textContent='Lançar';$('f-cancel').hidden=true;$('newbox').querySelector('summary').textContent='Novo lançamento'}
 function startEdit(id){
   var t=S.trades.filter(function(x){return x.id===id})[0];if(!t)return;
@@ -151,7 +153,7 @@ $('addform').addEventListener('submit',function(e){
     var rt={id:newId(),side:'rf',market:'RF',ticker:$('f-ticker').value.trim().slice(0,40),date:$('f-date').value,qty:1,price:parseNum($('f-price').value),fx:1,
       pct:parseNum($('f-pct').value),venc:$('f-venc').value||'',isento:$('f-isento').checked,semIof:$('f-semiof').checked};
     if(!rt.ticker||!rt.date||!(rt.price>0)||!(rt.pct>0)||rt.pct>300){m.className='msg err';m.textContent='Confira: nome, data, valor aplicado e % do CDI (ex.: 110).';return}
-    var wasE=!!EDIT;dropEdit();S.trades.push(rt);S.pend.push({t:'add',tr:rt});save();endEdit();
+    var wasE=!!EDIT;if(wasE)marcaEdicao(rt);dropEdit();S.trades.push(rt);S.pend.push({t:'add',tr:rt});save();endEdit();
     $('f-ticker').value='';$('f-price').value='';$('f-pct').value='';$('f-venc').value='';$('f-isento').checked=false;$('f-semiof').checked=false;
     ghSync();loadCDI(true);m.textContent=wasE?'Aplicação em '+rt.ticker+' alterada.':'Aplicação em '+rt.ticker+' lançada. Veja o rendimento na aba Carteira.';render();return;
   }
@@ -167,7 +169,7 @@ $('addform').addEventListener('submit',function(e){
     if(tp==='ns')t.nc=1;else{t.tipo=tp;t.tpu=1}}
   var old=EDIT?S.trades.filter(function(x){return x.id===EDIT})[0]:null;
   if(old&&old.side==='div'&&t.side==='div'){var ed=divEdita(old,t);if(typeof ed==='string'){m.className='msg err';m.textContent=ed;return}t=ed}
-  var wasE2=!!EDIT;dropEdit();S.trades.push(t);S.pend.push({t:'add',tr:t});endEdit();divRec();
+  var wasE2=!!EDIT;if(wasE2)marcaEdicao(t);dropEdit();S.trades.push(t);S.pend.push({t:'add',tr:t});endEdit();divRec();
   if(us&&t.date===today()&&fxCustom&&!wasE2)S.fx={rate:t.fx,at:Date.now(),src:'manual'};
   save();
   $('f-ticker').value='';$('f-qty').value='';$('f-price').value='';$('f-taxa').value='';$('f-tp').value='';$('f-bru').value='';$('f-irx').value='';fxCustom=false;$('f-fx').value='';
@@ -260,7 +262,7 @@ document.addEventListener('click',function(e){
     $('status').className='msg muted';$('status').textContent='Resgate de '+ap.ticker+' lançado: '+sgn(vv-ap.price)+' de resultado.';
   }
   else if(t.dataset&&t.dataset.del){
-    if(t.dataset.arm){var did=t.dataset.del;var gone=S.trades.filter(function(x){return x.id===did||x.ref===did}).map(function(x){return x.id});S.trades=S.trades.filter(function(x){return gone.indexOf(x.id)<0});gone.forEach(function(g){S.pend.push({t:'del',id:g})});divRec();/* excluiu o que contava: o repetido guardado volta */save();render();ghSync()}
+    if(t.dataset.arm){var did=t.dataset.del;var sai=S.trades.filter(function(x){return x.id===did||x.ref===did});S.trades=S.trades.filter(function(x){return sai.indexOf(x)<0});sai.forEach(function(x){S.pend.push(opDel(x))});divRec();/* excluiu o que contava: o repetido guardado volta */save();render();ghSync()}
     else{t.dataset.arm='1';t.textContent='Confirmar exclusão?';setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent='Excluir'}},3000)}
   }
 });

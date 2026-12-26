@@ -13,10 +13,15 @@ function ghReq(method,body,path){
     .then(function(x){if(!x.ok&&x.status!==404&&x.status!==409)logErro('nuvem GitHub','HTTP '+x.status+(x.j&&x.j.message?' '+x.j.message:''));return x},function(e){clearTimeout(to);logErro('nuvem GitHub',errMsg(e,15));throw e});
 }
 function applyOps(trades,ops){
+  /* 'base' = como o lançamento estava quando foi editado aqui. Mudou na nuvem (e não foi por uma gravação deste aparelho): não apaga por cima. */
   var out=trades.filter(function(x){return x&&typeof x==='object'&&x.id&&x.date});
   ops.forEach(function(o){
     if(o.t==='add'&&o.tr&&!out.some(function(x){return x.id===o.tr.id}))out.push(o.tr);
-    else if(o.t==='del')out=out.filter(function(x){return x.id!==o.id});
+    else if(o.t==='del'){var cur=out.filter(function(x){return x.id===o.id})[0];
+      if(cur&&o.base!==undefined&&(cur.mt||0)!==o.base&&!ops.some(function(a){return a.t==='add'&&a.tr&&a.tr.id===o.id&&a.tr.mt&&a.tr.mt===cur.mt})){
+        var tentou=ops.slice(ops.indexOf(o)+1).filter(function(a){return a.t==='add'&&a.tr&&a.tr.id===o.id})[0];
+        if(!tentou||tentou.tr.mt!==cur.mt)provConflito(cur,tentou&&tentou.tr);return}
+      out=out.filter(function(x){return x.id!==o.id})}
   });
   return out;
 }
@@ -33,7 +38,10 @@ function applyPx(f,ops){var o=JSON.parse(JSON.stringify(f||{}));ops.forEach(func
 function applyCfg(d,ops,k){k=k||'alvos';var a=d[k]||null;ops.forEach(function(x){if(x.t==='cfg'&&x.k===k)a=x.v});return a}
 function ghAdopt(d){
   S.mclose=applyPx(d.fechamentos,S.pend||[]);S.alvos=null;var nm2=applyCfg(d,S.pend||[],'metas');if(nm2)S.metas=nm2;var nw2=applyCfg(d,S.pend||[],'watch');if(nw2)S.watch=nw2;var ni2=applyCfg(d,S.pend||[],'idx');if(ni2)S.idxSel=ni2;var np2=applyCfg(d,S.pend||[],'perfil');if(np2)S.perfil=np2;var nt3=applyCfg(d,S.pend||[],'teses');if(nt3)S.teses=nt3;var ne3=applyEventos(d.eventos,S.pend||[]);if(ne3)S.eventos=ne3;var ant=(S.pend||[]).length;ghReenvia(d);var reenvia=S.pend.length>ant,antes0=JSON.stringify(S.irx||null);var nx3=applyIrx(d.irx||S.irx,S.pend||[]);if(nx3)S.irx=nx3;var np3=applyCfg(d,S.pend||[],'plano');if(np3!==null||(S.pend||[]).some(function(x){return x.t==='cfg'&&x.k==='plano'}))S.plano=np3;
-  var tr=applyOps(Array.isArray(d.trades)?d.trades:[],S.pend||[]);
+  var vindos=Array.isArray(d.trades)?d.trades:[],rest=provRestaura(vindos,d.prov||S.prov);
+  /* arquivo ainda sem a proteção, ou regravado por versão antiga: grava de novo com ela */
+  if((rest!==vindos||(d.esquema||1)<ESQUEMA&&vindos.some(function(t){return t.side==='div'}))&&!S.pend.some(function(o){return o.t==='selo'})){S.pend.push({t:'selo'});reenvia=true}
+  var tr=applyOps(rest,S.pend||[]);if(d.prov)S.prov=d.prov;
   var before=JSON.stringify([S.trades,S.cambio||[],S.dvx||[]]);
   S.trades=tr;S.dvx=applyDvx(d.dvx===undefined?S.dvx:d.dvx,S.pend||[]);if(Array.isArray(d.cambio))S.cambio=applyCam(d.cambio,S.pend||[]);save();
   if(divRec()||reenvia)ghSync();
@@ -52,7 +60,9 @@ function ghRound(attempt){
     var remote,sha=null;
     if(!r.ok)throw {status:r.status};
     GH.readOk=true;
-    remote=JSON.parse(r.txt!=null?r.txt:b64dec(r.j.content||''));sha=r.j.sha;ghBackup(r);
+    remote=JSON.parse(r.txt!=null?r.txt:b64dec(r.j.content||''));sha=r.j.sha;
+    if((remote.esquema||1)>ESQUEMA)throw {esquema:1};/* gravado por uma versão mais nova: este app não escreve por cima */
+    ghBackup(r);
     if(!S.ghInit){
       var ids={};(remote.trades||[]).forEach(function(x){ids[x.id]=1});
       S.trades.forEach(function(x){if(!ids[x.id]&&!/^n\d{3}$/.test(x.id)&&!S.pend.some(function(o){return o.tr&&o.tr.id===x.id}))S.pend.push({t:'add',tr:x})});
@@ -60,9 +70,10 @@ function ghRound(attempt){
     }
     var pend=(S.pend||[]).slice();
     if(!pend.length){ghAdopt(remote);return}
-    var data=Object.assign({},remote,{versao:1,atualizadoEm:new Date().toISOString(),trades:applyOps(remote.trades||[],pend),fechamentos:applyPx(remote.fechamentos,pend),cambio:applyCam(remote.cambio,pend)});delete data.alvos;var dx=applyDvx(remote.dvx===undefined?S.dvx:remote.dvx,pend);if(dx.length||remote.dvx)data.dvx=dx;/* a divisão antiga das Metas saiu (1.140.2): some da nuvem na próxima gravação */var m2=applyCfg(remote,
+    var data=Object.assign({},remote,{versao:1,atualizadoEm:new Date().toISOString(),trades:applyOps(provRestaura(remote.trades||[],remote.prov||S.prov),pend),fechamentos:applyPx(remote.fechamentos,pend),cambio:applyCam(remote.cambio,pend)});delete data.alvos;var dx=applyDvx(remote.dvx===undefined?S.dvx:remote.dvx,pend);if(dx.length||remote.dvx)data.dvx=dx;/* a divisão antiga das Metas saiu (1.140.2): some da nuvem na próxima gravação */var m2=applyCfg(remote,
 pend,'metas');if(m2)data.metas=m2;var w2=applyCfg(remote,pend,'watch');if(w2)data.watch=w2;var i2=applyCfg(remote,pend,'idx');if(i2)data.idx=i2;var p2=applyCfg(remote,pend,'perfil');if(p2)data.perfil=p2;var t3=applyCfg(remote,pend,'teses');if(t3)data.teses=t3;
 var e3=applyEventos(remote.eventos,pend);if(e3)data.eventos=e3;var x3=applyIrx(remote.irx||S.irx,pend);if(x3)data.irx=x3;if(pend.some(function(x){return x.t==='cfg'&&x.k==='plano'}))data.plano=applyCfg(remote,pend,'plano');
+    data.esquema=ESQUEMA;data.prov=provSela(data.trades,remote.prov||S.prov);
     var body={message:'App: '+pend.length+(pend.length>1?' alterações':' alteração'),content:b64enc(JSON.stringify(data,null,1)+'\n'),sha:sha,branch:'main'};
     return ghReq('PUT',body).then(function(w){
       if((w.status===409||w.status===422)&&attempt<3)return new Promise(function(r){setTimeout(r,1500*(attempt+1))}).then(function(){return ghRound(attempt+1)});
@@ -79,6 +90,7 @@ function ghSync(manual){
     var st=e&&e.status,jsErr=!st&&e&&e.message&&e.name!=='AbortError'&&!/fetch|network|Load failed|NetworkError/i.test(e.message);
     GH.hard=st===401||st===403||st===404||!!jsErr;
     GH.err=st===401?'A chave do GitHub não foi aceita (errada ou vencida). Crie outra e cole em Ajustes.':st===403||(st===404&&GH.readOk)?'A chave do GitHub só tem permissão de leitura. No GitHub, edite a chave e mude "Conteúdo" para "Leitura e gravação".':st===404?'Não achei o repositório '+ghRepo()+' com essa chave. Confira o nome e se a chave dá acesso a ele.':'Sem conexão com o GitHub agora. Suas alterações ficam guardadas aqui e eu tento de novo.';
+    if(e&&e.esquema){GH.hard=true;GH.err='Os dados na nuvem foram salvos por uma versão mais nova do app. Feche e abra o app para atualizar; suas alterações ficam guardadas aqui.'}
     if(jsErr)GH.err='O app teve um erro ao salvar na nuvem ('+String(e.message).slice(0,120)+'). Me mande um print desta mensagem.';
     if(!GH.hard&&(GH.retry||0)<6){GH.retry=(GH.retry||0)+1;setTimeout(function(){ghSync()},20000*GH.retry)}
     if(manual)warnIn(GH.err);

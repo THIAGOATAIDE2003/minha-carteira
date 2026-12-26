@@ -73,7 +73,10 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   s = await rev([pay('2026-09-22', 1)], [pay('2026-09-22', 1.03)], [man('m', 7)]);
   ok(iguais(s, 35) && s.ext === 1 && s.fora.length === 1, 'P1f. revisão de um automático guardado como repetido: continua contando só o seu', s);
   s = await rev([pay('2026-08-20', 1, '2026-08-14')], [pay('2026-09-22', 1, '2026-08-14')]);
-  ok(iguais(s, 70) && s.ext === 2 && !s.fora.length, 'P1h. duas parcelas (mesma data-com, um mês entre elas) e a fonte deixa de listar a 1ª: a 2ª não sobrescreve a 1ª (70)', s);
+  /* mudou de propósito na 1.182.6: esse caso é igual ao de uma data revisada, então o app pergunta em vez de somar sozinho */
+  ok(iguais(s, 35) && s.ext === 1 && s.fora[0] === 'duvida' && s.aviso, 'P1h. mesma data-com, um mês depois, e a 1ª some da fonte: não sobrescreve nem soma sozinho, pergunta', s);
+  await clica('dif'); s = await telas();
+  ok(iguais(s, 70) && s.ext === 2 && !s.fora.length, 'P1h2. "São dois diferentes": as duas parcelas contam (70)', s);
   /* P2 — linha repetida na resposta */
   await setup([], [pay('2026-09-22', 1), pay('2026-09-22', 1)]); await busca(); s = await telas();
   ok(iguais(s, 35) && s.ext === 1 && !s.fora.length, 'P2a. linha repetida na API: R$ 35 logo na primeira busca (nem zero, nem 70)', s);

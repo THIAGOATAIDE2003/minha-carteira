@@ -110,7 +110,7 @@ function rfAcerta(id){var t=S.trades.filter(function(x){return x.id===id})[0],in
   var lo=1,hi=300;if(liq(hi)<v||liq(lo)>v){RFAOK={id:id,err:1,msg:'Esse saldo não bate com nenhuma taxa entre 1% e 300% do CDI. Confira o valor.'};m.className='small err';m.textContent=RFAOK.msg;return}
   for(var i=0;i<60;i++){var md=(lo+hi)/2;if(liq(md)<v)lo=md;else hi=md}
   var p=Math.round((lo+hi)/2*100)/100,nt={},k;for(k in t)nt[k]=t[k];nt.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);nt.pct=p;
-  S.trades=S.trades.filter(function(x){return x.id!==id});S.pend.push({t:'del',id:id});S.trades.push(nt);S.pend.push({t:'add',tr:nt});RFAOK={id:nt.id,msg:'Pronto: a taxa passou de '+num(t.pct,2)+'% para '+num(p,2)+'% do CDI. O líquido de hoje agora bate com o banco.'};save();render();ghSync();
+  S.trades=S.trades.filter(function(x){return x.id!==id});nt.mt=Date.now();S.pend.push(opDel(t));S.trades.push(nt);S.pend.push({t:'add',tr:nt});RFAOK={id:nt.id,msg:'Pronto: a taxa passou de '+num(t.pct,2)+'% para '+num(p,2)+'% do CDI. O líquido de hoje agora bate com o banco.'};save();render();ghSync();
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rfacerta]');if(b)rfAcerta(b.getAttribute('data-rfacerta'))});
 /* saldo único do lugar: um só % do CDI para as aplicações abertas de mesmo nome, até o líquido somado bater com o banco */
@@ -125,7 +125,7 @@ function rfAcertaGrupo(id){var t0=S.trades.filter(function(x){return x.id===id})
   for(var i=0;i<60;i++){var md=(lo+hi)/2;if(liq(md)<v)lo=md;else hi=md}
   var p=Math.round((lo+hi)/2*100)/100;
   l.forEach(function(t,i){var nt={},q;for(q in t)nt[q]=t[q];nt.id=Date.now().toString(36)+i+Math.random().toString(36).slice(2,5);nt.pct=p;
-    S.trades=S.trades.filter(function(x){return x.id!==t.id});S.pend.push({t:'del',id:t.id});S.trades.push(nt);S.pend.push({t:'add',tr:nt})});
+    S.trades=S.trades.filter(function(x){return x.id!==t.id});nt.mt=Date.now();S.pend.push(opDel(t));S.trades.push(nt);S.pend.push({t:'add',tr:nt})});
   RFAOK={g:k,msg:'Pronto: agora tudo rende '+num(p,2)+'% do CDI e o líquido somado bate com o banco.'};save();render();ghSync();
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rfgrupo]');if(b)rfAcertaGrupo(b.getAttribute('data-rfgrupo'))});

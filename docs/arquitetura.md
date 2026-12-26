@@ -1060,3 +1060,12 @@ Aba Carteira › Câmbio em cartões coloridos (CSS "1.159.0: Câmbio novo" em `
 ### 1.181.2 — cotações ao voltar para o app
 - `visibilitychange`: chama `tpLive()` (faixa) e `doRefresh(true)` quando a última busca tem mais de 1 min.
 - Robô (repo de dados, `scripts/noticias.py`): `mesma()` junta manchetes do mesmo fato, o id do grupo fica estável e as listas "mínima/máxima de 52 semanas" saem.
+
+### 1.182.6 — proteção na nuvem, FII pelo setor, data revisada (`js/protege.js`)
+- `brTipo`: setor "Fundos imobiliários" de `MD.d.sect` é FII (antes virava ação). UNITS e CKETF valem antes.
+- Nuvem: `esquema`=2 e `prov` (cópia dos campos de cada provento) no carteira.json; `sv` marca o registro. Sem `sv` e com cópia = regravado por versão antiga: `provRestaura` devolve os campos e avisa (`S.avisos`). `esquema` maior que o do app: não grava.
+- `mt` (hora da edição) + `base` no `del` (`opDel`): alteração ou exclusão feita sobre cópia velha é recusada e informada.
+- Limites: a versão antiga em si não é bloqueada (a proteção age quando um app novo sincroniza); excluir num aparelho e editar no outro ainda ressuscita o lançamento.
+- `divImporta` 2b: o antigo sumiu da fonte e surgiu outro do mesmo anúncio com data >15 dias diferente: fica em `S.dvx` como dúvida (`rev`,`dt`).
+- Devolução de capital: natureza própria, fora dos isentos; não altera custo (tratamento fiscal pendente de validação).
+- Teste: `tests/protege.js` (CI).
