@@ -152,6 +152,23 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   const vt4 = await pg.evaluate(() => { PT.v = { '2026-03-02': 5, '2026-06-22': 5.5, '2026-09-01': 5.5, '2026-12-01': 5.4 }; PT.c = { '2026-03-02': 4.98, '2026-06-22': 5.4, '2026-09-01': 5.45, '2026-12-01': 5.38 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); const a = vendaCalc(compute()).segs.filter(s => s.k === 'us')[0]; return { irF: a.irF, irV: a.irV, html: vendaHtml(compute()) } });
   ok(vt4.irV === true && /desatualizada/.test(vt4.html), 'A12. cotação de 01/12 (7 dias antes de hoje, dentro dos 10 dias): marcada como desatualizada na tela', [vt4.irV]);
   ok(vt3.b[0] === 0 && /NÃO é cálculo fiscal/.test(vt3.html2), 'A13. sem dólar oficial: a venda total usa a conta simples e diz que NÃO é cálculo fiscal', vt3.b);
+  /* 1.182.7 — Bens e Direitos do exterior: custo fiscal pela PTAX de venda (P&R IRPF 2026, 474), igual à aba Exterior, nunca o câmbio do banco */
+  const bp = await pg.evaluate(() => {
+    const B = (id, date, qty, price, fx) => ({ id, side: 'buy', market: 'US', ticker: 'VT', qty, price, date, fx });
+    S.trades = [B('a', '2025-03-03', 10, 100, 5.2), B('b', '2026-03-02', 10, 120, 5.9), { id: 's', side: 'sell', market: 'US', ticker: 'VT', qty: 5, price: 130, date: '2026-09-01', fx: 6 },
+      { id: 'br', side: 'buy', market: 'BR', ticker: 'ITUB4', qty: 10, price: 30, date: '2026-03-02', fx: 1 }, { id: 'rf', side: 'rf', market: 'RF', ticker: 'CDB X', qty: 1, price: 1000, pct: 100, date: '2026-03-02', fx: 1 }];
+    PT.v = { '2025-03-03': 5, '2026-03-02': 5.5, '2026-09-01': 5.6 }; PT.c = { '2025-03-03': 4.9, '2026-03-02': 5.4, '2026-09-01': 5.5 }; PT.kv = Object.keys(PT.v).sort(); PT.kc = Object.keys(PT.c).sort(); PT.at = Date.now(); PT.tried = Date.now();
+    const pick = d => bensEm(d).map(p => [p.tk, p.q, p.c === null ? null : +p.c.toFixed(2)]);
+    const tela = () => { IRS = 'br'; IRY = '2026'; IRDOP = 1; renderIR(); return document.querySelector('#irdec').textContent.replace(/\s+/g, ' ') };
+    const r = { y25: pick('2025-12-31'), y26: pick('2026-12-31'), ext: irExtData().pos.VT.cB, t: tela() };
+    PT.v = { '2026-03-02': 5.5, '2026-09-01': 5.6 }; PT.kv = Object.keys(PT.v).sort();
+    r.sem = pick('2026-12-31'); r.t2 = tela(); return r });
+  const vtc = x => (x.find(i => i[0] === 'VT') || [])[2];
+  ok(vtc(bp.y25) === 5000 && vtc(bp.y26) === 8700, 'BP1. custo por PTAX de venda, médio e por ano: 31/12/25 = 10×100×5 = 5.000; 31/12/26 = (5.000 + 6.600) × 15/20 = 8.700 (pelo câmbio do banco seria 9.210)', [bp.y25, bp.y26]);
+  ok(near(bp.ext, 8700) && /R\$\s?8\.700,00/.test(bp.t) && !/9\.210/.test(bp.t), 'BP2. o mesmo custo da aba Exterior, também na tela', bp.ext);
+  ok(vtc(bp.sem) === null && /Falta o dólar PTAX/.test(bp.t2) && /—/.test(bp.t2) && !/9\.210|8\.700/.test(bp.t2), 'BP3. sem PTAX de uma compra: aviso e traço, sem trocar pelo câmbio do banco', bp.sem);
+  ok(['ITUB4', 'CDB X'].every(k => bp.sem.find(i => i[0] === k)) && bp.sem.find(i => i[0] === 'ITUB4')[2] === 300 && bp.sem.find(i => i[0] === 'CDB X')[2] === 1000, 'BP4. Brasil e renda fixa não mudam', bp.sem);
+  ok(/PTAX de venda/.test(bp.t) && !/cotação de compra/.test(bp.t), 'BP5. texto: PTAX de venda, sem "compra"', bp.t.slice(0, 250));
   /* telas */
   await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02', fx: 5.2 }, { id: 'd', side: 'div', market: 'US', ticker: 'VT', qty: 1, price: 14, bruto: 20, irExt: 6, date: '2026-06-22', fx: 5.5 }]; PT.v = {}; PT.c = {}; PT.kv = []; PT.kc = []; PT.at = 0; PT.tried = Date.now(); IRY = '2026'; IRS = 'ex'; showTab('ativos'); try { showSub && showSub('ir') } catch (e) { } renderIR() });
   let t1 = await pg.evaluate(() => document.getElementById('irtab').textContent);

@@ -143,15 +143,15 @@
     "custo": 2790.9
    },
    {
-    "tk": "VT",
-    "q": 20,
-    "custo": 11050,
-    "custoUS": 2100
-   },
-   {
     "tk": "CDB Banco X",
     "q": 1,
     "custo": 1000
+   },
+   {
+    "tk": "VT",
+    "q": 20,
+    "custo": null,
+    "custoUS": 2100
    }
   ]
  },

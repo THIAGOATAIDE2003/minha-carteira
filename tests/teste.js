@@ -180,7 +180,7 @@ function contasAMao(F, P) {
   /* Bens e Direitos em 31/12/2025 (com taxas no custo, regra da Receita) */
   const bens = k => F.bens.itens.find(x => x.tk === k) || {};
   confere('Bens: ITUB4 custo', bens('ITUB4').custo, (100 * 30.015 + 50 * 33) * 90 / 150);
-  confere('Bens: VT custo em reais', bens('VT').custo, cB); confere('Bens: VT custo em dólar', bens('VT').custoUS, 2100);
+  confere('Bens: VT sem PTAX não mostra custo (1.182.7: nunca o câmbio do banco)', bens('VT').custo, null); confere('Bens: VT custo em dólar', bens('VT').custoUS, 2100);
   confere('Bens: CDB', bens('CDB Banco X').custo, 1000); confere('Bens: sem as vendidas', F.bens.itens.length, 3);
   /* funções soltas */
   return P.evaluate(() => { const A = window.__aporte;

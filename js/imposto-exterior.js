@@ -35,10 +35,11 @@ function irOrd(a,b){if(a.date!==b.date)return a.date<b.date?-1:1;var r=function(
 var IR_NOVO='2024-01-01';/* a Lei 14.754/2023 vale para rendimentos e ganhos a partir de 2024; antes, regime anterior */
 /* a apuração. extra = vendas de mentira (para o "se vendesse tudo"). Devolve ganhos, dividendos, créditos e imposto de cada ano a partir de 2024.
    Compras de antes de 2024 entram só no custo fiscal (cotação de VENDA do dia); vendas e dividendos de antes de 2024 não entram no imposto novo. */
-function irExtData(extra){
+function irExtData(extra,ate){
   var all=S.trades.filter(function(t){return t.market==='US'&&(t.side==='buy'||t.side==='sell'||t.side==='div')});
   /* repetidos já saíram de S.trades (div-unico.js): o imposto soma os mesmos dividendos que a Carteira e os Proventos */
   var ts=all.concat(irxEv());(extra||[]).forEach(function(x){ts.push(x)});ts.sort(irOrd);
+  if(ate)ts=ts.filter(function(t){return t.date<=ate});
   var miss={},pos={},Y={},warn=[],sem={},pre=0,inc=[],nota=[],sub={},pt=function(m,ks,n,d){var o=ptOn(m,ks,d);if(!o){miss[n+' '+d]=1;return 0}if(o.d!==d)sub[d]=o.d;return o.r},
     ptv=function(d){return pt(PT.v,PT.kv,'venda',d)},ptc=function(d){return pt(PT.c,PT.kc,'compra',d)};
   var yr=function(y){return Y[y]||(Y[y]={y:y,ops:[],divs:[]})};
@@ -47,7 +48,7 @@ function irExtData(extra){
     if(t.side==='corp'||t.side==='abex'){irxApply(t,cx);return}
     var p=pos[t.ticker]||(pos[t.ticker]={tk:t.ticker,q:0,cU:0,cB:0}),novo=t.date>=IR_NOVO;
     var a22=t.date<='2022-12-31',em23=!a22&&t.date<='2023-12-31';
-    if(t.side==='buy'){var u=t.qty*ePx(t);p.q+=t.qty;p.cU+=u;p.cB+=u*ptv(t.date);if(a22){p.q22=p.q;p.cB22=p.cB}else if(em23)p.b23=1;return}
+    if(t.side==='buy'){var u=t.qty*ePx(t),px=ptv(t.date);p.q+=t.qty;p.cU+=u;p.cB+=u*px;if(!px)p.semPt=1;if(a22){p.q22=p.q;p.cB22=p.cB}else if(em23)p.b23=1;return}
     if(t.side==='div'){if(!novo){pre++;return}
       var irx=t.irExt||0,bu=t.bruto>0?t.bruto:t.price+irx;
       if(!(t.bruto>0)&&t.irExt==null)sem[t.ticker+' '+fmtDate(t.date)]=1;
@@ -56,7 +57,7 @@ function irExtData(extra){
     var k=q/p.q,cU=p.cU*k,cB=p.cB*k;
     if(novo){var pr=q*ePx(t),pv=ptv(t.date),g=pr*pv-cB,ge=(pr-cU)*pv;
       yr(t.date.slice(0,4)).ops.push({tk:t.ticker,d:t.date,q:q,pr:pr,cU:cU,cB:cB,pv:pv,v:pr*pv,g:g,gp:ge,gc:g-ge,sim:t.id==='~sim'})}else pre++;
-    p.cU-=cU;p.cB-=cB;p.q-=q;if(p.q<1e-9){p.q=0;p.cU=0;p.cB=0}if(a22){p.q22=p.q;p.cB22=p.cB}else if(em23)p.s23=1});
+    p.cU-=cU;p.cB-=cB;p.q-=q;if(p.q<1e-9){p.q=0;p.cU=0;p.cB=0;p.semPt=0}if(a22){p.q22=p.q;p.cB22=p.cB}else if(em23)p.s23=1});
   var ys=Object.keys(Y).sort(),carry=0,lots=[];
   ys.forEach(function(y){var o=Y[y];o.ga=0;o.pe=0;o.gp=0;o.gc=0;o.dv=0;o.dvU=0;o.ir=0;o.irU=0;var dT={},iT={};
     o.nest=0;o.ops.forEach(function(x){if(x.g>0)o.ga+=x.g;else o.pe-=x.g;o.gp+=x.gp;o.gc+=x.gc});
@@ -84,6 +85,10 @@ function irExtSim(R){
 /* dividendos de um ano pelo dólar oficial, para os painéis antigos da declaração (null se não houver cotação oficial ou se for antes de 2024) */
 function irExtFiscal(y){if(String(y)<'2024'||!PT.kv.length)return null;var D=irExtData();if(!D.ok)return null;var o=D.Y[y],r={};
   (o?o.divs:[]).forEach(function(x){var q=r[x.tk]||(r[x.tk]={b:0,ir:0});q.b+=x.b;q.ir+=x.i});return r}
+/* custo fiscal do exterior em uma data (Bens e Direitos): a MESMA conta da aba Exterior (PTAX de venda de cada compra, eventos e Abex), só com o que aconteceu até lá.
+   c = null quando falta a PTAX de alguma compra ou há evento pendente: nunca troca pelo câmbio do banco. sub = dias sem cotação em que valeu a anterior. */
+function irExtBens(ate){var D=irExtData(null,ate);return Object.keys(D.pos).filter(function(k){return D.pos[k].q>1e-9}).sort().map(function(k){var p=D.pos[k],ok=!p.semPt&&!D.inc.length;
+  return {tk:k,mk:'US',q:p.q,cu:p.cU,c:ok?p.cB:null,sub:S.trades.some(function(t){return t.ticker===k&&t.side==='buy'&&t.date<=ate&&D.sub[t.date]}),pend:D.inc.length>0}})}
 function irSeg(){return '<div class="yrs irseg" style="margin:0 0 12px"><button type="button" data-irs="br" aria-pressed="'+(IRS==='br')+'">Brasil</button><button type="button" data-irs="ex" aria-pressed="'+(IRS==='ex')+'">Exterior</button></div>'}
 function irMaio(y){var d=new Date(Date.UTC(y,5,0));while(d.getUTCDay()===0||d.getUTCDay()===6||(typeof b3Hol==='function'&&b3Hol(d.toISOString().slice(0,10))))d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
 function irExtHtml(years){
