@@ -169,6 +169,17 @@ const APP = 'file://' + path.join(__dirname, '..', 'index.html'), NOW = '2026-12
   ok(vtc(bp.sem) === null && /Falta o dólar PTAX/.test(bp.t2) && /—/.test(bp.t2) && !/9\.210|8\.700/.test(bp.t2), 'BP3. sem PTAX de uma compra: aviso e traço, sem trocar pelo câmbio do banco', bp.sem);
   ok(['ITUB4', 'CDB X'].every(k => bp.sem.find(i => i[0] === k)) && bp.sem.find(i => i[0] === 'ITUB4')[2] === 300 && bp.sem.find(i => i[0] === 'CDB X')[2] === 1000, 'BP4. Brasil e renda fixa não mudam', bp.sem);
   ok(/PTAX de venda/.test(bp.t) && !/cotação de compra/.test(bp.t), 'BP5. texto: PTAX de venda, sem "compra"', bp.t.slice(0, 250));
+  const bq = await pg.evaluate(() => {
+    const irx = S.irx;
+    S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, date: '2025-03-03', fx: 5.2 }];
+    PT.v = { '2025-03-03': 5 }; PT.c = { '2025-03-03': 4.9 }; PT.kv = ['2025-03-03']; PT.kc = ['2025-03-03']; PT.at = Date.now(); PT.tried = Date.now();
+    const pick = d => bensEm(d).map(p => [p.tk, p.q, p.c]);
+    S.irx = { corp: [{ id: 'c1', tk: 'VT', date: '2026-01-15', tipo: 'dg', de: 1, para: 2 }], abex: [], resp: {} };
+    const r = { d25: pick('2025-12-31'), d26: pick('2026-12-31') };
+    S.irx = { corp: [{ id: 'c2', tk: 'VT', date: '2026-02-02', tipo: 'troca', novo: 'XX', de: 1, para: 1 }], abex: [], resp: {} };
+    r.p25 = pick('2025-12-31'); r.p26 = pick('2026-12-31'); S.trades.push({ id: 'z', side: 'buy', market: 'BR', ticker: 'ITUB4', qty: 1, price: 30, date: '2026-03-02', fx: 1 }); IRS = 'br'; IRY = '2026'; IRDOP = 1; renderIR(); r.t = document.querySelector('#irdec').textContent; S.irx = irx; return r });
+  ok(bq.d25[0][1] === 10 && bq.d26[0][1] === 20 && near(bq.d25[0][2], 5000) && near(bq.d26[0][2], 5000), 'BP6. desdobramento registrado: dobra a quantidade a partir da data, custo total igual', bq);
+  ok(near(bq.p25[0][2], 5000) && bq.p26[0][2] === null && /registro pendente/.test(bq.t), 'BP7. registro pendente: aviso e traço a partir da data dele; o ano anterior continua calculado', bq);
   /* telas */
   await pg.evaluate(() => { S.trades = [{ id: 'a', side: 'buy', market: 'US', ticker: 'VT', qty: 10, price: 100, fees: 0, date: '2026-03-02', fx: 5.2 }, { id: 'd', side: 'div', market: 'US', ticker: 'VT', qty: 1, price: 14, bruto: 20, irExt: 6, date: '2026-06-22', fx: 5.5 }]; PT.v = {}; PT.c = {}; PT.kv = []; PT.kc = []; PT.at = 0; PT.tried = Date.now(); IRY = '2026'; IRS = 'ex'; showTab('ativos'); try { showSub && showSub('ir') } catch (e) { } renderIR() });
   let t1 = await pg.evaluate(() => document.getElementById('irtab').textContent);

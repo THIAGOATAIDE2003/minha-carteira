@@ -1069,3 +1069,7 @@ Aba Carteira › Câmbio em cartões coloridos (CSS "1.159.0: Câmbio novo" em `
 - `divImporta` 2b: o antigo sumiu da fonte e surgiu outro do mesmo anúncio com data >15 dias diferente: fica em `S.dvx` como dúvida (`rev`,`dt`).
 - Devolução de capital: natureza própria, fora dos isentos; não altera custo (tratamento fiscal pendente de validação).
 - Teste: `tests/protege.js` (CI).
+
+## Falha preexistente conhecida nos testes (27/12/2026)
+
+`tests/cambio-c.js`, item C6 ("ls idêntico à 1.83.6"): passa sozinho e falha de forma intermitente com vários testes rodando ao mesmo tempo. Reproduzida na main 8e3f604 (1.182.6), antes da 1.182.7. Causa não investigada.
