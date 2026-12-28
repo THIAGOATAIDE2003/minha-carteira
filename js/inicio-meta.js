@@ -1,9 +1,9 @@
 /* Aporte · js/inicio-meta.js — meta do ano colada embaixo do Patrimônio total no Início (1.146.0).
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções.
-   As contas são as mesmas do quadro Metas (metasHtml em metas-aporte-imposto.js): patrimônio = ativos + saldo parado, aporte médio dos últimos 6 meses, carteira rendendo como o CDI.
+   As contas são as mesmas do quadro Metas (metasHtml em metas-aporte-imposto.js): o progresso usa o Custo dos ativos (custoAtivos, 1.183.2), aporte médio dos últimos 6 meses, carteira rendendo como o CDI.
    1.146.1: o quadro de Metas do fim do Início saiu. Tocar em "Ajustar" (MTOPEN) abre logo embaixo da meta o #metasbox só com o que não se repete: anos, renda passiva e a edição (metasHtml sem o cabeçalho e os números de cima). */
 var MTOPEN=0;
-function mtNums(R){var T=R.tot,G=mtG(),pat=T.value+T.cash,ci=mtAtual(G),ya=+today().slice(0,4);
+function mtNums(R){var G=mtG(),pat=custoAtivos(R),ci=mtAtual(G),ya=+today().slice(0,4);
   var ev=evoData(),k=ev.length,ap=0,nm=0;if(k>1){var i0=Math.max(0,k-7);ap=(ev[k-1].apl-ev[i0].apl);nm=(k-1)-i0}var apm=nm?ap/nm:0;
   var cdiM=CDI.dates.length?Math.pow(1+CDI.s[CDI.dates[CDI.dates.length-1]]/100,21)-1:0.008;
   var etaDe=function(V){if(pat>=V)return 0;if(apm<=0)return -1;var v=pat,mm=0;while(v<V&&mm<600){v=v*(1+cdiM)+apm;mm++}return mm>=600?-1:mm};
@@ -13,7 +13,7 @@ function mtNums(R){var T=R.tot,G=mtG(),pat=T.value+T.cash,ci=mtAtual(G),ya=+toda
   return o}
 /* 1.179.4: o porquê do "N meses de atraso": o prazo é dezembro do ano da meta; o ritmo é o aporte médio dos últimos meses com a carteira rendendo como o CDI */
 function mtAtrasoTx(pat,V,fal,n,e,apm,ano){var at=e-n,pl=function(k){return k+(k>1?' meses':' mês')};
-  return 'A meta é juntar '+brl.format(V)+' até dezembro de '+ano+'. Você tem '+brl.format(pat)+', então faltam '+brl.format(fal)+'. '+(n>0?'Restam '+pl(n)+' até o prazo.':'Este é o último mês do prazo.')+
+  return 'A meta é juntar '+brl.format(V)+' até dezembro de '+ano+'. Seu custo dos ativos é '+brl.format(pat)+', então faltam '+brl.format(fal)+'. '+(n>0?'Restam '+pl(n)+' até o prazo.':'Este é o último mês do prazo.')+
     ' No seu ritmo (aportando '+brl.format(apm)+' por mês, a média dos últimos meses, e a carteira rendendo como o CDI) você chega lá em '+mtMes(e)+', daqui a '+pl(e)+'. Isso é '+pl(at)+' depois do prazo. Para chegar a tempo, aumente o aporte mensal (veja "Por mês") ou ajuste a meta em "Ajustar".'}
 function mtTopo(R){if(!S.trades.length)return '';var m;try{m=mtNums(R)}catch(e){return ''}
   var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',bt='<button type="button" class="imaj" data-mtopen>'+(MTOPEN?'Fechar':'Ajustar')+'</button>';
@@ -25,7 +25,7 @@ function mtTopo(R){if(!S.trades.length)return '';var m;try{m=mtNums(R)}catch(e){
   return '<section class="imeta" aria-label="Meta de '+g.a+'"><div class="imh"><b>'+IC+'Meta '+g.a+'</b>'+st+bt+'</div>'+
     '<div class="imr"><span><b class="num pv">'+mtR(m.pat)+'</b> <span class="det">de '+mtR(m.V)+'</span></span><span class="imp">'+pf.format(m.pc*100)+'%</span></div>'+
     '<div class="meta-bar"><i style="width:'+(m.pc*100)+'%"></i></div>'+
-    '<div class="imks">'+mk('Faltam',m.done?'—':mtR(m.fal),m.done?'Você já passou da meta de '+brl.format(m.V)+'.':'Você tem '+brl.format(m.pat)+'. Faltam '+brl.format(m.fal)+' para chegar a '+brl.format(m.V)+'.')+
+    '<div class="imks">'+mk('Faltam',m.done?'—':mtR(m.fal),m.done?'Você já passou da meta de '+brl.format(m.V)+'.':'Seu custo dos ativos é '+brl.format(m.pat)+'. Faltam '+brl.format(m.fal)+' para chegar a '+brl.format(m.V)+'.')+
     mk('Por mês',m.done?'—':m.pmt==null?'—':mtR(m.pmt),m.done?'Meta já batida.':m.pmt==null?'Esse ano já acabou. Defina a meta do ano atual em Ajustar.':'Quanto aportar por mês até dezembro de '+g.a+' para chegar lá, com a carteira rendendo como o CDI ('+pf.format(m.cdiM*100)+'% ao mês).')+
     mk('No ritmo',m.done?'✓':m.apm>0&&m.e>0?mtMes(m.e,1):'—',m.done?'Meta batida.':m.apm>0?(m.e>0?'Aportando '+brl.format(m.apm)+' por mês, como nos últimos meses, e rendendo como o CDI, você chega lá em '+mtMes(m.e)+'.':'Nesse ritmo levaria mais de 50 anos.'):'Ainda não há aportes recentes para estimar.')+'</div></section>'}
 function mtAjuste(R){if(!MTOPEN||!S.trades.length)return '';return metasHtml(R).replace('<div class="panel" id="metasbox">','<div class="panel mtaj" id="metasbox">').replace(/<details( open)?>/,'<details open>')}

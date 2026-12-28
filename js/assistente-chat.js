@@ -48,7 +48,7 @@ function asCtx(q,only){var R=compute(),T=R.tot,L=[],fx=T.fxNow||0,dl=dayLbl(),SE
   try{var O=opData();if(O){var ID=O.D.filter(function(o){return o.fx&&o.fx.ok});if(ID.length)L.push('IDEIAS NOVAS (ações de qualidade dentro ou abaixo da faixa de preço justo, fora da carteira): '+ID.slice(0,6).map(function(o){return o.tk+' nota '+num(o.score,1)+', potencial até o valor justo '+asP(o.fx.espPct*100,0)+', faixa '+fxFaixa(o.fx)+', confiança '+(o.cf?o.cf.n:'?').toLowerCase()}).join('; ')+'.');
     var al=[];O.W.concat(O.M).forEach(function(o){(o.al||[]).forEach(function(a){al.push(o.tk+': '+asTxt(a[1]))})});if(al.length)L.push('ALERTAS: '+al.slice(0,6).join('; ')+'.')}}catch(e){}
   seg('lista');var wl=wlist();if(wl.length)L.push('LISTA DE ACOMPANHAMENTO: '+wl.join(', ')+'.');
-  seg('metas');var M=S.metas||{},mG=mtG(),mi=mtAtual(mG);if(mi>=0){var mV=mG[mi].v;L.push('META DE PATRIMÔNIO DO ANO (o usuário define uma por ano e pode mudar): '+asR(mV)+' até dezembro de '+mG[mi].a+(pat>=mV?' (já batida)':' (falta '+asR(mV-pat)+')')+'.')}
+  seg('metas');var M=S.metas||{},mG=mtG(),mi=mtAtual(mG);if(mi>=0){var mV=mG[mi].v,cta=custoAtivos(compute());L.push('META DE PATRIMÔNIO DO ANO (o usuário define uma por ano e pode mudar): '+asR(mV)+' até dezembro de '+mG[mi].a+(cta>=mV?' (já batida)':' (falta '+asR(mV-cta)+')')+'; o progresso usa o custo dos ativos: '+asR(cta)+'.')}
   if(M.renda&&M.renda.valor)L.push('META DE RENDA MENSAL COM PROVENTOS: '+asR(M.renda.valor)+'.');
   if(alvoCls()){var A=alvoCls();L.push('ALVOS DE APORTE: Brasil '+(A.BR||0)+'%, exterior '+(A.US||0)+'%, renda fixa '+(A.RF||0)+'%.')}
   seg('cen');try{var cn=asCenario(q);if(cn)L.push(cn)}catch(e){}

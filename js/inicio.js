@@ -45,7 +45,7 @@ function renderSummary(R){
   /* renda fixa: o rendimento creditado hoje (o do último dia útil, que entra depois da meia-noite) também conta na variação de hoje */
   var RFD=iniRF(R),dRF=RFD.d,vRF=RFD.v;
   if(vRF>0&&dRF!==0){dn+=vRF;dp+=vRF-dRF;dok++}
-  var VZ=valoriz(R),dl=dayLbl(),ctp=0,vtp=0;R.held.forEach(function(x){if(x.p.market==='US'){ctp+=x.p.cN*T.fxNow;vtp+=x.p.qty*x.P1*T.fxNow}else{ctp+=x.p.cB;vtp+=x.v}});ctp+=T.rfC;vtp+=T.rfV;
+  var VZ=valoriz(R),dl=dayLbl(),ctp=custoAtivos(R),vtp=0;R.held.forEach(function(x){vtp+=x.p.market==='US'?x.p.qty*x.P1*T.fxNow:x.v});vtp+=T.rfV;
   var pv=vtp-ctp,arrow=function(v){return '<span class="arw '+cls(v)+'">'+(Math.abs(v)<0.005?'':v>0?'▲':'▼')+'</span>'};
   var ICP='<svg viewBox="0 0 24 24"><path d="M4 11a7 6 0 0 1 13-2h2v4l-2 1-1 3h-3v-2H9v2H6l-1-3a5 5 0 0 1-1-3z"/><circle cx="15" cy="11" r="1"/></svg>';
   /* Início novo (1.135.0, js/inicio-novo.js): Patrimônio com 👁 + 6 atalhos no lugar do carrossel; mesmos números de antes */
@@ -80,6 +80,9 @@ var HCI=0;
 document.addEventListener('scroll',function(e){var hc=e.target;if(!hc||hc.id!=='hcards')return;var i=Math.round(hc.scrollLeft/Math.max(1,hc.clientWidth));if(i!==HCI){HCI=i;[].forEach.call(document.querySelectorAll('.hdots i[data-hci]'),function(d){d.classList.toggle('on',+d.getAttribute('data-hci')===i)})}},true);
 
 /* toque nos números do Início: gráfico com períodos (evolução mensal) */
+/* "Custo dos ativos" (pílula do Início e base das Metas): uma conta só. custoEvo = o mesmo custo no fim de um mês passado (linha do evoData) */
+function custoAtivos(R){var c=0,fx=R.tot.fxNow;R.held.forEach(function(x){c+=x.p.market==='US'?x.p.cN*fx:x.p.cB});return c+R.tot.rfC}
+function custoEvo(r){return r.seg.BR.c+r.seg.US.c+r.seg.RF.c}
 var HERON={luc:'Lucro total',inv:'Custo dos ativos',cam:'Câmbio',pat:'Patrimônio total',val:'Valorização (ganho de capital)',dia:'Variação de hoje'};
 function heroOpen(k){STK={tk:'',hero:k,rng:'1d',d:null,cv:'luc'};$('stk').hidden=false;document.body.style.overflow='hidden';$('stk-h').textContent=HERON[k]||'';heroRender()}
 /* o acumulado (o modo Por dia e a chave ficam em inicio-dia.js, que define heroRender) */

@@ -100,25 +100,25 @@ function mtAtual(G){var ya=+today().slice(0,4),i=-1;G.forEach(function(g,k){if(g
 function mtCenter(){var ml=$('mtl');if(!ml||!ml.clientWidth)return;if(MTS!=null){ml.scrollLeft=MTS;return}var c=ml.querySelector('.cur')||ml.lastChild;if(c)ml.scrollLeft=Math.max(0,c.offsetLeft-ml.clientWidth/2+c.clientWidth/2)}
 document.addEventListener('scroll',function(e){var c=e.target;if(c&&c.id==='mtl'&&c.clientWidth)MTS=c.scrollLeft},true);
 function metasHtml(R){
-  var T=R.tot,M=S.metas||{},G=mtG(),pat=T.value+T.cash,ci=mtAtual(G),ya=+today().slice(0,4);if(ci!==MTC){MTC=ci;MTS=null}
-  var h='<div class="panel" id="metasbox"><h2 class="ih2 ig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Metas '+bal('Uma meta de patrimônio por ano, escolhida por você. Todo ano você define quanto quer juntar até dezembro, vê se está no caminho e ajusta com calma se precisar. Metas de anos passados ficam guardadas com o resultado. Toque nos quadros e nos anos para ver os detalhes.')+'</h2>';
+  var T=R.tot,M=S.metas||{},G=mtG(),pat=T.value+T.cash,cta=custoAtivos(R),ci=mtAtual(G),ya=+today().slice(0,4);if(ci!==MTC){MTC=ci;MTS=null}
+  var h='<div class="panel" id="metasbox"><h2 class="ih2 ig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Metas '+bal('Uma meta de patrimônio por ano, escolhida por você. Todo ano você define quanto quer juntar até dezembro, vê se está no caminho e ajusta com calma se precisar. O progresso usa o Custo dos ativos do Início (o que você pagou pelo que tem), não o Patrimônio total. Metas de anos passados ficam guardadas com o resultado. Toque nos quadros e nos anos para ver os detalhes.')+'</h2>';
   var ev=evoData(),k=ev.length,ap=0,nm=0;if(k>1){var i0=Math.max(0,k-7);ap=(ev[k-1].apl-ev[i0].apl);nm=(k-1)-i0}var apm=nm?ap/nm:0;
   var cdiM=CDI.dates.length?Math.pow(1+CDI.s[CDI.dates[CDI.dates.length-1]]/100,21)-1:0.008;
   /* em quantos meses o patrimônio chega a cada valor no ritmo atual (aporte médio + CDI) */
-  var etaDe=function(V){if(pat>=V)return 0;if(apm<=0)return -1;var v=pat,mm=0;while(v<V&&mm<600){v=v*(1+cdiM)+apm;mm++}return mm>=600?-1:mm};
+  var etaDe=function(V){if(cta>=V)return 0;if(apm<=0)return -1;var v=cta,mm=0;while(v<V&&mm<600){v=v*(1+cdiM)+apm;mm++}return mm>=600?-1:mm};
   h+='<div class="mt">';
   if(ci<0){var yd=+today().slice(5,7)>=11?ya+1:ya;/* em novembro e dezembro já sugere a meta do ano que vem */h+='<div class="mth"><div><span class="k">'+(G.length?'Sem meta para '+(yd>ya?'o ano que vem':'este ano'):'Nenhuma meta definida')+'</span><div class="v">Defina a de '+yd+'</div></div></div><p class="small muted" style="margin:8px 0 0">Toque em Ajustar, escreva quanto quer juntar até dezembro de '+yd+' e salve. Você muda ou apaga quando quiser.</p>'}
-  else{var g=G[ci],V=g.v,done=pat>=V,pc=Math.min(1,pat/V),fal=Math.max(0,V-pat),n=mesesAte(g.a+'-12'),e=etaDe(V),chips='',t2;
+  else{var g=G[ci],V=g.v,done=cta>=V,pc=Math.min(1,cta/V),fal=Math.max(0,V-cta),n=mesesAte(g.a+'-12'),e=etaDe(V),chips='',t2;
     var IC={cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',at:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>'};
     chips+='<span class="pill mtp">'+IC.cal+'até dezembro de '+g.a+'</span>';
     if(done)chips+='<span class="pill mtp ok">'+IC.ok+'meta batida ✓</span>';
     else if(g.a<ya)chips+='<span class="pill mtp bad">'+IC.at+'ano encerrado</span>';
-    else if(e>0)chips+=e<=n?'<span class="pill mtp ok">'+IC.ok+'no prazo</span>':bal(mtAtrasoTx(pat,V,fal,n,e,apm,g.a),'<span class="pill mtp bad">'+IC.at+(e-n)+(e-n>1?' meses':' mês')+' de atraso <span class="bi">i</span></span>','Por que a meta está atrasada');
+    else if(e>0)chips+=e<=n?'<span class="pill mtp ok">'+IC.ok+'no prazo</span>':bal(mtAtrasoTx(cta,V,fal,n,e,apm,g.a),'<span class="pill mtp bad">'+IC.at+(e-n)+(e-n>1?' meses':' mês')+' de atraso <span class="bi">i</span></span>','Por que a meta está atrasada');
     else if(e<0)chips+='<span class="pill mtp bad">'+IC.at+'sem aportes para estimar</span>';
-    h+='<div class="mth"><div><span class="k">Meta de '+g.a+'</span><div class="v"><span class="pv">'+mtR(pat)+'</span> <span class="det">de '+mtR(V)+'</span></div></div><span class="p">'+pf.format(pc*100)+'%</span></div>'+
+    h+='<div class="mth"><div><span class="k">Meta de '+g.a+'</span><div class="v"><span class="pv">'+mtR(cta)+'</span> <span class="det">de '+mtR(V)+'</span></div></div><span class="p">'+pf.format(pc*100)+'%</span></div>'+
       '<div class="meta-bar"><i style="width:'+(pc*100)+'%"></i></div><div class="mtc">'+chips+'</div><div class="mtks">';
-    h+=bal(done?'Você tem '+brl.format(pat)+', acima da meta de '+brl.format(V)+'. Se quiser, defina uma meta maior ou a do próximo ano em Ajustar.':'Você tem '+brl.format(pat)+'. Faltam '+brl.format(fal)+' para chegar a '+brl.format(V)+'.','<small>Faltam</small><b>'+(done?'—':mtR(fal))+'</b>').replace('class="bal"','class="bal mtk"');
-    if(!done&&n>0){var gg=Math.pow(1+cdiM,n),pmt=(V-pat*gg)*cdiM/(gg-1);
+    h+=bal(done?'Seu custo dos ativos é '+brl.format(cta)+', acima da meta de '+brl.format(V)+'. Se quiser, defina uma meta maior ou a do próximo ano em Ajustar.':'Seu custo dos ativos é '+brl.format(cta)+'. Faltam '+brl.format(fal)+' para chegar a '+brl.format(V)+'.','<small>Faltam</small><b>'+(done?'—':mtR(fal))+'</b>').replace('class="bal"','class="bal mtk"');
+    if(!done&&n>0){var gg=Math.pow(1+cdiM,n),pmt=(V-cta*gg)*cdiM/(gg-1);
       t2=bal('Para chegar lá até dezembro de '+g.a+' ('+n+(n>1?' meses':' mês')+'), precisa aportar cerca de '+brl.format(Math.max(0,pmt))+' por mês se a carteira render como o CDI ('+pf.format(cdiM*100)+'% ao mês)'+(pmt<=0?'; só o rendimento já leva você lá':'')+'. Sem rendimento nenhum, seriam '+brl.format(fal/n)+' por mês.','<small>Aporte por mês</small><b>'+mtR(Math.max(0,pmt))+'</b>')}
     else t2=bal(done?'Meta já batida.':g.a<ya?'Esse ano já acabou. Defina a meta do ano atual em Ajustar.':'Estamos no último mês do ano: o que falta é '+brl.format(fal)+'.','<small>Aporte por mês</small><b>'+(done?'—':g.a<ya?'ano encerrado':mtR(fal))+'</b>');
     h+=t2.replace('class="bal"','class="bal mtk"');
@@ -126,11 +126,11 @@ function metasHtml(R){
     h+='</div>'}
   /* trilha por ano: passados com o resultado, atual em destaque, próximos com a previsão */
   if(G.length)h+='<div class="mtl" id="mtl">'+G.map(function(g,i){var st=g.a<ya&&i!==ci?'ok':i===ci?'cur':'fut',sub,tx,ic,res=null;
-    if(g.a<ya){for(var j=0;j<ev.length;j++)if(ev[j].m.slice(0,4)<=String(g.a))res=ev[j].pat;var bat=res!=null&&res>=g.v;
+    if(g.a<ya){for(var j=0;j<ev.length;j++)if(ev[j].m.slice(0,4)<=String(g.a))res=custoEvo(ev[j]);var bat=res!=null&&res>=g.v;
       st=bat?'ok':'fut';ic=bat?'✓':'✗';sub=res==null?'sem dados':bat?'batida':pf.format(res/g.v*100)+'%';
-      tx='Meta de '+g.a+': '+brl.format(g.v)+'. '+(res==null?'Sem dados do patrimônio no fim do ano.':'Patrimônio no fim do ano: '+brl.format(res)+' ('+pf.format(res/g.v*100)+'% da meta).')}
-    else{var e2=etaDe(g.v);ic=String(g.a).slice(2);sub=i===ci?(pat>=g.v?'batida':'atual'):e2>0?mtMes(e2,1):'';
-      tx='Meta de '+g.a+': '+brl.format(g.v)+'. '+(pat>=g.v?'Já batida.':'Faltam '+brl.format(g.v-pat)+'.'+(e2>0?' No seu ritmo, você chega lá em '+mtMes(e2)+'.':''))}
+      tx='Meta de '+g.a+': '+brl.format(g.v)+'. '+(res==null?'Sem dados do fim do ano.':'Custo dos ativos no fim do ano: '+brl.format(res)+' ('+pf.format(res/g.v*100)+'% da meta).')}
+    else{var e2=etaDe(g.v);ic=String(g.a).slice(2);sub=i===ci?(cta>=g.v?'batida':'atual'):e2>0?mtMes(e2,1):'';
+      tx='Meta de '+g.a+': '+brl.format(g.v)+'. '+(cta>=g.v?'Já batida.':'Faltam '+brl.format(g.v-cta)+'.'+(e2>0?' No seu ritmo, você chega lá em '+mtMes(e2)+'.':''))}
     return '<button type="button" class="bal mts '+st+'" data-bal="'+esc(tx)+'"><i>'+ic+'</i><b>'+g.a+'</b><small>'+sub+'</small></button>'}).join('')+'</div>';
   h+='</div>';
   if(M.renda&&M.renda.valor>0){
