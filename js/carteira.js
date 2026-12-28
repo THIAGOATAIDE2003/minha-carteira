@@ -37,15 +37,15 @@ function vendaCalc(R){
   var T=R.tot,out={segs:[]},br=R.held.filter(function(x){return x.p.market==='BR'}),us=R.held.filter(function(x){return x.p.market==='US'});
   var sum=function(a,f){return a.reduce(function(s,x){return s+f(x)},0)};
   if(br.length){
-    /* 1.183.0: o IR é o que a venda de tudo hoje acrescenta na própria conta da aba Imposto (preço médio com as taxas de compra, taxa da venda, isenção, day trade, prejuízos guardados) */
+    /* 1.183.0: o IR é o que a venda de tudo hoje acrescenta na própria conta da aba Imposto (preço médio com as taxas de compra, taxa da venda, isenção, prejuízos guardados) */
     var pc=taxaB3Pct(),tp=function(x){return brTipo(x.p.ticker)},bol=br.filter(function(x){return tp(x)!=='td'}),td=br.filter(function(x){return tp(x)==='td'});
     var tx=sum(bol,function(x){return x.v})*pc,extra=bol.map(function(x){return {id:'~'+x.p.ticker,date:today(),ticker:x.p.ticker,market:'BR',side:'sell',qty:x.p.qty,price:x.P1,fx:1,taxa:x.v*pc}});
     var tot=function(D,k){return D.rows.reduce(function(a,r){return a+r[k]},0)},D0=irData(),D1=irData(extra),m=today().slice(0,7),r1=D1.rows.filter(function(r){return r.m===m})[0];
-    /* operação comum, FII e day trade separados: o que um reduz no mês não abate o imposto do outro */
-    var irB=['bA','bF','bD'].reduce(function(a,k){return a+Math.max(0,tot(D1,k)-tot(D0,k))},0),T2=tdVenda(td),irT=T2.ir+T2.iof,ga=sum(br,function(x){return x.gain});
+    /* operação comum e FII separados: o que um reduz no mês não abate o imposto do outro */
+    var irB=['bA','bF'].reduce(function(a,k){return a+Math.max(0,tot(D1,k)-tot(D0,k))},0),T2=tdVenda(td),irT=T2.ir+T2.iof,ga=sum(br,function(x){return x.gain});
     out.segs.push({k:'br',n:'Ativos do Brasil',v:sum(br,function(x){return x.v}),luc:ga,custo:irB+irT+tx+T2.cust,tx:tx,pct:pc,ir:irB+irT,irB:irB,td:T2,temTd:td.length>0,
       isento:!r1||r1.isento,temAcao:bol.some(function(x){return tp(x)==='acao'}),rf:bol.filter(function(x){return tp(x)==='etfrf'}).map(function(x){return x.p.ticker}),
-      dtPend:D1.warn,duv:bol.filter(function(x){return !brClasse(x.p.ticker).ok}).map(function(x){return x.p.ticker})})}
+      duv:bol.filter(function(x){return !brClasse(x.p.ticker).ok}).map(function(x){return x.p.ticker})})}
   if(us.length){
     var v=sum(us,function(x){return x.v}),c=sum(us,function(x){return x.p.cB});
     var spr=v*VND.spr/100,liq0=v-spr,iof=liq0*VND.iof/100,gan=v-c,ir=gan>0?gan*VND.ir/100:0,irF=0,irD='',irV=false;
@@ -97,7 +97,6 @@ function vendaHtml(R){
     br.td.cust>0.005?'− Tesouro: custódia da B3 (0,20% ao ano, parte ainda não cobrada): −'+brl.format(br.td.cust):'',
     br.td.semCust?'Renda+ e Educa+ têm custódia própria, que não estimei.':'',
     br.rf.length?'ETF de renda fixa ('+esc(br.rf.join(', '))+'): IR retido na fonte, pelo prazo do fundo; não estimei.':'',
-    br.dtPend.length?'⚠ Day trade não conferido ('+esc(br.dtPend.join(', '))+'): contei como operação comum. Se foi (ou for vender) na mesma corretora, é 20% sem isenção; marque na aba Imposto.':'',
     br.duv.length?'⚠ Confira o tipo de '+esc(br.duv.join(', '))+' na aba Imposto.':''].filter(Boolean),brl.format(br.v-br.custo));
   if(us){var u0=uh[0],un=uh.length===1?'VT':'Ações dos EUA';
     b1+=ln(un+' (em dólar)',[uh.length===1?num(u0.p.qty,4).replace(/,?0+$/,'')+' cotas × '+usd.format(u0.P1)+' × dólar de R$ '+num(u0.F1,4)+' = <b>'+brl.format(us.v)+'</b>':'Valem <b>'+brl.format(us.v)+'</b> hoje, no dólar de R$ '+num(T.fxNow,2)+'.',
@@ -132,7 +131,7 @@ function vendaHtml(R){
     '<label class="small muted" for="vn-spr">Spread do Inter (%), confira na tela de conversão</label><input id="vn-spr" data-vnd="spr" inputmode="decimal" value="'+fm(VND.spr)+'" autocomplete="off">'+
     '<label class="small muted" for="vn-iof">IOF dólar para real (%)</label><input id="vn-iof" data-vnd="iof" inputmode="decimal" value="'+fm(VND.iof)+'" autocomplete="off">'+
     '<label class="small muted" for="vn-ir">IR no exterior (%), só se faltar o dólar oficial</label><input id="vn-ir" data-vnd="ir" inputmode="decimal" value="'+fm(VND.ir)+'" autocomplete="off"></div>':'')+
-    '<p class="note" style="margin:10px 0 0">Brasil: o IR segue a aba Imposto (ações isentas até R$ 20 mil de vendas no mês, contando as que você já fez e, por prudência, as de day trade; ETF e BDR 15% sem isenção; FII e day trade 20%; prejuízos guardados entram). Tesouro: IR e IOF retidos no resgate. Dólares: spread de 0,99% (o Inter mostra o seu na hora da conversão), IOF de 0,38% na volta. IR do exterior: 15% pela Lei 14.754/2023, calculado na aba Imposto › Exterior com o dólar oficial do Banco Central, somando dividendos e perdas do ano e descontando o imposto pago nos EUA; se a cotação oficial não carregou, uso 15% sobre o lucro em reais pelo seu dólar. Se vender tudo, o imposto do ano muda: ele cresce só pelo que a venda acrescenta. Renda fixa já está líquida de IR e IOF. Estimativa para estudo: confirme com seu contador.</p></details>';
+    '<p class="note" style="margin:10px 0 0">Brasil: o IR segue a aba Imposto (ações isentas até R$ 20 mil de vendas no mês, contando as que você já fez; ETF e BDR 15% sem isenção; FII 20%; prejuízos guardados entram). Tesouro: IR e IOF retidos no resgate. Dólares: spread de 0,99% (o Inter mostra o seu na hora da conversão), IOF de 0,38% na volta. IR do exterior: 15% pela Lei 14.754/2023, calculado na aba Imposto › Exterior com o dólar oficial do Banco Central, somando dividendos e perdas do ano e descontando o imposto pago nos EUA; se a cotação oficial não carregou, uso 15% sobre o lucro em reais pelo seu dólar. Se vender tudo, o imposto do ano muda: ele cresce só pelo que a venda acrescenta. Renda fixa já está líquida de IR e IOF. Estimativa para estudo: confirme com seu contador.</p></details>';
   return h}
 document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-vnd');if(!k)return;
   var n=parseFloat(String(t.value).replace(',','.'));if(isNaN(n)||n<0||n>100)n=VND[k];VND[k]=n;try{localStorage.setItem(LS+'-vnd',JSON.stringify(VND))}catch(er){}render()});
