@@ -1,41 +1,41 @@
 /* Aporte · js/metas-aporte-imposto.js — imposto de renda, aporte, metas de patrimônio e relatório de IR.
    Faz parte do app dividido em vários arquivos (veja a ordem em index.html): todos compartilham as mesmas variáveis e funções. */
 /* imposto de renda: ações e FIIs no Brasil (swing trade), proventos e bens para a declaração */
-var FIIS={HGLG11:1},IRY=null;
-/* 1.158.12: tipo para o IR de cada ticker do Brasil. Terminado em 11: se a base de ações do robô (MD.d.fund.d, ~1.000 ações do Fundamentus, ou MD.d.sect) tem ele, é unit (ação);
-   UNITS é a mesma lista de units da base; ETFs vêm da lista CKETF; setor 'Fundos imobiliários' no robô é FII; o resto que o robô conhece é unit; senão é FII. FIIS força FII. */
-var UNITS={};'AEDU11,ALLL11,ALUP11,BAHI11,BBTG11,BIDI11,BMGB11,BPAC11,BRBI11,BRGE11,CPLE11,DUFB11,ENGI11,ESTC11,IDVL11,IGTI11,KLBN11,KROT11,LATM11,MODL11,PALF11,RNEW11,SANB11,SAPR11,SEBB11,STBP11,SULA11,TAEE11,TARP11,TEFC11,TIET11,TMGC11,UBBR11,VVAR11'.split(',').forEach(function(k){UNITS[k]=1});
-function brTipo(tk){tk=String(tk||'');if(FIIS[tk])return 'fii';if(!/11$/.test(tk))return 'acao';var M=typeof MD!=='undefined'&&MD.d;if(UNITS[tk])return 'acao';if(typeof CKETF!=='undefined'&&CKETF[tk])return 'etf';
-  var sc=M&&M.sect&&M.sect[tk];if(sc&&sc[0]==='Fundos imobiliários')return 'fii';/* 1.182.6: o robô põe os FIIs em 'sect' */
-  if(M&&(sc||M.fund&&M.fund.d&&M.fund.d[tk]))return 'acao';return 'fii'}
-function isFII(tk){return brTipo(tk)==='fii'}
-function irData(){
-  var ts=S.trades.filter(function(t){return t.market==='BR'&&(t.side==='buy'||t.side==='sell')}).sort(trOrd);/* mesma ordem do computeRaw (1.158.9) */
-  var pos={},mo={},dts={},warn=[];
+var IRY=null;
+/* extra: vendas de mentira (a simulação "se vendesse tudo" usa a mesma conta desta aba). Tesouro e ETF de renda fixa têm IR retido na fonte e ficam fora do DARF */
+function irData(extra){
+  var ts=S.trades.concat(extra||[]).filter(function(t){if(t.market!=='BR'||(t.side!=='buy'&&t.side!=='sell'))return false;var c=brTipo(t.ticker);return c!=='td'&&c!=='etfrf'}).sort(trOrd);/* mesma ordem do computeRaw (1.158.9) */
+  var pos={},mo={},warn=[],pares=[],dia={};
+  /* day trade: mesmo ativo, mesmo dia E mesma instituição. O lançamento não guarda a corretora: só vale quando você confirma (S.dtc['TICKER|data']=1); aí a quantidade casada não mexe no preço médio de antes */
+  ts.forEach(function(t){var d=dia[t.ticker+'|'+t.date]||(dia[t.ticker+'|'+t.date]={bq:0,bc:0,sq:0});if(t.side==='buy'){d.bq+=t.qty;d.bc+=t.qty*ePx(t)}else d.sq+=t.qty});
+  var mes=function(m){return mo[m]||(mo[m]={m:m,acao:{v:0,g:0,it:[]},etf:{v:0,g:0,it:[]},fii:{v:0,g:0,it:[]},dt:{v:0,g:0,it:[]},vDtAcao:0})};
   ts.forEach(function(t){
-    var p=pos[t.ticker]||(pos[t.ticker]={q:0,c:0});(dts[t.ticker+'|'+t.date]=dts[t.ticker+'|'+t.date]||{})[t.side]=1;
-    if(t.side==='buy'){p.q+=t.qty;p.c+=t.qty*ePx(t);return}
-    var q=Math.min(t.qty,p.q);if(q<=0)return;var avg=p.c/p.q,g=q*(ePx(t)-avg),m=t.date.slice(0,7),k=brTipo(t.ticker);
-    var r=mo[m]||(mo[m]={m:m,acao:{v:0,g:0,it:[]},etf:{v:0,g:0,it:[]},fii:{v:0,g:0,it:[]}});r[k].v+=q*t.price;r[k].g+=g;r[k].it.push({tk:t.ticker,d:t.date,q:q,v:q*t.price,g:g});
+    var p=pos[t.ticker]||(pos[t.ticker]={q:0,c:0}),d=dia[t.ticker+'|'+t.date],dt=S.dtc&&S.dtc[t.ticker+'|'+t.date]===1?Math.min(d.bq,d.sq):0;
+    if(t.side==='buy'){var qb=t.qty*(1-(d.bq?dt/d.bq:0));p.q+=qb;p.c+=qb*ePx(t);return}
+    var m=t.date.slice(0,7),c=brTipo(t.ticker),k=c==='bdr'?'etf':c,qd=d.sq?t.qty*dt/d.sq:0;
+    if(qd>1e-9){var gd=qd*(ePx(t)-d.bc/d.bq),r0=mes(m),bk=k==='fii'?'fii':'dt';r0[bk].v+=qd*t.price;r0[bk].g+=gd;r0[bk].it.push({tk:t.ticker,d:t.date,q:qd,v:qd*t.price,g:gd,dt:1});if(k==='acao')r0.vDtAcao+=qd*t.price}
+    var q=Math.min(t.qty-qd,p.q);if(q<=1e-9)return;var avg=p.c/p.q,g=q*(ePx(t)-avg);
+    var r=mes(m);r[k].v+=q*t.price;r[k].g+=g;r[k].it.push({tk:t.ticker,d:t.date,q:q,v:q*t.price,g:g});
     p.c-=avg*q;p.q-=q;if(p.q<1e-9){p.q=0;p.c=0}
   });
-  Object.keys(dts).forEach(function(k){if(dts[k].buy&&dts[k].sell)warn.push(k.split('|')[0]+' em '+fmtDate(k.split('|')[1]))});
+  Object.keys(dia).forEach(function(k){if(!dia[k].bq||!dia[k].sq)return;var v=S.dtc?S.dtc[k]:undefined;pares.push({k:k,v:v});if(v!==1&&v!==0)warn.push(k.split('|')[0]+' em '+fmtDate(k.split('|')[1]))});
   /* 1.158.12: ações (15%, isentas até R$ 20 mil de vendas de ações no mês) e ETFs (15%, sem isenção) dividem o mesmo prejuízo guardado (pa); FII (20%) só com FII (pf).
      IRRF "dedo-duro" de 0,005% sobre as vendas tributáveis do mês é descontado do imposto (o que sobrar desconta nos meses seguintes do mesmo ano).
      DARF abaixo de R$ 10,00 não é pago: acumula para o mês seguinte até chegar a R$ 10,00 (r.imp = o que pagar no mês; r.impMes = imposto do mês; r.acum = o que ficou para o próximo).
      Vencimento: último dia útil do mês seguinte, pulando fim de semana e feriados (b3Hol). */
-  var pa=0,pf=0,irrfS=0,acum=0,ano='',rows=Object.keys(mo).sort().map(function(m){
+  var pa=0,pf=0,pdt=0,irrfS=0,acum=0,ano='',rows=Object.keys(mo).sort().map(function(m){
     var r=mo[m],a=r.acao,e=r.etf,f=r.fii;if(m.slice(0,4)!==ano){ano=m.slice(0,4);irrfS=0}
-    r.isento=a.v<=20000;
+    r.lim=a.v+r.vDtAcao;r.isento=r.lim<=20000;/* o limite conta todas as vendas de ações no mês, inclusive as de day trade (leitura conservadora) */
     var g15=(r.isento?Math.min(0,a.g):a.g)+e.g,b=g15-pa;if(b>0){r.baseA=b;pa=0}else{r.baseA=0;pa=-b}
     var bf=f.g-pf;if(f.v>0||f.g){if(bf>0){r.baseF=bf;pf=0}else{r.baseF=0;pf=-bf}}else r.baseF=0;
-    r.vTrib=(r.isento?0:a.v)+e.v+f.v;r.irrf=Math.round(r.vTrib*0.00005*100)/100;irrfS+=r.irrf;
-    var bruto=r.baseA*0.15+r.baseF*0.20,usa=Math.min(bruto,irrfS);irrfS-=usa;r.impMes=bruto-usa;r.pa=pa;r.pf=pf;
+    var bd=r.dt.g-pdt;if(bd>0){r.baseD=bd;pdt=0}else{r.baseD=0;pdt=-bd}
+    r.vTrib=(r.isento?0:a.v)+e.v+f.v;r.irrf=Math.round((r.vTrib*0.00005+Math.max(0,r.dt.g)*0.01)*100)/100;irrfS+=r.irrf;
+    r.bA=r.baseA*0.15;r.bF=r.baseF*0.20;r.bD=r.baseD*0.20;var bruto=r.bruto=r.bA+r.bF+r.bD,usa=Math.min(bruto,irrfS);irrfS-=usa;r.impMes=bruto-usa;r.pa=pa;r.pf=pf;r.pdt=pdt;
     var tot=r.impMes+acum;if(tot>=10-1e-9){r.imp=tot;r.acum=0;acum=0}else{r.imp=0;r.acum=tot;acum=tot}
     var y=+m.slice(0,4),mm=+m.slice(5,7)+1;if(mm>12){mm=1;y++}var ld=new Date(Date.UTC(y,mm,0));
     while(ld.getUTCDay()===0||ld.getUTCDay()===6||(typeof b3Hol==='function'&&b3Hol(ld.toISOString().slice(0,10))))ld.setUTCDate(ld.getUTCDate()-1);r.venc=ld.toISOString().slice(0,10);
     return r});
-  return {rows:rows,pa:pa,pf:pf,warn:warn};
+  return {rows:rows,pa:pa,pf:pf,pdt:pdt,warn:warn,pares:pares};
 }
 function bensEm(dt){
   var pos={};S.trades.slice().sort(trOrd).forEach(function(t){
@@ -168,9 +168,9 @@ function metasSave(reset){
 function renderIR(){
   var el=$('irtab');if(!el)return;
   if(IRS==='ex'){renderIRex(el);return}/* 1.180.0: seção Exterior (js/imposto-exterior.js); o cálculo do Brasil abaixo não mudou */
-  var D=irData(),cm=today().slice(0,7),cur=D.rows.filter(function(r){return r.m===cm})[0]||{acao:{v:0,g:0},etf:{v:0,g:0},fii:{v:0,g:0},isento:true};
+  var D=irData(),cm=today().slice(0,7),cur=D.rows.filter(function(r){return r.m===cm})[0]||{acao:{v:0,g:0},etf:{v:0,g:0},fii:{v:0,g:0},dt:{v:0,g:0},lim:0,isento:true};
   var mn=function(m){var x=MESL[+m.slice(5,7)-1];return x.charAt(0).toUpperCase()+x.slice(1)};
-  var h=irSeg()+irTopo(D,cur,cm,mn)+irMeses(D,mn);
+  var h=irSeg()+irTopo(D,cur,cm,mn)+irMeses(D,mn)+irDayTrade(D)+irClasses();
   var ys={};S.trades.forEach(function(t){ys[t.date.slice(0,4)]=1});var years=Object.keys(ys).sort();if(!IRY||!ys[IRY])IRY=years[years.length-1]||today().slice(0,4);
   var pgIof=0,pgIofN=0,pgExt=0;(S.cambio||[]).forEach(function(c){if(String(c[0]).slice(0,4)===IRY&&c[4]>0){pgIof+=c[4];pgIofN++}});
   S.trades.forEach(function(t){if(t.side==='div'&&t.market==='US'&&t.date.slice(0,4)===IRY)pgExt+=(t.irExt||0)*(t.fx||0)});
@@ -187,7 +187,7 @@ function renderIR(){
   var lst=function(o,f){return Object.keys(o||{}).sort().map(function(k){return '<li><span><b>'+esc(k)+'</b></span><span class="num">'+f(o[k])+'</span></li>'}).join('')};
   var tot=function(o,f){return Object.keys(o||{}).reduce(function(a,k){return a+f(o[k])},0)};
   if(byT.ext&&fxF)Object.keys(byT.ext).forEach(function(k){if(fxF[k]){byT.ext[k].b=fxF[k].b;byT.ext[k].ir=fxF[k].ir}});
-  var cod=function(p){return p.rf?'Grupo 04, código 02 (CDB e outros títulos de renda fixa)':p.mk==='US'?'Grupo 07, código 99 (fundo/ETF no exterior, Lei 14.754/2023), localização 249 – Estados Unidos':isFII(p.tk)?'Grupo 07, código 03 (FII)':'Grupo 03, código 01 (ações)'};
+  var cod=function(p){return p.rf?'Grupo 04, código 02 (CDB e outros títulos de renda fixa)':p.mk==='US'?'Grupo 07, código 99 (fundo/ETF no exterior, Lei 14.754/2023), localização 249 – Estados Unidos':{acao:'Grupo 03, código 01 (ações)',fii:'Grupo 07, código 03 (FII)',td:'Grupo 04, código 02 (título público)',etf:'ETF: grupo 07, confira o código no informe',etfrf:'ETF de renda fixa: grupo 07, confira o código no informe',bdr:'BDR: confira grupo e código no informe'}[brTipo(p.tk)]};
   h+='<details class="panel irdec" id="irdec"'+(IRDOP?' open':'')+'><summary class="irdsum"><span class="ajic iri-dec"><svg viewBox="0 0 24 24" aria-hidden="true">'+IRIC.dec+'</svg></span><span class="ihn"><b>Declaração anual</b><small>Bens e Direitos, dividendos e JCP de '+
 IRY+'</small></span><span class="ajch" aria-hidden="true">›</span></summary><div class="grp" style="margin-top:12px"><h2>Declaração de IR</h2>'+(years.length>1?'<div class="yrs">'+years.map(function(y){return '<button type="button" data-iry="'+y+'" aria-pressed="'+
 (y===IRY)+'">'+y+'</button>'}).join('')+'</div>':'<span class="det">ano '+IRY+'</span>')+'</div>'+
@@ -203,6 +203,6 @@ IRY+'</small></span><span class="ajch" aria-hidden="true">›</span></summary><d
     [['rend','Rendimentos de FII','Separados dos dividendos. O app não decide o tratamento: a isenção de FII depende de condições do fundo. Use o informe de rendimentos.'],['dev','Devolução de capital','Não é dividendo nem rendimento isento. Tratamento fiscal pendente de validação: confira no informe. O app não altera o custo do ativo.'],['pend','Sem classificação','Fora dos isentos e do JCP até você classificar.']].map(function(x){var o=byT[x[0]];return o?'<h3 style="margin:16px 0 6px">'+x[1]+'</h3><ul class="calc">'+lst(o,function(r){return brl.format(r.v)})+'<li class="tot"><span>Total</span><span class="num">'+brl.format(tot(o,function(r){return r.v}))+'</span></li></ul><p class="'+(x[0]==='pend'?'warn':'note')+'">'+x[2]+'</p>':''}).join('')+(byT.pend?provPendHtml():'')+
     (byT.ext?'<h3 style="margin:16px 0 6px">Dividendos do exterior</h3><ul class="calc">'+lst(byT.ext,function(r){return brl.format(r.b)+' bruto<br><small class="muted">'+brl.format(r.ir)+' retido nos EUA</small>'})+'</ul><p class="note">Declarados na ficha de aplicações no exterior. '+(pgExtF?'Valores em reais pelo dólar oficial do Banco Central (venda para o dividendo, compra para o imposto retido), os mesmos da seção Exterior.':'Valores em reais pelo seu câmbio, que não é a cotação fiscal: abra Imposto › Exterior para os valores pelo dólar oficial.')+' O crédito do imposto retido nos EUA é limitado a 15% do dividendo, mas os ganhos de venda do exterior são tributados à parte (veja Exterior).</p>':'')+
     '</details>';
-  h+='<p class="note exp" style="margin:0 4px">Regras usadas: ações à vista com isenção para vendas de até R$ 20 mil no mês e 15% acima disso; FIIs sem isenção, 20%; prejuízo descontado de lucros futuros do mesmo tipo. O custo inclui as taxas da B3 das notas (somadas na compra e descontadas na venda), como pede a Receita. Os informes da Nubank e do Inter valem como fonte oficial. Isto é um apoio, não substitui um contador.</p>';
+  h+='<p class="note exp" style="margin:0 4px">Regras usadas: ações à vista com isenção para vendas de até R$ 20 mil no mês e 15% acima disso; FIIs sem isenção, 20%; ETFs e BDRs 15% sem isenção; day trade (mesmo ativo, dia e corretora, conferido por você) 20%, com prejuízo separado; por prudência, as vendas de day trade também contam no limite de R$ 20 mil (a orientação oficial consultada não esclarece esse ponto); Tesouro e ETF de renda fixa têm o IR retido na fonte e não entram no DARF; prejuízo descontado de lucros futuros do mesmo tipo. O custo inclui as taxas da B3 das notas (somadas na compra e descontadas na venda), como pede a Receita. Os informes da Nubank e do Inter valem como fonte oficial. Isto é um apoio, não substitui um contador.</p>';
   setHtml(el,h);
 }

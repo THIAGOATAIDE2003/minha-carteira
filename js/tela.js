@@ -122,11 +122,12 @@ function syncForm0(){
   var d=$('f-date').value||today();
   var look=fxOn(d),ft=fxToday();
   var auto=look?{rate:look.rate,date:look.date}:(ft?{rate:ft.rate,date:null}:null);
+  var vet=side==='buy'?vetDoDia(d):null;if(vet)auto={rate:Math.round(vet.ult*1e6)/1e6,date:d,vet:1};/* 1.183.0: houve câmbio no dia: vale o dólar que você pagou (com IOF e spread) */
   if(!fxCustom&&auto)$('f-fx').value=String(auto.rate).replace('.',',');
   var open=fxCustom||!auto;
   $('fx-box').hidden=!open;$('fx-edit').hidden=open;
   var txt='não informado';
-  if(auto){txt='R$ '+num(auto.rate,4)+(auto.date?(auto.date===d?' (fechamento do dia)':' (fechamento de '+fmtDate(auto.date)+')'):' (o de hoje; se a operação foi em outra data, toque em "usar outro")')}
+  if(auto){txt='R$ '+num(auto.rate,4)+(auto.vet?' (o que você pagou no câmbio do dia, com IOF)':auto.date?(auto.date===d?' (fechamento do dia)':' (fechamento de '+fmtDate(auto.date)+')'):' (o de hoje; se a operação foi em outra data, toque em "usar outro")')}
   $('fx-show').textContent=txt;
 }
 $('f-date').value=today();
