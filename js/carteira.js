@@ -24,14 +24,23 @@ function investHtml(R){var T=R.tot,h='',ct=T.rfC;R.held.forEach(function(x){ct+=
 /* Se vendesse os dólares hoje (1.21.0): spread do Inter + IOF da volta (dólar→real) + IR de 15% sobre o lucro em reais (Lei 14.754/2023) */
 var VND={spr:0.99,iof:0.38,ir:15};
 try{var vn0=JSON.parse(localStorage.getItem(LS+'-vnd')||'null');if(vn0){['spr','iof','ir'].forEach(function(k){if(typeof vn0[k]==='number'&&vn0[k]>=0&&vn0[k]<=100)VND[k]=vn0[k]})}}catch(e){}
+/* 1.183.0: taxa da B3 numa venda futura, pela média do que você já pagou (taxas ÷ volume das operações com taxa); sem histórico, 0,03% (negociação + liquidação à vista) */
+function taxaB3Pct(){var tx=0,vol=0;(S.trades||[]).forEach(function(t){if(t.market==='BR'&&(t.side==='buy'||t.side==='sell')&&t.taxa>0){tx+=t.taxa;vol+=t.qty*t.price}});return vol>0?tx/vol:0.0003}
+/* dólar efetivo (VET: total debitado ÷ dólares, com spread e IOF) das compras de câmbio de um dia: o menor e o da última */
+function vetDoDia(d){var o=null;(S.cambio||[]).forEach(function(c){if(c[0]!==d||!(c[1]>0)||!(c[5]>0))return;var v=c[5]/c[1];if(!o)o={min:v,ult:v};else{o.min=Math.min(o.min,v);o.ult=v}});return o}
+/* custos já pagos (só informativo: já estão no que saiu do bolso) e compras lançadas com um dólar menor do que o pago no câmbio do mesmo dia */
+function custosPagos(R){var o={b3:R.tot.fees||0,iof:0,spread:0,sem:0,baixas:[]};
+  (S.cambio||[]).forEach(function(c){o.iof+=c[4]||0;var f=fxOn(c[0]);if(f&&f.rate&&f.date===c[0])o.spread+=c[3]-c[1]*f.rate;else o.sem++});
+  (S.trades||[]).forEach(function(t){if(t.market!=='US'||t.side!=='buy')return;var v=vetDoDia(t.date);if(v&&t.fx<v.min*0.999)o.baixas.push({d:t.date,tk:t.ticker,fx:t.fx,vet:v.min,falta:t.qty*t.price*(v.min-t.fx)})});
+  return o}
 function vendaCalc(R){
   var T=R.tot,out={segs:[]},br=R.held.filter(function(x){return x.p.market==='BR'}),us=R.held.filter(function(x){return x.p.market==='US'});
   var sum=function(a,f){return a.reduce(function(s,x){return s+f(x)},0)};
   if(br.length){
     var ac=br.filter(function(x){return !isFII(x.p.ticker)}),fi=br.filter(function(x){return isFII(x.p.ticker)});
     var va=sum(ac,function(x){return x.v}),ga=sum(ac,function(x){return x.gain}),gf=sum(fi,function(x){return x.gain});
-    var iA=va>20000&&ga>0?ga*0.15:0,iF=gf>0?gf*0.20:0,luc=ga+gf;
-    out.segs.push({k:'br',n:'Ações e FIIs do Brasil',v:va+sum(fi,function(x){return x.v}),luc:luc,custo:iA+iF,ir:iA+iF,iA:iA,iF:iF,va:va,isento:va<=20000})}
+    var iA=va>20000&&ga>0?ga*0.15:0,iF=gf>0?gf*0.20:0,luc=ga+gf,vb=va+sum(fi,function(x){return x.v}),tx=vb*taxaB3Pct();
+    out.segs.push({k:'br',n:'Ações e FIIs do Brasil',v:vb,luc:luc,custo:iA+iF+tx,tx:tx,ir:iA+iF,iA:iA,iF:iF,va:va,isento:va<=20000})}
   if(us.length){
     var v=sum(us,function(x){return x.v}),c=sum(us,function(x){return x.p.cB});
     var spr=v*VND.spr/100,liq0=v-spr,iof=liq0*VND.iof/100,gan=v-c,ir=gan>0?gan*VND.ir/100:0,irF=0,irD='',irV=false;
@@ -60,10 +69,22 @@ function vendaHtml(R){
   var pl=function(n){return n>=0.005?'lucro':n<=-0.005?'prejuízo':''},frase=Math.abs(V.hoje)<0.005?'Você sairia <b>no zero a zero</b>: as posições de hoje valem o que você pagou por elas, já contando custos e impostos.':
     'Você teria <b class="'+cls(V.hoje)+'">'+pl(V.hoje)+' de '+X(V.hoje)+'</b>: as posições de hoje valem '+(V.hoje>0?'mais':'menos')+' do que você pagou por elas, já descontando os custos e impostos da venda.';
   var h='<div class="panel luhero2"><small>Se vendesse tudo agora '+bal('Quanto você teria em reais se vendesse tudo agora e trouxesse o dinheiro para a conta brasileira, já descontando custos e impostos. A conta refaz sozinha a cada atualização de preço (ações do Brasil a cada 15 minutos, VT e dólar a cada 5). É uma estimativa: o spread muda a cada dia e o IR final é fechado na declaração anual.')+'</small><span class="muted small">Você ficaria com</span><b class="num pv">'+brl.format(V.valor)+'</b><p>'+frase+'</p></div>';
+  /* 1.183.0: os quatro números lado a lado e o que já foi pago */
+  var res=V.valor-V.contrib,CP=custosPagos(R);
+  h+=box('Resumo',ln('Valor bruto da carteira',['Ativos pelo preço de agora, sem descontar nada.'],brl.format(V.pos))+
+    ln('Líquido se vender tudo',['Bruto − custos para vender ('+brl.format(V.custo)+')'+(V.cash>0.005?' + saldo parado ('+brl.format(V.cash)+')':'')+'.'],brl.format(V.valor))+
+    ln('Saiu do seu bolso',['Aportes, já com taxas e câmbio do jeito que você lançou, menos o que você retirou.'],brl.format(V.contrib))+
+    ln('= '+(res<0?'Prejuízo':'Lucro')+' financeiro líquido',['Líquido − o que saiu do bolso. Proventos já contam (no saldo ou reinvestidos).'],sgn(res),cls(res),1),
+    'É o resultado em dinheiro, não o lucro tributável: o imposto é calculado na aba Imposto.');
+  var cp='';if(CP.b3>0.005)cp+=ln('Taxas da B3',null,brl.format(CP.b3));
+  if(CP.iof>0.005)cp+=ln('IOF no câmbio',null,brl.format(CP.iof));
+  if(CP.spread>0.005)cp+=ln('Spread do câmbio',['Aproximado: comparado com o dólar de fechamento do dia'+(CP.sem?' ('+CP.sem+' compra(s) sem essa cotação ficaram de fora)':'')+'.'],brl.format(CP.spread));
+  CP.baixas.forEach(function(x){cp+=ln('⚠ Compra de '+esc(x.tk)+' em '+fmtDate(x.d),['Lançada com dólar R$ '+num(x.fx,4)+', abaixo do que você pagou no câmbio do dia (R$ '+num(x.vet,4)+'). Se os dólares vieram desse câmbio, edite o lançamento no Extrato.'],brl.format(x.falta),'loss')});
+  if(cp)h+=box('Custos que você já pagou',cp,'Só para conferência: esses valores já estão dentro do que saiu do seu bolso, então não são descontados de novo. A linha com ⚠, se aparecer, é um custo que ficou de fora.');
   /* 1. o que você teria */
   var b1='';
-  if(br)b1+=ln('Ações e FIIs do Brasil',['Valem '+brl.format(br.v)+' hoje (quantidade × preço de agora).',br.custo>0.005?'Desconta o IR: '+(br.iA>0.005?brl.format(br.iA)+' das ações (15% do lucro, vendas acima de R$ 20 mil no mês)':'')+(br.iA>0.005&&br.iF>0.005?' + ':'')+(br.iF>0.005?brl.format(br.iF)+' dos FIIs (20% do lucro)':'')+'.':
-    (br.luc<0?'Nada a descontar: está no prejuízo, e sem lucro não tem IR.':'Nada a descontar: vendas de ações até R$ 20 mil no mês não pagam IR.')],brl.format(br.v-br.custo));
+  if(br)b1+=ln('Ações e FIIs do Brasil',['Valem '+brl.format(br.v)+' hoje (quantidade × preço de agora).','− Taxas da B3 na venda (estimativa pela média do que você já pagou): −'+brl.format(br.tx),br.ir>0.005?'Desconta o IR: '+(br.iA>0.005?brl.format(br.iA)+' das ações (15% do lucro, vendas acima de R$ 20 mil no mês)':'')+(br.iA>0.005&&br.iF>0.005?' + ':'')+(br.iF>0.005?brl.format(br.iF)+' dos FIIs (20% do lucro)':'')+'.':
+    (br.luc<0?'Sem IR: está no prejuízo.':'Sem IR: vendas de ações até R$ 20 mil no mês são isentas.')],brl.format(br.v-br.custo));
   if(us){var u0=uh[0],un=uh.length===1?'VT':'Ações dos EUA';
     b1+=ln(un+' (em dólar)',[uh.length===1?num(u0.p.qty,4).replace(/,?0+$/,'')+' cotas × '+usd.format(u0.P1)+' × dólar de R$ '+num(u0.F1,4)+' = <b>'+brl.format(us.v)+'</b>':'Valem <b>'+brl.format(us.v)+'</b> hoje, no dólar de R$ '+num(T.fxNow,2)+'.',
       '− Spread do câmbio ('+fm(VND.spr)+'%, a diferença que a corretora cobra para trocar dólar por real): −'+brl.format(us.spr),
@@ -78,7 +99,7 @@ function vendaHtml(R){
   if(br)b2+=ln('Ações e FIIs do Brasil',['Pagou '+brl.format(br.v-br.luc)+', valem '+brl.format(br.v)+'.'],sgn(br.luc),cls(br.luc));
   if(us)b2+=ln(uh.length===1?'VT':'Ações dos EUA',['Pagou '+brl.format(us.c)+' em reais (no dólar do dia da compra), vale '+brl.format(us.v)+'.','Preço em dólar: '+sgx(us.luc-cam)+' · efeito do dólar desde a compra: '+sgx(cam)],sgn(us.luc),cls(us.luc));
   if(rf)b2+=ln('Renda fixa',['Rendimento até hoje.'],sgn(rf.luc),cls(rf.luc));
-  if(V.custo>0.005)b2+=ln('− Custos para vender',[[us&&us.spr>0.005?'spread '+brl.format(us.spr):'',us&&us.iof>0.005?'IOF '+brl.format(us.iof):'',us&&us.ir>0.005?'IR do exterior '+brl.format(us.ir):'',br&&br.custo>0.005?'IR no Brasil '+brl.format(br.custo):''].filter(Boolean).join(' + ')+'.'],'−'+brl.format(V.custo),'loss');
+  if(V.custo>0.005)b2+=ln('− Custos para vender',[[us&&us.spr>0.005?'spread '+brl.format(us.spr):'',us&&us.iof>0.005?'IOF '+brl.format(us.iof):'',us&&us.ir>0.005?'IR do exterior '+brl.format(us.ir):'',br&&br.tx>0.005?'taxas da B3 '+brl.format(br.tx):'',br&&br.ir>0.005?'IR no Brasil '+brl.format(br.ir):''].filter(Boolean).join(' + ')+'.'],'−'+brl.format(V.custo),'loss');
   b2+=ln('= '+(V.hoje<0?'Prejuízo':'Lucro')+' se vender agora',null,sgn(V.hoje),cls(V.hoje),1);
   h+=box('2. Lucro ou prejuízo se vender agora',b2,'Só o que você ainda tem. O que já ganhou antes com vendas e proventos está mais abaixo, porque esse dinheiro já está no seu bolso.');
   /* 3. por que o Início mostra outro número */
@@ -86,11 +107,11 @@ function vendaHtml(R){
     h+=box('3. Por que no Início aparece outro número',
       ln('No Início (sem o dólar)',['O Início conta o VT pelo dólar de hoje, para mostrar só o sobe e desce dos preços.'],sgn(ini),cls(ini))+
       ln((cam>=0?'+ Ganho':'− Perda')+' com o dólar',[cam>=0?'Você comprou dólar mais barato do que ele está hoje. Na venda, esse ganho entra.':'Você comprou dólar mais caro do que ele está hoje. Na venda, essa perda entra.'],sgn(cam),cls(cam))+
-      (V.custo>0.005?ln('− Custos para vender',['Spread, IOF e IR, como na parte 1.'],'−'+brl.format(V.custo),'loss'):'')+
+      (V.custo>0.005?ln('− Custos para vender',['Spread, IOF, IR e taxas da B3, como na parte 1.'],'−'+brl.format(V.custo),'loss'):'')+
       ln('= '+(V.hoje<0?'Prejuízo':'Lucro')+' se vender agora',null,sgn(V.hoje),cls(V.hoje),1))}
   /* 4. lucro total e conferência */
   var b4=ln((V.hoje<0?'Prejuízo':'Lucro')+' se vender agora',['O resultado da parte 2.'],sgn(V.hoje),cls(V.hoje));
-  if(Math.abs(V.bolso)>0.005)b4+=ln((V.bolso>=0?'+ ':'− ')+'Já ganho antes',['Proventos e vendas que você já fez, menos as taxas da B3. Esse dinheiro já está no seu bolso (e foi reinvestido).'],sgn(V.bolso),cls(V.bolso));
+  if(Math.abs(V.bolso)>0.005)b4+=ln((V.bolso>=0?'+ ':'− ')+'Já ganho antes',['Proventos e vendas que você já fez, menos as taxas da B3 já pagas. Esse dinheiro já está no seu bolso (e foi reinvestido).'],sgn(V.bolso),cls(V.bolso));
   b4+=ln('= Lucro total, já sem os custos de venda',['Conferindo: você colocou '+brl.format(V.contrib)+' do seu bolso e ficaria com '+brl.format(V.valor)+'. A diferença é esse lucro.'],sgn(V.valor-V.contrib),cls(V.valor-V.contrib),1);
   h+=box(String(us&&Math.abs(cam)>=1?4:3)+'. Somando o que você já ganhou',b4);
   h+='<details class="panel"><summary>Ajustar spread, IOF e IR</summary>'+(us?'<div class="keys" style="margin-top:10px">'+
