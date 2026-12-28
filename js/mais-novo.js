@@ -17,7 +17,7 @@ function irTopo(D,cur,cm,mn){var va=cur.lim!=null?cur.lim:cur.acao.v,st=va>20000
     (nx?t('nx','Próximo DARF','<b>'+fmtDate(nx.venc)+'</b>',mn(nx.m).toLowerCase()+' de '+nx.m.slice(0,4)):t('luc','Lucro no ano','<b class="'+cls(lucY)+'">'+sgn(lucY)+'</b>','vendas de '+y))+
     t('pa','Prejuízo ações','<b>'+brl.format(D.pa||0)+'</b>','para abater')+t('pf','Prejuízo FIIs','<b>'+brl.format(D.pf||0)+'</b>','para abater')+'</div>';
   if(due.length)h+='<div class="panel"><h2>DARF a pagar</h2><div class="ibk">'+due.map(function(r){return '<div class="irm"><span class="idt irl">'+fmtDate(r.venc).slice(0,5)+'</span><span class="ihn"><b>'+mn(r.m)+' de '+r.m.slice(0,4)+'</b><small>código 6015, vence em '+fmtDate(r.venc)+'</small></span><b class="num loss">'+brl.format(r.imp)+'</b></div>'}).join('')+'</div></div>';
-  if(D.warn.length)h+='<p class="warn">Compra e venda do mesmo ativo no mesmo dia ('+esc(D.warn.join(', '))+'). Contei a quantidade casada como day trade (20%, sem isenção). Confira com a nota da corretora.</p>';
+  if(D.warn.length)h+='<p class="warn">Compra e venda do mesmo ativo no mesmo dia ('+esc(D.warn.join(', '))+'). Só é day trade se foi na mesma corretora: confira em "Day trade" abaixo. Até lá, contei como operação comum e o imposto pode estar menor que o devido.</p>';
   return h}
 /* mês a mês em linhas: mês em pílula, quanto vendeu e o lucro, situação em pílula */
 function irMeses(D,mn){if(!D.rows.length)return '';
@@ -25,6 +25,15 @@ function irMeses(D,mn){if(!D.rows.length)return '';
       var s=r.imp>0.005?['l','DARF '+brl.format(r.imp)]:r.acum>0.005?['m','Abaixo de R$ 10,00: soma no próximo']:r.isento&&r.acao.g>0?['g','Isento']:g<0?['m','Prejuízo']:['n','Sem imposto'];
       return '<div class="irm"><span class="idt ok">'+mn(r.m).slice(0,3).toLowerCase()+'/'+r.m.slice(2,4)+'</span><span class="ihn"><b>vendeu '+brl.format(v)+'</b><small>'+(g<0?'prejuízo ':'lucro ')+'<span class="'+cls(g)+'">'+sgn(g)+'</span></small></span><em class="irp irp-'+s[0]+'">'+s[1]+'</em></div>'}).join('')+'</div>'+
     '<details><summary>Ver cada venda</summary><ul class="calc small" style="margin-top:12px">'+D.rows.slice().reverse().map(function(r){return r.acao.it.concat(r.etf?r.etf.it:[],r.fii.it,r.dt?r.dt.it:[]).map(function(x){return '<li><span><b>'+esc(x.tk)+'</b> <span class="muted">'+fmtDate(x.d)+(x.dt?' (day trade)':'')+', '+num(x.q)+' un., '+brl.format(x.v)+'</span></span><span class="num '+cls(x.g)+'">'+sgn(x.g)+'</span></li>'}).join('')}).join('')+'</ul></details></div>'}
+/* conferência manual de day trade: os pares do histórico e o que foi comprado hoje (se vender hoje) */
+function irDayTrade(D){var l=D.pares.slice(),hj=today(),tem={};l.forEach(function(p){tem[p.k]=1});
+  compute().held.forEach(function(x){var k=x.p.ticker+'|'+hj,c=x.p.market==='BR'?brTipo(x.p.ticker):'';
+    if(c&&c!=='td'&&c!=='etfrf'&&!tem[k]&&S.trades.some(function(t){return t.market==='BR'&&t.ticker===x.p.ticker&&t.side==='buy'&&t.date===hj}))l.push({k:k,v:S.dtc?S.dtc[k]:undefined})});
+  if(!l.length)return '';
+  return '<div class="panel"><h2>Day trade</h2><p class="note">O app não sabe a corretora de cada lançamento. Se compra e venda passaram por instituições diferentes, não é day trade. Se parte foi em uma e parte em outra, o app não separa: confira pela nota.</p>'+l.map(function(p){var a=p.k.split('|');
+    return '<label class="small muted" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>'+esc(a[0])+', '+fmtDate(a[1])+'</span><select data-dtc="'+esc(p.k)+'" style="max-width:220px"><option value="">Não conferido</option><option value="1"'+(p.v===1?' selected':'')+'>Mesma corretora (day trade)</option><option value="0"'+(p.v===0?' selected':'')+'>Corretoras diferentes</option></select></label>'}).join('')+'</div>'}
+document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-dtc');if(!k)return;
+  S.dtc=Object.assign({},S.dtc||{});if(t.value==='')delete S.dtc[k];else S.dtc[k]=+t.value;S.pend.push({t:'cfg',k:'dtc',v:S.dtc});save();ATLC={k:'',v:null};render();ghSync()});
 /* classificação fiscal de cada ativo do Brasil: dá para corrigir quando o app errar */
 var IRCLO=0;
 function irClasses(){var tks={};S.trades.forEach(function(t){if(t.market==='BR'&&(t.side==='buy'||t.side==='sell')&&brTipo(t.ticker)!=='td')tks[t.ticker]=1});

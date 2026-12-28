@@ -2,7 +2,7 @@
    barra "‹ Ativos" nas telas de detalhe, janela da renda fixa (#rfsh) e os toques da tabela (grupos, dólar/real). Mesmo escopo global de js/*.js. */
 var ATLC={k:'',v:null};
 /* números dos atalhos: guardados enquanto não muda nada que entra na conta (lançamentos, histórico, CDI, valor de hoje, dia) */
-function atNums(R){var T=R.tot,k=[S.trades.length,JSON.stringify(S.trades).length,(S.cambio||[]).length,typeof HI!=='undefined'?HI.at:0,MD.at,CDI.dates.length,Math.round(T.value),Math.round(T.gain),today(),JSON.stringify(S.classe||{})].join('|');
+function atNums(R){var T=R.tot,k=[S.trades.length,JSON.stringify(S.trades).length,(S.cambio||[]).length,typeof HI!=='undefined'?HI.at:0,MD.at,CDI.dates.length,Math.round(T.value),Math.round(T.gain),today(),JSON.stringify(S.classe||{}),JSON.stringify(S.dtc||{})].join('|');
   if(ATLC.k===k)return ATLC.v;var o={};
   try{var ev=evoData()||[],pts=ev.map(function(r){var v=0,c=0;['BR','US','RF'].forEach(function(q){var g=r.seg&&r.seg[q];if(g){v+=g.v;c+=g.c}});return [v,c]});o.ev=pts.length>1?pts:null}catch(e){o.ev=null}
   o.luc=T.gain;

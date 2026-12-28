@@ -1088,3 +1088,16 @@ Aba Carteira › Câmbio em cartões coloridos (CSS "1.159.0: Câmbio novo" em `
 - Simulação: `irB` = soma de `r.bruto` com as vendas simuladas − sem elas (mínimo zero). O preço médio fiscal já tem as taxas de compra (`ePx`) e a venda simulada leva a taxa da B3: cada despesa entra uma vez no imposto; no financeiro as taxas pagas entram só por `T.gain`.
 - Tesouro (`tdVenda`): IOF < 30 dias, IR regressivo por lote (FIFO), custódia 0,20% a.a. desde 1º/jan ou 1º/jul (Selic isento até R$ 10 mil; Renda+/Educa+ não estimados); sem taxa de negociação.
 - Não coberto: corretoras diferentes no mesmo dia (day trade é por ativo/dia), ETF de renda fixa sem estimativa, cupom de Tesouro.
+
+## Day trade, premissas e pendências (1.183.0)
+
+- Day trade = mesmo ativo, mesmo dia e mesma instituição. Sem campo de corretora no lançamento, só vale com conferência manual (`S.dtc`, cfg `dtc`; Imposto › Day trade). Sem conferir: conta como operação comum e a tela avisa. Não separa quantidades de duas corretoras no mesmo ativo/dia.
+- Premissa prudencial: vendas de day trade entram no limite de R$ 20 mil. A orientação oficial consultada não esclarece esse ponto.
+- Premissa: day trade de FII fica no pote de FII (prejuízo de FII só com FII).
+- Simulação: `irB` compara `bA` (ações/ETF/BDR), `bF` e `bD` separadamente.
+
+### Pendências do Tesouro Direto (não verificado)
+- Custódia do Renda+ e do Educa+ (não estimada).
+- Cupons semestrais: IR por cupom e efeito no custo/lote não tratados.
+- Preço de resgate antecipado pode diferir da cotação usada.
+- Custódia já cobrada em jan/jul e regras de cobrança acumulada não conferidas com extrato.
