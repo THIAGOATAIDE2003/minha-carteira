@@ -18,21 +18,30 @@ function riTemas(tk){var us=!isBR(tk),sc=['',''];try{sc=rkSect(tk,us)}catch(e){}
   else o=['gov','bc'];
   if(us){['fed','trump'].forEach(function(k){if(o.indexOf(k)<0)o.push(k)})}
   return o.slice(0,4)}
-function riAc(tk){var r=riD();return r&&r.ac&&r.ac[tk]||[]}
-function riDir(tk){var r=riD();return r&&r.dir&&r.dir[tk]||[]}
+/* uma manchete por fato: as repetidas de outros jornais ficam guardadas em .alt (a mais antiga representa o fato) */
+function riAc(tk){var r=riD(),l=(r&&r.ac&&r.ac[tk]||[]).filter(function(x){return !ntFora(x.t)}),g=[],h=MD.d&&MD.d.hist&&MD.d.hist[tk],ig=tk+' '+(NTAL[String(tk).slice(0,4)]||'')+' '+(h&&h.name||'');
+  l.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(x){
+    var c=g.filter(function(y){return [y].concat(y.alt).some(function(z){return ntSame(z.t,x.t,ig)})})[0];
+    if(c){c.alt.push(x);c.g=c.g||x.g}else g.push({t:x.t,s:x.s,d:x.d,l:x.l,g:x.g,alt:[]})});
+  return g.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})}
+function riDir(tk){var r=riD();return (r&&r.dir&&r.dir[tk]||[]).filter(function(x){return !ntFora(x.t)})}
 function riFt(tk){var r=riD();return r&&r.fatos&&r.fatos[tk]||[]}
-function riPol(k){var r=riD();return r&&r.pol&&r.pol[k]||null}
+function riPol(k){var r=riD(),p=r&&r.pol&&r.pol[k];return p?{n:p.n,it:(p.it||[]).filter(function(x){return !ntFora(x.t)})}:null}
 /* itens graves e recentes das ações que o usuário tem */
 function riGraves(tks,dias){var o=[];(tks||[]).forEach(function(tk){
-  riAc(tk).forEach(function(x){if(x.g&&riAge(x.d)<=dias)o.push({tk:tk,d:x.d,t:x.t,s:x.s,l:x.l,k:'n'})});
+  riAc(tk).forEach(function(x){if(x.g&&riAge(x.d)<=dias)o.push({tk:tk,d:x.d,t:x.t,s:x.s,l:x.l,k:'n',alt:x.alt})});
   riFt(tk).forEach(function(x){if(x.g&&riAge(x.d)<=dias)o.push({tk:tk,d:x.d,t:x.a,s:'CVM · '+x.c,l:x.l,k:'f'})})});
   o.sort(function(a,b){return a.d<b.d?1:-1});return o}
 function riHeld(){var R=compute(),o=[];R.held.forEach(function(x){if(x.p.market!=='US'&&o.indexOf(x.p.ticker)<0)o.push(x.p.ticker)});return o}
 /* avisos do sino: algo grave nas ações que você tem (3 dias); a 1ª vez marca tudo como já visto */
 function riAlerts(){var o=[],st=null,tks;try{tks=riHeld()}catch(e){return o}if(!riD())return o;
   try{st=JSON.parse(localStorage.getItem(RISKSK)||'null')}catch(e){}var seed=!st,now=Date.now(),ch=seed;st=st||{};
-  riGraves(tks,3).forEach(function(x){var k=x.tk+'|'+x.k+'|'+x.d+'|'+x.t.slice(0,40);if(st[k]==null){st[k]=seed?0:now;ch=1}
-    if(st[k]>0&&now-st[k]<4*864e5)o.push({tk:x.tk,ts:st[k],tx:(x.k==='f'?'Fato relevante':'Notícia de risco'),sub:x.t+' · '+x.s+' · '+riDt(x.d)})});
+  var feitos={};/* fato já avisado por qualquer uma das manchetes dele não avisa de novo; o mesmo documento repetido da CVM sai uma vez */
+  riGraves(tks,3).forEach(function(x){var ks=[x].concat(x.alt||[]).map(function(z){return x.tk+'|'+x.k+'|'+z.d+'|'+z.t.slice(0,40)});
+    var f=x.k==='f'?x.tk+'|'+ntNorm(x.t):ks[0];if(feitos[f])return;feitos[f]=1;
+    var visto=null;ks.forEach(function(k){if(st[k]!=null&&(visto==null||st[k]<visto))visto=st[k]});if(visto==null)visto=seed?0:now;
+    ks.forEach(function(k){if(st[k]==null){st[k]=visto;ch=1}});
+    if(visto>0&&now-visto<4*864e5)o.push({tk:x.tk,ts:visto,k:x.k,t:x.t,tx:(x.k==='f'?'Fato relevante':'Notícia de risco'),sub:x.t+' · '+x.s+' · '+riDt(x.d)})});
   Object.keys(st).forEach(function(k){if(st[k]>0&&now-st[k]>200*864e5){delete st[k];ch=1}});
   if(ch)try{localStorage.setItem(RISKSK,JSON.stringify(st))}catch(e){}
   o.sort(function(a,c){return c.ts-a.ts});return o}

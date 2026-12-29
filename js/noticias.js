@@ -18,7 +18,20 @@ function ntTermMap(){var o=[],GEN={companhia:1,cia:1,banco:1,grupo:1,holding:1,p
   return o}
 function ntTerms(){return ntTermMap().map(function(x){return x.t})}
 function ntWho(x,M){var t=' '+ntNorm(x.t)+' ',r='';(M||ntTermMap()).some(function(m){if(t.indexOf(m.t)>=0){r=m.tk;return true}});return r}
-function ntItems(){return (NT.d&&NT.d.itens)||[]}
+/* café (arábica/commodity) e prata não entram em notícia nenhuma; empresas e ações continuam (mesma regra do robô, scripts/noticias.py) */
+function ntFora(t){var n=' '+ntNorm(t).replace(/[^a-z0-9&% ]+/g,' ').replace(/\s+/g,' ')+' ';if(n.indexOf(' arabica ')>=0)return true;
+  if(/\b[a-z]{4}(3|4|5|6|11)\b|\b(acao|acoes|lucro|prejuizo|resultado|empresa|dividendos?)\b/.test(n))return false;
+  if(n.indexOf(' cafe ')>=0&&/ (preco|precos|saca|sacas|safra|cotacao|futuros|commodities|exportacao|exportacoes|colheita|conab|tarifa|tarifaco|cai|caem|sobe|sobem|alta|queda|dispara|disparam|despenca|recua|avanca) /.test(n))return true;
+  return n.indexOf(' prata ')>=0&&!/ (rio da prata|de prata|bodas|medalha) /.test(n)&&/ (preco|precos|cotacao|onca|ouro|metais|futuros|commodities|hoje|cai|caem|sobe|sobem|alta|queda|dispara|disparam|despenca|recua|avanca) /.test(n)}
+/* duas manchetes contam o mesmo fato? compara o começo das palavras, sem as de "ignorar" (o nome da empresa); valores diferentes (R$ 100 mil x R$ 20 mil) = notícias diferentes */
+function ntSame(a,b,ignorar){
+  var ig={};ntNorm(ignorar||'').split(/[^a-z0-9]+/).forEach(function(w){ig[w.slice(0,5)]=1});
+  var tk=function(t){var o={};ntNorm(t).split(/[^a-z0-9]+/).forEach(function(w){var r=w.slice(0,5);if((w.length>2||/^\d+$/.test(w))&&!ig[r]&&!/^(que|com|por|para|dos|das|nas|nos|uma|sobre|apos|sua|seu|sob)$/.test(w))o[r]=1});return o};
+  var nm=function(t){return (ntNorm(t).replace(/\b20\d\d\b/g,'').match(/\d+([.,]\d+)?/g)||[])};
+  var x=nm(a),y=nm(b);if(x.length&&y.length&&!x.some(function(v){return y.indexOf(v)>=0}))return false;
+  var p=tk(a),q=tk(b),kp=Object.keys(p),kq=Object.keys(q),n=kp.filter(function(w){return q[w]}).length;
+  return n>=3&&n>=Math.min(kp.length,kq.length)*0.55}
+function ntItems(){return ((NT.d&&NT.d.itens)||[]).filter(function(x){return !ntFora(x.t)})}
 /* Por que subiu/caiu hoje? (robô: manchetes de hoje e de ontem + IA; só entra quando o ativo mexeu forte e as manchetes explicam) */
 function whyOf(key){var w=MD&&MD.d&&MD.d.why,e=w&&w.it&&w.it[key];if(!e)return null;var at=(e.at||0)*1000;if(Date.now()-at>20*36e5)return null;if(e.u!==2&&dzero(e.u===1,at))return null;return e}
 function whyHtml(key,pct,nome){var e=whyOf(key);if(!e||pct==null||Math.abs(pct)<0.005)return '';var up=pct>0;
@@ -37,10 +50,10 @@ function mvAlerts(){var o=[],d=MD&&MD.d,tp=d&&d.tape,w=(d&&d.why&&d.why.it)||{},
   try{st=JSON.parse(localStorage.getItem(MVSK)||'null')}catch(e){}st=st&&typeof st==='object'?st:{};
   var add=function(k,nm,p,ts0){var sk=k+'|'+day+'|'+(p>0?'+':'-');if(!st[sk]){st[sk]=ts0||now;ch=1}var e=whyOf(k);vis[k]=1;o.push({k:k,n:nm,p:p,ts:st[sk],e:e&&e.ok?e:null})};
   if(tp&&tp.it)tp.it.forEach(function(r){if(!Array.isArray(r)||r.length<6)return;var lbl=r[0],last=+r[1],prev=+r[2],ac=r[4]==='s',k=ac?lbl:r[5],at=(+r[6]||+tp.ts||0)*1000;
-    if(!k||!(last>0)||!(prev>0)||now-at>20*36e5)return;var p=(last/prev-1)*100;if(Math.abs(p)<mvLim(k,ac))return;
+    if(!k||k==='silver'||k==='coffee'||!(last>0)||!(prev>0)||now-at>20*36e5)return;var p=(last/prev-1)*100;if(Math.abs(p)<mvLim(k,ac))return;
     var us=ac?!/^[A-Z0-9]{4}\d{1,2}$/.test(k):k==='SPY'||k==='QQQ'||k==='DIA';if((ac||MVIDX[k])&&dzero(us,at))return;/* bolsa fechada: a variação de ontem não volta como aviso de hoje */
     add(k,ac?k:whyNome(k),p)});
-  try{whyMine().forEach(function(m){if(!vis[m.k])add(m.k,whyNome(m.k),m.e.p,m.e.at*1000)})}catch(e){}/* suas ações fora da faixa: o robô já filtra pelo limite */
+  try{whyMine().forEach(function(m){if(!vis[m.k]&&m.k!=='silver'&&m.k!=='coffee')add(m.k,whyNome(m.k),m.e.p,m.e.at*1000)})}catch(e){}/* suas ações fora da faixa: o robô já filtra pelo limite */
   Object.keys(st).forEach(function(k){if(k.split('|')[1]!==day){delete st[k];ch=1}});if(ch)try{localStorage.setItem(MVSK,JSON.stringify(st))}catch(e){}
   o.sort(function(a,c){return Math.abs(c.p)-Math.abs(a.p)});return o}
 /* sininho: só notícia das suas ações/da sua lista ou notícia grande (3+ jornais, ou muito importante: movimento forte, guerra, juros...); o resto fica no ícone de jornal */
