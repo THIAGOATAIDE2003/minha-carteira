@@ -31,7 +31,9 @@ function ntSame(a,b,ignorar){
   var x=nm(a),y=nm(b);if(x.length&&y.length&&!x.some(function(v){return y.indexOf(v)>=0}))return false;
   var p=tk(a),q=tk(b),kp=Object.keys(p),kq=Object.keys(q),n=kp.filter(function(w){return q[w]}).length;
   return n>=3&&n>=Math.min(kp.length,kq.length)*0.55}
-function ntItems(){return ((NT.d&&NT.d.itens)||[]).filter(function(x){return !ntFora(x.t)})}
+/* 'de' = [id antigo, hora]: o robô separou duas notícias que dividiam um id; o que já tinha sido lido antes da troca continua lido (só copia o estado, não marca nada novo). */
+function ntHerda(l){var mudou=0;l.forEach(function(x){var a=x.de&&NTR[x.de[0]];if(a&&!NTR[x.id]&&a<=x.de[1]*1000){NTR[x.id]=a;mudou=1}});if(mudou)try{localStorage.setItem(NTRK,JSON.stringify(NTR))}catch(e){}return l}
+function ntItems(){return ntHerda((NT.d&&NT.d.itens)||[]).filter(function(x){return !ntFora(x.t)})}
 /* Por que subiu/caiu hoje? (robô: manchetes de hoje e de ontem + IA; só entra quando o ativo mexeu forte e as manchetes explicam) */
 function whyOf(key){var w=MD&&MD.d&&MD.d.why,e=w&&w.it&&w.it[key];if(!e)return null;var at=(e.at||0)*1000;if(Date.now()-at>20*36e5)return null;if(e.u!==2&&dzero(e.u===1,at))return null;return e}
 function whyHtml(key,pct,nome){var e=whyOf(key);if(!e||pct==null||Math.abs(pct)<0.005)return '';var up=pct>0;
