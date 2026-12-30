@@ -11,7 +11,10 @@ function alvoBr(){var a=S.plano&&S.plano.a||{},o={},s=0;Object.keys(a).forEach(f
 if(S.alvos){S.alvos=null;try{save()}catch(e){}}
 function plFoto(R){var g={BR:[],US:[],RF:[]};
   R.held.forEach(function(x){g[x.p.market==='US'?'US':'BR'].push({k:x.p.ticker,v:x.v})});
-  (R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){g.RF.push({k:c.t.ticker,v:CDI.dates.length?c.liq:c.t.price})});
+  /* 1.183.4: aplicações com o mesmo nome são uma linha só, como na Carteira */
+  var rf={};(R.rfs||[]).filter(function(c){return !c.rs}).forEach(function(c){var n=rfKey(c.t.ticker),v=CDI.dates.length?c.liq:c.t.price;if(rf[n])rf[n].v+=v;else g.RF.push(rf[n]={k:c.t.ticker,v:v})});
+  /* meta antiga por aplicação sobra (e, com um nome só, a meta é a do tipo) */
+  var pa=S.plano&&S.plano.a||{};Object.keys(pa).forEach(function(k){var x=rf[rfKey(k)];if(x&&(k!==x.k||g.RF.length<2))delete pa[k]});
   /* 1.153.0: ação com meta que você ainda não tem (veio do Simular ações) entra no Brasil com valor zero, para aparecer na Alocação e no próximo aporte */
   var tem={};g.BR.concat(g.US,g.RF).forEach(function(x){tem[x.k]=1});Object.keys(S.plano&&S.plano.a||{}).forEach(function(k){if(!tem[k]&&/^[A-Z]{4}\d{1,2}$/.test(k))g.BR.push({k:k,v:0})});
   var T=0,o={T:0,t:{},a:{}};['BR','US','RF'].forEach(function(q){var s=0;g[q].forEach(function(x){s+=x.v;o.a[x.k]={q:q,v:x.v}});o.t[q]={v:s,it:g[q].sort(function(a,b){return b.v-a.v})};T+=s});o.T=T;return o}
