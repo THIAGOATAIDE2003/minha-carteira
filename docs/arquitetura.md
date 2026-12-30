@@ -1096,3 +1096,9 @@ Aba Carteira › Câmbio em cartões coloridos (CSS "1.159.0: Câmbio novo" em `
 - Cupons semestrais: IR por cupom e efeito no custo/lote não tratados.
 - Preço de resgate antecipado pode diferir da cotação usada.
 - Custódia já cobrada em jan/jul e regras de cobrança acumulada não conferidas com extrato.
+
+## Notícias sem repetição e assuntos ocultos (1.183.2)
+- `ntFora(t)` (`js/noticias.js`): manchete de café ou de prata como commodity não entra no feed, no sininho nem nos blocos de risco (`js/politica.js`). Título com ticker ou palavra de empresa/resultado passa. `mvAlerts` pula as chaves `silver` e `coffee`; as cotações da faixa continuam.
+- `ntSame(a,b,ignorar)`: mesma notícia com título diferente (radicais das palavras; números diferentes = notícias diferentes). `riAc` agrupa as manchetes do mesmo fato (a mais antiga representa) e `riAlerts` marca todas como vistas; o sininho não repete o que já veio nas notícias. Etiqueta 'CVM' só em documento da CVM; manchete é 'Risco'.
+- Robô (repositório de dados, `scripts/noticias.py`): mesmo filtro e id estável da notícia entre rodadas (mapa `ids` em `noticias.json`, 3 dias).
+- Teste: `tests/noticias-repetidas.js`.

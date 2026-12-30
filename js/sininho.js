@@ -1,7 +1,7 @@
 /* Aporte · js/sininho.js — gaveta de Notificações (sininho). 1.164.0: só uma lista curta, sem abas de assunto, sem resumo/agenda da semana.
    - Até 10 itens das últimas 24 h, as não lidas primeiro (barrinha colorida e título forte), depois as já vistas; nunca fica comprida.
    - Entram notícias importantes (ntBell: suas ações, 3+ jornais, importância alta, troca de CEO...), sem repetir o mesmo assunto (ndDup),
-     e os avisos do app como se fossem notícia, com etiqueta: Mexeu forte hoje (mvAlerts), Provento (dvAlerts), CVM (riAlerts). 1.172.0: os avisos de Ideia e do Crivo saíram com o Radar.
+     e os avisos do app como se fossem notícia, com etiqueta: Mexeu forte hoje (mvAlerts), Provento (dvAlerts), CVM e Risco (riAlerts). 1.172.0: os avisos de Ideia e do Crivo saíram com o Radar.
    - Dois botões: Todas | Das suas ações (ND.tab 'all'/'mine'). Lido por item (ntNova/ntLer em noticias.js); fechar a gaveta não marca nada.
    ndItems() é a fonte única: a gaveta e o número do sininho (ntUnread) contam igual. */
 var NDMAX=10,NDTOP=[['ibov',/(ibovespa|ibov | b3 )/],['dolar',/(dolar|cambio)/],['petro',/(petroleo|brent|opep|wti)/],['cripto',/(bitcoin|cripto|altcoin|ether)/],['fed',/( fed |federal reserve|powell|treasur|juros nos eua|juros dos eua)/],
@@ -20,7 +20,8 @@ function ndItems(){
   var al=function(a,tag,tc,mine,at){var id=alId(a);if(a.ts<cut||o.some(function(z){return z.id===id||(z.t===a.tx+(a.tk?' · '+a.tk:'')&&z.sub.indexOf(a.sub||'')===0)}))return;
     o.push({id:id,imp:35,ts:a.ts,t:a.tx+(a.tk?' · '+a.tk:''),tag:tag,tc:tc,sub:(a.sub||'')+(a.sub?' · ':'')+ntAgo(a.ts/1000),at:at||(a.tk?' data-ndw="'+esc(a.tk)+'"':''),mine:mine,lg:a.tk})};
   try{mvAlerts().forEach(function(m){var p=m.p;o.push({id:mvId(m),imp:40,ts:m.ts,t:m.n+(p>0?' sobe ':' cai ')+pf.format(Math.abs(p))+'%',tag:'Mexeu forte hoje',tc:p>0?'ndtg ndtg-up':'ndtg ndtg-dn',sub:(m.e?m.e.t:(p>0?'Alta forte hoje.':'Queda forte hoje.'))+' · '+ntAgo(m.ts/1000),at:' data-ndw="'+esc(m.k)+'"',mine:!!held[m.k],lg:m.k})})}catch(e){}
-  try{riAlerts().forEach(function(a){al(a,'CVM','ndtg ndtg-cvm',true)})}catch(e){}
+  try{riAlerts().forEach(function(a){/* a mesma manchete que já entrou como notícia não vira um segundo aviso */
+    if(a.k==='n'&&o.some(function(z){return z.href&&ntSame(z.t,a.t)}))return;al(a,a.k==='f'?'CVM':'Risco','ndtg ndtg-cvm',true)})}catch(e){}
   try{dvAlerts().forEach(function(a){al(a,'Provento','ndtg ndtg-prov',true)})}catch(e){}
   o.forEach(function(z){z.nw=ntNova(z.id,z.ts)});return o}
 function ndRow(z){var tag=z.tag?'<span class="'+z.tc+'">'+esc(z.tag)+'</span>':'',lb=(z.nw?'Novo: ':'')+z.t,

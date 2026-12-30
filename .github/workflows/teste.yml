@@ -107,3 +107,5 @@ jobs:
       - run: node tests/erros.js
       - run: node tests/venda-total.js
       - run: node tests/venda-ir.js
+      - run: node tests/noticias-repetidas.js
+      - run: node tests/noticias-lidas.js
