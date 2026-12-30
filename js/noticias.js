@@ -14,10 +14,12 @@ var NTAL={ITUB:'itau',ITSA:'itausa',BBDC:'bradesco',PETR:'petrobras',BBAS:'banco
 function ntTermMap(){var o=[],GEN={companhia:1,cia:1,banco:1,grupo:1,holding:1,participacoes:1,brasileira:1,industrias:1,industria:1,sa:1},vis={},add=function(t,tk){if(t&&t.length>=3&&!vis[t]){vis[t]=1;o.push({t:t,tk:tk})}};
   try{var tks=[];compute().held.forEach(function(x){if(x.p.qty>0)tks.push([x.p.ticker,x.p.market==='US'])});(S.watch||[]).forEach(function(t){if(typeof t==='string')tks.push([t,!isBR(t)])});
     tks.forEach(function(a){var tk=a[0];add(ntNorm(tk),tk);var al=NTAL[String(tk).slice(0,4)];if(al)add(al,tk);if(a[1])return;
-      var h=MD.d&&MD.d.hist&&MD.d.hist[tk],nm=h&&h.name?ntNorm(h.name).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>=4&&!GEN[w]}):[];if(nm.length>1)add(nm.slice(0,2).join(' '),tk)})}catch(e){}
+      var h=MD.d&&MD.d.hist&&MD.d.hist[tk],nm=h&&h.name?ntNorm(h.name).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>=4&&!GEN[w]}):[];if(nm.length>1&&nm[0]+' '+nm[1]!=='brasil bolsa')add(nm.slice(0,2).join(' '),tk)})}catch(e){}
   return o}
 function ntTerms(){return ntTermMap().map(function(x){return x.t})}
-function ntWho(x,M){var t=' '+ntNorm(x.t)+' ',r='';(M||ntTermMap()).some(function(m){if(t.indexOf(m.t)>=0){r=m.tk;return true}});return r}
+/* 1.183.3: só palavra inteira ("Itaúsa" não é Itaú) */
+function ntPal(s){return ' '+ntNorm(s).replace(/[^a-z0-9]+/g,' ').trim()+' '}
+function ntWho(x,M){var t=ntPal(x.t),r='';(M||ntTermMap()).some(function(m){if(t.indexOf(ntPal(m.t))>=0){r=m.tk;return true}});return r}
 /* café (arábica/commodity) e prata não entram em notícia nenhuma; empresas e ações continuam (mesma regra do robô, scripts/noticias.py) */
 function ntFora(t){var n=' '+ntNorm(t).replace(/[^a-z0-9&% ]+/g,' ').replace(/\s+/g,' ')+' ';if(n.indexOf(' arabica ')>=0)return true;
   if(/\b[a-z]{4}(3|4|5|6|11)\b|\b(acao|acoes|lucro|prejuizo|resultado|empresa|dividendos?)\b/.test(n))return false;
