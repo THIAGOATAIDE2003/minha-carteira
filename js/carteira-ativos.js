@@ -10,7 +10,7 @@ function rfCard(c,junto){
     '<li><span>− IOF <span class="muted">('+(c.iofP?c.iofP+'% do rendimento, resgate antes de 30 dias':t.semIof?'o banco não cobra':'zerado após 30 dias')+')</span></span><span class="num">'+brl.format(c.iof)+'</span></li>'+
     '<li><span>− IR <span class="muted">('+(t.isento?'isento':num(c.irP,1)+'% do rendimento')+')</span></span><span class="num">'+brl.format(c.ir)+'</span></li>'+
     '<li class="tot"><span>= Líquido se resgatar hoje</span><span class="num">'+brl.format(c.liq)+'</span></li></ul>'+
-    '<div class="det">'+(c.n?'Último rendimento: '+sgn(c.lastGain)+' (dia '+dm(c.last)+(c.est?', estimado'+bal('O Banco Central só publica o CDI do dia na manhã seguinte. Até lá o app credita o rendimento logo depois da meia-noite pela última taxa oficial (o CDI só muda quando o Copom mexe na Selic) e troca pelo valor oficial assim que ele sai. A diferença, quando tem, é de centavos.',
+    '<div class="det">'+(c.n?'Último rendimento: '+sgn(rfLastLiq(c))+' (dia '+dm(c.last)+(c.est?', estimado'+bal('O Banco Central só publica o CDI do dia na manhã seguinte. Até lá o app credita o rendimento logo depois da meia-noite pela última taxa oficial (o CDI só muda quando o Copom mexe na Selic) e troca pelo valor oficial assim que ele sai. A diferença, quando tem, é de centavos.',
 null,'Rendimento estimado')+')':', CDI oficial)')+'.':(CDI.dates.length?'Ainda sem rendimento: o primeiro entra logo depois da meia-noite do próximo dia útil.':'Esperando o CDI do Banco Central para calcular.'))+'</div>'+
     '<p style="margin:8px 0 0"><button class="link" type="button" data-edit="'+esc(t.id)+'">Editar aplicação (% do CDI, sem IOF, isento de IR)</button></p>'+
     (c.n&&!junto?'<details style="margin-top:6px"'+(RFAOK&&RFAOK.id===t.id?' open':'')+'><summary>Acertar pelo saldo do banco</summary><div class="stack" style="margin-top:10px">'+
@@ -54,7 +54,9 @@ function renderPositions(R){
 }
 
 /* tabela de ativos (estilo Investidor10): logo, quantidade, variação total e do dia; toque no % mostra o valor, toque na linha abre a análise */
-var RFSH='';function rfHoje(c){return c&&c.n?(rfDiaUtil()&&c.last===rfUltUtil()?c.lastGain:0):null}
+/* 1.183.5: rendimento do último dia já sem IOF e IR, como o banco mostra e como o Início conta */
+function rfLastLiq(c){return c.lastGain*(c.gain>0?(c.liq-c.t.price)/c.gain:1)}
+var RFSH='';function rfHoje(c){return c&&c.n?(rfDiaUtil()&&c.last===rfUltUtil()?rfLastLiq(c):0):null}
 var ATF='all',ASRT={k:'v',d:-1},CXALL=false,ATBRL=false,ATG={};try{ATG=JSON.parse(localStorage.getItem(LS+'-atg')||'{}')||{}}catch(e){}
 var ATN={BR:'Ações',US:'Exterior',RF:'Renda fixa'},ATI={BR:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10m14 11V10M9 21v-7m6 7v-7M3 10l9-6 9 6z"/></svg>',US:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',RF:'<svg viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 13-2l2-1v4l-1 1v3h-3v2h-3v-2H9v2H6v-3a6 6 0 0 1-1-4z"/><circle cx="15" cy="10" r=".6"/></svg>'};
 var ATSV={mais:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',alvo:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg>'};
