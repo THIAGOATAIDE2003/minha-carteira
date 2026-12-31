@@ -115,11 +115,13 @@ function irRate(d){return d<=180?22.5:d<=360?20:d<=720?17.5:15}
 /* dias úteis já passados que o Banco Central ainda não publicou (ele publica o CDI do dia só na manhã seguinte; os bancos creditam de madrugada).
    Esses dias rendem pela última taxa oficial (o CDI só muda em dia de Copom) e são trocados pelo valor oficial assim que ele chega. No máximo 5 dias. */
 function cdiEst(end){var o=[];if(!CDI.dates.length)return o;var lst=CDI.dates[CDI.dates.length-1],t=Date.parse(lst)+864e5;
-  for(var k=0;k<10&&o.length<5;k++,t+=864e5){var d=new Date(t).toISOString().slice(0,10),wd=new Date(t).getUTCDay();if(d>=end)break;if(wd>0&&wd<6&&!b3Hol(d))o.push(d)}return o}
+  for(var k=0;k<10&&o.length<5;k++,t+=864e5){var d=new Date(t).toISOString().slice(0,10),wd=new Date(t).getUTCDay();if(d>=end)break;if(wd>0&&wd<6&&!rfHol(d))o.push(d)}return o}
 /* 1.164.1: rendimento "de hoje" da renda fixa só em dia útil. Sábado, domingo e feriado da B3 não rendem nada no dia (zero cinza);
    na segunda (ou no dia útil depois do feriado) entra o rendimento do último dia útil, como no banco. */
-function rfDiaUtil(){var d=today(),w=new Date(d+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!b3Hol(d)}
-function rfUltUtil(){var t=Date.parse(today())-864e5;for(var k=0;k<10;k++,t-=864e5){var d=new Date(t).toISOString().slice(0,10),w=new Date(t).getUTCDay();if(w>0&&w<6&&!b3Hol(d))return d}return ''}
+/* 1.183.6: renda fixa segue o banco: 24/12 rende (só a Bolsa fecha), e o dele cai no dia útil seguinte */
+function rfHol(d){return d.slice(5)!=='12-24'&&b3Hol(d)}
+function rfDiaUtil(){var d=today(),w=new Date(d+'T12:00:00Z').getUTCDay();return w>0&&w<6&&!rfHol(d)}
+function rfUltUtil(){var t=Date.parse(today())-864e5;for(var k=0;k<10;k++,t-=864e5){var d=new Date(t).toISOString().slice(0,10),w=new Date(t).getUTCDay();if(w>0&&w<6&&!rfHol(d))return d}return ''}
 /* 1.178.0: o saldo só cresce em dia útil. O rendimento de sexta cai de madrugada na segunda, então sábado, domingo e feriado mostram o saldo do último dia útil (rfEnd), sem o CDI do dia útil anterior ainda não creditado. */
 function rfEnd(){return rfDiaUtil()?today():(rfUltUtil()||today())}
 function rfCalc(t,rs){
